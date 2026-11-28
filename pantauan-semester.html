@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-d156b2">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-d156b2">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-3437bc">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-3437bc">
 <style>
   /* Pantauan semester (pemilik 2026-11-29): kemajuan pengajaran per kelas untuk Kaprodi, admin, dan GKM. */
   *{box-sizing:border-box}
@@ -50,7 +50,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-d156b2"></script>
+<script src="config.js?v=2026-11-29-3437bc"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -69,12 +69,13 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-d156b2';
-import { punya } from './koordinator.js?v=2026-11-29-d156b2';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-d156b2';
-import { rencanaRps } from './jurnal.js?v=2026-11-29-d156b2';
+import { gerbang } from './menu.js?v=2026-11-29-3437bc';
+import { buatLaporanSemester, namaBerkasLaporan } from './laporan-semester.js?v=2026-11-29-3437bc';
+import { punya, aktifPada } from './koordinator.js?v=2026-11-29-3437bc';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-3437bc';
+import { rencanaRps } from './jurnal.js?v=2026-11-29-3437bc';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
-  from './pantauan-semester.js?v=2026-11-29-d156b2';
+  from './pantauan-semester.js?v=2026-11-29-3437bc';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -155,7 +156,9 @@ function gambar(){
         <option value="perhatian"${F.tampil === 'perhatian' ? ' selected' : ''}>Perlu perhatian saja</option></select></label>
       <label>Dosen <select id="sDosen"><option value="">Semua dosen</option>${dosenAda.map(([id, n]) => `<option value="${esc(id)}"${id === F.dosen ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <input type="search" id="sCari" placeholder="Cari kode, MK, atau kelas" aria-label="Cari kode, mata kuliah, atau kelas" value="${esc(F.cari)}">
-      ${HASIL.baris.length ? '<button class="b" id="bCsv">Unduh CSV</button>' : ''}</div>
+      ${HASIL.baris.length ? `<button class="b" id="bCsv">Unduh CSV</button>
+        <button class="b" id="bLaporan" title="Ringkasan, pelaksanaan per kelas, evaluasi pembelajaran, CPL belum tercapai, tindak lanjut; ditandatangani Kaprodi">Unduh laporan akhir semester (Word)</button>
+        <span class="ket" id="mLaporan" role="status"></span>` : ''}</div>
     ${HASIL.baris.length ? `<div class="angka">
       <div><b>${r.kelas}</b><span>kelas (${r.mk} MK)</span></div>
       <div><b>${r.rpsSah}/${r.mk}</b><span>MK dengan RPS disahkan</span></div>
@@ -184,6 +187,32 @@ function gambar(){
     a.href = URL.createObjectURL(new Blob(['﻿' + csvPantauan(xs, ta, sm)], { type: 'text/csv;charset=utf-8' }));
     a.download = `pantauan-semester-${ta.replace('/', '-')}-${sm}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
+  if ($('bLaporan')) $('bLaporan').onclick = () => unduhLaporan(ta, sm);
+}
+
+// Laporan akhir semester (pemilik 2026-11-29, nomor 3): semua kelas semester itu (saringan tabel tidak dipakai). Evaluasi semua
+// dosen terbaca admin/pimpinan, dan Kaprodi/GKM aktif setelah patch 212; Kaprodi penanda tangan = yang menjabat pada tanggal laporan.
+async function unduhLaporan(ta, sm){
+  const m = $('mLaporan');
+  m.textContent = 'Menyusun…';
+  try {
+    const [evaluasi, tindak, ringkas, ambang, koor, dj] = await Promise.all([
+      baca(sb.from('evaluasi_mk').select('id,tahun_akademik,semester,kode_mk,nama_mk,dosen_id,edom,rps_sesuai').eq('tahun_akademik', ta).eq('semester', sm)),
+      baca(sb.from('evaluasi_tindak').select('evaluasi_id,status')),
+      baca(sb.from('cpl_ringkasan').select('data').order('diunggah', { ascending: false }).limit(1)),
+      baca(sb.from('pengaturan').select('nilai').eq('kunci', 'ambang_edom')),
+      baca(sb.from('koordinator').select('jabatan,mulai,selesai,sebutan,dosen(nama,nama_gelar,nip)').eq('jabatan', 'kaprodi')),
+      fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    const tanggal = hariIni();
+    const kp = aktifPada(koor, new Date(tanggal + 'T12:00:00+07:00'))[0];
+    const blob = await buatLaporanSemester({ ta, sm, tanggal, pantauan: HASIL, evaluasi, tindak, ringkasanCpl: ringkas[0]?.data || null,
+      ambang: ambang[0]?.nilai != null ? +ambang[0].nilai : undefined, namaDosen: id => DOSEN.get(id) || '?',
+      prodi: dj.prodi || '', institusi: dj.institusi || '',
+      kaprodi: kp?.dosen ? { nama: kp.dosen.nama_gelar || kp.dosen.nama, nip: kp.dosen.nip || '', sebutan: kp.sebutan || '' } : null });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = namaBerkasLaporan(ta, sm); a.click(); URL.revokeObjectURL(a.href);
+    m.textContent = `Diunduh${kp ? '' : '; Kaprodi yang menjabat belum tercatat di Koordinator prodi, nama penanda tangan dikosongkan'}.`;
+  } catch (e) { m.textContent = 'Gagal menyusun laporan: ' + (e.message || e); }
 }
 
 async function mulai(){
