@@ -8,12 +8,13 @@
 // pekan UTS/UAS dapat tercatat atau tidak). Kelas tanpa jadwal terbaca (opsi b): tertinggal bila pertemuan terakhir (atau awal
 // masa kuliah bila belum ada) lebih dari BATAS_HARI_TANPA_JADWAL hari lalu. BAP yang diunggah di Portofolio atau jurnal lengkap
 // = selesai (jurnal tidak wajib, 206).
-import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-1e93fb';
+import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-d156b2';
 
 export const TOLERANSI_PERTEMUAN = 2;
 export const BATAS_HARI_TANPA_JADWAL = 14;
 
 const atas = s => String(s ?? '').trim().toUpperCase();
+const tglPanjang = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const selisihHari = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 
 /** Status RPS satu MK dari baris mk_rps: { kode: 'sah'|'revisi'|'diajukan'|'draf'|'dikembalikan'|'belum', label, ok }. */
@@ -149,4 +150,32 @@ export function csvPantauan(baris = [], ta = '', sm = ''){
     b.jurnal.isi, b.jurnal.rencana || '', b.jurnal.seharusnya ?? '', LABEL_JURNAL[b.jurnal.kode], b.jurnal.dasar === 'jadwal' ? 'jadwal kuliah' : `batas ${BATAS_HARI_TANPA_JADWAL} hari`,
     b.soal.label, LABEL_NILAI[b.nilai], b.refleksi ? 'ada' : 'belum', b.perhatian.join(' | ')]);
   return [kepala, ...rows].map(r => r.map(sel).join(';')).join('\n');
+}
+
+/**
+ * Tugas saya: jurnal tertinggal (pemilik 2026-11-29, "kerjakan nomor 2"). d = data pantauanSemester semester berjalan (kelas boleh
+ * hanya kelas saya) + { saya, pemantau: admin/Kaprodi/GKM }. Pengajar kelas: satu butir per kelas yang tertinggal; pemantau: satu
+ * butir ringkas ke Pantauan semester. Pengingat soal (ujian.js tugasUjian) dan nilai CPL (tugas-saya.js) sudah ada, tidak diulang.
+ * -> [{ jenis: 'jurnal', judul, rinci, href }].
+ */
+export function tugasJurnal(d){
+  const s = d.saya;
+  if (!s) return [];
+  const { baris } = pantauanSemester(d);
+  const tertinggal = baris.filter(b => b.jurnal.kode === 'tertinggal');
+  const out = [];
+  for (const b of tertinggal.filter(b => b.pengajar.some(p => p.id === s.id))) {
+    const j = b.jurnal;
+    const sebab = j.dasar === 'jadwal'
+      ? `${j.isi} pertemuan tercatat, menurut jadwal kuliah seharusnya ${j.seharusnya}`
+      : j.terakhir ? `pertemuan terakhir tercatat ${tglPanjang(j.terakhir)}` : 'belum ada pertemuan tercatat';
+    out.push({ jenis: 'jurnal', judul: `Jurnal ${b.kode_mk} kelas ${b.kelas} tertinggal`,
+      rinci: `${b.nama_mk || b.kode_mk}, ${d.sm} ${d.ta}: ${sebab}. Isi pertemuan yang terlewat, atau unggah BAP di Portofolio.`,
+      href: `jurnal-kuliah.html?kelas=${b.id}` });
+  }
+  if (d.pemantau && tertinggal.length)
+    out.push({ jenis: 'jurnal', judul: `${tertinggal.length} kelas jurnal tertinggal`,
+      rinci: `${d.sm} ${d.ta}: ${tertinggal.slice(0, 3).map(b => `${b.kode_mk} ${b.kelas}`).join(', ')}${tertinggal.length > 3 ? ', …' : ''}. Lihat Pantauan semester.`,
+      href: 'pantauan-semester.html?tampil=perhatian' });
+  return out;
 }

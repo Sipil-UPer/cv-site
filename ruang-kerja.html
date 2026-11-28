@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-1e93fb">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-d156b2">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -101,7 +101,7 @@
 
 <main class="wrap" id="isi"><p class="hint">Memuat&hellip;</p></main>
 
-<script src="config.js?v=2026-11-29-1e93fb"></script>
+<script src="config.js?v=2026-11-29-d156b2"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache) tampil sebagai pesan.
 addEventListener('error', function (e) {
@@ -117,18 +117,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-1e93fb';
-import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-1e93fb';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-1e93fb';
-import { rubrikRps } from './rps.js?v=2026-11-29-1e93fb';
-import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-1e93fb';
-import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-1e93fb';
-import { isoDari } from './pengingat-rps.js?v=2026-11-29-1e93fb';
-import { tugasSaya } from './tugas-saya.js?v=2026-11-29-1e93fb';
-import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-1e93fb';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-d156b2';
+import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-d156b2';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-d156b2';
+import { rubrikRps } from './rps.js?v=2026-11-29-d156b2';
+import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-d156b2';
+import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-d156b2';
+import { isoDari } from './pengingat-rps.js?v=2026-11-29-d156b2';
+import { tugasSaya } from './tugas-saya.js?v=2026-11-29-d156b2';
+import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-d156b2';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
-import { barisDosen } from './target-kinerja.js?v=2026-11-29-1e93fb';
+import { barisDosen } from './target-kinerja.js?v=2026-11-29-d156b2';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-d156b2';
 
 const sb = createClient(window.SB_URL, window.SB_KEY);
 const $ = id => document.getElementById(id);
@@ -222,7 +223,7 @@ async function layarTidakTerdaftar(email){
 
 // "Tugas saya" (pemilik 2026-11-12; tugas-saya.js). Tabel yang belum ada (patch belum
 // dijalankan) dibaca sebagai kosong; RLS membatasi pada data milik sendiri.
-const LABEL_JENIS = { profil: 'Profil', karya: 'Karya', bkd: 'BKD', rapat: 'Rapat', hibah: 'Hibah', ami: 'AMI', cpl: 'CPL', target: 'Target', evaluasi: 'Evaluasi', cpmk: 'CPMK', portofolio: 'Portofolio', tinjauan: 'Tinjauan RPS', review: 'Review RPS', rps: 'RPS', insentif: 'Insentif', perwalian: 'Perwalian', agenda: 'Agenda', survei: 'Survei', kotak: 'Kotak masuk', ujian: 'Ujian', sdm: 'Pengembangan', lab: 'Laboratorium', pemangku: 'Pemangku', surat: 'Surat', karier: 'Karier', dosen: 'Data dosen' };
+const LABEL_JENIS = { profil: 'Profil', karya: 'Karya', bkd: 'BKD', rapat: 'Rapat', hibah: 'Hibah', ami: 'AMI', cpl: 'CPL', target: 'Target', evaluasi: 'Evaluasi', cpmk: 'CPMK', portofolio: 'Portofolio', tinjauan: 'Tinjauan RPS', review: 'Review RPS', rps: 'RPS', insentif: 'Insentif', perwalian: 'Perwalian', agenda: 'Agenda', survei: 'Survei', kotak: 'Kotak masuk', ujian: 'Ujian', sdm: 'Pengembangan', lab: 'Laboratorium', pemangku: 'Pemangku', surat: 'Surat', karier: 'Karier', dosen: 'Data dosen', jurnal: 'Jurnal' };
 const MAKS_TAMPIL = 8;
 async function muatTugas(saya){
   const baca = q => q.then(r => r.error ? [] : (r.data || []), () => []);
@@ -345,7 +346,7 @@ async function muatTugas(saya){
     const buka = await baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
       .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false));
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-1e93fb');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-d156b2');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
@@ -382,10 +383,34 @@ async function muatTugas(saya){
   const lowonganUsulan = await baca(sb.from('lowongan').select('id,status,diusulkan').eq('status', 'usulan'));
   // NIDN sementara (208): hanya admin yang melengkapi di Kelola dosen.
   const dosenSementara = saya.peran === 'admin' ? await baca(sb.from('dosen').select('nama,nama_gelar,nidn,aktif').like('nidn', 'LUAR-%')) : [];
+  // Jurnal tertinggal (pemilik 2026-11-29): kelas semester berjalan; pengajar melihat kelasnya, admin/Kaprodi/GKM semua (butir ringkas).
+  // Jadwal yang belum disahkan hanya terbaca admin/Kaprodi (150); kelas tanpa jadwal terbaca memakai batas hari (pantauan-semester.js).
+  let dataJurnal = null;
+  {
+    const { ta, sm } = semesterKini();
+    const pemantau = saya.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (saya.koordinator || []).includes(j));
+    const kelasJ = (await baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id,peran,urutan)')
+      .eq('tahun_akademik', ta).eq('semester', sm))).filter(k => pemantau || (k.kelas_dosen || []).some(x => x.dosen_id === saya.id));
+    if (kelasJ.length) {
+      const ids = kelasJ.map(k => k.id), kodeJ = [...new Set(kelasJ.map(k => k.kode_mk))];
+      const [jadwal, sah, kalender, libur, jurnal, bap, rps] = await Promise.all([
+        baca(sb.from('jadwal_kuliah').select('kelas_id,hari,mulai,selesai').in('kelas_id', ids)),
+        baca(sb.from('jadwal_kuliah_sah').select('tahun_akademik,semester').eq('tahun_akademik', ta).eq('semester', sm)),
+        baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai')),
+        baca(sb.from('hari_libur').select('tanggal')),
+        baca(sb.from('kelas_pertemuan').select('kelas_id,tanggal').in('kelas_id', ids)),
+        baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kode_mk,kelas').eq('tahun_akademik', ta).eq('semester', sm).eq('komponen', 'bap')),
+        baca(sb.from('mk_rps').select('kurikulum,kode_mk,data,sah').in('kode_mk', kodeJ))]);
+      const renc = new Map(rps.map(r => [`${r.kurikulum}|${r.kode_mk}`, rencanaRps(r.sah?.rps || r.data).length]));
+      const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      dataJurnal = { ta, sm, hariIni, pemantau, kelas: kelasJ, mk: mkRef, jadwal, sah, kalender, libur, jurnal, bap,
+        rencana: (kur, kode) => renc.get(`${kur}|${kode}`) || 0 };
+    }
+  }
   const rekrutmenAsisten = (await baca(sb.from('asisten_rekrutmen').select('id,judul,status,tutup,sk_surat_id,lamaran:asisten_lamaran(status)')
     .in('status', ['buka', 'tutup', 'selesai']))).filter(r => (r.lamaran || []).length);
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
-                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, peringatanTa, perwalian, dataMK, reviewSaya, rekapReview, bolehRps, mkNama,
+                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, peringatanTa, perwalian, dataMK, dataJurnal, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
 
