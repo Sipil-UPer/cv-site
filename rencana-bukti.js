@@ -10,11 +10,11 @@
    dan indeks tabel LKPS (LKPS_TABEL) di bawah masih milik LAM Teknik.
    ===================================================================== */
 
-import { pihakBukti, UNSUR_BUTIR } from './unsur-butir.js?v=2026-11-28-036aed';
-import { SKOR_MAKS } from './bobot.js?v=2026-11-28-036aed';
+import { pihakBukti, UNSUR_BUTIR } from './unsur-butir.js?v=2026-11-28-2c453e';
+import { SKOR_MAKS } from './bobot.js?v=2026-11-28-2c453e';
 
 // Isi per butir dari instrumen terpilih (tools/pilih_instrumen.py mengganti id folder).
-import { RENCANA_BUKTI } from './instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=2026-11-28-036aed';
+import { RENCANA_BUKTI } from './instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=2026-11-28-2c453e';
 export { RENCANA_BUKTI };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,

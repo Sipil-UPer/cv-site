@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-28-036aed">
+<link rel="stylesheet" href="tema.css?v=2026-11-28-2c453e">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-28-036aed">
+<link rel="stylesheet" href="kepala.css?v=2026-11-28-2c453e">
 </head>
 <body>
 
@@ -65,6 +65,7 @@
       <li><a href="#ubah">Mengubah atau menghapus karya</a></li>
       <li><a href="#rekan">Karya rekan dan klaim penulis</a></li>
       <li><a href="#profil">Profil saya</a></li>
+      <li><a href="#semester">Alur satu semester pengajaran</a></li>
       <li><a href="#rps">Menyusun RPS</a> · <a href="#rps-review">review sejawat</a></li>
       <li><a href="#evaluasi">Evaluasi pembelajaran</a></li>
       <li><a href="#kelas">Kelas, beban mengajar, dan ekuivalensi</a></li>
@@ -188,8 +189,44 @@
       menambah jenjang atau sertifikat. Pendidikan tertinggi dihitung otomatis dari riwayat pendidikan.</p>
   </section>
 
+  <section id="semester">
+    <h2>7. Alur satu semester pengajaran</h2>
+    <p>Urutan kerja satu semester, dari menyusun kelas sampai rekap akreditasi. Tiap langkah dijelaskan rinci di bagian lain panduan ini.
+      <b>Untuk sosialisasi</b>, admin dapat memperagakan alur ini di <b>mode coba</b> (data contoh, tanpa menyentuh data asli): jalankan
+      <code>python tools\coba_lokal.py</code> di komputer admin, lalu berganti peran lewat bilah <b>MODE COBA</b> di bawah halaman
+      (<i>Admin</i> sekaligus Kaprodi, <i>Pimpinan</i> = Dekan, <i>Dosen</i>). Isian di mode coba hanya tersimpan di peramban itu;
+      <b>Atur ulang data</b> mengembalikan data contoh.</p>
+    <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabel alur satu semester"><table style="min-width:560px">
+      <tr><th>Langkah</th><th>Siapa</th><th>Di mana</th><th>Hasil yang diharapkan</th></tr>
+      <tr><td>1. Tetapkan koordinator dan tim MK</td><td>Kaprodi atau admin</td><td>Pengajaran ▾ › Koordinator dan tim MK</td>
+        <td>Setiap MK punya satu koordinator (penyusun RPS, silabus, CPMK, portofolio) dan tim.</td></tr>
+      <tr><td>2. Susun kelas</td><td>Kaprodi atau admin</td><td>Pengajaran ▾ › Penyusunan kelas</td>
+        <td>Kelas bernama kode prodi + semester MK (mis. <i>CV1</i>; dua kelas: <i>CV1A</i>, <i>CV1B</i>), tiap kelas dengan koordinator kelas dan
+          anggota team teaching. Dosen di luar DTPS ditulis lewat <b>+ Tulis dosen luar DTPS</b>.</td></tr>
+      <tr><td>3. Susun jadwal kuliah</td><td>Kaprodi atau admin</td><td>Pengajaran ▾ › Jadwal kuliah</td>
+        <td>Hari, jam, dan ruang tiap kelas; bentrok dan jadwal berhalangan dosen ditandai.</td></tr>
+      <tr><td>4. Susun dan sahkan RPS</td><td>koordinator MK, lalu Kaprodi</td><td>Pengajaran ▾ › RPS</td>
+        <td>RPS disahkan Kaprodi (bertanda tangan QR); rencana pekannya menjadi acuan jurnal kuliah.</td></tr>
+      <tr><td>5. SK pengajaran</td><td>admin atau Kaprodi menyusun, Dekan mengesahkan</td><td>Penyusunan kelas › <b>Draf SK pengajaran</b></td>
+        <td>Draf SK berisi semua dosen kelas semester itu, termasuk dosen luar DTPS, dengan lampiran tabel. <b>Simpan dan ajukan</b>, lalu Dekan
+          <b>Sahkan</b>: Word bernomor dan ber-QR, tampil di Mata kuliah saya dan BKD saya tiap dosen.</td></tr>
+      <tr><td>6. Catat jurnal tiap pertemuan</td><td>pengajar kelas (admin untuk dosen luar DTPS)</td><td>Pengajaran ▾ › Jurnal perkuliahan</td>
+        <td>Materi yang benar-benar diajarkan; tanggal harus sudah lewat dan berada di semester kelas. <b>BAP (Word)</b> tersusun otomatis.</td></tr>
+      <tr><td>7. Validasi soal UTS dan UAS</td><td>penyusun MK; validator GKM, Kaprodi, atau admin yang bukan pengampu</td>
+        <td>Portofolio mata kuliah, lalu Pengajaran ▾ › Ujian dan validasi soal</td>
+        <td>Soal diunggah di Portofolio, <b>Ajukan validasi</b>; validator menyatakan <b>Layak</b> (enam butir daftar periksa) atau <b>Perlu revisi</b>.</td></tr>
+      <tr><td>8. Nilai CPL kelas</td><td>admin atau Kaprodi menyalin; pengunggah tiap kelas mengunggah</td>
+        <td>Penyusunan kelas › <b>Salin ke daftar kelas nilai CPL</b>, lalu Berkas nilai CPL</td>
+        <td>Satu baris per kelas. Kelas berkoordinator dosen luar DTPS diunggah oleh anggota DTPS kelas, Koordinator MK, atau admin.</td></tr>
+      <tr><td>9. Evaluasi pembelajaran</td><td>admin menyiapkan; dosen mengisi refleksi</td><td>Pengajaran ▾ › Evaluasi pembelajaran</td>
+        <td><b>Siapkan dari daftar kelas</b> membuat baris tiap MK dan dosen; rekap EDOM kampus ditempel admin; dosen mengisi kesesuaian RPS dan metode.</td></tr>
+      <tr><td>10. Rekap akreditasi</td><td>Kaprodi atau admin</td><td>Penyusunan kelas (bagian bawah)</td>
+        <td><b>Rekap DTPS, DT, dan DTT</b> per semester (angkanya sama dengan Kelola dosen dan Skor) dan beban per dosen, masing-masing bisa diunduh CSV.</td></tr>
+    </table></div>
+  </section>
+
   <section id="rps">
-    <h2>7. Menyusun RPS</h2>
+    <h2>8. Menyusun RPS</h2>
     <p>RPS disusun di situs mengikuti formulir RPS universitas (UP-SPMI/FR008/R05) dan Panduan Pengisian RPS, lalu diunduh sebagai Word.
       Pilih kurikulumnya (K21, K26, atau kurikulum berikutnya) di daftar mata kuliah.
       Yang menyusun: <b>koordinator MK</b> (ditetapkan Kaprodi atau admin di <b>Pengajaran ▾ › Koordinator dan tim MK</b>); Kaprodi dan
@@ -336,7 +373,7 @@
   </section>
 
   <section id="evaluasi">
-    <h2>8. Evaluasi pembelajaran</h2>
+    <h2>9. Evaluasi pembelajaran</h2>
     <p>Buka <b>Pengajaran ▾ › Evaluasi pembelajaran</b> dan pilih semester. Setiap mata kuliah yang Anda ampu tampil dengan nilai EDOM
       (evaluasi dosen oleh mahasiswa, skala 0–4, rekap dari kampus), capaian CPL kelasnya, dan refleksi Anda.</p>
     <ol>
@@ -356,12 +393,23 @@
   </section>
 
   <section id="kelas">
-    <h2>9. Kelas, beban mengajar, dan ekuivalensi</h2>
+    <h2>10. Kelas, beban mengajar, dan ekuivalensi</h2>
     <ul>
       <li><b>Pengajaran ▾ › Penyusunan kelas</b>: pilih semester. Dosen melihat kelasnya; Kaprodi dan admin menyusun kelas.
         Satu MK boleh beberapa kelas; tiap kelas punya satu koordinator dan boleh beberapa anggota team teaching, masing-masing dengan jumlah
-        pertemuan. <b>Buat kelas A untuk MK yang belum punya kelas</b> membuat usulan awal; <b>Impor</b> dan <b>Unduh CSV</b> untuk bertukar dengan
+        pertemuan. <b>Buat kelas untuk MK yang belum punya kelas</b> membuat usulan awal; <b>Impor</b> dan <b>Unduh CSV</b> untuk bertukar dengan
         berkas penyusunan jadwal; <b>Salin ke daftar kelas nilai CPL</b> menyiapkan Berkas nilai CPL semester itu.</li>
+      <li><b>Nama kelas</b>: kode prodi + semester MK + huruf bila MK punya lebih dari satu kelas, mis. <i>CV1</i>, atau <i>CV1A</i> dan <i>CV1B</i>.
+        Saat kelas kedua ditambah, kelas pertama otomatis menjadi <i>…A</i>. <b>Rapikan nama kelas</b> mengganti nama lama (A, B) ke format ini
+        setelah menampilkan daftar perubahannya; nama tetap bisa diketik sendiri untuk pengecualian. Bila kelas semester itu sudah disalin ke
+        nilai CPL, salin ulang sesudah merapikan nama.</li>
+      <li><b>Dosen di luar DTPS</b> (dosen prodi lain, dosen tidak tetap, praktisi): di editor kelas tekan <b>+ Tulis dosen luar DTPS</b>, isi nama,
+        kelompok (DT, DTT, atau industri), dan NIDN/NIDK bila ada. Dosen itu tercatat di Kelola dosen tanpa akses masuk; NIDN yang dikosongkan
+        diberi kode sementara yang dilengkapi admin (Tugas saya mengingatkan admin).</li>
+      <li><b>Draf SK pengajaran</b> menyusun SK semester itu dari daftar kelas (semua kurikulum, termasuk dosen luar DTPS) beserta lampiran tabel
+        dosen, mata kuliah, kelas, dan sks; lanjutkan di Surat dan SK.</li>
+      <li><b>Rekap DTPS, DT, dan DTT</b> (bagian bawah): jumlah dosen, kelas, dan sks per golongan untuk Ganjil dan Genap, rincian per dosen, dan
+        NDTPS/NDT/NDTT dengan aturan yang sama dengan Kelola dosen dan Skor. <b>Unduh CSV rekap</b> untuk LKPS.</li>
       <li><b>Beban per dosen</b> (bagian bawah halaman yang sama): sks mengajar = sks MK × bagian dosen di kelas itu (menurut jumlah pertemuan bila
         semua dosen kelas itu mengisinya, selain itu dibagi rata), ditambah bimbingan KP, TA, menguji, dan lomba per tahun akademik.
         <b>Unduh CSV beban</b> untuk rapat. Belum ada batas sks atau konversi bimbingan ke sks.</li>
@@ -372,7 +420,7 @@
   </section>
 
   <section id="ujian">
-    <h2>10. Ujian dan validasi soal</h2>
+    <h2>11. Ujian dan validasi soal</h2>
     <p>Buka <b>Pengajaran ▾ › Ujian dan validasi soal</b>, pilih periode dan <b>UTS</b> atau <b>UAS</b>.</p>
     <ul>
       <li><b>Jadwal ujian</b> (Kaprodi dan admin menyusun; semua dosen membaca): satu baris per kelas dari Penyusunan kelas. Jam terisi awal dari
@@ -393,7 +441,7 @@
   </section>
 
   <section id="berhalangan">
-    <h2>11. Jadwal berhalangan</h2>
+    <h2>12. Jadwal berhalangan</h2>
     <p>Buka <b>Data saya ▾ › Jadwal berhalangan</b>. Isinya dipakai untuk menyusun jadwal kuliah, mencari waktu sidang, dan mencari waktu rapat.
       Judul atau alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlahnya.</p>
     <ol>
@@ -416,7 +464,7 @@
   </section>
 
   <section id="cari-waktu" data-fitur="rapat">
-    <h2>12. Mencari waktu rapat</h2>
+    <h2>13. Mencari waktu rapat</h2>
     <p>Di <b>Kegiatan ▾ › Rapat dan notulen</b>, saat membuat atau mengubah rapat: centang peserta dosen, lalu di bagian <b>Cari waktu</b> isi
       rentang tanggal (paling lama 32 hari) dan durasi, dan klik <b>Cari waktu</b>. Usulan diambil dari jadwal berhalangan dan rapat lain para
       peserta: yang paling sedikit bentrok di atas, paling banyak dua per tanggal, hari libur dilewati. <b>Pakai</b> mengisi tanggal dan jam rapat.
@@ -424,7 +472,7 @@
   </section>
 
   <section id="layanan-mhs">
-    <h2>13. Layanan mahasiswa: pengaduan, kotak masuk, dan nilai layanan</h2>
+    <h2>14. Layanan mahasiswa: pengaduan, kotak masuk, dan nilai layanan</h2>
     <ul>
       <li><b>Kirim pertanyaan, masukan, atau pengaduan</b> (halaman publik Layanan mahasiswa): mahasiswa boleh tanpa nama. Tiap kiriman mendapat
         <b>kode lacak</b>; dengan kode itu mahasiswa melihat status dan tindak lanjutnya di <b>Lacak kiriman</b>, tanpa membuka identitas.</li>
@@ -439,7 +487,7 @@
   </section>
 
   <section id="ta-mk-pilihan">
-    <h2>14. Tugas Akhir: syarat 2 mata kuliah pilihan (K26)</h2>
+    <h2>15. Tugas Akhir: syarat 2 mata kuliah pilihan (K26)</h2>
     <p>Kurikulum 2026: setiap mahasiswa wajib mengambil 2 mata kuliah pilihan sesuai bidang peminatan topik TA; keduanya boleh yang
       <b>telah, sedang, atau akan</b> diambil. Daftar MK per bidang ada di halaman publik
       <a href="peminatan.html">Peminatan dan mata kuliah pilihan</a> (dosen wali dapat memakainya saat perwalian).</p>
@@ -454,7 +502,7 @@
   </section>
 
   <section id="lab">
-    <h2>15. Inventaris dan K3 laboratorium</h2>
+    <h2>16. Inventaris dan K3 laboratorium</h2>
     <p>Buka <b>Pengelolaan ▾ › Inventaris dan K3 laboratorium</b> dan pilih laboratorium. Kepala lab mengelola lab yang ditugaskan kepadanya
       (satu orang boleh mengepalai beberapa lab: buat satu penugasan <i>kepala lab</i> per lab di Penugasan koordinator); admin dan Kaprodi
       mengelola semua lab; dosen lain melihat inventaris.</p>
@@ -475,7 +523,7 @@
   </section>
 
   <section id="pemangku">
-    <h2>16. Forum pemangku kepentingan</h2>
+    <h2>17. Forum pemangku kepentingan</h2>
     <p>Buka <b>Mutu dan pemantauan ▾ › Forum pemangku kepentingan</b> (admin, Kaprodi, GKM mengelola; pimpinan membaca).</p>
     <ol>
       <li><b>Anggota</b>: catat pemangku eksternal (industri, alumni, pengguna lulusan, asosiasi profesi, pemerintah, akademisi); centang
@@ -491,7 +539,7 @@
   </section>
 
   <section id="surat">
-    <h2>17. Surat dan SK prodi</h2>
+    <h2>18. Surat dan SK prodi</h2>
     <p>Buka <b>Pengelolaan ▾ › Surat dan SK</b> (admin dan Kaprodi menyusun; Dekan menandatangani SK). Dosen melihat surat yang menyebut
       namanya di <b>Data saya › Surat dan SK saya</b>.</p>
     <ol>
@@ -514,6 +562,9 @@
         BKD/SISTER, tanpa unggah ulang) serta di <b>CV</b> dosen (tanpa tautan berkas). Isi <b>Berkas akhir</b> agar tautannya menuju PDF bertanda
         tangan; tanpa itu, tautan menuju halaman verifikasi QR. Admin dapat <b>mengunggah PDF</b> langsung (tersimpan di pustaka dokumen prodi,
         jenis SK); yang lain menempel tautan Drive.</li>
+      <li><b>SK pengajaran dari Penyusunan kelas</b>: tombol <b>Draf SK pengajaran</b> di Penyusunan kelas membuka formulir yang sudah terisi
+        (dosen dan <b>lampiran tabel</b>). Lampiran ikut disahkan dan tercetak sebagai halaman <i>Lampiran</i> di Word; bila kelas berubah sebelum
+        diajukan, tekan <b>Perbarui lampiran dari Penyusunan kelas</b>.</li>
       <li><b>Kategori dan semester SK</b>: pilih kategori (SK pengajaran, pembimbing TA, penguji TA, pembimbing KP, panitia/tim) dan, untuk SK per
         semester, tahun akademik dan semesternya. Bisa diisi kapan saja lewat tombol <b>Kategori</b> di agenda, juga setelah disahkan. SK pengajaran
         lalu tampil di <b>Mata kuliah saya</b> untuk semester itu, dan SK pembimbing/penguji TA di <b>Bimbingan TA</b> dosen yang disebut.</li>
@@ -521,7 +572,7 @@
   </section>
 
   <section id="karier">
-    <h2>18. Karier dan rekrutmen asisten</h2>
+    <h2>19. Karier dan rekrutmen asisten</h2>
     <p>Buka <b>Kemahasiswaan ▾ › Kelola karier dan asisten</b>. Halaman publik: <a href="karier.html">Lowongan kerja dan magang</a> dan
       <a href="asisten.html">Rekrutmen asisten</a>.</p>
     <ol>
@@ -539,7 +590,7 @@
   </section>
 
   <section id="lihat">
-    <h2>19. Monitoring dan skor</h2>
+    <h2>20. Monitoring dan skor</h2>
     <ul>
       <li><b>Pemantauan ▾ › Pemantauan kinerja</b>: rekap per tahun atau TS, per dosen, dan syarat unggul.</li>
       <li><b>Data saya ▾ › Target kinerja dosen</b>: target tahun ini (publikasi, penelitian, PkM, luaran, rekognisi, proposal hibah eksternal) dan capaian Anda. Capaian dihitung dari karya tahun itu yang mencantumkan Anda sebagai penulis atau anggota: yang terverifikasi masuk "Tercapai", yang masih diajukan tampil sebagai "menunggu". Target ditetapkan admin per jabatan akademik (bisa khusus per dosen). Yang belum tercapai juga tampil di <b>Tugas saya</b>. Admin dan pimpinan melihat semua dosen; admin mengisi target baku dan target khusus di halaman yang sama.</li>
@@ -552,7 +603,7 @@
   </section>
 
   <section id="publik">
-    <h2>20. Apa yang tampil untuk umum</h2>
+    <h2>21. Apa yang tampil untuk umum</h2>
     <p>Beranda tanpa masuk akun hanya menampilkan grafik dan angka rekap; daftar dosen, publikasi, penelitian,
       pengabdian, prestasi, dan mitra dibuka dengan mengklik angkanya. Yang tampil hanya karya
       <b>terverifikasi</b>, tanpa tautan bukti, tanpa nominal dana, tanpa beban kerja dosen, dan tanpa
@@ -561,7 +612,7 @@
 
   <div id="bagian-admin" hidden>
   <section id="verifikasi" class="admin">
-    <h2>21. Verifikasi dan ajuan <span class="peran">admin</span></h2>
+    <h2>22. Verifikasi dan ajuan <span class="peran">admin</span></h2>
     <p>Buka halaman <b>Verifikasi</b> (menu Admin prodi, atau tautan <b>Verifikasi</b> di
       Karya dosen). Tab <b>Karya dosen</b>, <b>Profil dosen</b>, <b>BKD</b>, dan <b>Prestasi mahasiswa</b>
       masing-masing menampilkan jumlah yang menunggu; angka total juga tampil di kartu ruang kerja.
@@ -585,7 +636,7 @@
   </section>
 
   <section id="dosen" class="admin">
-    <h2>22. Kelola dosen <span class="peran">admin</span></h2>
+    <h2>23. Kelola dosen <span class="peran">admin</span></h2>
     <ul>
       <li>Tambah dosen: email (untuk masuk), NIDN, nama, peran, pendidikan, jabatan. Staf tanpa NIDN memakai nomor pegawai.</li>
       <li>Peran: <span class="tbl">dosen</span> mengisi karya; <span class="tbl">admin</span> semua halaman;
@@ -602,7 +653,7 @@
   </section>
 
   <section id="dataprodi" class="admin">
-    <h2>23. Data prodi <span class="peran">admin</span></h2>
+    <h2>24. Data prodi <span class="peran">admin</span></h2>
     <p>Buka <b>Pengelolaan ▾ › Data prodi</b>. Tiap tab satu tabel LKPS; <b>Tambah baris</b>, <b>Ubah</b>,
       <b>Hapus</b>, dan bukti per baris. Tab dikelompokkan: baris atas memilih kelompok (Dokumen,
       Dosen &amp; SDM, Kurikulum &amp; CPL, Penelitian &amp; kerja sama, Mahasiswa &amp; lulusan,
@@ -649,7 +700,7 @@
   </section>
 
   <section id="butir" class="admin">
-    <h2>24. Isian butir dan dokumen <span class="peran">admin</span></h2>
+    <h2>25. Isian butir dan dokumen <span class="peran">admin</span></h2>
     <ul>
       <li>Butir yang dinilai dengan matriks: isi skor 0–4 dan bukti, lalu <b>Simpan perubahan</b>.</li>
       <li><b>Dokumen</b>: pustaka dokumen (statuta, kurikulum, SK, notulen, …). Unggah ulang dengan tahun sama mengganti versi lama; yang lama diarsipkan.</li>
@@ -658,7 +709,7 @@
   </section>
 
   <section id="ppepp" class="admin">
-    <h2>25. Standar SPMI dan siklus PPEPP <span class="peran">admin</span></h2>
+    <h2>26. Standar SPMI dan siklus PPEPP <span class="peran">admin</span></h2>
     <ol>
       <li><b>Impor standar.</b> Buka <b>Data prodi › SPMI › Standar SPMI</b>, pada <b>Impor rekap standar SPM</b> pilih berkas Excel dari SPM
         (mis. "Draft Rekap Standar"). Lembar Pendidikan, Penelitian, PkM, Akreditasi Unggul LAMTEK, dan IKU PT tercentang; lembar unit lain bisa
@@ -689,7 +740,7 @@
   </section>
 
   <section id="skor" class="admin">
-    <h2>26. Skor dan draf LED <span class="peran">admin</span></h2>
+    <h2>27. Skor dan draf LED <span class="peran">admin</span></h2>
     <p><b>Mutu dan akreditasi ▾ › Kelengkapan LED</b> menghitung sendiri yang sudah dan belum terisi: tim, narasi, Data prodi, dokumen, bukti, dan karya, dengan tautan ke tempat mengisinya. "Selesai" berarti datanya ada, bukan isinya sudah benar.</p>
     <p>Di halaman <b>Narasi LED</b>, tombol di atas daftar menyaring bagian yang tampil, dan kotak cari menemukan satu butir. Tombol <b>Identitas</b> memuat isian Identitas Pengusul, kota pada sampul, folder induk, dan narahubung; <b>A</b> dan <b>B</b> sama dengan bagian A dan B pada Bab II. Daftar program studi dan akreditasi diambil dari <b>Data prodi</b>, tab Prodi di UPPS. Buka <b>Tim penyusun dan pembagian bagian</b>, centang yang masuk tim penyusun (dosen yang dicentang bisa menulis narasi tanpa hak admin lainnya), atur urutan dan deskripsi kerjanya, tambahkan orang di luar sistem bila ada (namanya tertulis di LED tanpa akun), lalu pilih penanggung jawab tiap bagian; tombol <b>Bagian saya</b> lalu menampilkan bagian masing-masing. Admin lain tetap boleh menyunting. Bila dua admin mengubah kotak yang sama, yang menyimpan belakangan diberi peringatan sebelum menimpa.</p>
     <p>Tombol unduh ada di panel <b>Unduh dokumen akreditasi</b>, paling atas halaman Skor; pilih TS lebih dulu. Isi narasi di halaman <b>Mutu dan akreditasi ▾ › Narasi LED</b>: tiap kotak tersimpan sendiri dan masuk draf LED saat diunduh, jadi tidak perlu mengetik ulang di Word. Yang masih tertinggal di draf bertanda [isi].</p>
@@ -708,7 +759,7 @@
   </section>
 
   <section id="perbarui" class="admin">
-    <h2>27. Kapan situs diperbarui <span class="peran">admin</span></h2>
+    <h2>28. Kapan situs diperbarui <span class="peran">admin</span></h2>
     <p>Situs dibangun ulang otomatis tiap jam pada menit ke-23 (GitHub Actions). Untuk memperbarui saat itu
       juga, pengelola teknis menjalankan <span class="tbl">bangun-dan-push.bat</span> lalu menjawab
       <b>y</b> pada "Bangun dan terbitkan sekarang?".</p>
@@ -716,7 +767,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-11-28-036aed"></script>
+<script src="config.js?v=2026-11-28-2c453e"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -733,8 +784,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-28-036aed';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-28-036aed';
+import { gerbang } from './menu.js?v=2026-11-28-2c453e';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-28-2c453e';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }
