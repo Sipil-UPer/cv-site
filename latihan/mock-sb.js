@@ -858,6 +858,10 @@ function q(t){
         if (r.id == null && !KUNCI[t] && t !== 'karya_penulis') r.id = TABEL_UUID.has(t) ? uuid() : baru();
         if (t === 'karya') { r.status ??= 'diajukan'; r.judul_norm ??= String(r.judul || '').toLowerCase(); }
         if (t.startsWith('ajuan_')) { r.status ??= 'menunggu'; r.hapus ??= false; }
+        // 201/203: surat baru = draf (kecuali arsip), tanpa nomor; 195: pengajuan validasi soal (uji alur semester 2026-11-28).
+        if (t === 'surat') { if (r.status !== 'arsip') { r.status = 'draf'; r.nomor = null; r.tanggal = null; }
+          r.dosen_ids ??= []; r.dibuat_oleh = (DB.dosen || []).find(d => String(d.email || '').toLowerCase() === String(email()).toLowerCase())?.id || null; }
+        if (t === 'soal_validasi') { r.status ??= 'diajukan'; r.cek ??= {}; r.riwayat ??= []; }
         return r;
       };
       if (op === 'tambah') { data = (Array.isArray(isi) ? isi : [isi]).map(isian); DB[t].push(...data); }
@@ -1439,15 +1443,29 @@ export function createClient(){
           for (const [g, ks] of grup) {
             const [kode, kelas] = g.split('|');
             if (ks.length > 1) { bentrok.push(`${kode} ${kelas}`); continue; }
-            const koor = KD.find(d => d.kelas_id === ks[0].id && d.peran === 'koordinator'), em = (DB.dosen || []).find(d => d.id === koor?.dosen_id)?.email;
-            if (!em) { tanpa.push(`${kode} ${kelas}`); continue; }
+            // 210: koordinator kelas yang bisa masuk; bila tidak (dosen luar DTPS): anggota DTPS kelas, Koordinator MK, lalu admin.
+            const bisa = d => d && d.email && d.aktif !== false && d.boleh_masuk !== false, Dn = id => (DB.dosen || []).find(d => d.id === id);
+            const dsK = KD.filter(d => d.kelas_id === ks[0].id);
+            if (!dsK.length) { tanpa.push(`${kode} ${kelas}`); continue; }
+            let pengunggah = Dn(dsK.find(d => d.peran === 'koordinator')?.dosen_id), sebab = '';
+            if (!bisa(pengunggah)) {
+              const mkI = (DB.ref_mata_kuliah || []).find(m => m.kurikulum === ks[0].kurikulum && m.kode === kode);
+              pengunggah = dsK.map(d => Dn(d.dosen_id)).find(d => bisa(d) && d.dtps); sebab = 'anggota DTPS kelas';
+              if (!pengunggah) { pengunggah = (DB.dosen || []).find(d => bisa(d) && mkI?.koordinator_nidn && String(d.nidn) === String(mkI.koordinator_nidn)); sebab = 'koordinator MK'; }
+              if (!pengunggah) { pengunggah = (DB.dosen || []).filter(d => d.peran === 'admin' && d.aktif !== false && d.email)
+                .sort((x, y) => (y.id === saya.id) - (x.id === saya.id) || String(x.nama).localeCompare(String(y.nama)))[0]; sebab = 'admin prodi'; }
+              if (!pengunggah) { tanpa.push(`${kode} ${kelas}`); continue; }
+              (DB._pengganti ||= []).push(`${kode} ${kelas}: ${pengunggah.nama_gelar || pengunggah.nama} (${sebab})`);
+            }
+            const em = pengunggah.email;
             const nm = (DB.ref_mata_kuliah || []).find(m => m.kurikulum === ks[0].kurikulum && m.kode === kode)?.nama;
             const ada = C.find(c => c.tahun_akademik === a.p_ta && c.semester === a.p_semester && c.kode_mk === kode && c.kelas === kelas);
             if (ada) Object.assign(ada, { nama_mk: nm, dosen_email: em.toLowerCase() });
             else C.push({ id: baru(), tahun_akademik: a.p_ta, semester: a.p_semester, kode_mk: kode, nama_mk: nm, kelas, dosen_email: em.toLowerCase() });
             disalin++;
           }
-          return ok({ disalin, bentrok_kurikulum: bentrok, tanpa_koordinator: tanpa });
+          const pengganti = DB._pengganti || []; delete DB._pengganti;
+          return ok({ disalin, bentrok_kurikulum: bentrok, tanpa_koordinator: tanpa, pengganti });
         } catch (x) { return gagal(x.message); }
       }
       // Ekuivalensi MK (134), tiruan: Kaprodi aktif sahkan, Dekan aktif tetapkan; pemicu "berubah -> draf" tidak ditiru (diuji di PGlite).
@@ -1593,6 +1611,113 @@ export function createClient(){
       if (nama === 'prestasi_mirip') return Promise.resolve({ data: [], error: null });
       if (nama === 'jumlah_rujukan') return Promise.resolve({ data: 0, error: null });
       if (nama === 'cari_sha256') return Promise.resolve({ data: [], error: null });
+      // ---- Pengajaran dan SK (uji alur semester 2026-11-28): aturan dan pesan sama dengan SQL; diuji penuh di PGlite. ----
+      {
+        a = a || {};
+        const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => [x.email, x.email_alternatif].some(v => String(v || '').toLowerCase() === e));
+        const gagal = message => Promise.resolve({ data: null, error: { message } }), ok = data => { simpan(); return Promise.resolve({ data, error: null }); };
+        const jabat = j => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === j && !k.selesai);
+        const admin = saya?.peran === 'admin' && saya?.aktif !== false, kelola = admin || jabat('kaprodi');
+        const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+        const jejak = (id, aksi, catatan = null) => (DB.surat_jejak ||= []).push({ id: baru(), surat_id: id, aksi, oleh_id: saya?.id, oleh_nama: saya?.nama_gelar || saya?.nama, catatan, waktu: new Date().toISOString() });
+        // 208: dosen luar DTPS ditulis manual dari Penyusunan kelas.
+        if (nama === 'dosen_luar_tambah') {
+          if (!kelola) return gagal('Dosen luar DTPS ditambahkan admin atau Kaprodi aktif.');
+          const p = a.p || {}, nm = String(p.nama || '').trim().replace(/\s+/g, ' '), kat = { dt: 'tetap', dtt: 'tidak_tetap', industri: 'industri' }[p.kelompok];
+          let nidn = String(p.nidn || '').trim();
+          if (nm.length < 3 || nm.length > 120) return gagal('Tulis nama dosen (3–120 huruf).');
+          if (!kat) return gagal('Pilih kelompok: dosen tetap prodi lain (DT), dosen tidak tetap (DTT), atau industri.');
+          if (nidn && !/^[A-Za-z0-9.-]{4,30}$/.test(nidn)) return gagal('NIDN/NIDK: 4–30 huruf, angka, titik, atau strip.');
+          const ada = (DB.dosen || []).find(d => (nidn && String(d.nidn).toLowerCase() === nidn.toLowerCase())
+            || [d.nama, d.nama_gelar].some(x => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase() === nm.toLowerCase()));
+          if (ada) return gagal(nidn && String(ada.nidn).toLowerCase() === nidn.toLowerCase() ? `NIDN ${nidn} sudah terdaftar atas nama ${ada.nama}; pilih dari daftar dosen.` : `Nama ${ada.nama} sudah terdaftar; pilih dari daftar dosen.`);
+          nidn ||= 'LUAR-' + uuid().replace(/-/g, '').slice(0, 8).toUpperCase();
+          const d = { id: uuid(), nidn, nama: nm, email: null, peran: 'dosen', aktif: true, dtps: false, kategori: kat, boleh_masuk: false, pendidikan: p.pendidikan || null };
+          (DB.dosen ||= []).push(d);
+          return ok({ id: d.id, nidn, nama: nm, kategori: kat });
+        }
+        // 201: Surat dan SK.
+        const S = id => (DB.surat || []).find(x => x.id === +id), J = k => (DB.surat_jenis || []).find(x => x.kode === k) || {};
+        const bolehTanda = s => jabat(J(s.jenis).penandatangan === 'dekan' ? 'dekan' : 'kaprodi');
+        if (nama === 'surat_ajukan') {
+          if (!kelola) return gagal('Surat disusun admin atau Kaprodi aktif.');
+          const s = S(a.p_id); if (!s) return gagal('Surat tidak ditemukan.');
+          if (a.p_tarik) { if (s.status !== 'diajukan') return gagal('Hanya surat yang sedang diajukan yang bisa ditarik.'); s.status = 'draf'; jejak(s.id, 'tarik'); return ok('draf'); }
+          if (!['draf', 'dikembalikan'].includes(s.status)) return gagal('Surat ini tidak dalam draf.');
+          if (J(s.jenis).aktif === false) return gagal('Jenis surat ini tidak aktif.');
+          Object.assign(s, { status: 'diajukan', penandatangan: J(s.jenis).penandatangan || 'kaprodi' }); jejak(s.id, 'ajukan'); return ok('diajukan');
+        }
+        if (nama === 'surat_putuskan') {
+          const s = S(a.p_id); if (!s) return gagal('Surat tidak ditemukan.');
+          const j = J(s.jenis), jab = j.penandatangan === 'dekan' ? 'Dekan' : 'Kaprodi';
+          if (!bolehTanda(s)) return gagal(`${j.nama} ditandatangani ${jab} aktif sendiri (Penugasan koordinator); tidak bisa diwakilkan.`);
+          if (s.status !== 'diajukan') return gagal('Surat tidak sedang diajukan.');
+          if (!['sahkan', 'kembalikan'].includes(a.p_aksi)) return gagal('Aksi tidak dikenal.');
+          const cat = String(a.p_catatan || '').trim();
+          if (a.p_aksi === 'kembalikan') { if (!cat) return gagal('Tulis catatan untuk penyusun surat.'); Object.assign(s, { status: 'dikembalikan', catatan: cat.slice(0, 2000) }); jejak(s.id, 'kembalikan', cat); return ok('dikembalikan'); }
+          if (!j.kode_nomor) return gagal(`Kode nomor jenis "${j.nama}" belum diatur admin (Surat dan SK › Pengaturan nomor).`);
+          const tgl = hariIni(), th = +tgl.slice(0, 4), U = (DB.surat_nomor_urut ||= []);
+          let u = U.find(x => x.urutan === j.urutan && x.tahun === th); if (!u) U.push(u = { urutan: j.urutan, tahun: th, terakhir: 0 });
+          u.terakhir++;
+          const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'], bl = +tgl.slice(5, 7);
+          const nomor = String(j.pola || '{urut}/{kode}/{bulan_romawi}/{tahun}').replace('{urut}', String(u.terakhir).padStart(j.lebar_urut || 3, '0'))
+            .replace('{kode}', j.kode_nomor).replace('{bulan_romawi}', ROM[bl - 1]).replace('{bulan}', tgl.slice(5, 7)).replace('{tahun}', String(th));
+          if ((DB.surat || []).some(x => x.nomor === nomor)) return gagal(`Nomor ${nomor} sudah dipakai surat lain; periksa nomor urut terakhir di Pengaturan nomor.`);
+          const k = (DB.koordinator || []).find(x => x.dosen_id === saya.id && x.jabatan === (jab === 'Dekan' ? 'dekan' : 'kaprodi') && !x.selesai);
+          const sah = { jenis: j.kode, jenis_nama: j.nama, nomor, tanggal: tgl, perihal: s.perihal, tujuan: s.tujuan, isi: s.isi,
+            dosen: (s.dosen_ids || []).map(id => (DB.dosen || []).find(d => d.id === id)).filter(Boolean).map(d => ({ nama: d.nama_gelar || d.nama, nidn: d.nidn })),
+            penandatangan: { jabatan: j.penandatangan, nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, sebutan: k?.sebutan || null },
+            ...(s.rincian ? { rincian: s.rincian } : {}) };   // 209: lampiran tabel ikut disahkan
+          Object.assign(s, { status: 'disahkan', nomor, urut: u.terakhir, tanggal: tgl, penandatangan: j.penandatangan, sah_pada: new Date().toISOString(),
+            sah_oleh: saya.id, kode_verifikasi: uuid(), catatan: null, sah });
+          jejak(s.id, 'sahkan', nomor); return ok(nomor);
+        }
+        if (nama === 'surat_batalkan') {
+          const s = S(a.p_id); if (!s) return gagal('Surat tidak ditemukan.');
+          if (!(kelola || bolehTanda(s))) return gagal('Tidak berwenang membatalkan surat ini.');
+          if (s.status !== 'disahkan') return gagal('Hanya surat yang sudah disahkan yang dibatalkan.');
+          const al = String(a.p_alasan || '').trim(); if (al.length < 5) return gagal('Tulis alasan pembatalan.');
+          Object.assign(s, { status: 'dibatalkan', alasan_batal: al.slice(0, 1000), batal_pada: new Date().toISOString() }); jejak(s.id, 'batalkan', al); return ok('dibatalkan');
+        }
+        if (nama === 'surat_verifikasi') {
+          const s = (DB.surat || []).find(x => x.kode_verifikasi === a.p_kode && ['disahkan', 'dibatalkan'].includes(x.status));
+          return Promise.resolve({ data: s ? { ditemukan: true, nomor: s.nomor, tanggal: s.tanggal, jenis: s.sah?.jenis_nama, perihal: s.sah?.perihal,
+            berlaku: s.status === 'disahkan', status: s.status, batal_pada: s.batal_pada || null, penandatangan: { nama: s.sah?.penandatangan?.nama,
+            sebutan: s.sah?.penandatangan?.sebutan, jabatan: s.penandatangan, waktu: s.sah_pada }, sidik: 'tiruan' } : { ditemukan: false }, error: null });
+        }
+        // 195: validasi soal ujian.
+        if (nama === 'soal_ajukan' || nama === 'soal_putuskan') {
+          const MK = (kur, kode) => (DB.ref_mata_kuliah || []).find(m => m.kurikulum === kur && m.kode === kode) || {};
+          const pengampu = m => !!saya && [...(m.pengampu || []), m.koordinator_nidn].map(String).includes(String(saya.nidn));
+          const V = (DB.soal_validasi ||= []), now = new Date().toISOString();
+          if (nama === 'soal_ajukan') {
+            const m = MK(a.p_kurikulum, a.p_kode);
+            if (!(admin || jabat('gkm') || jabat('kaprodi') || pengampu(m))) return gagal('Hanya penyusun mata kuliah ini yang bisa mengajukan validasi soal.');
+            const as = String(a.p_asesmen || '').trim(); if (!as) return gagal('Pilih asesmen (mis. UTS, UAS).');
+            if (!(DB.portofolio_berkas || []).some(b => b.tahun_akademik === a.p_ta && b.semester === a.p_sm && b.kurikulum === a.p_kurikulum
+              && b.kode_mk === a.p_kode && b.komponen === 'soal' && String(b.asesmen || '').trim().toLowerCase() === as.toLowerCase()))
+              return gagal(`Unggah dulu berkas soal ${as} di Portofolio mata kuliah.`);
+            let v = V.find(x => x.tahun_akademik === a.p_ta && x.semester === a.p_sm && x.kurikulum === a.p_kurikulum && x.kode_mk === a.p_kode && x.asesmen.toLowerCase() === as.toLowerCase());
+            if (v?.status === 'layak') return gagal(`Soal ${as} sudah dinyatakan layak.`);
+            if (!v) V.push(v = { id: baru(), tahun_akademik: a.p_ta, semester: a.p_sm, kurikulum: a.p_kurikulum, kode_mk: a.p_kode, asesmen: as, cek: {}, riwayat: [] });
+            Object.assign(v, { status: 'diajukan', diajukan_oleh: email(), diajukan_pada: now }); v.riwayat.push({ waktu: now, status: 'diajukan', oleh: email() });
+            return ok(v.id);
+          }
+          const v = V.find(x => x.id === +a.p_id); if (!v) return gagal('Pengajuan validasi tidak ditemukan.');
+          if (!((admin || jabat('gkm') || jabat('kaprodi')) && !pengampu(MK(v.kurikulum, v.kode_mk))))
+            return gagal('Validator adalah GKM, Kaprodi, atau admin yang bukan pengampu mata kuliah ini.');
+          if (v.status !== 'diajukan') return gagal('Soal ini tidak sedang menunggu validasi.');
+          if (!['layak', 'revisi'].includes(a.p_status)) return gagal('Keputusan harus layak atau revisi.');
+          const cek = a.p_cek; if (!cek || typeof cek !== 'object' || Array.isArray(cek)) return gagal('Daftar periksa tidak sah.');
+          if (a.p_status === 'layak') for (const k of ['cpmk', 'bloom', 'bobot', 'jelas', 'waktu', 'kunci'])
+            if (cek[k] !== true) return gagal(`Soal layak bila semua butir daftar periksa terpenuhi (belum: ${k}).`);
+          const cat = String(a.p_catatan || '').trim() || null;
+          if (a.p_status === 'revisi' && !cat) return gagal('Tulis catatan revisi untuk penyusun.');
+          Object.assign(v, { status: a.p_status, cek, catatan: cat, validator_id: saya?.id, divalidasi_pada: now });
+          v.riwayat.push({ waktu: now, status: a.p_status, oleh: email(), catatan: cat });
+          return ok(a.p_status);
+        }
+      }
       // Draf karya (41-patch-draf-karya.sql), tiruan sederhana tanpa RLS.
       if (nama === 'ubah_karya' || nama === 'ajukan_karya') {
         const k = (DB.karya || []).find(x => x.id === a.k);
