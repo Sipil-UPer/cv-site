@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-75bf4e">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-75bf4e">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-363807">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-363807">
 <style>
   /* Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28) */
   *{box-sizing:border-box}
@@ -58,7 +58,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-75bf4e"></script>
+<script src="config.js?v=2026-11-29-363807"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -77,15 +77,15 @@ addEventListener('error', function (e) {
 // sendiri (tanpa a.n.); nomor dari pola per jenis diberikan saat disahkan; Word ber-QR ke verifikasi-surat.html.
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-75bf4e';
-import { unggahKePustaka } from './pustaka-dokumen.js?v=2026-11-29-75bf4e';
-import { punya } from './koordinator.js?v=2026-11-29-75bf4e';
+import { gerbang } from './menu.js?v=2026-11-29-363807';
+import { unggahKePustaka } from './pustaka-dokumen.js?v=2026-11-29-363807';
+import { punya } from './koordinator.js?v=2026-11-29-363807';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian }
-  from './surat.js?v=2026-11-29-75bf4e';
-import { pngQr } from './rps-word.js?v=2026-11-29-75bf4e';
-import { drafSkAsisten } from './karier.js?v=2026-11-29-75bf4e';
-import { drafSkPengajaran } from './kelas.js?v=2026-11-29-75bf4e';
+  from './surat.js?v=2026-11-29-363807';
+import { pngQr } from './rps-word.js?v=2026-11-29-363807';
+import { drafSkAsisten } from './karier.js?v=2026-11-29-363807';
+import { drafSkPengajaran } from './kelas.js?v=2026-11-29-363807';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -93,7 +93,7 @@ const TH = +hariIniWIB().slice(0, 4);
 
 let SAYA = null, JENIS = [], SURAT = [], URUT = [], DOSEN = [], PRODI = {}, ADA = true, UBAH = null, PENGAJUAN = null;
 let RINCIAN = null;   // lampiran tabel surat di formulir (209)
-let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '' };
+let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' };
 const ADMIN = () => SAYA?.peran === 'admin';
 const KELOLA = () => ADMIN() || punya(SAYA, 'kaprodi');
 const TANDA = () => ({ kaprodi: punya(SAYA, 'kaprodi'), dekan: punya(SAYA, 'dekan') });
@@ -306,6 +306,10 @@ function htmlSaya(){
       tangan elektronik.</p>
     ${semua.length ? `<div class="alat"><label>Tahun akademik <select id="ssTa"><option value="">Semua</option>${tas.map(t => `<option${t === SARING_SAYA.ta ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Jenis <select id="ssJenis"><option value="">Semua</option>${opsiJenis(SARING_SAYA.jenis, true)}</select></label>
+      <label>Kategori <select id="ssKat"><option value="">Semua</option>${Object.entries(KATEGORI_SK).map(([k, l]) =>
+        `<option value="${k}"${k === SARING_SAYA.kategori ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      <label>Semester <select id="ssSm"><option value="">Semua</option>${[...new Set(semua.map(s => s.semester).filter(Boolean))].sort().map(x =>
+        `<option${x === SARING_SAYA.semester ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
       <input type="search" id="ssCari" placeholder="Cari nomor atau perihal" value="${esc(SARING_SAYA.cari)}"></div>` : ''}
     ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Jenis</th><th>Perihal</th><th>Status</th><th></th></tr></thead>
       <tbody>${xs.map(s => `<tr><td><code>${esc(s.nomor)}</code></td><td>${esc(tglPanjang(s.tanggal))}</td><td>${esc(jenisDari(s.jenis).nama)}</td><td>${esc(s.perihal)}</td>
@@ -369,6 +373,8 @@ function pasang(){
   if ($('ssTa')) {
     $('ssTa').onchange = e => { SARING_SAYA.ta = e.target.value; gambar(); $('saya').scrollIntoView(); };
     $('ssJenis').onchange = e => { SARING_SAYA.jenis = e.target.value; gambar(); $('saya').scrollIntoView(); };
+    $('ssKat').onchange = e => { SARING_SAYA.kategori = e.target.value; gambar(); $('saya').scrollIntoView(); };
+    $('ssSm').onchange = e => { SARING_SAYA.semester = e.target.value; gambar(); $('saya').scrollIntoView(); };
     $('ssCari').onchange = e => { SARING_SAYA.cari = e.target.value.trim(); gambar(); $('saya').scrollIntoView(); };
   }
   on('[data-word]', async b => { b.disabled = true; try { await unduhWord(cari(b.dataset.word)); } catch (e) { alert('Gagal membuat Word: ' + e.message); } b.disabled = false; });

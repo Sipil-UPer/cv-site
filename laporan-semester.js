@@ -2,10 +2,10 @@
 // semester, ditandatangani Kaprodi. Isi: identitas, ringkasan, pelaksanaan per kelas (pantauan-semester.js), evaluasi pembelajaran
 // (evaluasi-pembelajaran.js: EDOM, refleksi, tindak lanjut), CPL belum tercapai per MK (ringkasan nilai CPL), dan tindak lanjut.
 // Fungsi murni kecuali buatLaporanSemester (JSZip).
-import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-75bf4e';
-import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-75bf4e';
-import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-75bf4e';
-import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-29-75bf4e';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-363807';
+import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-363807';
+import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-363807';
+import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-29-363807';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;

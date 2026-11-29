@@ -531,3 +531,33 @@ export function teksPeringatanTA(r){
     revisi_lewat: `Revisi lewat batas ${tglIndo(r.batas_revisi)}`,
   }[s] || s));
 }
+
+// Pengajuan KP/TA aktif yang pembimbingnya bukan DTPS (pemilik 2026-11-29, sesudah patch 217): baca saja, untuk diputuskan
+// dibiarkan atau diganti (KP: Tetapkan pembimbing; TA: Ganti pembimbing). rows = pengajuan_mahasiswa; dosen = [{id, nama, dtps}];
+// jadwal = jadwal_ta [{nim, tahap, status, hasil}]. KP: belum selesai disahkan. TA: penetapan terbaru per NIM, belum lulus sidang akhir.
+export function pembimbingBukanDTPS(rows, dosen, jadwal = []){
+  const D = new Map((dosen || []).map(d => [d.id, d]));
+  const bukan = id => !!id && D.has(id) && !D.get(id).dtps;
+  const nimK = s => String(s || '').trim().toUpperCase();
+  const lulus = new Set((jadwal || []).filter(j => j.tahap === 'sidang_akhir' && j.status === 'selesai' && ['lulus', 'lulus_revisi'].includes(j.hasil))
+    .map(j => nimK(j.nim)));
+  const mati = p => ['draf', 'ditolak', 'dibatalkan'].includes(p.status);
+  const out = [];
+  const tambah = (p, peran, id, keadaan) => out.push({ id: p.id, jenis: p.jenis, nim: p.nim, nama: p.nama, peran, dosen: D.get(id).nama, keadaan });
+  for (const p of rows || []) {
+    if (p.jenis !== 'kp' || mati(p) || (p.tahap === 'selesai' && p.status === 'disetujui') || !bukan(p.pembimbing_id)) continue;
+    tambah(p, 'Pembimbing KP', p.pembimbing_id, p.tahap === 'selesai' ? 'Laporan selesai diperiksa' : p.status === 'disetujui' ? 'KP berjalan' : 'Pengajuan diperiksa');
+  }
+  const ta = new Map();
+  for (const p of rows || []) {
+    if (!penetapanTA(p) || mati(p)) continue;
+    const l = ta.get(nimK(p.nim)); if (!l || String(p.diperbarui) > String(l.diperbarui)) ta.set(nimK(p.nim), p);
+  }
+  for (const [nim, p] of ta) {
+    if (lulus.has(nim)) continue;
+    const k = p.status === 'disetujui' ? 'Pembimbing ditetapkan' : 'Penetapan diperiksa';
+    if (bukan(p.pembimbing_id)) tambah(p, 'Pembimbing 1 TA', p.pembimbing_id, k);
+    if (bukan(p.data?.pembimbing_2)) tambah(p, 'Pembimbing 2 TA', p.data.pembimbing_2, k);
+  }
+  return out.sort((a, b) => a.dosen.localeCompare(b.dosen) || a.jenis.localeCompare(b.jenis) || String(a.nama).localeCompare(String(b.nama)));
+}

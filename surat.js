@@ -1,7 +1,7 @@
 // Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28). Fungsi murni: label, nomor dari pola (cermin
 // surat_format_nomor untuk pratinjau; nomor sebenarnya diberikan basis data saat disahkan), isi Word umum ber-QR, tugas,
 // rekap. Templat Word per jenis menyusul dari pemilik; sampai itu dipakai bentuk umum di isiSurat.
-import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-75bf4e';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-363807';
 
 export const STATUS_SURAT = { draf: 'Draf', diajukan: 'Menunggu tanda tangan', dikembalikan: 'Dikembalikan', disahkan: 'Disahkan',
   dibatalkan: 'Dibatalkan', arsip: 'Arsip (ditandatangani di luar situs)' };
@@ -154,10 +154,12 @@ export function tautanSister(s, dasar){
   if (s.arsip_url) return s.arsip_url;
   return s.status === 'disahkan' && s.kode_verifikasi ? urlVerifikasi(s.kode_verifikasi, dasar) : null;
 }
-/** Saring daftar SK: ta = tahun akademik ('' semua), jenis ('' semua), cari di nomor/perihal. */
-export const saringSk = (xs, { ta = '', jenis = '', cari = '' } = {}) => {
+/** Saring daftar SK: ta = tahun akademik ('' semua), jenis ('' semua), cari di nomor/perihal; kategori dan semester (203)
+ *  ('' semua; pemilik 2026-11-29: cari SK per tahun, semester, dan jenis SK). */
+export const saringSk = (xs, { ta = '', jenis = '', cari = '', kategori = '', semester = '' } = {}) => {
   const q = cari.trim().toLowerCase();
   return (xs || []).filter(s => (!ta || (s.tanggal && tahunAkademikSurat(s.tanggal) === ta)) && (!jenis || s.jenis === jenis)
+    && (!kategori || s.kategori === kategori) && (!semester || s.semester === semester)
     && (!q || `${s.nomor || ''} ${s.perihal || ''}`.toLowerCase().includes(q)));
 };
 
@@ -167,6 +169,10 @@ export const KATEGORI_SK = { pengajaran: 'SK pengajaran', pembimbing_ta: 'SK pem
 /** SK dosen pada kategori tertentu; bila ta/semester diberikan, hanya SK semester itu (SK tanpa semester tidak ikut). */
 export const skKategori = (xs, dosenId, kategori, { ta = null, semester = null } = {}) => skDosen(xs, dosenId)
   .filter(s => kategori.includes(s.kategori) && (!ta || s.tahun_akademik === ta) && (!semester || s.semester === semester));
+/** SK pengajaran per kelas (pemilik 2026-11-29): SK yang lampirannya (rincian, 209) memuat baris dosen ini untuk kode MK dan kelas itu. */
+const samaK = (a, b) => String(a ?? '').trim().toUpperCase() === String(b ?? '').trim().toUpperCase();
+export const skKelas = (xs, dosenId, kodeMk, kelas) => (xs || []).filter(s => (s.rincian || [])
+  .some(r => r.dosen_id === dosenId && samaK(r.kode_mk, kodeMk) && samaK(r.kelas, kelas)));
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** Daftar SK ringkas dengan tombol Salin tautan (data-salin-sk); pasang dengan pasangSalinSk. */
 export const htmlDaftarSk = (xs, dasar) => `<ul style="margin:4px 0;padding-left:18px">${xs.map(s => {
