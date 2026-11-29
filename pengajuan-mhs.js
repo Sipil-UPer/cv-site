@@ -247,12 +247,24 @@ export function bacaAnggota(teks){
 }
 export const teksAnggota = xs => (xs || []).map(a => a.nim ? `${a.nim} - ${a.nama}` : a.nama).join('\n');
 
+// 217 (pemilik 2026-11-29): pembimbing KP dan TA dipilih dari daftar DTPS (kolom dtps dari pembimbing_pilihan); dosen yang
+// sudah tersimpan pada pengajuan (mis. ditetapkan koordinator) tetap tampil. Tanpa kolom dtps (patch 217 belum jalan): semua.
+// PB_LAIN = pilihan "Pembimbing lain" (nama diketik: data.pembimbing_lain untuk KP, data.pembimbing_2_lain untuk TA).
+export const PB_LAIN = '__lain';
+export const pembimbingDTPS = (dosen, terpilih = '') => (dosen || []).filter(d => d.dtps !== false || (!!terpilih && d.id === terpilih));
+export const teksPbLain = s => String(s || '').trim() ? `${String(s).trim()} (di luar daftar)` : '';
+// Nama pembimbing untuk ringkasan: dosen dari daftar, atau nama yang diketik mahasiswa.
+export const namaPembimbing = p => [p?.pembimbing || teksPbLain(p?.data?.pembimbing_lain),
+  p?.pembimbing_2 || teksPbLain(p?.data?.pembimbing_2_lain)].filter(Boolean).join(', ');
+
 // Pemeriksaan isian di peramban (basis data memeriksa lagi). Hasil: daftar pesan; kosong = lengkap.
 export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
   const g = [];
   if (nim !== undefined && !/^\d{6,15}$/.test(String(nim).trim())) g.push('NIM harus angka 6–15 digit.');
   if (String(nama || '').trim().length < 2) g.push('Isi nama lengkap.');
-  if (!pembimbing && !JENIS[jenis]?.tanpaPembimbing && !JENIS[jenis]?.pembimbingOpsional) g.push('Pilih dosen pembimbing.');
+  const lainKP = jenis === 'kp' && String(data.pembimbing_lain || '').trim().length >= 3;   // 217
+  if (!pembimbing && !lainKP && !JENIS[jenis]?.tanpaPembimbing && !JENIS[jenis]?.pembimbingOpsional)
+    g.push(jenis === 'kp' ? 'Pilih dosen pembimbing, atau pilih "Pembimbing lain" dan tulis namanya (minimal 3 huruf).' : 'Pilih dosen pembimbing.');
   if (jenis === 'kp' && !String(data.instansi || '').trim()) g.push('Isi nama instansi tujuan KP.');
   if (jenis === 'lomba') {
     if (!String(data.nama_kegiatan || '').trim()) g.push('Isi nama kegiatan/lomba.');
@@ -276,6 +288,8 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
         && new Set((data.mk_pilihan_ta || []).filter(Boolean)).size !== 2) g.push('Pilih 2 mata kuliah pilihan sesuai bidang TA yang telah, sedang, atau akan Anda ambil.');
     if (String(data.judul || '').trim().length < 3) g.push(data.tahap_ta === TAHAP_PEMBIMBING_TA ? 'Tulis judul awal TA.' : 'Tulis judul TA.');
     if (data.pembimbing_2 && data.pembimbing_2 === pembimbing) g.push('Pembimbing 2 harus berbeda dari pembimbing 1.');
+    if (data.pembimbing_2_lain !== undefined && !data.pembimbing_2 && String(data.pembimbing_2_lain).trim().length < 3)   // 217
+      g.push('Tulis nama pembimbing 2 lain (minimal 3 huruf), atau pilih "(tidak ada)".');
     // 185: persen kemiripan laporan akhir (sama dengan mhs_rapikan); batasnya diperiksa saat dikirim.
     if (data.tahap_ta === 'sidang_akhir' && String(data.kemiripan_persen ?? '').trim() !== '' && persenKemiripan(data.kemiripan_persen) == null)
       g.push('Persen kemiripan harus angka 0 sampai 100.');

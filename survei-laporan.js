@@ -2,8 +2,8 @@
 // respons terhadap target, hasil per aspek dan per pertanyaan, mutu instrumen (Cronbach alpha, butir yang perlu ditinjau), dan aspek
 // di bawah ambang beserta status tindak lanjutnya. Komentar responden TIDAK dimuat (bisa memuat identitas; hanya untuk admin).
 // Angka dari fungsi yang sama dengan layar Hasil: rekapSurvei, ujiInstrumen, aspekTindakLanjut (survei-kepuasan.js, survei-mutu.js).
-import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-b8d361';
-import { tglPanjang } from './surat.js?v=2026-11-29-b8d361';
+import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-07eefc';
+import { tglPanjang } from './surat.js?v=2026-11-29-07eefc';
 
 const f2 = x => x == null ? '—' : (+x).toFixed(2).replace('.', ',');
 const pc = x => x == null ? '—' : `${f2(x)}%`;

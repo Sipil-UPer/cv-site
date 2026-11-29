@@ -7,10 +7,10 @@
 // ikut tampil pada publikasi/luaran/integrasi turunannya tanpa disalin.
 // st = { KB: karya_id -> [karya_bukti], INDUK: id -> karya } dari muatBuktiKarya.
 
-import { namaJenisBukti } from './rencana-bukti.js?v=2026-11-29-b8d361';
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-b8d361';
-import { htmlTautanButir, butirKarya, tsBaris } from './tautan-butir.js?v=2026-11-29-b8d361';
-import { urlPublikasi, aTautan, doiBaku } from './tautan-publikasi.js?v=2026-11-29-b8d361';
+import { namaJenisBukti } from './rencana-bukti.js?v=2026-11-29-07eefc';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-07eefc';
+import { htmlTautanButir, butirKarya, tsBaris } from './tautan-butir.js?v=2026-11-29-07eefc';
+import { urlPublikasi, aTautan, doiBaku } from './tautan-publikasi.js?v=2026-11-29-07eefc';
 
 /** Baris tautan publikasi (DOI atau URL) yang bisa diklik; '' bila bukan publikasi atau tanpa tautan (pemilik 2026-11-24). */
 export function tautanPublikasiKarya(k){
