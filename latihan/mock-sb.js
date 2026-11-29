@@ -293,8 +293,10 @@ function pmRpc(nama, a){
     p.data = { ...p.data, pembimbing_awal: p.data?.pembimbing_awal || p.pembimbing_id, ...(judul ? { judul } : {}),
       ...(ulang ? { ganti_pada: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) } : {}) };
     if (a.p_dosen2) p.data.pembimbing_2 = a.p_dosen2; else delete p.data.pembimbing_2;
+    const luar = !!(a.p_dosen2 || a.p_hapus_lain), buang = d => { if (luar) for (const k of ['pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']) delete d[k]; return d; };   // 219
+    buang(p.data);
     for (const o of PM().filter(o => o.nim === p.nim && o.jenis === 'ta' && o.id !== p.id && !penetapan(o)
-      && ['draf', 'pembimbing', 'admin', 'dikembalikan'].includes(o.status))) { o.pembimbing_id = a.p_dosen; o.data = { ...o.data, pembimbing_2: a.p_dosen2 || undefined }; }
+      && ['draf', 'pembimbing', 'admin', 'dikembalikan'].includes(o.status))) { o.pembimbing_id = a.p_dosen; o.data = buang({ ...o.data, pembimbing_2: a.p_dosen2 || undefined }); }
     p.pembimbing_id = a.p_dosen;
     (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status: p.status, oleh: 'Situs coba (koordinator TA/admin)', catatan,
       tahap: p.tahap, waktu: new Date().toISOString() });
@@ -309,7 +311,7 @@ function pmRpc(nama, a){
     if (!cocok && alasan.length < 5) return pmGagal('Pembimbing 1 di luar kelompok keahlian TA: tulis alasannya.');
     const nm = id => (DB.dosen || []).find(d => d.id === id)?.nama;
     p.pembimbing_id = a.p_dosen; p.data = { ...p.data, pembimbing_2: a.p_dosen2 || undefined, alasan_luar_kk: cocok ? undefined : alasan };
-    if (a.p_dosen2) for (const k of ['pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']) delete p.data[k];   // 217, 218
+    if (a.p_dosen2 || a.p_hapus_lain) for (const k of ['pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']) delete p.data[k];   // 217, 218, 219
     pmRiwayat(p, p.status, saya.nama + ' (koordinator TA/admin)', `Pembimbing 1 ditetapkan: ${nm(a.p_dosen)}; pembimbing 2: ${nm(a.p_dosen2) || 'tidak ada'}`
       + (cocok ? '' : '. Di luar kelompok keahlian TA: ' + alasan)); simpan();
     return { data: 'diganti', error: null };
@@ -638,6 +640,10 @@ function pmRpc(nama, a){
         if (!/^\d{1,3}(\.\d{1,2})?$/.test(d.kemiripan_persen) || +d.kemiripan_persen > 100) return pmGagal('Persen kemiripan harus angka 0 sampai 100.'); }
       if (d.tahap_ta !== 'seminar_proposal' || !d.metopen) delete d.metopen;
     }
+    // 219: dosen KP yang ditetapkan koordinator tidak diganti dari formulir (sama dengan mhs_ubah).
+    if (p.jenis === 'kp' && p.pembimbing_id && a.p_pembimbing !== p.pembimbing_id && (DB.pengajuan_riwayat || [])
+      .some(r => r.pengajuan_id === p.id && String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:')))
+      return pmGagal('Dosen pembimbing KP sudah ditetapkan koordinator KP; hubungi koordinator KP bila perlu diganti.');
     if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
     Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); simpan(); return { data: 'ok', error: null };
   }

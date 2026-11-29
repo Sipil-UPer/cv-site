@@ -1,7 +1,7 @@
 // Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28). Fungsi murni: label, nomor dari pola (cermin
 // surat_format_nomor untuk pratinjau; nomor sebenarnya diberikan basis data saat disahkan), isi Word umum ber-QR, tugas,
 // rekap. Templat Word per jenis menyusul dari pemilik; sampai itu dipakai bentuk umum di isiSurat.
-import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-363807';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-274d34';
 
 export const STATUS_SURAT = { draf: 'Draf', diajukan: 'Menunggu tanda tangan', dikembalikan: 'Dikembalikan', disahkan: 'Disahkan',
   dibatalkan: 'Dibatalkan', arsip: 'Arsip (ditandatangani di luar situs)' };
@@ -194,4 +194,16 @@ export function rekapSurat(xs, jenis = []){
     per.get(k)[s.status === 'dibatalkan' ? 'batal' : 'terbit'] += 1;
   }
   return [...per.values()].sort((a, b) => b.tahun - a.tahun || a.nama.localeCompare(b.nama, 'id'));
+}
+
+// Cari SK lintas dosen (pemilik 2026-11-29: semua dosen boleh mencari; patch 219 surat_baca_sk_dosen). jenisSk = kode jenis
+// berurutan nomor 'sk'; hanya disahkan/arsip. o = { ta, semester, kategori, cari } ('' semua); cari di nomor, perihal, dan nama
+// dosen yang disebut (namaDosen: id -> nama).
+export function cariSkSemua(xs, jenisSk, o = {}, namaDosen = () => ''){
+  const q = String(o.cari || '').trim().toLowerCase();
+  return (xs || []).filter(s => jenisSk.has(s.jenis) && ['disahkan', 'arsip'].includes(s.status)
+      && (!o.ta || (s.tahun_akademik || (s.tanggal ? tahunAkademikSurat(s.tanggal) : '')) === o.ta)
+      && (!o.semester || s.semester === o.semester) && (!o.kategori || s.kategori === o.kategori)
+      && (!q || [s.nomor, s.perihal, ...(s.dosen_ids || []).map(namaDosen)].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.nomor || '').localeCompare(String(a.nomor || '')));
 }

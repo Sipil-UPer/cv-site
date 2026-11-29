@@ -561,3 +561,8 @@ export function pembimbingBukanDTPS(rows, dosen, jadwal = []){
   }
   return out.sort((a, b) => a.dosen.localeCompare(b.dosen) || a.jenis.localeCompare(b.jenis) || String(a.nama).localeCompare(String(b.nama)));
 }
+
+// 219: dosen pembimbing KP sudah ditetapkan koordinator KP/admin (catatan riwayat kp_tetapkan_pembimbing, patch 107);
+// mahasiswa tidak bisa menggantinya dari formulir (mhs_ubah menolak).
+export const pbDitetapkanKP = p => p?.jenis === 'kp' && !!p?.pembimbing_id
+  && (p.riwayat || []).some(r => String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:'));

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-363807">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-363807">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-274d34">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-274d34">
 <style>
   /* Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28) */
   *{box-sizing:border-box}
@@ -58,7 +58,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-363807"></script>
+<script src="config.js?v=2026-11-29-274d34"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -77,15 +77,15 @@ addEventListener('error', function (e) {
 // sendiri (tanpa a.n.); nomor dari pola per jenis diberikan saat disahkan; Word ber-QR ke verifikasi-surat.html.
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-363807';
-import { unggahKePustaka } from './pustaka-dokumen.js?v=2026-11-29-363807';
-import { punya } from './koordinator.js?v=2026-11-29-363807';
+import { gerbang } from './menu.js?v=2026-11-29-274d34';
+import { unggahKePustaka } from './pustaka-dokumen.js?v=2026-11-29-274d34';
+import { punya } from './koordinator.js?v=2026-11-29-274d34';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
-  skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian }
-  from './surat.js?v=2026-11-29-363807';
-import { pngQr } from './rps-word.js?v=2026-11-29-363807';
-import { drafSkAsisten } from './karier.js?v=2026-11-29-363807';
-import { drafSkPengajaran } from './kelas.js?v=2026-11-29-363807';
+  skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua }
+  from './surat.js?v=2026-11-29-274d34';
+import { pngQr } from './rps-word.js?v=2026-11-29-274d34';
+import { drafSkAsisten } from './karier.js?v=2026-11-29-274d34';
+import { drafSkPengajaran } from './kelas.js?v=2026-11-29-274d34';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -93,7 +93,7 @@ const TH = +hariIniWIB().slice(0, 4);
 
 let SAYA = null, JENIS = [], SURAT = [], URUT = [], DOSEN = [], PRODI = {}, ADA = true, UBAH = null, PENGAJUAN = null;
 let RINCIAN = null;   // lampiran tabel surat di formulir (209)
-let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' };
+let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' }, SARING_CARI = { ta: '', semester: '', kategori: '', cari: '' };
 const ADMIN = () => SAYA?.peran === 'admin';
 const KELOLA = () => ADMIN() || punya(SAYA, 'kaprodi');
 const TANDA = () => ({ kaprodi: punya(SAYA, 'kaprodi'), dekan: punya(SAYA, 'dekan') });
@@ -320,6 +320,32 @@ function htmlSaya(){
       : `<p class="kosong">${semua.length ? 'Tidak ada surat untuk saringan ini.' : 'Belum ada surat atau SK yang menyebut nama Anda.'}</p>`}</section>`;
 }
 
+// Cari SK lintas dosen (pemilik 2026-11-29: semua dosen; patch 219). Asesor tidak.
+function htmlCariSk(){
+  if (!SAYA || SAYA.peran === 'asesor') return '';
+  const jenisSk = new Set(JENIS.filter(j => j.urutan === 'sk').map(j => j.kode));
+  const nama = id => { const d = DOSEN.find(x => x.id === id); return d ? d.nama_gelar || d.nama : ''; };
+  const semua = cariSkSemua(SURAT, jenisSk, {}, nama), xs = cariSkSemua(SURAT, jenisSk, SARING_CARI, nama);
+  const tas = [...new Set(semua.map(s => s.tahun_akademik || (s.tanggal ? tahunAkademikSurat(s.tanggal) : '')).filter(Boolean))].sort().reverse();
+  const sms = [...new Set(semua.map(s => s.semester).filter(Boolean))].sort();
+  const pilih = (id, v, xs) => `<select id="${id}"><option value="">Semua</option>${xs.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<section class="kartu" id="cari-sk"><h2>Cari SK</h2>
+    <p class="ket">Semua SK prodi yang sudah disahkan atau diarsipkan, untuk semua dosen. Cari dengan nomor, perihal, atau nama dosen
+      yang disebut; <b>Salin tautan</b> memberi tautan berkas bertanda tangan (atau halaman verifikasi QR).</p>
+    ${semua.length ? `<div class="alat"><label>Tahun akademik ${pilih('csTa', SARING_CARI.ta, tas.map(t => [t, t]))}</label>
+      <label>Semester ${pilih('csSm', SARING_CARI.semester, sms.map(x => [x, x]))}</label>
+      <label>Kategori ${pilih('csKat', SARING_CARI.kategori, Object.entries(KATEGORI_SK))}</label>
+      <input type="search" id="csCari" placeholder="Nomor, perihal, atau nama dosen" value="${esc(SARING_CARI.cari)}"></div>` : ''}
+    ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Perihal</th><th>Kategori</th><th>Dosen</th><th></th></tr></thead>
+      <tbody>${xs.map(s => `<tr><td><code>${esc(s.nomor)}</code></td><td>${esc(tglPanjang(s.tanggal))}</td><td>${esc(s.perihal)}
+          ${s.semester ? `<div class="ket">${esc(s.semester)} ${esc(s.tahun_akademik || '')}</div>` : ''}</td>
+        <td>${esc(KATEGORI_SK[s.kategori] || '—')}</td>
+        <td>${(s.dosen_ids || []).length ? esc((s.dosen_ids || []).map(nama).filter(Boolean).slice(0, 3).join(', ')) + ((s.dosen_ids || []).length > 3 ? ` <span class="ket">+${s.dosen_ids.length - 3}</span>` : '') : '—'}</td>
+        <td class="aksi">${tautanSister(s, location.href) ? `<button type="button" class="b kecil utama" data-salin-sk="${s.id}">Salin tautan</button>` : ''}
+          ${s.arsip_url ? `<a class="b kecil" href="${esc(s.arsip_url)}" target="_blank" rel="noopener">Berkas</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="kosong">${semua.length ? 'Tidak ada SK untuk saringan ini.' : 'Belum ada SK yang disahkan atau diarsipkan.'}</p>`}</section>`;
+}
+
 function htmlPengaturan(){
   if (!ADMIN()) return '';
   const urutan = [...new Set(JENIS.map(j => j.urutan))].sort();
@@ -353,7 +379,7 @@ function htmlPengaturan(){
 
 function gambar(){
   if (!ADA) { $('isi').innerHTML = '<p class="kosong">Tabel belum ada: jalankan supabase/201-patch-surat-sk-prodi.sql.</p>'; return; }
-  $('isi').innerHTML = htmlTanda() + htmlForm() + htmlAgenda() + htmlSaya() + htmlPengaturan();
+  $('isi').innerHTML = htmlTanda() + htmlForm() + htmlAgenda() + htmlSaya() + htmlCariSk() + htmlPengaturan();
   pasang();
 }
 
@@ -370,6 +396,13 @@ function pasang(){
     const u = tautanSister(cari(b.dataset.salinSk), location.href);
     try { await navigator.clipboard.writeText(u); b.textContent = 'Tersalin'; } catch { prompt('Salin tautan ini:', u); }
   });
+  if ($('csTa')) {   // Cari SK
+    const ulang = () => { gambar(); $('cari-sk').scrollIntoView(); };
+    $('csTa').onchange = e => { SARING_CARI.ta = e.target.value; ulang(); };
+    $('csSm').onchange = e => { SARING_CARI.semester = e.target.value; ulang(); };
+    $('csKat').onchange = e => { SARING_CARI.kategori = e.target.value; ulang(); };
+    $('csCari').onchange = e => { SARING_CARI.cari = e.target.value.trim(); ulang(); };
+  }
   if ($('ssTa')) {
     $('ssTa').onchange = e => { SARING_SAYA.ta = e.target.value; gambar(); $('saya').scrollIntoView(); };
     $('ssJenis').onchange = e => { SARING_SAYA.jenis = e.target.value; gambar(); $('saya').scrollIntoView(); };

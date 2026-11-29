@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-363807">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-363807">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-274d34">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-274d34">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -78,7 +78,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-363807"></script>
+<script src="config.js?v=2026-11-29-274d34"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -98,20 +98,20 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-363807';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-29-363807';
+import { gerbang } from './menu.js?v=2026-11-29-274d34';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-29-274d34';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
-         teksPbLain, teksPb2Luar, pembimbingBukanDTPS } from './pengajuan-mhs.js?v=2026-11-29-363807';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-29-363807';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-363807';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-29-363807';
-import { siapkan } from './pembimbing.js?v=2026-11-29-363807';
-import { usulPenguji, bebanUji, tsDari } from './usulan-penguji.js?v=2026-11-29-363807';
-import { calonTA } from './dosen-hitung.js?v=2026-11-29-363807';
-import { usulanWaktu } from './cari-waktu.js?v=2026-11-29-363807';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-29-363807';
+         teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN } from './pengajuan-mhs.js?v=2026-11-29-274d34';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-29-274d34';
+import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-274d34';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-29-274d34';
+import { siapkan } from './pembimbing.js?v=2026-11-29-274d34';
+import { usulPenguji, bebanUji, tsDari } from './usulan-penguji.js?v=2026-11-29-274d34';
+import { calonTA } from './dosen-hitung.js?v=2026-11-29-274d34';
+import { usulanWaktu } from './cari-waktu.js?v=2026-11-29-274d34';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-29-274d34';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -356,12 +356,14 @@ const kpTanpaDosen = p => p.jenis === 'kp' && p.status === 'admin' && !p.pembimb
 
 // Penetapan dosen pembimbing KP (107, pemilik 2026-11-18): koordinator KP/admin memilih dengan melihat beban/kuota TS KP itu.
 function htmlTetapkan(p){
-  const ts = tsKP(p), rows = BEBAN.get(ts);
-  if (!rows) return '';
+  const ts = tsKP(p), beban = BEBAN.get(ts);
+  // 219: beban/kuota gagal dibaca: KP tanpa dosen tetap bisa ditetapkan (daftar dosen tanpa angka kuota), supaya bisa disahkan.
+  if (!beban && !kpTanpaDosen(p)) return '';
+  const rows = beban || DOSEN.filter(d => d.aktif && d.peran !== 'asesor').map(d => ({ dosen_id: d.id, nama: d.nama, tanpaKuota: true }));
   const kini = rows.find(r => r.dosen_id === p.pembimbing_id);
   return `<h3>Dosen pembimbing KP</h3>
     <div class="baris"><select id="pb_${p.id}" aria-label="Dosen pembimbing KP">${rows.map(r => `<option value="${r.dosen_id}"${r.dosen_id === p.pembimbing_id
-      ? ' selected' : ''}>${esc(teksPilihanPembimbing(r))}</option>`).join('')}${kini ? '' : `<option value="" selected>${esc(p.dosen?.nama || '(belum ada)')}</option>`}</select>
+      ? ' selected' : ''}>${esc(r.tanpaKuota ? r.nama : teksPilihanPembimbing(r))}</option>`).join('')}${kini ? '' : `<option value="" selected>${esc(p.dosen?.nama || '(belum ada)')}</option>`}</select>
       <button class="b" data-tetapkan="${p.id}">Tetapkan pembimbing</button></div>
     ${!p.pembimbing_id && p.data?.pembimbing_lain ? `<p class="msg buruk">Mahasiswa menulis pembimbing di luar daftar DTPS:
       <b>${esc(p.data.pembimbing_lain)}</b><br>Tetapkan dosen pembimbingnya di sini; Sahkan baru bisa ditekan sesudahnya.</p>` : ''}
@@ -379,7 +381,7 @@ function htmlTetapkanTA(p){
     <p class="ket">Kelompok keahlian TA: <b>${esc(namaKK(p.data?.kk_ta) || '—')}</b>. Pembimbing 1 harus KK sama atau berdekatan; di luar itu tulis alasan.</p>
     <div class="baris"><label>Pembimbing 1 <select id="pt1_${p.id}">${xs.map(r => `<option value="${r.dosen_id}"${r.dosen_id === p.pembimbing_id
       ? ' selected' : ''}>${esc(r.teks)}</option>`).join('')}${kini ? '' : `<option value="" selected>${esc(p.dosen?.nama || '(belum ada)')}</option>`}</select></label>
-      <label>Pembimbing 2 <select id="pt2_${p.id}"><option value="">(tidak ada)</option>${opsiDua}</select></label></div>
+      <label>Pembimbing 2 <select id="pt2_${p.id}"><option value="">(tidak ada)</option>${opsiLuar(p)}${opsiDua}</select></label></div>
     <div class="baris"><label style="flex:1">Alasan bila di luar kelompok keahlian <input id="pta_${p.id}" maxlength="600" style="width:100%"
       value="${esc(p.data?.alasan_luar_kk || '')}"></label>
       <button class="b" data-tetapkan-ta="${p.id}">Tetapkan pembimbing</button></div>
@@ -387,6 +389,11 @@ function htmlTetapkanTA(p){
       Kuota diatur di <a href="rekap-ta.html#kuota">Rekap TA</a>.
       Penetapan tercatat di jalur proses.</p>`;
 }
+
+// 219: pembimbing 2 yang diketik mahasiswa (di luar daftar) tampil sebagai pilihan dan terpilih; "(tidak ada)" menghapusnya.
+const adaLuar = p => !p?.data?.pembimbing_2 && !!String(p?.data?.pembimbing_2_lain || '').trim();
+const opsiLuar = p => adaLuar(p) ? `<option value="${PB_LAIN}" selected>${esc(teksPb2Luar(p.data))}</option>` : '';
+const bacaDua = (p, v) => ({ dua: v && v !== PB_LAIN ? v : null, hapus: !v && adaLuar(p) });
 
 // Syarat TA K26 (196): koordinator TA memeriksa 2 MK pilihan terhadap transkrip; Sahkan ditolak sebelum hasilnya sesuai.
 function htmlVerifMK(p){
@@ -412,7 +419,8 @@ async function verifMK(id, sesuai, b){
 }
 
 async function tetapkanTA(id, b){
-  const p = DATA.find(x => x.id === id), satu = $('pt1_' + id).value, dua = $('pt2_' + id).value || null, alasan = $('pta_' + id).value.trim();
+  const p = DATA.find(x => x.id === id), satu = $('pt1_' + id).value, alasan = $('pta_' + id).value.trim();
+  const { dua, hapus } = bacaDua(p, $('pt2_' + id).value);   // 219
   if (!satu) return pesan(id, 'buruk', 'Pilih pembimbing 1.');
   if (dua && dua === satu) return pesan(id, 'buruk', 'Pembimbing 2 harus berbeda dari pembimbing 1.');
   const r = (BEBAN_TA.get(kunciSemester(smtTA(p))) || []).find(x => x.dosen_id === satu);
@@ -420,7 +428,8 @@ async function tetapkanTA(id, b){
   if (r && r.kuota != null && r.beban >= r.kuota && !confirm(`Kuota TA ${r.nama} pada semester ini sudah penuh (${r.beban}/${r.kuota}). Tetap tetapkan?`)) return;
   b.disabled = true;
   try {
-    const { error } = await sb.rpc('ta_tetapkan_pembimbing', { p_id: id, p_dosen: satu, p_dosen2: dua, p_alasan: alasan || null });
+    const { error } = await sb.rpc('ta_tetapkan_pembimbing', { p_id: id, p_dosen: satu, p_dosen2: dua, p_alasan: alasan || null,
+      ...(hapus ? { p_hapus_lain: true } : {}) });
     if (error) throw new Error(error.message);
     BUKA.add(id);
     await muat(); gambar(); gambarRekap();
@@ -440,7 +449,7 @@ function htmlGantiTA(p){
       dipindah. Kuota dosen pengganti tidak berkurang. Catatan bimbingan lama tetap tersimpan; semuanya tercatat di jalur proses.</p>
     <div class="baris"><label>Pembimbing 1 baru <select id="pg1_${p.id}"><option value="">(pilih)</option>${xs.map(r =>
       `<option value="${r.dosen_id}">${esc(r.teks)}</option>`).join('')}</select></label>
-      <label>Pembimbing 2 <select id="pg2_${p.id}"><option value="">(tidak ada)</option>${rows.map(r => `<option value="${r.dosen_id}"${
+      <label>Pembimbing 2 <select id="pg2_${p.id}"><option value="">(tidak ada)</option>${opsiLuar(p)}${rows.map(r => `<option value="${r.dosen_id}"${
         r.dosen_id === p.data?.pembimbing_2 ? ' selected' : ''}>${esc(r.nama)}</option>`).join('')}</select></label></div>
     <div class="baris"><label style="flex:1">Judul TA <input id="pgj_${p.id}" maxlength="300" style="width:100%" value="${esc(p.data?.judul || '')}"></label></div>
     <div class="baris"><label style="flex:1">Alasan (wajib) <input id="pga_${p.id}" maxlength="600" style="width:100%"
@@ -449,14 +458,16 @@ function htmlGantiTA(p){
 }
 
 async function gantiTA(id, b){
-  const satu = $('pg1_' + id).value, dua = $('pg2_' + id).value || null, judul = $('pgj_' + id).value.trim(), alasan = $('pga_' + id).value.trim();
+  const { dua, hapus } = bacaDua(DATA.find(x => x.id === id), $('pg2_' + id).value);   // 219
+  const satu = $('pg1_' + id).value, judul = $('pgj_' + id).value.trim(), alasan = $('pga_' + id).value.trim();
   if (!satu) return pesan(id, 'buruk', 'Pilih pembimbing 1 baru.');
   if (dua && dua === satu) return pesan(id, 'buruk', 'Pembimbing 2 harus berbeda dari pembimbing 1.');
   if (alasan.length < 5) return pesan(id, 'buruk', 'Tulis alasan penggantian (bimbingan dibatalkan).');
   if (!confirm('Batalkan bimbingan dan ganti pembimbing? Mahasiswa tidak perlu mengajukan ulang; kuota dosen pengganti tidak berkurang.')) return;
   b.disabled = true;
   try {
-    const { error } = await sb.rpc('ta_ganti_pembimbing', { p_id: id, p_dosen: satu, p_dosen2: dua, p_judul: judul || null, p_alasan: alasan });
+    const { error } = await sb.rpc('ta_ganti_pembimbing', { p_id: id, p_dosen: satu, p_dosen2: dua, p_judul: judul || null, p_alasan: alasan,
+      ...(hapus ? { p_hapus_lain: true } : {}) });
     if (error) throw new Error(error.message);
     BUKA.add(id);
     await muat(); gambar(); gambarRekap();
