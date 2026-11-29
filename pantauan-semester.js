@@ -8,7 +8,7 @@
 // pekan UTS/UAS dapat tercatat atau tidak). Kelas tanpa jadwal terbaca (opsi b): tertinggal bila pertemuan terakhir (atau awal
 // masa kuliah bila belum ada) lebih dari BATAS_HARI_TANPA_JADWAL hari lalu. BAP yang diunggah di Portofolio atau jurnal lengkap
 // = selesai (jurnal tidak wajib, 206).
-import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-3437bc';
+import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-0888ff';
 
 export const TOLERANSI_PERTEMUAN = 2;
 export const BATAS_HARI_TANPA_JADWAL = 14;
@@ -28,25 +28,32 @@ export function statusRps(r){
 
 /**
  * Status jurnal satu kelas. o = { isi: [baris kelas_pertemuan], rencana: jumlah pertemuan RPS, jadwal: [tanggal kuliah kelas itu]
- * atau null bila tanpa jadwal terbaca, mulai: awal masa kuliah, hariIni, bap: berkas BAP Portofolio ada }.
- * -> { kode: 'selesai'|'tertinggal'|'sesuai'|'belum_mulai', isi, rencana, seharusnya, kurang, dasar: 'jadwal'|'batas', terakhir }.
+ * atau null bila tanpa jadwal terbaca, mulai: awal masa kuliah, hariIni, bap: berkas BAP Portofolio ada,
+ * batal: baris kelas_batal kelas itu [{tanggal, pengganti}] (213) }.
+ * Pertemuan batal (213, pemilik 2026-11-29): tanggal batal tidak dihitung, tanggal pengganti dihitung; tanpa jadwal, pembatalan
+ * yang sudah lewat dianggap kegiatan terakhir (pengajar sudah melapor).
+ * -> { kode: 'selesai'|'tertinggal'|'sesuai'|'belum_mulai', isi, rencana, seharusnya, kurang, dasar: 'jadwal'|'batas', terakhir, batal }.
  */
-export function statusJurnal({ isi = [], rencana = 0, jadwal = null, mulai = null, hariIni, bap = false }){
+export function statusJurnal({ isi = [], rencana = 0, jadwal = null, mulai = null, hariIni, bap = false, batal = [] }){
   const n = isi.length;
-  const terakhir = isi.map(x => String(x.tanggal).slice(0, 10)).sort().pop() || null;
+  const tgl = t => (t ? String(t).slice(0, 10) : null);
+  const terakhir = isi.map(x => tgl(x.tanggal)).sort().pop() || null;
   const dasar = jadwal ? 'jadwal' : 'batas';
   let seharusnya = null;
   if (jadwal) {
-    seharusnya = jadwal.filter(t => t <= hariIni).length;
+    const B = new Set(batal.map(b => tgl(b.tanggal)));
+    const T = new Set([...jadwal.filter(t => !B.has(t)), ...batal.map(b => tgl(b.pengganti)).filter(Boolean)]);
+    seharusnya = [...T].filter(t => t <= hariIni).length;
     if (rencana) seharusnya = Math.min(seharusnya, rencana);
   }
-  const out = { isi: n, rencana, seharusnya, kurang: seharusnya == null ? null : Math.max(0, seharusnya - n), dasar, terakhir };
+  const out = { isi: n, rencana, seharusnya, kurang: seharusnya == null ? null : Math.max(0, seharusnya - n), dasar, terakhir, batal: batal.length };
   if (bap || (rencana && n >= rencana)) return { ...out, kode: 'selesai' };
   if (jadwal) {
     if (!seharusnya) return { ...out, kode: 'belum_mulai' };
     return { ...out, kode: out.kurang >= TOLERANSI_PERTEMUAN ? 'tertinggal' : 'sesuai' };
   }
-  const acuan = terakhir || mulai;
+  const lapor = batal.map(b => tgl(b.tanggal)).filter(t => t <= hariIni).sort().pop() || null;
+  const acuan = [terakhir, lapor].filter(Boolean).sort().pop() || mulai;
   if (!acuan || acuan > hariIni) return { ...out, kode: 'belum_mulai' };
   return { ...out, kode: selisihHari(acuan, hariIni) > BATAS_HARI_TANPA_JADWAL ? 'tertinggal' : 'sesuai' };
 }
@@ -70,7 +77,7 @@ export function akhirMasa(kalender, ta, sm){
  * Baris pantauan satu semester. d = { ta, sm, hariIni, kelas: kelas_kuliah (dengan kelas_dosen), mk: ref_mata_kuliah, rps: mk_rps,
  * rencana: (kurikulum, kode) -> jumlah pertemuan RPS, jadwal: jadwal_kuliah terbaca, sah: jadwal_kuliah_sah, kalender, libur,
  * jurnal: kelas_pertemuan, soal: soal_validasi, ujian: ujian_jadwal, cpl: portofolio_ringkas.kelas, evaluasi: portofolio_ringkas.evaluasi,
- * bap: portofolio_berkas komponen bap, nama: dosen_id -> nama }.
+ * bap: portofolio_berkas komponen bap, batal: kelas_batal (213), nama: dosen_id -> nama }.
  * -> { baris: [...], akhir: akhir masa kuliah, selesaiMasa: bool }.
  */
 export function pantauanSemester(d){
@@ -97,7 +104,7 @@ export function pantauanSemester(d){
     const isi = (d.jurnal || []).filter(j => j.kelas_id === k.id);
     const bap = (d.bap || []).some(b => b.tahun_akademik === ta && b.semester === sm && atas(b.kode_mk) === atas(k.kode_mk) && b.kelas === k.kelas);
     const jurnal = statusJurnal({ isi, rencana: d.rencana ? d.rencana(k.kurikulum, k.kode_mk) : 0,
-      jadwal: jadwalAda.has(k.id) ? (tanggal.get(k.id) || []) : null, mulai, hariIni, bap });
+      jadwal: jadwalAda.has(k.id) ? (tanggal.get(k.id) || []) : null, mulai, hariIni, bap, batal: (d.batal || []).filter(b => b.kelas_id === k.id) });
     const soal = statusSoal((d.soal || []).filter(s => s.tahun_akademik === ta && s.semester === sm && s.kurikulum === k.kurikulum
       && atas(s.kode_mk) === atas(k.kode_mk)));
     const ujian = (d.ujian || []).filter(u => u.kelas_id === k.id).sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
@@ -138,17 +145,17 @@ export const LABEL_NILAI = { ada: 'terunggah', belum: 'belum', tidak_disalin: 'b
 export function teksJurnal(j){
   const dari = j.rencana ? ` dari ${j.rencana}` : '';
   const harus = j.dasar === 'jadwal' && j.seharusnya ? ` · seharusnya ${j.seharusnya}` : '';
-  return `${j.isi}${dari}${harus}`;
+  return `${j.isi}${dari}${harus}${j.batal ? ` · ${j.batal} batal` : ''}`;
 }
 
 /** CSV pantauan (pemisah ;) untuk rapat/AMI. */
 export function csvPantauan(baris = [], ta = '', sm = ''){
   const sel = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const kepala = ['tahun_akademik', 'semester', 'kurikulum', 'kode_mk', 'nama_mk', 'kelas', 'pengajar', 'rps', 'jurnal_isi', 'jurnal_rencana',
-    'jurnal_seharusnya', 'jurnal_status', 'jurnal_dasar', 'soal', 'nilai_cpl', 'refleksi', 'perlu_perhatian'];
+    'jurnal_seharusnya', 'jurnal_status', 'jurnal_dasar', 'soal', 'nilai_cpl', 'refleksi', 'perlu_perhatian', 'jurnal_batal'];
   const rows = baris.map(b => [ta, sm, b.kurikulum, b.kode_mk, b.nama_mk, b.kelas, b.pengajar.map(p => p.nama).join(' | '), b.rps.label,
     b.jurnal.isi, b.jurnal.rencana || '', b.jurnal.seharusnya ?? '', LABEL_JURNAL[b.jurnal.kode], b.jurnal.dasar === 'jadwal' ? 'jadwal kuliah' : `batas ${BATAS_HARI_TANPA_JADWAL} hari`,
-    b.soal.label, LABEL_NILAI[b.nilai], b.refleksi ? 'ada' : 'belum', b.perhatian.join(' | ')]);
+    b.soal.label, LABEL_NILAI[b.nilai], b.refleksi ? 'ada' : 'belum', b.perhatian.join(' | '), b.jurnal.batal || '']);
   return [kepala, ...rows].map(r => r.map(sel).join(';')).join('\n');
 }
 
@@ -170,7 +177,7 @@ export function tugasJurnal(d){
       ? `${j.isi} pertemuan tercatat, menurut jadwal kuliah seharusnya ${j.seharusnya}`
       : j.terakhir ? `pertemuan terakhir tercatat ${tglPanjang(j.terakhir)}` : 'belum ada pertemuan tercatat';
     out.push({ jenis: 'jurnal', judul: `Jurnal ${b.kode_mk} kelas ${b.kelas} tertinggal`,
-      rinci: `${b.nama_mk || b.kode_mk}, ${d.sm} ${d.ta}: ${sebab}. Isi pertemuan yang terlewat, atau unggah BAP di Portofolio.`,
+      rinci: `${b.nama_mk || b.kode_mk}, ${d.sm} ${d.ta}: ${sebab}. Isi pertemuan yang terlewat, catat pertemuan yang batal, atau unggah BAP di Portofolio.`,
       href: `jurnal-kuliah.html?kelas=${b.id}` });
   }
   if (d.pemantau && tertinggal.length)

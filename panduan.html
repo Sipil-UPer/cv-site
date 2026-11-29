@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-3437bc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-3437bc">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-0888ff">
 </head>
 <body>
 
@@ -217,7 +217,9 @@
         <td>Draf SK berisi semua dosen kelas semester itu, termasuk dosen luar DTPS, dengan lampiran tabel. <b>Simpan dan ajukan</b>, lalu Dekan
           <b>Sahkan</b>: Word bernomor dan ber-QR, tampil di Mata kuliah saya dan BKD saya tiap dosen.</td></tr>
       <tr><td>6. Catat jurnal tiap pertemuan</td><td>pengajar kelas (admin untuk dosen luar DTPS)</td><td>Pengajaran ▾ › Jurnal perkuliahan</td>
-        <td>Materi yang benar-benar diajarkan; tanggal harus sudah lewat dan berada di semester kelas. <b>BAP (Word)</b> tersusun otomatis.</td></tr>
+        <td>Materi yang benar-benar diajarkan; tanggal harus sudah lewat dan berada di semester kelas. Kuliah terjadwal yang tidak
+          terlaksana dicatat di <b>Pertemuan batal dan kuliah pengganti</b> (alasan, tanggal pengganti bila ada; boleh dicatat sebelumnya),
+          sehingga tidak dihitung tertinggal di Pantauan semester. <b>BAP (Word)</b> tersusun otomatis, termasuk pertemuan batal.</td></tr>
       <tr><td>7. Validasi soal UTS dan UAS</td><td>penyusun MK; validator GKM, Kaprodi, atau admin yang bukan pengampu</td>
         <td>Portofolio mata kuliah, lalu Pengajaran ▾ › Ujian dan validasi soal</td>
         <td>Soal diunggah di Portofolio, <b>Ajukan validasi</b>; validator menyatakan <b>Layak</b> (enam butir daftar periksa) atau <b>Perlu revisi</b>.</td></tr>
@@ -773,7 +775,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-11-29-3437bc"></script>
+<script src="config.js?v=2026-11-29-0888ff"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -790,8 +792,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-3437bc';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-3437bc';
+import { gerbang } from './menu.js?v=2026-11-29-0888ff';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-0888ff';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }

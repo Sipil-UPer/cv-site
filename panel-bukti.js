@@ -27,11 +27,11 @@
      unggah = {url, ext[], maxMb, accept} dari config.js, atau null.
    ===================================================================== */
 
-import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=2026-11-29-3437bc';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-3437bc';
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-3437bc';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-3437bc';
-import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=2026-11-29-3437bc';
+import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=2026-11-29-0888ff';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-0888ff';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-0888ff';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-0888ff';
+import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=2026-11-29-0888ff';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

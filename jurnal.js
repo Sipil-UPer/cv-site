@@ -1,8 +1,8 @@
 // Jurnal perkuliahan (206-patch-jurnal-perkuliahan.sql, pemilik 2026-11-28): realisasi materi per pertemuan oleh pengajar kelas;
 // rencana dari materi pekan RPS (versi disahkan bila ada); BAP Word; kelengkapan untuk portofolio (komponen BAP).
-import { rentangPekan } from './rps.js?v=2026-11-29-3437bc';
-import { tglPanjang } from './surat.js?v=2026-11-29-3437bc';
-import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-3437bc';
+import { rentangPekan } from './rps.js?v=2026-11-29-0888ff';
+import { tglPanjang } from './surat.js?v=2026-11-29-0888ff';
+import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-0888ff';
 
 const LABEL_UJIAN = { uts: 'Ujian Tengah Semester (UTS)', uas: 'Ujian Akhir Semester (UAS)' };
 const bersih = s => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -24,6 +24,20 @@ export function galatTanggalJurnal(tgl, ta, sm, hariIni){
   if (hariIni && tgl > hariIni) return 'Tanggal belum lewat.';
   const r = rentangSemester(ta, sm);
   if (r && (tgl < r[0] || tgl > r[1])) return `Tanggal di luar semester ${sm} ${ta} (${tglPanjang(r[0])} sampai ${tglPanjang(r[1])}).`;
+  return '';
+}
+
+/** Galat catatan pertemuan batal (213, pemilik 2026-11-29): tanggal wajib dan di semester kelas (boleh mendatang), pengganti boleh
+ *  kosong tetapi di semester kelas dan bukan tanggal yang sama, alasan 3-500 huruf. Sama dengan trigger kelas_batal_rapikan. '' = sah. */
+export function galatBatal({ tanggal, pengganti, alasan }, ta, sm){
+  if (!tanggal) return 'Isi tanggal pertemuan yang batal.';
+  const r = rentangSemester(ta, sm), luar = t => r && (t < r[0] || t > r[1]);
+  if (luar(tanggal)) return `Tanggal batal di luar semester ${sm} ${ta} (${tglPanjang(r[0])} sampai ${tglPanjang(r[1])}).`;
+  if (pengganti && luar(pengganti)) return `Tanggal pengganti di luar semester ${sm} ${ta}.`;
+  if (pengganti && pengganti === tanggal) return 'Tanggal pengganti harus berbeda dari tanggal batal.';
+  const a = String(alasan || '').trim();
+  if (a.length < 3) return 'Tulis alasan pertemuan batal.';
+  if (a.length > 500) return 'Alasan paling banyak 500 huruf.';
   return '';
 }
 
@@ -73,6 +87,13 @@ export function isiBap(o){
     rps(b.isi), b.isi.catatan || '']);
   out.push(rows.length ? tabel([['Pertemuan', 'Tanggal', 'Pengajar', 'Materi yang diajarkan', 'Terhadap RPS', 'Catatan'], ...rows])
     : teks('Belum ada pertemuan tercatat.'));
+  // 213: pertemuan batal dan kuliah pengganti.
+  const batal = [...(o.batal || [])].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+  if (batal.length) {
+    out.push(para(run('Pertemuan batal', { b: true }), { jc: 'left', before: 200, after: 80 }));
+    out.push(tabel([['Tanggal', 'Alasan', 'Pengganti'], ...batal.map(b => [tglPanjang(b.tanggal) || String(b.tanggal), b.alasan || '',
+      b.pengganti ? (tglPanjang(b.pengganti) || String(b.pengganti)) : 'tanpa pengganti'])], [25, 50, 25]));
+  }
   const kosong = (o.baris || []).filter(b => !b.isi && b.rencana).map(b => b.ke);
   if (kosong.length) out.push(teks(`Pertemuan rencana RPS yang belum tercatat: ${kosong.join(', ')}.`));
   out.push(para(run(`Disusun dari jurnal perkuliahan di situs program studi${o.tanggal ? ` pada ${tglPanjang(o.tanggal) || o.tanggal}` : ''}; materi diisi dosen pengajar tiap pertemuan.`,

@@ -1,9 +1,9 @@
 // Penyusun Word RPS bersama (pemilik 2026-11-19): gambar Peta Analisis dan QR (kanvas), dan Word versi disahkan dari rps_dokumen
 // (patch 121) untuk halaman verifikasi tanpa login. Halaman RPS memakai fungsi gambar yang sama, jadi Word dari kedua halaman sama.
-import { petaSvg } from './rps-peta.js?v=2026-11-29-3437bc';
-import { rapikanRps, modelRps, esignRps, revisiDariLog, paritas, namaBerkasRps } from './rps.js?v=2026-11-29-3437bc';
-import { cplMK } from './cpmk.js?v=2026-11-29-3437bc';
-import { buatRpsDocx } from './rps-docx.js?v=2026-11-29-3437bc';
+import { petaSvg } from './rps-peta.js?v=2026-11-29-0888ff';
+import { rapikanRps, modelRps, esignRps, revisiDariLog, paritas, namaBerkasRps } from './rps.js?v=2026-11-29-0888ff';
+import { cplMK } from './cpmk.js?v=2026-11-29-0888ff';
+import { buatRpsDocx } from './rps-docx.js?v=2026-11-29-0888ff';
 
 /** Titik masuk Peta Analisis: isian peta, atau prasyarat MK. */
 export const entryPeta = r => r.peta?.entry || (r.syarat?.prasyarat ? `MK prasyarat: ${r.syarat.prasyarat}` : '');

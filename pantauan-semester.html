@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-3437bc">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-3437bc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-0888ff">
 <style>
   /* Pantauan semester (pemilik 2026-11-29): kemajuan pengajaran per kelas untuk Kaprodi, admin, dan GKM. */
   *{box-sizing:border-box}
@@ -50,7 +50,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-3437bc"></script>
+<script src="config.js?v=2026-11-29-0888ff"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -69,13 +69,13 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-3437bc';
-import { buatLaporanSemester, namaBerkasLaporan } from './laporan-semester.js?v=2026-11-29-3437bc';
-import { punya, aktifPada } from './koordinator.js?v=2026-11-29-3437bc';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-3437bc';
-import { rencanaRps } from './jurnal.js?v=2026-11-29-3437bc';
+import { gerbang } from './menu.js?v=2026-11-29-0888ff';
+import { buatLaporanSemester, namaBerkasLaporan } from './laporan-semester.js?v=2026-11-29-0888ff';
+import { punya, aktifPada } from './koordinator.js?v=2026-11-29-0888ff';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
+import { rencanaRps } from './jurnal.js?v=2026-11-29-0888ff';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
-  from './pantauan-semester.js?v=2026-11-29-3437bc';
+  from './pantauan-semester.js?v=2026-11-29-0888ff';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -94,7 +94,7 @@ async function muatSemester(){
     .eq('tahun_akademik', ta).eq('semester', sm));
   const ids = kelas.map(k => k.id);
   const dari = ids.length ? (q => q.in('kelas_id', ids)) : null;
-  const [jadwal, sah, kalender, libur, jurnal, soal, ujian, ringkas, bap] = await Promise.all([
+  const [jadwal, sah, kalender, libur, jurnal, soal, ujian, ringkas, bap, batal] = await Promise.all([
     dari ? baca(dari(sb.from('jadwal_kuliah').select('kelas_id,hari,mulai,selesai,ruang'))) : [],
     baca(sb.from('jadwal_kuliah_sah').select('tahun_akademik,semester').eq('tahun_akademik', ta).eq('semester', sm)),
     baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai')),
@@ -103,10 +103,11 @@ async function muatSemester(){
     baca(sb.from('soal_validasi').select('tahun_akademik,semester,kurikulum,kode_mk,asesmen,status').eq('tahun_akademik', ta).eq('semester', sm)),
     dari ? baca(dari(sb.from('ujian_jadwal').select('kelas_id,jenis,tanggal'))) : [],
     sb.rpc('portofolio_ringkas').then(r => r.data || {}, () => ({})),
-    baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kode_mk,kelas').eq('tahun_akademik', ta).eq('semester', sm).eq('komponen', 'bap'))]);
+    baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kode_mk,kelas').eq('tahun_akademik', ta).eq('semester', sm).eq('komponen', 'bap')),
+    dari ? baca(dari(sb.from('kelas_batal').select('kelas_id,tanggal,pengganti'))) : []]);   // 213: tanpa patch = kosong
   const RENC = new Map(RPS.map(r => [`${r.kurikulum}|${r.kode_mk}`, rencanaRps(r.sah?.rps || r.data).length]));
   HASIL = pantauanSemester({ ta, sm, hariIni: hariIni(), kelas, mk: MK, rps: RPS, rencana: (kur, kode) => RENC.get(`${kur}|${kode}`) || 0,
-    jadwal, sah, kalender, libur, jurnal, soal, ujian, cpl: ringkas.kelas || [], evaluasi: ringkas.evaluasi || [], bap,
+    jadwal, sah, kalender, libur, jurnal, soal, ujian, cpl: ringkas.kelas || [], evaluasi: ringkas.evaluasi || [], bap, batal,
     nama: id => DOSEN.get(id) || '?' });
 }
 

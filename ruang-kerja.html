@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-3437bc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -101,7 +101,7 @@
 
 <main class="wrap" id="isi"><p class="hint">Memuat&hellip;</p></main>
 
-<script src="config.js?v=2026-11-29-3437bc"></script>
+<script src="config.js?v=2026-11-29-0888ff"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache) tampil sebagai pesan.
 addEventListener('error', function (e) {
@@ -117,19 +117,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-3437bc';
-import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-3437bc';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-3437bc';
-import { rubrikRps } from './rps.js?v=2026-11-29-3437bc';
-import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-3437bc';
-import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-3437bc';
-import { isoDari } from './pengingat-rps.js?v=2026-11-29-3437bc';
-import { tugasSaya } from './tugas-saya.js?v=2026-11-29-3437bc';
-import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-3437bc';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-0888ff';
+import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-0888ff';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-0888ff';
+import { rubrikRps } from './rps.js?v=2026-11-29-0888ff';
+import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-0888ff';
+import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-0888ff';
+import { isoDari } from './pengingat-rps.js?v=2026-11-29-0888ff';
+import { tugasSaya } from './tugas-saya.js?v=2026-11-29-0888ff';
+import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-0888ff';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
-import { barisDosen } from './target-kinerja.js?v=2026-11-29-3437bc';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-3437bc';
+import { barisDosen } from './target-kinerja.js?v=2026-11-29-0888ff';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
 
 const sb = createClient(window.SB_URL, window.SB_KEY);
 const $ = id => document.getElementById(id);
@@ -346,7 +346,7 @@ async function muatTugas(saya){
     const buka = await baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
       .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false));
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-3437bc');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-0888ff');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
@@ -393,17 +393,18 @@ async function muatTugas(saya){
       .eq('tahun_akademik', ta).eq('semester', sm))).filter(k => pemantau || (k.kelas_dosen || []).some(x => x.dosen_id === saya.id));
     if (kelasJ.length) {
       const ids = kelasJ.map(k => k.id), kodeJ = [...new Set(kelasJ.map(k => k.kode_mk))];
-      const [jadwal, sah, kalender, libur, jurnal, bap, rps] = await Promise.all([
+      const [jadwal, sah, kalender, libur, jurnal, bap, rps, batal] = await Promise.all([
         baca(sb.from('jadwal_kuliah').select('kelas_id,hari,mulai,selesai').in('kelas_id', ids)),
         baca(sb.from('jadwal_kuliah_sah').select('tahun_akademik,semester').eq('tahun_akademik', ta).eq('semester', sm)),
         baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai')),
         baca(sb.from('hari_libur').select('tanggal')),
         baca(sb.from('kelas_pertemuan').select('kelas_id,tanggal').in('kelas_id', ids)),
         baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kode_mk,kelas').eq('tahun_akademik', ta).eq('semester', sm).eq('komponen', 'bap')),
-        baca(sb.from('mk_rps').select('kurikulum,kode_mk,data,sah').in('kode_mk', kodeJ))]);
+        baca(sb.from('mk_rps').select('kurikulum,kode_mk,data,sah').in('kode_mk', kodeJ)),
+        baca(sb.from('kelas_batal').select('kelas_id,tanggal,pengganti').in('kelas_id', ids))]);   // 213: pertemuan batal
       const renc = new Map(rps.map(r => [`${r.kurikulum}|${r.kode_mk}`, rencanaRps(r.sah?.rps || r.data).length]));
       const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-      dataJurnal = { ta, sm, hariIni, pemantau, kelas: kelasJ, mk: mkRef, jadwal, sah, kalender, libur, jurnal, bap,
+      dataJurnal = { ta, sm, hariIni, pemantau, kelas: kelasJ, mk: mkRef, jadwal, sah, kalender, libur, jurnal, bap, batal,
         rencana: (kur, kode) => renc.get(`${kur}|${kode}`) || 0 };
     }
   }
