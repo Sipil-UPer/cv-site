@@ -4,7 +4,7 @@
    Warna sama dengan situs (biru tua, biru muda, merah, hijau); kepuasan
    memakai urutan bermakna: hijau (sangat baik) sampai merah (kurang).
    ===================================================================== */
-import { warna as warnaTema } from './tema.js?v=2026-11-29-e80e37';
+import { warna as warnaTema } from './tema.js?v=2026-11-29-1b094f';
 
 const W = 1600, H = 800;
 const PALET = () => [warnaTema('--biru'), warnaTema('--biru-3'), warnaTema('--merah'), warnaTema('--hijau'), warnaTema('--emas')];
