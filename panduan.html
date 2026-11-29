@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-66f107">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-c5d006">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-66f107">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-c5d006">
 </head>
 <body>
 
@@ -95,7 +95,7 @@
     <ol>
       <li>Buka <a href="ruang-kerja.html">Ruang kerja</a>, isi email kampus yang sudah didaftarkan admin, klik <b>Kirim tautan masuk</b>.</li>
       <li>Buka email, klik tautannya. Tidak ada kata sandi.</li>
-      <li>Di atas Ruang kerja tampil <b>Tugas saya</b>: hal yang menunggu tindakan Anda, yang lewat tenggat paling atas. Isinya: isian profil yang kosong, draf karya yang belum diajukan, karya atau BKD yang dikembalikan admin, karya terverifikasi tanpa bukti, tindak lanjut rapat dengan Anda sebagai PJ, tenggat hibah tim Anda, temuan AMI dengan Anda sebagai PJ, kelas yang berkas nilai CPL-nya belum diunggah, kelas yang jurnal perkuliahannya tertinggal dari jadwal kuliah (admin, Kaprodi, dan GKM mendapat satu butir ringkas ke Pantauan semester), dan mulai Maret, kelompok responden yang belum disurvei kepuasan pada TS berjalan (admin dan GKM). Klik judulnya untuk langsung ke halaman yang tepat. Tugas hilang sendiri setelah dikerjakan.</li>
+      <li>Di atas Ruang kerja tampil <b>Tugas saya</b>: hal yang menunggu tindakan Anda, yang lewat tenggat paling atas. Isinya: isian profil yang kosong, draf karya yang belum diajukan, karya atau BKD yang dikembalikan admin, karya terverifikasi tanpa bukti, tindak lanjut rapat dengan Anda sebagai PJ, tenggat hibah tim Anda, temuan AMI dengan Anda sebagai PJ, kelas yang berkas nilai CPL-nya belum diunggah, kelas yang jurnal perkuliahannya tertinggal dari jadwal kuliah setelah jadwal disahkan (admin, Kaprodi, dan GKM mendapat satu butir ringkas ke Pantauan semester), dan mulai Maret, kelompok responden yang belum disurvei kepuasan pada TS berjalan (admin dan GKM). Klik judulnya untuk langsung ke halaman yang tepat. Tugas hilang sendiri setelah dikerjakan.</li>
       <li><b>Kotak cari</b> di menu atas (tekan <kbd>/</kbd> dari mana saja): ketik nama halaman atau istilah sehari-hari (mis. <i>notulen</i>, <i>BKD</i>, <i>tracer</i>), nomor atau judul butir akreditasi (mis. <i>23</i>), nama dosen, judul karya atau DOI, mitra, dokumen, rapat, dan temuan AMI. Panah atas/bawah memilih, Enter membuka. Beranda umum punya kotak cari serupa untuk data publik.</li>
       <li data-fitur="rapat"><b>Kegiatan ▾ › Rapat dan notulen</b>: semua dosen membaca notulen rapat yang sudah <b>final</b>; notulen
         <b>draf</b> hanya terbaca peserta, pencatat, PJ tindak lanjut, admin, dan pimpinan (dosen lain melihat jadwal dan agendanya saja).
@@ -788,7 +788,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-11-29-66f107"></script>
+<script src="config.js?v=2026-11-29-c5d006"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -805,8 +805,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-66f107';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-66f107';
+import { gerbang } from './menu.js?v=2026-11-29-c5d006';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-c5d006';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }

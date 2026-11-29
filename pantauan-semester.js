@@ -8,7 +8,7 @@
 // pekan UTS/UAS dapat tercatat atau tidak). Kelas tanpa jadwal terbaca (opsi b): tertinggal bila pertemuan terakhir (atau awal
 // masa kuliah bila belum ada) lebih dari BATAS_HARI_TANPA_JADWAL hari lalu. BAP yang diunggah di Portofolio atau jurnal lengkap
 // = selesai (jurnal tidak wajib, 206).
-import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-66f107';
+import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-c5d006';
 
 export const TOLERANSI_PERTEMUAN = 2;
 export const BATAS_HARI_TANPA_JADWAL = 14;
@@ -41,8 +41,11 @@ export function statusJurnal({ isi = [], rencana = 0, jadwal = null, mulai = nul
   const dasar = jadwal ? 'jadwal' : 'batas';
   let seharusnya = null;
   if (jadwal) {
-    const B = new Set(batal.map(b => tgl(b.tanggal)));
-    const T = new Set([...jadwal.filter(t => !B.has(t)), ...batal.map(b => tgl(b.pengganti)).filter(Boolean)]);
+    // Pengganti hanya dihitung bila tanggal batalnya memang hari kuliah terjadwal (tinjauan kode 2026-11-29): batal yang salah
+    // tanggal (bukan hari kuliah) tidak mengurangi apa pun, jadi penggantinya pun tidak boleh menambah target.
+    const J = new Set(jadwal), sah = batal.filter(b => J.has(tgl(b.tanggal)));
+    const B = new Set(sah.map(b => tgl(b.tanggal)));
+    const T = new Set([...jadwal.filter(t => !B.has(t)), ...sah.map(b => tgl(b.pengganti)).filter(Boolean)]);
     seharusnya = [...T].filter(t => t <= hariIni).length;
     if (rencana) seharusnya = Math.min(seharusnya, rencana);
   }
@@ -163,6 +166,8 @@ export function csvPantauan(baris = [], ta = '', sm = ''){
  * Tugas saya: jurnal tertinggal (pemilik 2026-11-29, "kerjakan nomor 2"). d = data pantauanSemester semester berjalan (kelas boleh
  * hanya kelas saya) + { saya, pemantau: admin/Kaprodi/GKM }. Pengajar kelas: satu butir per kelas yang tertinggal; pemantau: satu
  * butir ringkas ke Pantauan semester. Pengingat soal (ujian.js tugasUjian) dan nilai CPL (tugas-saya.js) sudah ada, tidak diulang.
+ * Butir per kelas untuk pengajar hanya bila jadwal periode itu sudah disahkan (d.sah; tinjauan kode 2026-11-29): jadwal yang belum
+ * sah tidak terbaca dosen (RLS 150), sehingga hitungannya akan berbeda dengan Pantauan admin/Kaprodi.
  * -> [{ jenis: 'jurnal', judul, rinci, href }].
  */
 export function tugasJurnal(d){
@@ -171,7 +176,8 @@ export function tugasJurnal(d){
   const { baris } = pantauanSemester(d);
   const tertinggal = baris.filter(b => b.jurnal.kode === 'tertinggal');
   const out = [];
-  for (const b of tertinggal.filter(b => b.pengajar.some(p => p.id === s.id))) {
+  const periodeSah = (d.sah || []).some(x => x.tahun_akademik === d.ta && x.semester === d.sm);
+  for (const b of periodeSah ? tertinggal.filter(b => b.pengajar.some(p => p.id === s.id)) : []) {
     const j = b.jurnal;
     const sebab = j.dasar === 'jadwal'
       ? `${j.isi} pertemuan tercatat, menurut jadwal kuliah seharusnya ${j.seharusnya}`
