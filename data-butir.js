@@ -24,8 +24,8 @@
        pakai, pembanding, labelPakai, catatan }
    ===================================================================== */
 
-import { barisBkd } from './tautan-butir.js?v=2026-11-29-c5d006';
-import { ampuPerTA, dosenTS, bacaAmpu } from './dosen-hitung.js?v=2026-11-29-c5d006';
+import { barisBkd } from './tautan-butir.js?v=2026-11-29-b8d361';
+import { ampuPerTA, dosenTS, bacaAmpu } from './dosen-hitung.js?v=2026-11-29-b8d361';
 
 const angka = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const bulat = v => Math.trunc(angka(v));

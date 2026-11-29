@@ -2,7 +2,7 @@
 // tidak terdaftar di doi.org, sehingga tautan di halaman dosen mati. Sumber: API handle doi.org (CORS terbuka, dicoba dari situs
 // terbit 2026-11-29): responseCode 1 = terdaftar, 100 = tidak terdaftar; status lain/galat jaringan = tidak bisa diperiksa
 // (bukan berarti salah). Penerbit yang memblokir bot tidak berpengaruh, karena yang dibaca hanya registri DOI.
-import { doiBaku } from './tautan-publikasi.js?v=2026-11-29-c5d006';
+import { doiBaku } from './tautan-publikasi.js?v=2026-11-29-b8d361';
 
 export const URL_HANDLE = 'https://doi.org/api/handles/';
 

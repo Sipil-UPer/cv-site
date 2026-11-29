@@ -2,8 +2,8 @@
 // peramban: jenis rapat dan unsur butir yang disarankan, tindak lanjut (Pengingat,
 // Monitoring), isi notulen Word, token daftar hadir. Dipakai rapat.html, hadir.html,
 // pengingat.html, monitoring.html.
-import { selisihHari, tglID } from './masa-berlaku.js?v=2026-11-29-c5d006';
-import { para, run, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-c5d006';
+import { selisihHari, tglID } from './masa-berlaku.js?v=2026-11-29-b8d361';
+import { para, run, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-b8d361';
 
 // Unsur butir yang meminta notulen/berita acara rapat (label dari unsur-butir.js UNSUR_BUTIR,
 // diperiksa 2026-11-12). Saran saja: admin memilih saat menautkan notulen sebagai bukti.
