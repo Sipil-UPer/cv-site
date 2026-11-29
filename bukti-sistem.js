@@ -14,6 +14,8 @@ export const BUKTI_SISTEM = [
   { butir: 55, unsur: 1, judul: 'Target IKU dan IKT (Ruang kerja, Pemantauan kinerja)', href: 'monitoring.html#iku' },                    // lkps_target_kinerja
   { butir: 55, unsur: 2, judul: 'Capaian standar SPMI per siklus PPEPP (Ruang kerja)', href: 'siklus-ppepp.html' },                      // spmi_capaian
   { butir: 55, unsur: 3, judul: 'Temuan AMI dan tindak lanjut (Ruang kerja, Pemantauan kinerja)', href: 'monitoring.html#temuan' },       // ami_temuan
+  { butir: 57, unsur: 3, judul: 'Daftar survei kepuasan per kelompok dan periode (Ruang kerja, Kelola survei kepuasan)', href: 'kelola-survei.html' }, // survei
+  { butir: 57, unsur: 7, judul: 'Hasil survei kepuasan yang diterbitkan (halaman publik)', href: 'hasil-survei.html' },                    // survei rekap terbit
 ];
 
 /** Alamat lengkap halaman saran dari alamat halaman saat ini (situs bisa pindah domain: tidak ada alamat mutlak di kode). */

@@ -5,7 +5,7 @@
 // disunting admin per survei; pengguna lulusan memakai 7 aspek resmi 6.g.2.
 // 2026-11-13 (pemilik): templat per kelompok menjawab butir LAM (bagian + butir per pertanyaan),
 // tracer memuat pertanyaan inti DIKTI, dan semua teks bisa dwibahasa (72-patch-survei-dwibahasa.sql).
-import { ASPEK_KEPUASAN } from './butir-manual.js?v=2026-11-29-aa4773';
+import { ASPEK_KEPUASAN } from './butir-manual.js?v=2026-11-29-6de2a0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -394,6 +394,14 @@ export function pertanyaanCPL(cpl, kelompok){
       'Other competencies or topics needed (optional).', { bagian: 'kurikulum', butir: ['12', '13'] }));
   }
   return out;
+}
+
+/** Kode CPL yang pertanyaannya belum punya rumusan Inggris (teks_en = teks Indonesia karena rumusan_en kosong; pemilik
+ *  2026-11-29: "PLO A: Mampu bertindak etis ..." di survei EN). Urut kemunculan, tanpa ganda. */
+export function cplTanpaEn(pertanyaan){
+  const isi = (t, awal) => String(t || '').replace(awal, '').trim();
+  return [...new Set((pertanyaan || []).filter(q => q.cpl && isi(q.teks_en, /^PLO [^:]*:\s*/) === isi(q.teks, /^CPL-[^:]*:\s*/))
+    .map(q => String(q.cpl)))];
 }
 
 /** Pasang/perbarui bagian CPL di daftar pertanyaan: pertanyaan CPL lama dan "kebutuhan" lama dibuang, yang baru

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-aa4773">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-aa4773">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-6de2a0">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-6de2a0">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -54,7 +54,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-aa4773"></script>
+<script src="config.js?v=2026-11-29-6de2a0"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -74,16 +74,17 @@ addEventListener('error', function (e) {
 // membagikan tautan survei.html?t=<token>, menutup, dan membaca hasil.
 // Pertanyaan dikunci setelah ada responden supaya rekap tetap sah.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-aa4773';
-import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-29-aa4773';
-import { drafDariAgenda } from './survei-agenda.js?v=2026-11-29-aa4773';
-import { bolehMutu } from './koordinator.js?v=2026-11-29-aa4773';
-import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=2026-11-29-aa4773';
-import { labelAspek } from './survei-kepuasan.js?v=2026-11-29-aa4773';
+import { gerbang } from './menu.js?v=2026-11-29-6de2a0';
+import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-29-6de2a0';
+import { drafDariAgenda } from './survei-agenda.js?v=2026-11-29-6de2a0';
+import { bolehMutu } from './koordinator.js?v=2026-11-29-6de2a0';
+import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=2026-11-29-6de2a0';
+import { buatLaporanSurvei, namaBerkasLaporanSurvei } from './survei-laporan.js?v=2026-11-29-6de2a0';
+import { labelAspek } from './survei-kepuasan.js?v=2026-11-29-6de2a0';
 import { KELOMPOK_SURVEI, labelKelompok, templatSurvei, cekPertanyaan, hitungDariJawaban, rekapSurvei,
   komentarSurvei, keTabel62, csvJawaban, htmlRekap, CSS_SURVEI, JENIS_PERTANYAAN, IDENTITAS, teksOpsi, bacaOpsi,
   teksSyarat, bacaSyarat, ringkasLain, htmlLain, aspekTindakLanjut, temuanDariAspek, kodeTemuanSurvei,
-  masukanKurikulum, csvKurikulum, identitasBawaan, keTabelTracer, undanganPengguna, butirSurvei, BAGIAN, labelBagian, ringkasJawaban, pasangCPL, kesenjanganCPL, htmlKesenjangan, SISI_CPL, templatKurikulum, KELOMPOK_KURIKULUM } from './survei-kepuasan.js?v=2026-11-29-aa4773';
+  masukanKurikulum, csvKurikulum, identitasBawaan, keTabelTracer, undanganPengguna, butirSurvei, BAGIAN, labelBagian, ringkasJawaban, pasangCPL, cplTanpaEn, kesenjanganCPL, htmlKesenjangan, SISI_CPL, templatKurikulum, KELOMPOK_KURIKULUM } from './survei-kepuasan.js?v=2026-11-29-6de2a0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -278,6 +279,9 @@ function gambarForm(){
         <td><input class="teks" data-k="teks_en" value="${esc(q.teks_en || '')}" placeholder="Question in English (optional)" title="Pertanyaan bahasa Inggris" ${kunci ? 'disabled' : ''}></td><td></td>
         <td><input data-k="opsi_en" style="width:170px" value="${esc(teksOpsi(q.opsi_en))}" placeholder="${['pilihan', 'centang'].includes(q.jenis) ? 'a; b; c (sama urutan)' : ''}"
           title="Opsi bahasa Inggris, urutan sama dengan opsi" ${kunci || !['pilihan', 'centang'].includes(q.jenis) ? 'disabled' : ''}></td><td colspan="4"></td></tr>`).join('')}</tbody></table></div>
+    ${(xs => xs.length ? `<p class="ket" style="color:var(--merah)"><b>CPL ${esc(xs.join(', '))} belum punya rumusan bahasa Inggris</b>: baris EN
+      pertanyaannya masih berbahasa Indonesia, jadi versi EN survei tercampur. ${kunci ? 'Pertanyaan survei ini sudah terkunci (ada responden); untuk survei berikutnya, isi'
+        : 'Isi'} rumusan Inggris di Data prodi › Mata kuliah dan CPL lalu tekan <b>Perbarui pertanyaan CPL</b>${kunci ? '' : ', atau sunting baris EN-nya langsung'}.</p>` : '')(cplTanpaEn(PQ))}
     ${kunci ? '' : `<p><button class="b" id="tambah-q">Tambah pertanyaan</button><button class="b" id="templat-q">Muat ulang templat</button><button class="b" id="cpl-q" title="Pasang/perbarui penilaian CPL kurikulum terbaru">Perbarui pertanyaan CPL</button><button class="b" id="kur-q" title="Alumni/pengguna: hanya CPL dan kebutuhan kompetensi, bila CDC tidak bisa menitipkan pertanyaan prodi">Templat survei kurikulum (ringkas)</button></p>`}
     <p><button class="b utama" id="s_simpan">${s ? 'Simpan perubahan' : 'Buat survei'}</button>
       ${s ? '<button class="b" id="s_batal">Batal</button>' : ''} <span class="msg" id="s_msg"></span></p>`;
@@ -377,6 +381,7 @@ function gambarHasil(s){
     ${kom.map(q => `<p><b>${esc(q.teks)}</b> <span class="ket">(${q.isi.length} isian; hanya terlihat admin)</span></p>
       ${q.isi.length ? `<ol class="komentar">${q.isi.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}`).join('')}
     <p><button class="b" id="h_csv"${rows.length ? '' : ' disabled'}>Unduh CSV jawaban</button>
+      <button class="b" id="h_word"${rows.length ? '' : ' disabled'} title="Bukti butir 57 (laporan analisis kepuasan): respons, hasil per aspek dan pertanyaan, mutu instrumen, tindak lanjut; tanpa komentar responden">Unduh laporan analisis (Word)</button>
       ${s.kelompok === 'alumni' ? `<button class="b" id="h_tracer"${rows.length ? '' : ' disabled'}>Salin ke Tabel tracer</button>` : ''}
       ${s.kelompok === 'pengguna' ? `<button class="b" id="h_62"${rows.length ? '' : ' disabled'}>Salin ke Tabel 6.g.2 (TA ${s.tahun_ts - 1}/${s.tahun_ts})</button>` : ''}
       <span class="msg" id="h_msg"></span></p>
@@ -394,6 +399,19 @@ function gambarHasil(s){
     const { error } = await sb.rpc('survei_tarik_terbit', { p_id: s.id });
     if (error) { $('h_terbit_msg').className = 'msg buruk'; $('h_terbit_msg').textContent = 'Gagal: ' + error.message; return; }
     await muat(); gambar();
+  };
+  // Laporan analisis (Word, pemilik 2026-11-29): angka sama dengan layar ini; komentar responden tidak dimuat.
+  $('h_word').onclick = async () => {
+    const m = $('h_msg'); m.className = 'msg'; m.textContent = 'Menyusun…';
+    try {
+      const dj = await fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+      const blob = await buatLaporanSurvei({ s, n: rows.length, rk, tl, uji: ujiInstrumen(s.pertanyaan, rows, labelAspek), target: targetSurvei(s),
+        temuan: Object.fromEntries([...KODE_TEMUAN].map(k => [k, true])), kodeTemuan: kodeTemuanSurvei, labelKelompok,
+        prodi: dj.prodi || '', institusi: dj.institusi || '', tanggal: iso(new Date()), urlPublik: new URL('hasil-survei.html', location.href).href });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = namaBerkasLaporanSurvei(s); a.click(); URL.revokeObjectURL(a.href);
+      m.className = 'msg ok'; m.textContent = 'Laporan diunduh. Simpan di pustaka dokumen lalu tautkan sebagai bukti butir 57 unsur 4.';
+    } catch (e) { m.className = 'msg buruk'; m.textContent = 'Gagal: ' + (e.message || e); }
   };
   $('h_csv').onclick = () => {
     const a = document.createElement('a');
