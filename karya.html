@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-6de2a0">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-66f107">
 <style>
   :root{--bg:#EEF0ED; --ink:#161E26; --muted:#616C76; --line:#D8DDD8; --line-soft:#E8EBE7; --accent:var(--biru); --accent-soft:var(--biru-m7); --pending:#8A5A00; --pending-soft:#FAF0DC; --reject:#8C2F2F; --reject-soft:#F7E7E7;}
   *{box-sizing:border-box}
@@ -177,7 +177,7 @@
   .cek-berkas li.ada{color:var(--hijau)} .cek-berkas li.kurang{color:var(--merah)}
   .cek-insentif{font-size:13px;margin-left:8px}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-6de2a0">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-66f107">
 </head>
 <body>
 
@@ -191,7 +191,7 @@
 
 <main class="wrap" id="app"></main>
 
-<script src="config.js?v=2026-11-29-6de2a0"></script>
+<script src="config.js?v=2026-11-29-66f107"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -215,29 +215,30 @@ const SUPABASE_URL = window.SB_URL;
 const SUPABASE_ANON_KEY = window.SB_KEY;
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { JENIS_BUKTI_KARYA, namaJenisBukti, JENIS_KARYA_PRIVAT, teksAksesBukti } from './rencana-bukti.js?v=2026-11-29-6de2a0';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-6de2a0';
-import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-6de2a0';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-6de2a0';
-import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=2026-11-29-6de2a0';
-import { pasangMenu } from './menu.js?v=2026-11-29-6de2a0';
-import { dosenLogin } from './dosen-login.js?v=2026-11-29-6de2a0';
-import { pasangPrestasi } from './prestasi.js?v=2026-11-29-6de2a0';
-import { htmlSaran } from './saran-bukti.js?v=2026-11-29-6de2a0';
-import { pasangBkd } from './bkd.js?v=2026-11-29-6de2a0';
-import { htmlTautanButir } from './tautan-butir.js?v=2026-11-29-6de2a0';
-import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS } from './form-karya.js?v=2026-11-29-6de2a0';
+import { JENIS_BUKTI_KARYA, namaJenisBukti, JENIS_KARYA_PRIVAT, teksAksesBukti } from './rencana-bukti.js?v=2026-11-29-66f107';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-66f107';
+import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-66f107';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-66f107';
+import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=2026-11-29-66f107';
+import { pasangMenu } from './menu.js?v=2026-11-29-66f107';
+import { dosenLogin } from './dosen-login.js?v=2026-11-29-66f107';
+import { pasangPrestasi } from './prestasi.js?v=2026-11-29-66f107';
+import { htmlSaran } from './saran-bukti.js?v=2026-11-29-66f107';
+import { pasangBkd } from './bkd.js?v=2026-11-29-66f107';
+import { htmlTautanButir } from './tautan-butir.js?v=2026-11-29-66f107';
+import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=2026-11-29-66f107';
+import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS } from './form-karya.js?v=2026-11-29-66f107';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
-  pasangHapusBuktiAdmin } from './karya-tampil.js?v=2026-11-29-6de2a0';
-import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=2026-11-29-6de2a0';
+  pasangHapusBuktiAdmin } from './karya-tampil.js?v=2026-11-29-66f107';
+import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=2026-11-29-66f107';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=2026-11-29-6de2a0';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=2026-11-29-66f107';
 let KLAIM = new Map(), ADA163 = true;   // karya_id -> baris insentif_publikasi
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-6de2a0';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-66f107';
 import { daftarDoi, ambilDoi, drafDari, rapiDoi, sitasiTahunan, cariJudul, bacaBibtex, judulRapi, pilihCocok,
-  drafDariBib, teksBatas, karyaOrcid, isianFormDari, KOLOM_FORM_DOI } from './impor-karya.js?v=2026-11-29-6de2a0';
-import { SUMBER_SITASI } from './sitasi.js?v=2026-11-29-6de2a0';
+  drafDariBib, teksBatas, karyaOrcid, isianFormDari, KOLOM_FORM_DOI } from './impor-karya.js?v=2026-11-29-66f107';
+import { SUMBER_SITASI } from './sitasi.js?v=2026-11-29-66f107';
 
 const app = document.getElementById('app');
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY
@@ -2053,6 +2054,24 @@ function pasangSitasi(awal){
   gambar();
   document.getElementById('f_tahun')?.addEventListener('change', gambar);
   const msg = document.getElementById('sitasi_msg');
+  // Cek DOI terdaftar di doi.org (doi-cek.js, pemilik 2026-11-29): saat DOI diubah, dan sekali saat karya lama dibuka. Hanya
+  // peringatan; penyimpanan tidak dihalangi (jaringan bisa gagal).
+  const fDoi = document.querySelector('#frm [name=doi]');
+  if(fDoi && !fDoi.dataset.cekDoi){
+    fDoi.dataset.cekDoi = '1';
+    const p = document.createElement('div');
+    p.className = 'msg'; p.id = 'doi_cek'; p.setAttribute('role', 'status');
+    fDoi.insertAdjacentElement('afterend', p);
+    fDoi.addEventListener('change', async () => {
+      const v = fDoi.value.trim();
+      p.className = 'msg'; p.textContent = v ? 'Memeriksa DOI di doi.org…' : '';
+      if(!v) return;
+      const m = pesanDoi(await cekDoi(v));
+      if(fDoi.value.trim() !== v) return;   // sudah diketik ulang
+      p.className = 'msg' + (m.kelas ? ' ' + m.kelas : ''); p.textContent = m.teks;
+    });
+    if(fDoi.value.trim()) fDoi.dispatchEvent(new Event('change'));
+  }
   document.getElementById('sitasi_tarik').onclick = async () => {
     const doi = rapiDoi(document.querySelector('#frm [name=doi]')?.value);
     if(!doi){ msg.className = 'msg err'; msg.textContent = 'Isi DOI dulu.'; return; }
@@ -2299,6 +2318,10 @@ async function karyaProdi(){
       <select id="s_ks" aria-label="Kerja sama induk"></select>
     </div>
     <p class="hint" id="s_jumlah"></p>
+    ${saya.peran === 'admin' ? `<div class="hint" style="margin:6px 0 10px">
+      <button type="button" class="btn ghost sm" id="periksaDoi">Periksa DOI semua karya</button>
+      <span id="periksaDoiMsg" role="status"></span>
+      <div id="periksaDoiHasil"></div></div>` : ''}
     <div id="dprodi" class="kosong">Memuat…</div></div>`;
 
   // Saringan kerja sama/mitra/negara (pemilik 2026-11-17; saring-karya.js): menemukan isian yang perlu diubah.
@@ -2309,6 +2332,21 @@ async function karyaProdi(){
   const semua = data || [];
   const admin = saya.peran === 'admin';
   if(admin) await muatBuktiUntuk(semua);
+  // Periksa DOI semua karya (admin; doi-cek.js, pemilik 2026-11-29): DOI tidak terdaftar di doi.org atau bukan bentuk DOI.
+  if(admin) document.getElementById('periksaDoi').onclick = async ev => {
+    const b = ev.currentTarget, m = document.getElementById('periksaDoiMsg'), box = document.getElementById('periksaDoiHasil');
+    b.disabled = true; box.innerHTML = '';
+    const h = await periksaBanyak(semua, { progres: (i, n) => { m.textContent = `Memeriksa ${i} dari ${n} DOI…`; } });
+    b.disabled = false;
+    const salah = [...h.tidak.map(k => [k, 'tidak terdaftar']), ...h.bukan.map(k => [k, 'bukan bentuk DOI'])];
+    m.textContent = `${h.diperiksa} DOI diperiksa: ${h.tidak.length} tidak terdaftar, ${h.bukan.length} bukan bentuk DOI`
+      + (h.gagal ? `, ${h.gagal} tidak bisa diperiksa (jaringan)` : '') + '.';
+    box.innerHTML = salah.length ? `<div class="gulir"><table><thead><tr><th>Karya</th><th>DOI</th><th>Masalah</th><th>Penulis</th><th>Tindakan</th></tr></thead><tbody>${
+      salah.map(([k, x]) => `<tr><td>${esc(k.judul)} (${esc(k.tahun || '')})</td><td><code>${esc(k.doi)}</code></td><td>${esc(x)}</td>
+        <td>${esc((k.karya_penulis || []).map(p => p.dosen?.nama).filter(Boolean).join(', '))}</td>
+        <td><button type="button" class="btn ghost sm" data-doi-ubah="${esc(k.id)}">Ubah</button></td></tr>`).join('')}</tbody></table></div>` : '';
+    box.querySelectorAll('[data-doi-ubah]').forEach(x => { x.onclick = () => bukaUbah(x.dataset.doiUbah, 'admin'); });
+  };
 
   const opsi = (id, awal, xs) => { document.getElementById(id).innerHTML =
     `<option value="">${esc(awal)}</option>` + xs.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); };

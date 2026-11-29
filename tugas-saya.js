@@ -1,26 +1,27 @@
 // "Tugas saya" di Ruang kerja (pemilik 2026-11-12): hal yang menunggu tindakan dosen yang
 // sedang masuk, dari data yang sudah boleh ia baca (RLS). Aturan tenggat sama dengan halaman
 // Pengingat: rapat.js, hibah.js, temuan-ami.js, pengingat-dosen.js.
-import { kurangProfil } from './pengingat-dosen.js?v=2026-11-29-6de2a0';
-import { tindakTerbuka, tglID } from './rapat.js?v=2026-11-29-6de2a0';
-import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-11-29-6de2a0';
-import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-11-29-6de2a0';
-import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-11-29-6de2a0';
-import { bolehPengajuan } from './koordinator.js?v=2026-11-29-6de2a0';
-import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-11-29-6de2a0';
-import { tugasInsentif } from './insentif.js?v=2026-11-29-6de2a0';
-import { tugasMK } from './tugas-mk.js?v=2026-11-29-6de2a0';
-import { tugasPerwalian } from './perwalian.js?v=2026-11-29-6de2a0';
-import { halamanAktif } from './fitur.js?v=2026-11-29-6de2a0';
-import { tugasKarier } from './karier.js?v=2026-11-29-6de2a0';
-import { tugasSurat } from './surat.js?v=2026-11-29-6de2a0';
-import { tugasPemangku } from './pemangku.js?v=2026-11-29-6de2a0';
-import { tugasLab } from './lab.js?v=2026-11-29-6de2a0';
-import { tugasSdm } from './sdm.js?v=2026-11-29-6de2a0';
-import { tugasLaporan } from './laporan-semester.js?v=2026-11-29-6de2a0';
-import { tugasJurnal } from './pantauan-semester.js?v=2026-11-29-6de2a0';
-import { tugasUjian } from './ujian.js?v=2026-11-29-6de2a0';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-11-29-6de2a0';
+import { kurangProfil } from './pengingat-dosen.js?v=2026-11-29-66f107';
+import { tindakTerbuka, tglID } from './rapat.js?v=2026-11-29-66f107';
+import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-11-29-66f107';
+import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-11-29-66f107';
+import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-11-29-66f107';
+import { bolehPengajuan } from './koordinator.js?v=2026-11-29-66f107';
+import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-11-29-66f107';
+import { tugasInsentif } from './insentif.js?v=2026-11-29-66f107';
+import { tugasMK } from './tugas-mk.js?v=2026-11-29-66f107';
+import { tugasPerwalian } from './perwalian.js?v=2026-11-29-66f107';
+import { halamanAktif } from './fitur.js?v=2026-11-29-66f107';
+import { tugasKarier } from './karier.js?v=2026-11-29-66f107';
+import { tugasSurat } from './surat.js?v=2026-11-29-66f107';
+import { tugasPemangku } from './pemangku.js?v=2026-11-29-66f107';
+import { tugasLab } from './lab.js?v=2026-11-29-66f107';
+import { tugasSdm } from './sdm.js?v=2026-11-29-66f107';
+import { tugasLaporan } from './laporan-semester.js?v=2026-11-29-66f107';
+import { tugasJurnal } from './pantauan-semester.js?v=2026-11-29-66f107';
+import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=2026-11-29-66f107';
+import { tugasUjian } from './ujian.js?v=2026-11-29-66f107';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-11-29-66f107';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
@@ -126,6 +127,8 @@ export function tugasSaya(d, kini = new Date()){
   if (d.dataMK) for (const x of tugasMK({ saya: s, ...d.dataMK })) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Jurnal tertinggal dari jadwal kuliah (pemilik 2026-11-29; pantauan-semester.js): pengajar per kelas, admin/Kaprodi/GKM ringkas.
   if (d.dataJurnal) for (const x of tugasJurnal({ ...d.dataJurnal, saya: s })) tambah(x.jenis, x.judul, x.rinci, x.href);
+  // Cakupan survei kepuasan (pemilik 2026-11-29): kelompok responden tanpa survei pada TS berjalan (admin/GKM).
+  if (d.cakupanSurvei) { const x = tugasCakupanSurvei(d.cakupanSurvei.survei, d.cakupanSurvei.hariIni); if (x) tambah('survei', x.judul, x.rinci, x.href, x.hari); }
   // Laporan akhir semester (214, pemilik 2026-11-29): simpan (admin/Kaprodi) dan sahkan (Kaprodi) setelah masa kuliah berakhir.
   if (d.dataLaporan) for (const x of tugasLaporan(d.dataLaporan)) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Insentif publikasi (163, pemilik 2026-11-24): klaim dikembalikan / berkas kurang (pengklaim); menunggu pemeriksaan (admin/Kaprodi).
@@ -262,6 +265,25 @@ export function tugasSurvei(xs = [], kini = new Date()){
       hari: hariKe(s.selesai, kini) };
   });
 }
+/**
+ * Cakupan survei kepuasan (pemilik 2026-11-29, butir 57 unsur 1 dan 3: pengukuran berkala seluruh pemangku): kelompok responden
+ * yang belum punya survei (tidak dicabut) pada TS berjalan. Muncul mulai 1 Maret (paruh kedua TS) supaya tidak menagih terlalu dini;
+ * tenggat = akhir TS (31 Agustus). survei = [{kelompok, tahun_ts, dicabut}], hariIni ISO. -> butir atau null.
+ */
+export function tugasCakupanSurvei(survei = [], hariIni, kelompok = KELOMPOK_SURVEI){
+  const m = /^(\d{4})-(\d{2})/.exec(String(hariIni || ''));
+  if (!m) return null;
+  const ts = +m[2] >= 9 ? +m[1] + 1 : +m[1];
+  if (hariIni < `${ts}-03-01`) return null;
+  const ada = new Set((survei || []).filter(s => +s.tahun_ts === ts && !s.dicabut).map(s => s.kelompok));
+  const belum = kelompok.filter(([k]) => !ada.has(k));
+  if (!belum.length) return null;
+  const akhir = `${ts}-08-31`, hari = Math.round((Date.parse(akhir) - Date.parse(String(hariIni).slice(0, 10))) / 864e5);
+  return { judul: `Survei kepuasan TS ${ts - 1}/${ts}: ${belum.length} kelompok belum disurvei`,
+    rinci: `${belum.map(([, l]) => l).join(', ')}. Butir 57 meminta pengukuran kepuasan seluruh pemangku secara berkala; buat surveinya `
+      + 'dengan templat bawaan di Kelola survei kepuasan.', href: 'kelola-survei.html', hari };
+}
+
 /** Kotak masuk mahasiswa (193, pemilik 2026-11-27): kiriman berstatus baru yang terbaca pengguna (RLS: pengaduan hanya
  *  Kaprodi/GKM). xs: [{jenis, status, dikirim}]. Target tinjau HARI_KOTAK hari sejak kiriman tertua; pengaduan disebut lebih dulu. */
 export const HARI_KOTAK = 7;
