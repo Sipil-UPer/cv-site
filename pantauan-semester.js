@@ -8,7 +8,7 @@
 // pekan UTS/UAS dapat tercatat atau tidak). Kelas tanpa jadwal terbaca (opsi b): tertinggal bila pertemuan terakhir (atau awal
 // masa kuliah bila belum ada) lebih dari BATAS_HARI_TANPA_JADWAL hari lalu. BAP yang diunggah di Portofolio atau jurnal lengkap
 // = selesai (jurnal tidak wajib, 206).
-import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-e2729d';
+import { pertemuanKuliah, masaDariKalender, rentangSemester } from './jadwal-kuliah.js?v=2026-11-29-2beaea';
 
 export const TOLERANSI_PERTEMUAN = 2;
 export const BATAS_HARI_TANPA_JADWAL = 14;
