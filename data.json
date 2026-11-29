@@ -4833,7 +4833,7 @@
      "kode": "01209",
      "nama": "Literasi Digital",
      "semester": 1,
-     "nama_en": "Digital Literation",
+     "nama_en": "Digital Literacy",
      "sks": 2.0,
      "bagian": {
       "kuliah": 2.0,
@@ -4848,13 +4848,13 @@
       "F"
      ],
      "berkas": "mk-01209-literasi-digital.html",
-     "berkas_en": "course-01209-digital-literation.html"
+     "berkas_en": "course-01209-digital-literacy.html"
     },
     {
      "kode": "01211",
      "nama": "Berpikir Integratif",
      "semester": 1,
-     "nama_en": "Integrative Thingking",
+     "nama_en": "Integrative Thinking",
      "sks": 2.0,
      "bagian": {
       "kuliah": 2.0,
@@ -4868,7 +4868,7 @@
       "C"
      ],
      "berkas": "mk-01211-berpikir-integratif.html",
-     "berkas_en": "course-01211-integrative-thingking.html"
+     "berkas_en": "course-01211-integrative-thinking.html"
     },
     {
      "kode": "41301",
@@ -5618,7 +5618,7 @@
      "kode": "41340",
      "nama": "Praktikum Mekanika Tanah 2",
      "semester": 5,
-     "nama_en": "Soil Mechanics 2",
+     "nama_en": "Soil Mechanics Laboratory 2",
      "sks": 1.0,
      "bagian": {
       "kuliah": 0.0,
@@ -5632,7 +5632,7 @@
       "H"
      ],
      "berkas": "mk-41340-praktikum-mekanika-tanah-2.html",
-     "berkas_en": "course-41340-soil-mechanics-2.html"
+     "berkas_en": "course-41340-soil-mechanics-laboratory-2.html"
     },
     {
      "kode": "41341",
@@ -6172,7 +6172,7 @@
      "kode": "41408",
      "nama": "Rekayasa Fondasi Lanjut",
      "semester": null,
-     "nama_en": "Advance Foundation Engineering",
+     "nama_en": "Advanced Foundation Engineering",
      "peminatan": "GEO",
      "sks": 3.0,
      "bagian": {
@@ -6188,13 +6188,13 @@
       "I"
      ],
      "berkas": "mk-41408-rekayasa-fondasi-lanjut.html",
-     "berkas_en": "course-41408-advance-foundation-engineering.html"
+     "berkas_en": "course-41408-advanced-foundation-engineering.html"
     },
     {
      "kode": "41409",
      "nama": "Mekanika Tanah Lanjut",
      "semester": null,
-     "nama_en": "Advance Soil Mechanics",
+     "nama_en": "Advanced Soil Mechanics",
      "peminatan": "GEO",
      "sks": 3.0,
      "bagian": {
@@ -6210,7 +6210,7 @@
       "I"
      ],
      "berkas": "mk-41409-mekanika-tanah-lanjut.html",
-     "berkas_en": "course-41409-advance-soil-mechanics.html"
+     "berkas_en": "course-41409-advanced-soil-mechanics.html"
     },
     {
      "kode": "41410",
@@ -6529,73 +6529,73 @@
      "kode": "a",
      "ranah": "",
      "rumusan": "Memiliki karakter individu yang berbudi pekerti luhur, berintegritas, spiritual dan cinta tanah air",
-     "rumusan_en": ""
+     "rumusan_en": "Possesses a noble personal character with integrity, spirituality, and love for the homeland."
     },
     {
      "kode": "b",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk memahami pertimbangan etis, budaya akademik, dan bertanggung jawab secara profesional",
-     "rumusan_en": ""
+     "rumusan_en": "Able to understand ethical considerations and academic culture, and to act with professional responsibility."
     },
     {
      "kode": "c",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk berkomunikasi secara efektif",
-     "rumusan_en": ""
+     "rumusan_en": "Able to communicate effectively."
     },
     {
      "kode": "d",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk berpikir kritis serta bertindak kreatif dan inovatif",
-     "rumusan_en": ""
+     "rumusan_en": "Able to think critically and to act creatively and innovatively."
     },
     {
      "kode": "e",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk memimpin",
-     "rumusan_en": ""
+     "rumusan_en": "Able to lead."
     },
     {
      "kode": "f",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk bekerja efektif baik secara mandiri/maupun sebagai anggota tim",
-     "rumusan_en": ""
+     "rumusan_en": "Able to work effectively both independently and as a member of a team."
     },
     {
      "kode": "g",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk memperoleh dan menerapkan pengetahuan baru",
-     "rumusan_en": ""
+     "rumusan_en": "Able to acquire and apply new knowledge."
     },
     {
      "kode": "h",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk mengikuti perkembangan di bidang sains, teknologi dan sosial",
-     "rumusan_en": ""
+     "rumusan_en": "Able to keep up with developments in science, technology, and society."
     },
     {
      "kode": "i",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk menggunakan dan menganalisis data dan/atau informasi digital",
-     "rumusan_en": ""
+     "rumusan_en": "Able to use and analyze digital data and/or information."
     },
     {
      "kode": "j",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk mengidentifikasi, merumuskan dan menyelesaikan permasalahan rekayasa di bidang Teknik Sipil; dan memilih serta menerapkan metode-metode relevan yang dibangun dari metode analitis, komputasi, dan eksperimental yang telah diakui",
-     "rumusan_en": ""
+     "rumusan_en": "Able to identify, formulate, and solve engineering problems in civil engineering, and to select and apply relevant methods built on recognized analytical, computational, and experimental methods."
     },
     {
      "kode": "k",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk melakukan investigasi menggunakan pengetahuan berbasis penelitian dan metode-metode penelitian termasuk desain dan tata cara eksperimen, analisis dan interpretasi data",
-     "rumusan_en": ""
+     "rumusan_en": "Able to conduct investigations using research-based knowledge and research methods, including the design and procedures of experiments and the analysis and interpretation of data."
     },
     {
      "kode": "l",
      "ranah": "",
      "rumusan": "Memiliki kemampuan untuk memahami dampak penyelesaian rekayasa dalam konteks sosial, kesehatan dan keselamatan, lingkungan, ekonomi, dan industri",
-     "rumusan_en": ""
+     "rumusan_en": "Able to understand the impact of engineering solutions in social, health and safety, environmental, economic, and industrial contexts."
     }
    ],
    "mk": [
@@ -7666,6 +7666,7 @@
      "kode": "41408",
      "nama": "Desain Pipa Bawah Laut",
      "semester": null,
+     "nama_en": "Subsea Pipeline Design",
      "sks": 2.0,
      "bagian": {
       "kuliah": 2.0,
@@ -7684,6 +7685,7 @@
      "kode": "41409",
      "nama": "Rekayasa dan Perancangan Gedung",
      "semester": null,
+     "nama_en": "Building Engineering and Design",
      "sks": 3.0,
      "bagian": {
       "kuliah": 3.0,
