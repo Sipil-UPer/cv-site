@@ -279,6 +279,27 @@ function pmRpc(nama, a){
     }
     return { data: out.sort((x, y) => y.hari_tahap - x.hari_tahap), error: null };
   }
+  // 220: rekap bimbingan TA/KP per semester (tiruan ringkas laporan_bimbingan_semester; situs coba: semua yang masuk boleh).
+  if (nama === 'laporan_bimbingan_semester') {
+    const semOf = t => { const d = new Date(Date.parse(t) + 7 * 3600e3), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+      return m >= 9 ? [`${y}/${y + 1}`, 'Ganjil'] : m <= 2 ? [`${y - 1}/${y}`, 'Ganjil'] : [`${y - 1}/${y}`, 'Genap']; };
+    const di = t => { const [ta, sm] = semOf(t); return ta === a.p_ta && sm === a.p_sm; };
+    const jad = (DB.jadwal_ta || []).filter(j => j.status !== 'batal' && di(j.tanggal + 'T12:00:00+07:00'));
+    const ta_tahap = {};
+    for (const j of jad) { const x = ta_tahap[j.tahap] ||= { terjadwal: 0, selesai: 0, ditunda: 0, lulus: 0, lulus_revisi: 0, mengulang: 0 };
+      if (x[j.status] != null) x[j.status]++; if (j.hasil) x[j.hasil]++; }
+    const sah = new Map();
+    for (const r of (DB.pengajuan_riwayat || []).filter(r => r.status === 'disetujui')) {
+      const k = `${r.pengajuan_id}|${r.tahap || 'pengajuan'}`; if (!sah.has(k) || r.waktu < sah.get(k).waktu) sah.set(k, r); }
+    const sahSm = [...sah.values()].filter(r => di(r.waktu)).map(r => ({ ...r, p: PM().find(p => p.id === r.pengajuan_id) })).filter(r => r.p);
+    const kpSelesai = sahSm.filter(r => r.p.jenis === 'kp' && r.tahap === 'selesai');
+    const dosen = (DB.dosen || []).filter(d => d.aktif && d.peran !== 'asesor').map(d => ({ nama: d.nama, dtps: !!d.dtps,
+      bimbing: jad.filter(j => (j.pembimbing || []).includes(d.nidn)).length, uji: jad.filter(j => (j.penguji || []).includes(d.nidn)).length,
+      kp_selesai: kpSelesai.filter(r => r.p.pembimbing_id === d.id).length })).filter(z => z.bimbing + z.uji + z.kp_selesai > 0)
+      .sort((x, y) => x.nama.localeCompare(y.nama));
+    return { data: { ta: a.p_ta, sm: a.p_sm, ta_tahap, ta_penetapan: sahSm.filter(r => r.p.jenis === 'ta' && r.p.data?.tahap_ta === 'penetapan_pembimbing').length,
+      kp_disetujui: sahSm.filter(r => r.p.jenis === 'kp' && (r.tahap || 'pengajuan') === 'pengajuan').length, kp_selesai: kpSelesai.length, dosen }, error: null };
+  }
   if (nama === 'ta_ganti_pembimbing') {
     const p = PM().find(x => x.id === a.p_id), alasan = String(a.p_alasan || '').trim(), judul = String(a.p_judul || '').trim();
     if (!sayaAdmin()) return pmGagal('Pembimbing TA diganti koordinator TA atau admin.');

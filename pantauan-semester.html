@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-274d34">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-274d34">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-e80e37">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-e80e37">
 <style>
   /* Pantauan semester (pemilik 2026-11-29): kemajuan pengajaran per kelas untuk Kaprodi, admin, dan GKM. */
   *{box-sizing:border-box}
@@ -51,7 +51,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-274d34"></script>
+<script src="config.js?v=2026-11-29-e80e37"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -70,14 +70,14 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-274d34';
-import { pngQr } from './rps-word.js?v=2026-11-29-274d34';
-import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib } from './laporan-semester.js?v=2026-11-29-274d34';
-import { punya, aktifPada } from './koordinator.js?v=2026-11-29-274d34';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-274d34';
-import { rencanaRps } from './jurnal.js?v=2026-11-29-274d34';
+import { gerbang } from './menu.js?v=2026-11-29-e80e37';
+import { pngQr } from './rps-word.js?v=2026-11-29-e80e37';
+import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan } from './laporan-semester.js?v=2026-11-29-e80e37';
+import { punya, aktifPada } from './koordinator.js?v=2026-11-29-e80e37';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-e80e37';
+import { rencanaRps } from './jurnal.js?v=2026-11-29-e80e37';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
-  from './pantauan-semester.js?v=2026-11-29-274d34';
+  from './pantauan-semester.js?v=2026-11-29-e80e37';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -203,13 +203,17 @@ function gambar(){
 // dosen terbaca admin/pimpinan, dan Kaprodi/GKM aktif setelah patch 212; Kaprodi penanda tangan = yang menjabat pada tanggal laporan.
 // Bahan laporan semester yang sedang dilihat (tanpa penanda tangan): dipakai unduh langsung dan Simpan untuk disahkan.
 async function bahanKini(ta, sm){
-  const [evaluasi, tindak, ringkas, ambang, dj] = await Promise.all([
+  const [evaluasi, tindak, ringkas, ambang, dj, bimb, nilai] = await Promise.all([
     baca(sb.from('evaluasi_mk').select('id,tahun_akademik,semester,kode_mk,nama_mk,dosen_id,edom,rps_sesuai').eq('tahun_akademik', ta).eq('semester', sm)),
     baca(sb.from('evaluasi_tindak').select('evaluasi_id,status')),
     baca(sb.from('cpl_ringkasan').select('data').order('diunggah', { ascending: false }).limit(1)),
     baca(sb.from('pengaturan').select('nilai').eq('kunci', 'ambang_edom')),
-    fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+    // Bimbingan TA/KP (patch 220) dan nilai layanan (194), pemilik 2026-11-29: null = tidak terbaca (laporan menyebutnya).
+    sb.rpc('laporan_bimbingan_semester', { p_ta: ta, p_sm: sm }).then(r => (r.error ? null : r.data), () => null),
+    sb.from('layanan_nilai').select('jenis,skor,dinilai').then(r => (r.error ? null : r.data || []), () => null)]);
   return { ta, sm, tanggal: hariIni(), pantauan: HASIL, evaluasi, tindak, ringkasanCpl: ringkas[0]?.data || null,
+    bimbingan: bimb, layanan: nilai === null ? null : rekapLayanan(nilai, ta, sm),
     ambang: ambang[0]?.nilai != null ? +ambang[0].nilai : undefined, namaDosen: id => DOSEN.get(id) || '?',
     prodi: dj.prodi || '', institusi: dj.institusi || '' };
 }

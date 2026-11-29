@@ -3,10 +3,10 @@
 // (pasangBkd) dan verifikasi.html (pasangVerifikasiBkd). Dosen lain diisi admin
 // di Data prodi. Berkas LKD privat: lihat unggahLKD dan bukaLKD.
 
-import { ubahan } from './prestasi.js?v=2026-11-29-274d34';
-import { htmlSaran } from './saran-bukti.js?v=2026-11-29-274d34';
-import { htmlTautanButir, tsDariTA } from './tautan-butir.js?v=2026-11-29-274d34';
-import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=2026-11-29-274d34';
+import { ubahan } from './prestasi.js?v=2026-11-29-e80e37';
+import { htmlSaran } from './saran-bukti.js?v=2026-11-29-e80e37';
+import { htmlTautanButir, tsDariTA } from './tautan-butir.js?v=2026-11-29-e80e37';
+import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=2026-11-29-e80e37';
 
 // Bagian C LKD. Pendidikan dipecah per PS untuk Tabel 4.c; SISTER tidak
 // punya kolom prodi, jadi dosen memilahnya menurut kode kelas.

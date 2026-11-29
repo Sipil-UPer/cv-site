@@ -2,15 +2,36 @@
 // semester, ditandatangani Kaprodi. Isi: identitas, ringkasan, pelaksanaan per kelas (pantauan-semester.js), evaluasi pembelajaran
 // (evaluasi-pembelajaran.js: EDOM, refleksi, tindak lanjut), CPL belum tercapai per MK (ringkasan nilai CPL), dan tindak lanjut.
 // Fungsi murni kecuali buatLaporanSemester (JSZip).
-import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-274d34';
-import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-274d34';
-import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-274d34';
-import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-29-274d34';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-e80e37';
+import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-e80e37';
+import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-e80e37';
+import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-29-e80e37';
+import { JENIS } from './pengajuan-mhs.js?v=2026-11-29-e80e37';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;
 const LABEL_RPS_SESUAI = Object.fromEntries(RPS);
 const LABEL_TL = { tidak_perlu: 'tidak perlu', belum: 'belum ada', proses: 'dalam proses', selesai: 'selesai' };
+
+// Bimbingan TA/KP dan nilai layanan (pemilik 2026-11-29, "4 lalu 2"). Semester sebuah tanggal sama dengan semester_tanggal() di SQL:
+// Ganjil September-Februari, Genap Maret-Agustus; cap waktu dibaca dalam WIB.
+export function semesterDari(ts){
+  const t = Date.parse(ts); if (Number.isNaN(t)) return null;
+  const d = new Date(t + 7 * 3600e3), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  return m >= 9 ? { ta: `${y}/${y + 1}`, sm: 'Ganjil' } : m <= 2 ? { ta: `${y - 1}/${y}`, sm: 'Ganjil' } : { ta: `${y - 1}/${y}`, sm: 'Genap' };
+}
+/** Nilai layanan (layanan_nilai, patch 194) yang diberikan pada semester itu, per jenis layanan: [{jenis, label, n, rerata}]. Tanpa komentar. */
+export function rekapLayanan(rows, ta, sm){
+  const per = new Map();
+  for (const r of rows || []) {
+    const s = semesterDari(r.dinilai); if (!s || s.ta !== ta || s.sm !== sm || !(r.skor >= 1 && r.skor <= 5)) continue;
+    const x = per.get(r.jenis) || { jenis: r.jenis, label: JENIS[r.jenis]?.label || r.jenis, n: 0, jumlah: 0 };
+    x.n++; x.jumlah += r.skor; per.set(r.jenis, x);
+  }
+  return [...per.values()].map(({ jumlah, ...x }) => ({ ...x, rerata: Math.round(jumlah / x.n * 100) / 100 }))
+    .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'id'));
+}
+const NAMA_TAHAP_TA = [['seminar_proposal', 'Seminar proposal'], ['seminar_kemajuan', 'Seminar kemajuan'], ['sidang_akhir', 'Sidang akhir']];
 
 /**
  * Bahan laporan (tanpa XML, untuk uji dan tampilan). o = { ta, sm, pantauan: hasil pantauanSemester, evaluasi: evaluasi_mk semester
@@ -79,7 +100,31 @@ export function isiLaporanSemester(o){
   else if (!b.cplBelum.length) out.push(teks('Semua CPL pada kelas yang tercatat di ringkasan nilai CPL semester ini tercapai.'));
   else out.push(tabel([['Mata kuliah', 'CPL belum tercapai'], ...b.cplBelum.map(x => [x.kode, x.belum.join('; ')])], [20, 80]));
 
-  out.push(h('5. Tindak lanjut'));
+  // 5-6 (pemilik 2026-11-29): hanya pada laporan yang bahannya memuat kedua kunci ini; laporan yang disimpan sebelumnya tetap 5 bagian.
+  const tambahan = 'bimbingan' in o || 'layanan' in o;
+  if (tambahan) {
+    out.push(h('5. Bimbingan tugas akhir dan kerja praktik'));
+    const bb = o.bimbingan;
+    if (!bb) out.push(teks('Rekap bimbingan belum tersedia (fungsi laporan_bimbingan_semester, patch 220, belum dijalankan atau tidak terbaca).'));
+    else {
+      const t = bb.ta_tahap || {};
+      out.push(tabel([['Tahap TA', 'Selesai', 'Lulus', 'Lulus dengan revisi', 'Mengulang', 'Masih terjadwal atau ditunda'],
+        ...NAMA_TAHAP_TA.map(([k, l]) => { const x = t[k] || {}; return [l, String(x.selesai || 0), String(x.lulus || 0), String(x.lulus_revisi || 0),
+          String(x.mengulang || 0), String((x.terjadwal || 0) + (x.ditunda || 0))]; })], [30, 12, 12, 16, 12, 18]));
+      out.push(tabel([['Indikator', 'Jumlah'], ['Pengajuan pembimbing TA disahkan', String(bb.ta_penetapan || 0)],
+        ['Pengajuan KP disetujui', String(bb.kp_disetujui || 0)], ['KP selesai (laporan selesai disahkan)', String(bb.kp_selesai || 0)]], [70, 30]));
+      out.push((bb.dosen || []).length ? tabel([['Dosen', 'DTPS', 'Pembimbing seminar/sidang', 'Penguji', 'KP selesai'],
+        ...bb.dosen.map(d => [d.nama, d.dtps ? 'ya' : 'tidak', String(d.bimbing), String(d.uji), String(d.kp_selesai)])], [36, 10, 20, 14, 20])
+        : teks('Belum ada seminar, sidang, atau KP selesai pada semester ini.'));
+    }
+    out.push(h('6. Nilai layanan mahasiswa'));
+    const ly = o.layanan;
+    out.push(!ly ? teks('Nilai layanan tidak terbaca (hanya admin, Kaprodi, dan GKM yang membaca layanan_nilai).')
+      : ly.length ? tabel([['Layanan', 'Jumlah penilaian', 'Rerata (1-5)'], ...ly.map(x => [x.label, String(x.n), angka(x.rerata)])], [50, 25, 25])
+      : teks('Belum ada penilaian layanan dari mahasiswa pada semester ini.'));
+  }
+
+  out.push(h(`${tambahan ? 7 : 5}. Tindak lanjut`));
   out.push(b.tindakLanjut.length ? tabel([['Mata kuliah / kelas', 'Hal yang perlu ditindaklanjuti'], ...b.tindakLanjut], [35, 65])
     : teks('Tidak ada hal yang perlu ditindaklanjuti.'));
 
@@ -96,7 +141,8 @@ export function isiLaporanSemester(o){
   if (o.url && o.qr) out.push(para(run(`Disahkan secara elektronik melalui situs program studi. Periksa keaslian dengan memindai kode QR atau membuka ${o.url}`,
     { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   out.push(para(run(`Disusun dari data situs program studi${o.tanggal ? ` pada ${tglPanjang(o.tanggal)}` : ''}: Penyusunan kelas, RPS, jurnal perkuliahan, `
-    + 'validasi soal, berkas dan ringkasan nilai CPL, serta evaluasi pembelajaran.', { i: true, sz: 16, warna: '555555' }), { before: 300 }));
+    + 'validasi soal, berkas dan ringkasan nilai CPL, serta evaluasi pembelajaran'
+    + ('bimbingan' in o || 'layanan' in o ? ', jadwal seminar/sidang TA, pengajuan mahasiswa, dan nilai layanan.' : '.'), { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   return out.join('');
 }
 
@@ -119,6 +165,8 @@ export function isiSimpan(o){
   return { versi: 1, ta: o.ta, sm: o.sm, tanggal: o.tanggal, prodi: o.prodi || '', institusi: o.institusi || '', ambang: o.ambang ?? null,
     pantauan: o.pantauan, evaluasi: ev, tindak: (o.tindak || []).filter(t => idEv.has(t.evaluasi_id)),
     ringkasanCpl: o.ringkasanCpl ? { kelas: (o.ringkasanCpl.kelas || []).filter(r => cocok(r.term)) } : null,
+    // pemilik 2026-11-29: ikut dibekukan bila ada di bahan (bahanKini selalu mengisinya; null = tidak terbaca).
+    ...('bimbingan' in o ? { bimbingan: o.bimbingan ?? null } : {}), ...('layanan' in o ? { layanan: o.layanan ?? null } : {}),
     nama: Object.fromEntries([...ids].filter(Boolean).map(id => [id, nama(id)])) };
 }
 export const opsiDariIsi = isi => ({ ...isi, ambang: isi.ambang ?? undefined, namaDosen: id => isi.nama?.[id] || '?' });
