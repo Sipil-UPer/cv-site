@@ -864,8 +864,13 @@ function q(t){
         if (t === 'soal_validasi') { r.status ??= 'diajukan'; r.cek ??= {}; r.riwayat ??= []; }
         return r;
       };
-      if (op === 'tambah') { data = (Array.isArray(isi) ? isi : [isi]).map(isian); DB[t].push(...data); }
-      if (op === 'ubah') { data = DB[t].filter(cocok); data.forEach(r => Object.assign(r, isi)); }
+      // 202/204 (mode coba 2026-11-29): penjaga lowongan, asisten, lab_pinjam (pemicuKL); galat = tidak ada yang ditulis.
+      let galat = null;
+      if (op === 'tambah') { data = (Array.isArray(isi) ? isi : [isi]).map(isian);
+        galat = data.map(r => pemicuKL(t, r, null)).find(Boolean) || null; if (!galat) DB[t].push(...data); }
+      if (op === 'ubah') { data = DB[t].filter(cocok); const bs = data.map(r => ({ ...r, ...isi }));
+        galat = bs.map((b, i) => pemicuKL(t, b, data[i])).find(Boolean) || null; if (!galat) data.forEach((r, i) => Object.assign(r, bs[i])); }
+      if (galat) return Promise.resolve({ data: null, error: { message: galat }, count: null }).then(ok, no);
       // Jejak mk_rps (111/112), tiruan: diperbarui dan oleh berubah saat isi berubah (pencegah tabrakan di rps.html).
       if (t === 'mk_rps' && ['ubah', 'tambah', 'upsert'].includes(op)) (data || []).forEach(r => Object.assign(r, { diperbarui: new Date().toISOString(), oleh: email() }));
       if (op === 'upsert') {
@@ -1018,6 +1023,205 @@ async function taNilaiRpc(nama, a){
     batas_revisi: hasil === 'lulus_revisi' ? a.p_batas_revisi : null, catatan_revisi: hasil === 'lulus_revisi' ? (String(a.p_catatan_revisi || '').trim() || null) : null });
   simpan(); return ok(hasil);
 }
+// ---- Karier dan asisten (202), pinjam alat lab (204), portofolio lewat tautan AMI (103); mode coba 2026-11-29. ----
+// Aturan dan pesan sama dengan supabase/202-patch-karier-asisten.sql, 204-patch-pinjam-alat-daring.sql, 103-patch-portofolio-mk.sql;
+// batas laju (30/60 kiriman per jam) tidak ditiru. Penjaga (trigger) tabelnya untuk tulis langsung lewat from(): pemicuKL di q().
+const KARIER_LAB = new Set(['lowongan_publik', 'usul_lowongan', 'asisten_rekrutmen_publik', 'lamar_asisten', 'lacak_lamaran', 'asisten_ipk_sistem',
+  'lab_alat_pinjam_publik', 'ajukan_pinjam_alat', 'lacak_pinjam', 'ami_portofolio', 'ami_portofolio_url']);
+const hariWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const tglWIB = ts => ts ? new Date(new Date(ts).getTime() + 7 * 3600e3).toISOString().slice(0, 10) : null;
+const RE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, rapi = s => String(s ?? '').trim(), atauNull = s => rapi(s) || null;
+// masukan_kode (193): 10 huruf dari abjad tanpa I, L, O, 0, 1.
+function kodeLacak(){
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let k; do { k = [...crypto.getRandomValues(new Uint8Array(10))].map(x => A[x % A.length]).join(''); }
+  while ([...(DB.asisten_lamaran || []), ...(DB.lab_pinjam || [])].some(r => r.kode === k));
+  return k;
+}
+function sayaKL(){ const e = String(email()).toLowerCase(); return (DB.dosen || []).find(x => [x.email, x.email_alternatif].some(v => String(v || '').toLowerCase() === e)); }
+const koorKL = (d, j, lab) => { const h = hariWIB(); return !!d && (DB.koordinator || []).some(k => k.dosen_id === d.id && k.jabatan === j
+  && (lab == null || k.laboratorium_id === lab) && (!k.mulai || k.mulai <= h) && (!k.selesai || k.selesai >= h)); };
+const adminKL = d => d?.peran === 'admin' && d?.aktif !== false;
+// asisten_kelola (202): admin, Kaprodi, kepala lab rekrutmen praktikum itu, atau PJ dosen rekrutmen.
+const asistenKelola = (d, r) => !!r && (adminKL(d) || koorKL(d, 'kaprodi') || (r.laboratorium_id != null && koorKL(d, 'kepala_lab', r.laboratorium_id))
+  || (!!d && r.pj_dosen_id === d.id));
+// lab_alat_terpakai (204): unit terpakai pada [dari, sampai] oleh pinjaman disetujui/dipinjam selain kecuali.
+const alatTerpakai = (alat, dari, sampai, kecuali = null) => (DB.lab_pinjam || []).filter(p => p.alat_id === alat && ['disetujui', 'dipinjam'].includes(p.status)
+  && p.id !== kecuali && p.tanggal_pinjam <= sampai && (p.kembali_pada || p.rencana_kembali || p.tanggal_pinjam) >= dari).reduce((s, p) => s + (+p.jumlah || 0), 0);
+// ami_portofolio_cakup (103): semua; tahun = TS itu (mode kal: juga tahun awal TA); ts3 = TS akhir-2..akhir (akhir kosong = TS berjalan).
+function amiCakup(token, ta){
+  const t = (DB.tautan_ami || []).find(x => x.token === token && !x.dicabut && new Date(x.sampai) > new Date());
+  if (!t) return false;
+  const [awal, akhir] = String(ta).split('/').map(Number), p = String(t.periode);
+  if (p === 'semua') return true;
+  if (/^\d{4}$/.test(p)) return akhir === +p || (t.mode === 'kal' && awal === +p);
+  if (p === 'ts3') { const n = new Date(), ak = t.akhir ?? n.getFullYear() + (n.getMonth() + 1 >= 9 ? 1 : 0); return akhir >= ak - 2 && akhir <= ak; }
+  return false;
+}
+function karierLabRpc(nama, a){
+  const gagal = message => ({ data: null, error: { message } }), ok = data => ({ data, error: null }), tulis = data => { simpan(); return ok(data); };
+  const h = hariWIB(), kini = new Date().toISOString(), olehKL = email() === 'tamu' ? null : email();
+  const L = (DB.lowongan ||= []), R = (DB.asisten_rekrutmen ||= []), LM = (DB.asisten_lamaran ||= []), P = (DB.lab_pinjam ||= []);
+  const lab = id => (DB.laboratorium || []).find(l => l.id === id);
+  if (nama === 'lowongan_publik') {
+    const xs = L.filter(l => l.status === 'tayang' && (!l.batas || l.batas >= h))
+      .sort((x, y) => (x.batas ? 0 : 1) - (y.batas ? 0 : 1) || String(x.batas || '').localeCompare(String(y.batas || '')) || String(y.tayang_pada || '').localeCompare(String(x.tayang_pada || '')));
+    return ok(xs.map(l => ({ id: l.id, judul: l.judul, organisasi: l.organisasi, jenis: l.jenis, bidang: l.bidang ?? null, lokasi: l.lokasi ?? null,
+      deskripsi: l.deskripsi ?? null, syarat: l.syarat ?? null, cara_melamar: l.cara_melamar ?? null, tautan: l.tautan ?? null,
+      kontak_email: l.kontak_email ?? null, batas: l.batas ?? null, sumber: l.sumber, tayang: tglWIB(l.tayang_pada) })));
+  }
+  if (nama === 'usul_lowongan') {
+    if (rapi(a.p_jebakan)) return ok(true);
+    const judul = rapi(a.p_judul), org = rapi(a.p_organisasi), em = rapi(a.p_pengusul_email).toLowerCase() || null, nm = atauNull(a.p_pengusul_nama);
+    const tautan = atauNull(a.p_tautan), kontak = atauNull(a.p_kontak_email), sumber = a.p_sumber ?? 'alumni', jenis = a.p_jenis || 'kerja';
+    if (judul.length < 3 || org.length < 2) return gagal('Tulis judul lowongan dan nama organisasi.');
+    if (!nm || !em || !RE_EMAIL.test(em)) return gagal('Tulis nama dan email Anda (tidak ditampilkan; untuk konfirmasi admin prodi).');
+    if (!['mitra', 'alumni', 'pemangku', 'lainnya'].includes(sumber)) return gagal('Sumber tidak dikenal.');
+    if (!tautan && !kontak) return gagal('Tulis tautan lamaran atau email kontak perusahaan.');
+    if (tautan && !/^https:\/\/\S+$/i.test(tautan)) return gagal('Tautan lamaran harus diawali https://');
+    if (kontak && !RE_EMAIL.test(kontak)) return gagal('Email kontak tidak sah.');
+    if (a.p_batas && a.p_batas < h) return gagal('Batas lamaran sudah lewat.');
+    if (!['kerja', 'magang', 'lainnya'].includes(jenis)) return gagal('new row for relation "lowongan" violates check constraint "lowongan_jenis_check"');
+    if (L.some(l => l.status === 'usulan' && String(l.judul).toLowerCase() === judul.toLowerCase() && String(l.organisasi).toLowerCase() === org.toLowerCase()
+      && l.diusulkan && Date.now() - new Date(l.diusulkan) < 864e5)) return gagal('Usulan yang sama sudah diterima.');
+    L.push({ id: baru(), judul: judul.slice(0, 200), organisasi: org.slice(0, 200), jenis, bidang: null, lokasi: atauNull(a.p_lokasi)?.slice(0, 200) ?? null,
+      deskripsi: atauNull(a.p_deskripsi)?.slice(0, 4000) ?? null, syarat: null, cara_melamar: null, tautan, kontak_email: kontak?.toLowerCase() ?? null,
+      batas: a.p_batas || null, sumber, kerjasama_id: null, pemangku_id: null, status: 'usulan', pengusul_nama: nm.slice(0, 120), pengusul_email: em.slice(0, 200),
+      catatan: null, diusulkan: kini, tayang_pada: null, oleh: olehKL, diperbarui: kini });
+    return tulis(true);
+  }
+  if (nama === 'asisten_rekrutmen_publik') {
+    return ok(R.filter(r => r.status === 'buka' && r.buka <= h && h <= r.tutup).sort((x, y) => String(x.tutup).localeCompare(String(y.tutup))).map(r => ({
+      id: r.id, judul: r.judul, jenis: r.jenis, laboratorium: lab(r.laboratorium_id)?.nama ?? null, kode_mk: r.kode_mk ?? null,
+      nama_mk: (DB.ref_mata_kuliah || []).find(m => m.kurikulum === r.kurikulum && m.kode === r.kode_mk)?.nama ?? null,
+      tahun_akademik: r.tahun_akademik, semester: r.semester, kuota: r.kuota, ipk_min: r.ipk_min ?? null, syarat: r.syarat ?? null, buka: r.buka, tutup: r.tutup })));
+  }
+  if (nama === 'lamar_asisten') {
+    if (rapi(a.p_jebakan)) return ok(kodeLacak());
+    const r = R.find(x => x.id === a.p_rekrutmen), nim = rapi(a.p_nim), em = rapi(a.p_email).toLowerCase(), mot = rapi(a.p_motivasi);
+    const ipk = a.p_ipk == null || a.p_ipk === '' ? null : +a.p_ipk;
+    if (!r || r.status !== 'buka' || !(r.buka <= h && h <= r.tutup)) return gagal('Rekrutmen ini tidak sedang dibuka.');
+    if (!/^[0-9]{6,15}$/.test(nim)) return gagal('NIM tidak sah.');
+    if (rapi(a.p_nama).length < 2) return gagal('Tulis nama lengkap.');
+    if (!RE_EMAIL.test(em)) return gagal('Alamat email tidak sah.');
+    if (ipk != null && (ipk < 0 || ipk > 4)) return gagal('IPK 0,00–4,00.');
+    if (r.ipk_min != null && (ipk == null || ipk < +r.ipk_min)) return gagal(`IPK minimal untuk rekrutmen ini ${(+r.ipk_min).toFixed(2)}.`);
+    if (mot.length < 20) return gagal('Tulis motivasi minimal 20 huruf.');
+    if (LM.some(l => l.rekrutmen_id === r.id && l.nim === nim)) return gagal('NIM ini sudah melamar rekrutmen ini.');
+    const kode = kodeLacak();
+    LM.push({ id: baru(), rekrutmen_id: r.id, nim, nama: rapi(a.p_nama).slice(0, 120), email: em, ipk, nilai_mk: atauNull(a.p_nilai_mk)?.slice(0, 20) ?? null,
+      motivasi: mot.slice(0, 2000), pengalaman: atauNull(a.p_pengalaman)?.slice(0, 2000) ?? null, kode, status: 'masuk', catatan: null,
+      dikirim: kini, diputuskan: null, oleh: olehKL });
+    return tulis(kode);
+  }
+  if (nama === 'lacak_lamaran') {
+    const l = LM.find(x => x.kode === rapi(a.p_kode).toUpperCase()), r = l && R.find(x => x.id === l.rekrutmen_id);
+    return ok(r ? { judul: r.judul, status: l.status, dikirim: tglWIB(l.dikirim), diputuskan: tglWIB(l.diputuskan) } : null);
+  }
+  if (nama === 'asisten_ipk_sistem') {
+    const r = R.find(x => x.id === a.p_rekrutmen);
+    if (!asistenKelola(sayaKL(), r)) return ok([]);
+    return ok(LM.filter(l => l.rekrutmen_id === r.id).map(l => {
+      const s = (DB.mahasiswa_semester || []).filter(x => x.nim === l.nim && x.ipk != null)
+        .sort((x, y) => y.ts - x.ts || (y.semester === 'Genap' ? 2 : 1) - (x.semester === 'Genap' ? 2 : 1))[0];
+      return { nim: l.nim, ipk: s?.ipk ?? null, ts: s?.ts ?? null, semester: s?.semester ?? null, terdaftar: (DB.mahasiswa || []).some(m => m.nim === l.nim) };
+    }));
+  }
+  if (nama === 'lab_alat_pinjam_publik') {
+    return ok((DB.lab_alat || []).filter(x => x.boleh_dipinjam && x.kondisi === 'baik' && x.jumlah > 0 && lab(x.laboratorium_id))
+      .sort((x, y) => lab(x.laboratorium_id).nama.localeCompare(lab(y.laboratorium_id).nama) || x.nama.localeCompare(y.nama))
+      .map(x => ({ id: x.id, nama: x.nama, merek_tipe: x.merek_tipe ?? null, jumlah: x.jumlah, laboratorium_id: x.laboratorium_id,
+        laboratorium: lab(x.laboratorium_id).nama, terpakai_hari_ini: alatTerpakai(x.id, h, h) })));
+  }
+  if (nama === 'ajukan_pinjam_alat') {
+    if (rapi(a.p_jebakan)) return ok(kodeLacak());
+    const x = (DB.lab_alat || []).find(y => y.id === a.p_alat), nim = rapi(a.p_nim), em = rapi(a.p_email).toLowerCase(), kep = rapi(a.p_keperluan);
+    const jml = +a.p_jumlah || 0, dari = a.p_tanggal_pinjam || null, sampai = a.p_rencana_kembali || null;
+    if (!x || !x.boleh_dipinjam || x.kondisi !== 'baik') return gagal('Alat ini tidak sedang ditawarkan untuk dipinjam.');
+    if (!/^[0-9]{6,15}$/.test(nim)) return gagal('NIM tidak sah.');
+    if (rapi(a.p_nama).length < 2) return gagal('Tulis nama lengkap.');
+    if (!RE_EMAIL.test(em) || em.length > 200) return gagal('Alamat email tidak sah.');
+    if (jml < 1) return gagal('Jumlah minimal 1.');
+    if (kep.length < 10) return gagal('Tulis keperluan (minimal 10 huruf), mis. praktikum/tugas/TA dan mata kuliahnya.');
+    if (!dari || dari < h) return gagal('Tanggal pinjam tidak boleh sebelum hari ini.');
+    if (!sampai || sampai < dari) return gagal('Isi rencana kembali (tidak sebelum tanggal pinjam).');
+    if (!(DB.lab_induksi_k3 || []).some(s => s.laboratorium_id === x.laboratorium_id && (s.peserta_nim || []).includes(nim)))
+      return gagal(`NIM ini belum tercatat mengikuti induksi K3 ${lab(x.laboratorium_id)?.nama ?? ''}. Ikuti induksi K3 lab itu dulu (hubungi kepala laboratorium).`);
+    const pakai = alatTerpakai(x.id, dari, sampai);
+    if (pakai + jml > x.jumlah) return gagal(`Hanya ${Math.max(x.jumlah - pakai, 0)} unit tersedia pada tanggal itu (dari ${x.jumlah} unit).`);
+    if (P.some(p => p.alat_id === x.id && p.nim === nim && p.status === 'diajukan')) return gagal('NIM ini masih punya pengajuan yang menunggu untuk alat ini.');
+    const kode = kodeLacak();
+    P.push({ id: baru(), alat_id: x.id, peminjam: rapi(a.p_nama).slice(0, 120), nim, email: em, keperluan: kep.slice(0, 300), jumlah: jml, tanggal_pinjam: dari,
+      rencana_kembali: sampai, kembali_pada: null, kondisi_kembali: null, status: 'diajukan', kode, catatan: null, diajukan_pada: kini, diputuskan_pada: null,
+      oleh: olehKL, diperbarui: kini });
+    return tulis(kode);
+  }
+  if (nama === 'lacak_pinjam') {
+    const p = P.find(x => x.kode === rapi(a.p_kode).toUpperCase()), x = p && (DB.lab_alat || []).find(y => y.id === p.alat_id), l = x && lab(x.laboratorium_id);
+    return ok(l ? { alat: x.nama, laboratorium: l.nama, jumlah: p.jumlah, status: p.status, tanggal_pinjam: p.tanggal_pinjam, rencana_kembali: p.rencana_kembali ?? null,
+      catatan: p.status === 'ditolak' ? p.catatan ?? null : null } : null);
+  }
+  if (nama === 'ami_portofolio_url') {
+    const b = (DB.portofolio_berkas || []).find(x => x.id === a.p_id);
+    return b && amiCakup(a.p_token, b.tahun_akademik) ? ok(b.url) : gagal('Berkas tidak termasuk tautan AMI ini, atau tautannya tidak berlaku.');
+  }
+  // ami_portofolio
+  if (!(DB.tautan_ami || []).some(t => t.token === a.p_token && !t.dicabut && new Date(t.sampai) > new Date())) return gagal('Tautan AMI tidak berlaku.');
+  const cakup = ta => amiCakup(a.p_token, ta);
+  return ok({
+    berkas: (DB.portofolio_berkas || []).filter(b => cakup(b.tahun_akademik)).sort((x, y) => x.id - y.id).map(b => ({ id: b.id, tahun_akademik: b.tahun_akademik,
+      semester: b.semester, kurikulum: b.kurikulum, kode_mk: b.kode_mk, kelas: b.kelas ?? null, komponen: b.komponen, asesmen: b.asesmen ?? null,
+      nama_berkas: b.nama_berkas ?? null, diunggah: b.diunggah })),
+    kelas: (DB.cpl_kelas || []).filter(k => cakup(k.tahun_akademik)).map(k => ({ id: k.id, tahun_akademik: k.tahun_akademik, semester: k.semester,
+      kode_mk: k.kode_mk, nama_mk: k.nama_mk ?? null, kelas: k.kelas, nilai: (DB.cpl_berkas || []).some(c => c.kelas_id === k.id) })),
+    mk: (DB.ref_mata_kuliah || []).filter(m => m.aktif !== false).map(m => ({ kurikulum: m.kurikulum, kode: m.kode, nama: m.nama, rps_url: m.rps_url ?? null,
+      rps_9_komponen: m.rps_9_komponen ?? null, struktur: (DB.mk_struktur || []).find(s => s.kurikulum === m.kurikulum && s.kode_mk === m.kode)?.data ?? null })),
+    evaluasi: (DB.evaluasi_mk || []).filter(e => cakup(e.tahun_akademik)).map(e => ({ tahun_akademik: e.tahun_akademik, semester: e.semester, kode_mk: e.kode_mk,
+      refleksi: e.rps_sesuai != null, tindak: (DB.evaluasi_tindak || []).filter(t => t.evaluasi_id === e.id).length })) });
+}
+// Penjaga tulis langsung (trigger 202 lowongan_rapikan/asisten_rapikan, 204 lab_pinjam_status), tiruan: b = baris baru (diubah di tempat),
+// lama = baris sebelum diubah (null saat tambah). Mengembalikan pesan galat atau null.
+function pemicuKL(t, b, lama){
+  const kini = new Date().toISOString(), oleh = email() === 'tamu' ? null : email();
+  if (t === 'lowongan') {
+    if (!lama) { b.status ??= 'tayang'; b.jenis ??= 'kerja'; b.sumber ??= 'lainnya'; }
+    b.oleh = oleh ?? b.oleh ?? null; b.diperbarui = kini;
+    b.kontak_email = rapi(b.kontak_email).toLowerCase() || null; b.tautan = atauNull(b.tautan);
+    if (b.status === 'tayang' && (!lama || lama.status !== 'tayang')) b.tayang_pada = kini;
+    if (lama) Object.assign(b, { diusulkan: lama.diusulkan ?? null, pengusul_nama: lama.pengusul_nama ?? null, pengusul_email: lama.pengusul_email ?? null });
+    return null;
+  }
+  if (t === 'asisten_rekrutmen') {
+    if (!lama) { b.status ??= 'draf'; b.jenis ??= 'praktikum'; b.kuota ??= 1; }
+    b.oleh = oleh ?? b.oleh ?? null; b.diperbarui = kini;
+    if (b.jenis === 'praktikum') { b.kurikulum = null; b.kode_mk = null; }
+    const d = sayaKL();
+    if (lama && !(adminKL(d) || koorKL(d, 'kaprodi'))) b.sk_surat_id = lama.sk_surat_id ?? null;
+    return null;
+  }
+  if (t === 'asisten_lamaran') {
+    b.oleh = oleh ?? b.oleh ?? null;
+    if (lama) {
+      for (const k of ['rekrutmen_id', 'nim', 'nama', 'email', 'ipk', 'nilai_mk', 'motivasi', 'pengalaman', 'kode', 'dikirim']) b[k] = lama[k] ?? null;
+      if (b.status !== lama.status) b.diputuskan = b.status === 'masuk' ? null : kini;
+    }
+    return null;
+  }
+  if (t === 'lab_pinjam') {
+    if (lama) { b.kode = lama.kode ?? null; b.diajukan_pada = lama.diajukan_pada ?? null; if (lama.status === 'diajukan' && b.status !== 'diajukan') b.diputuskan_pada = kini; }
+    else b.status ??= 'dipinjam';
+    if (!lama && b.status === 'dipinjam' && b.kembali_pada) b.status = 'kembali';
+    if (b.status === 'kembali' && !b.kembali_pada) b.kembali_pada = hariWIB();
+    if (b.status === 'ditolak' && rapi(b.catatan).length < 5) return 'new row for relation "lab_pinjam" violates check constraint "lab_pinjam_tolak_check"';
+    if (['disetujui', 'dipinjam'].includes(b.status) && (!lama || !['disetujui', 'dipinjam'].includes(lama.status))
+      && (!b.rencana_kembali || b.rencana_kembali >= b.tanggal_pinjam) && (!b.kembali_pada || b.kembali_pada >= b.tanggal_pinjam)) {
+      const stok = +((DB.lab_alat || []).find(x => x.id === b.alat_id)?.jumlah ?? 0), pakai = alatTerpakai(b.alat_id, b.tanggal_pinjam, b.rencana_kembali || b.tanggal_pinjam, b.id);
+      if (pakai + (+b.jumlah || 0) > stok) return `Jumlah tidak tersedia: ${stok} unit, terpakai ${pakai} pada tanggal itu, diminta ${b.jumlah}.`;
+    }
+    b.oleh = oleh ?? b.oleh ?? null; b.diperbarui = kini;
+  }
+  return null;
+}
 const sesi = () => email() === 'tamu' ? null : { access_token: 'contoh', user: { email: email() } };
 export function createClient(){
   return { from: q,
@@ -1025,6 +1229,7 @@ export function createClient(){
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);
+      if (KARIER_LAB.has(nama)) return Promise.resolve(karierLabRpc(nama, a || {}));   // 202, 204, 103 (mode coba 2026-11-29)
       // Login dengan email utama atau alternatif (69-patch-email-alternatif.sql), tiruan.
       // Rekap evaluasi pembelajaran per TA + semester (68-patch-evaluasi-pembelajaran.sql), tiruan sebagian.
       if (nama === 'rekap_evaluasi') { const g = new Map(); (DB.evaluasi_mk || []).forEach(e => { const k = e.tahun_akademik + '|' + e.semester;
@@ -1400,6 +1605,34 @@ export function createClient(){
           if (k && k.tahun_akademik === a.p_ta && k.semester === a.p_semester && !J[i].kunci && !ids.has(k.id)) { J.splice(i, 1); dihapus++; }
         }
         return ok({ masuk, berkunci, dihapus, galat });
+      }
+      // Laporan akhir semester (214), tiruan: simpan admin/Kaprodi aktif, sahkan Kaprodi aktif, verifikasi publik, tautan AMI.
+      if (['laporan_simpan', 'laporan_sahkan', 'laporan_verifikasi', 'ami_laporan_semester'].includes(nama)) {
+        const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
+        const gagal = message => Promise.resolve({ data: null, error: { message } }), ok = data => { simpan(); return Promise.resolve({ data, error: null }); };
+        const L = (DB.laporan_semester ||= []), hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+        const jab = (DB.koordinator || []).find(k => saya && k.dosen_id === saya.id && k.jabatan === 'kaprodi' && (!k.mulai || k.mulai <= hari) && (!k.selesai || k.selesai >= hari));
+        if (nama === 'laporan_verifikasi') {
+          const l = L.find(x => x.kode_verifikasi && x.kode_verifikasi === a.p_kode && x.status === 'disahkan');
+          return Promise.resolve({ data: l ? { ditemukan: true, tahun_akademik: l.tahun_akademik, semester: l.semester, sidik: 'tiruan',
+            penandatangan: { nama: l.sah?.penandatangan?.nama, sebutan: l.sah?.penandatangan?.sebutan, waktu: l.sah_pada } } : { ditemukan: false }, error: null });
+        }
+        if (nama === 'ami_laporan_semester')
+          return Promise.resolve({ data: L.filter(l => l.status === 'disahkan' && amiCakup(a.p_token, l.tahun_akademik))
+            .map(l => ({ id: l.id, tahun_akademik: l.tahun_akademik, semester: l.semester, isi: l.isi, sah: l.sah, sah_pada: l.sah_pada, kode_verifikasi: l.kode_verifikasi })), error: null });
+        if (nama === 'laporan_simpan') {
+          if (!(saya?.peran === 'admin' || jab)) return gagal('Hanya admin atau Kaprodi yang menyimpan laporan akhir semester.');
+          let l = L.find(x => x.tahun_akademik === a.p_ta && x.semester === a.p_sm);
+          if (!l) L.push(l = { id: baru(), tahun_akademik: a.p_ta, semester: a.p_sm });
+          Object.assign(l, { isi: a.p_isi, status: 'diajukan', diajukan_oleh: email(), diajukan_pada: new Date().toISOString(), sah: null, sah_oleh: null, sah_pada: null, kode_verifikasi: null });
+          return ok(l.id);
+        }
+        if (!jab) return gagal('Hanya Kaprodi yang sedang menjabat yang mengesahkan laporan.');
+        const l = L.find(x => x.id === +a.p_id && x.status === 'diajukan');
+        if (!l) return gagal('Laporan tidak ditemukan atau sudah disahkan.');
+        Object.assign(l, { status: 'disahkan', sah: { penandatangan: { nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, sebutan: jab.sebutan || null } },
+          sah_oleh: saya.id, sah_pada: new Date().toISOString(), kode_verifikasi: crypto.randomUUID() });
+        return ok(l.kode_verifikasi);
       }
       // Penyusunan kelas (136), tiruan: admin/Kaprodi aktif; tepat satu koordinator; impor NIDN/email; salin ke cpl_kelas.
       if (['kelas_simpan', 'kelas_impor', 'kelas_ke_cpl'].includes(nama)) {

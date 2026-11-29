@@ -1,25 +1,26 @@
 // "Tugas saya" di Ruang kerja (pemilik 2026-11-12): hal yang menunggu tindakan dosen yang
 // sedang masuk, dari data yang sudah boleh ia baca (RLS). Aturan tenggat sama dengan halaman
 // Pengingat: rapat.js, hibah.js, temuan-ami.js, pengingat-dosen.js.
-import { kurangProfil } from './pengingat-dosen.js?v=2026-11-29-0888ff';
-import { tindakTerbuka, tglID } from './rapat.js?v=2026-11-29-0888ff';
-import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-11-29-0888ff';
-import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-11-29-0888ff';
-import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
-import { bolehPengajuan } from './koordinator.js?v=2026-11-29-0888ff';
-import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-11-29-0888ff';
-import { tugasInsentif } from './insentif.js?v=2026-11-29-0888ff';
-import { tugasMK } from './tugas-mk.js?v=2026-11-29-0888ff';
-import { tugasPerwalian } from './perwalian.js?v=2026-11-29-0888ff';
-import { halamanAktif } from './fitur.js?v=2026-11-29-0888ff';
-import { tugasKarier } from './karier.js?v=2026-11-29-0888ff';
-import { tugasSurat } from './surat.js?v=2026-11-29-0888ff';
-import { tugasPemangku } from './pemangku.js?v=2026-11-29-0888ff';
-import { tugasLab } from './lab.js?v=2026-11-29-0888ff';
-import { tugasSdm } from './sdm.js?v=2026-11-29-0888ff';
-import { tugasJurnal } from './pantauan-semester.js?v=2026-11-29-0888ff';
-import { tugasUjian } from './ujian.js?v=2026-11-29-0888ff';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-11-29-0888ff';
+import { kurangProfil } from './pengingat-dosen.js?v=2026-11-29-e2729d';
+import { tindakTerbuka, tglID } from './rapat.js?v=2026-11-29-e2729d';
+import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-11-29-e2729d';
+import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-11-29-e2729d';
+import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-11-29-e2729d';
+import { bolehPengajuan } from './koordinator.js?v=2026-11-29-e2729d';
+import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-11-29-e2729d';
+import { tugasInsentif } from './insentif.js?v=2026-11-29-e2729d';
+import { tugasMK } from './tugas-mk.js?v=2026-11-29-e2729d';
+import { tugasPerwalian } from './perwalian.js?v=2026-11-29-e2729d';
+import { halamanAktif } from './fitur.js?v=2026-11-29-e2729d';
+import { tugasKarier } from './karier.js?v=2026-11-29-e2729d';
+import { tugasSurat } from './surat.js?v=2026-11-29-e2729d';
+import { tugasPemangku } from './pemangku.js?v=2026-11-29-e2729d';
+import { tugasLab } from './lab.js?v=2026-11-29-e2729d';
+import { tugasSdm } from './sdm.js?v=2026-11-29-e2729d';
+import { tugasLaporan } from './laporan-semester.js?v=2026-11-29-e2729d';
+import { tugasJurnal } from './pantauan-semester.js?v=2026-11-29-e2729d';
+import { tugasUjian } from './ujian.js?v=2026-11-29-e2729d';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-11-29-e2729d';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
@@ -125,6 +126,8 @@ export function tugasSaya(d, kini = new Date()){
   if (d.dataMK) for (const x of tugasMK({ saya: s, ...d.dataMK })) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Jurnal tertinggal dari jadwal kuliah (pemilik 2026-11-29; pantauan-semester.js): pengajar per kelas, admin/Kaprodi/GKM ringkas.
   if (d.dataJurnal) for (const x of tugasJurnal({ ...d.dataJurnal, saya: s })) tambah(x.jenis, x.judul, x.rinci, x.href);
+  // Laporan akhir semester (214, pemilik 2026-11-29): simpan (admin/Kaprodi) dan sahkan (Kaprodi) setelah masa kuliah berakhir.
+  if (d.dataLaporan) for (const x of tugasLaporan(d.dataLaporan)) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Insentif publikasi (163, pemilik 2026-11-24): klaim dikembalikan / berkas kurang (pengklaim); menunggu pemeriksaan (admin/Kaprodi).
   if (d.insentif) for (const x of tugasInsentif({ saya: s, ...d.insentif })) tambah(x.jenis, x.judul, x.rinci, x.href);
 

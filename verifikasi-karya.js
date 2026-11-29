@@ -2,11 +2,11 @@
 // ajuan perubahan, klaim penulis, dan publikasi/luaran tanpa payung. Dipindah dari tab Verifikasi di
 // karya.html saat verifikasi dijadikan halaman tersendiri (pemilik 2026-11-08).
 
-import { buangSemua } from './hapus-berkas.js?v=2026-11-29-0888ff';
-import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=2026-11-29-0888ff';
-import { labelKolom } from './form-karya.js?v=2026-11-29-0888ff';
+import { buangSemua } from './hapus-berkas.js?v=2026-11-29-e2729d';
+import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=2026-11-29-e2729d';
+import { labelKolom } from './form-karya.js?v=2026-11-29-e2729d';
 import { esc, rapi, barisKarya, muatBuktiKarya, daftarBuktiKarya, berkasMilikKarya,
-  htmlDaftarBukti } from './karya-tampil.js?v=2026-11-29-0888ff';
+  htmlDaftarBukti } from './karya-tampil.js?v=2026-11-29-e2729d';
 
 const PILIH = '*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim), karya_mitra(institusi)';
 

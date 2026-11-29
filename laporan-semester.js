@@ -2,10 +2,10 @@
 // semester, ditandatangani Kaprodi. Isi: identitas, ringkasan, pelaksanaan per kelas (pantauan-semester.js), evaluasi pembelajaran
 // (evaluasi-pembelajaran.js: EDOM, refleksi, tindak lanjut), CPL belum tercapai per MK (ringkasan nilai CPL), dan tindak lanjut.
 // Fungsi murni kecuali buatLaporanSemester (JSZip).
-import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-11-29-0888ff';
-import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-0888ff';
-import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
-import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal } from './pantauan-semester.js?v=2026-11-29-0888ff';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-29-e2729d';
+import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-29-e2729d';
+import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-29-e2729d';
+import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-29-e2729d';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;
@@ -86,15 +86,63 @@ export function isiLaporanSemester(o){
   // Tanda tangan (rata kanan), pola surat.js: tanggal, jabatan, ruang tanda tangan, nama, NIP.
   const kanan = (isi, x = {}) => para(isi, { jc: 'right', before: 0, after: 0, ...x });
   const kp = o.kaprodi || {};
-  out.push(kanan(run(o.tanggal ? tglPanjang(o.tanggal) : '……'), { before: 360 }));
+  // 214: laporan yang disahkan memakai tanggal pengesahan dan QR verifikasi (o.qr, o.url), seperti surat.
+  const tgl = o.sahPada || o.tanggal;
+  out.push(kanan(run(tgl ? tglPanjang(tgl) : '……'), { before: 360 }));
   out.push(kanan(run(kp.sebutan || PENANDATANGAN.kaprodi)));
-  out.push(kanan(run(''), { after: 720 }));
+  out.push(o.qr ? kanan(gambar('rIdQR', 1080000, 1080000, 1, 'QR'), { before: 80, after: 80 }) : kanan(run(''), { after: 720 }));
   out.push(kanan(run(kp.nama || '(……………………………)', { b: true })));
   if (kp.nip) out.push(kanan(run(`NIP ${kp.nip}`)));
+  if (o.url && o.qr) out.push(para(run(`Disahkan secara elektronik melalui situs program studi. Periksa keaslian dengan memindai kode QR atau membuka ${o.url}`,
+    { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   out.push(para(run(`Disusun dari data situs program studi${o.tanggal ? ` pada ${tglPanjang(o.tanggal)}` : ''}: Penyusunan kelas, RPS, jurnal perkuliahan, `
     + 'validasi soal, berkas dan ringkasan nilai CPL, serta evaluasi pembelajaran.', { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   return out.join('');
 }
 
-export const buatLaporanSemester = o => buatDocx(isiLaporanSemester(o));
+export const buatLaporanSemester = (o, qrPng = null) =>
+  buatDocx(isiLaporanSemester({ ...o, qr: !!qrPng }), { gambar: qrPng ? [{ rid: 'rIdQR', png: qrPng }] : [] });
+/** Alamat verifikasi laporan (isi QR) dari alamat halaman saat ini. */
+export const urlVerifikasiLaporan = (kode, dasar) => new URL(`verifikasi-laporan.html?k=${kode}`, dasar).href;
+
+/**
+ * Isi yang disimpan untuk disahkan (214, laporan_semester.isi): bahan laporan saat itu, dengan nama dosen dibekukan dan ringkasan
+ * CPL hanya baris semester itu. o = bahan isiLaporanSemester (tanpa kaprodi). opsiDariIsi(isi) mengembalikannya untuk Word.
+ */
+export function isiSimpan(o){
+  const ev = (o.evaluasi || []).filter(e => e.tahun_akademik === o.ta && e.semester === o.sm);
+  const idEv = new Set(ev.map(e => e.id));
+  const ids = new Set([...ev.map(e => e.dosen_id), ...(o.pantauan?.baris || []).flatMap(b => b.pengajar.map(p => p.id))]);
+  const nama = o.namaDosen || (id => id);
+  const cocok = t => { const m = String(t || '').match(/(\d{4})\s*\/\s*(\d{4})\s*(ganjil|genap)/i);
+    return !!m && `${m[1]}/${m[2]}` === o.ta && m[3].toLowerCase() === String(o.sm).toLowerCase(); };
+  return { versi: 1, ta: o.ta, sm: o.sm, tanggal: o.tanggal, prodi: o.prodi || '', institusi: o.institusi || '', ambang: o.ambang ?? null,
+    pantauan: o.pantauan, evaluasi: ev, tindak: (o.tindak || []).filter(t => idEv.has(t.evaluasi_id)),
+    ringkasanCpl: o.ringkasanCpl ? { kelas: (o.ringkasanCpl.kelas || []).filter(r => cocok(r.term)) } : null,
+    nama: Object.fromEntries([...ids].filter(Boolean).map(id => [id, nama(id)])) };
+}
+export const opsiDariIsi = isi => ({ ...isi, ambang: isi.ambang ?? undefined, namaDosen: id => isi.nama?.[id] || '?' });
 export const namaBerkasLaporan = (ta, sm) => `Laporan_Akhir_Semester_${sm}_${String(ta).replace('/', '-')}.docx`;
+
+export const HARI_INGAT_LAPORAN = 120;   // pengingat berhenti 120 hari setelah masa kuliah berakhir (laporan lama tidak ditagih terus)
+/**
+ * Tugas saya (214, pemilik 2026-11-29): laporan akhir semester setelah masa kuliah berakhir. d = { admin, kaprodi (aktif),
+ * semester: [{ta, sm}] yang punya kelas, laporan: laporan_semester [{tahun_akademik, semester, status}], kalender, hariIni }.
+ * Admin/Kaprodi: belum disimpan; Kaprodi: menunggu pengesahan. -> [{ jenis: 'laporan', judul, rinci, href }].
+ */
+export function tugasLaporan(d){
+  if (!d.admin && !d.kaprodi) return [];
+  const out = [], hari = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+  const unik = [...new Map((d.semester || []).map(s => [`${s.ta}|${s.sm}`, s])).values()];
+  for (const { ta, sm } of unik) {
+    const akhir = akhirMasa(d.kalender || [], ta, sm);
+    if (!(d.hariIni > akhir) || hari(akhir, d.hariIni) > HARI_INGAT_LAPORAN) continue;
+    const l = (d.laporan || []).find(x => x.tahun_akademik === ta && x.semester === sm);
+    const href = `pantauan-semester.html?sem=${encodeURIComponent(`${ta}|${sm}`)}#arsip`;
+    if (!l) out.push({ jenis: 'laporan', judul: `Simpan laporan akhir semester ${sm} ${ta}`,
+      rinci: `Masa kuliah berakhir ${tglPanjang(akhir)}. Periksa Pantauan semester, lalu Simpan untuk disahkan.`, href });
+    else if (l.status === 'diajukan' && d.kaprodi) out.push({ jenis: 'laporan', judul: `Sahkan laporan akhir semester ${sm} ${ta}`,
+      rinci: 'Laporan sudah disimpan dan menunggu pengesahan Kaprodi.', href });
+  }
+  return out;
+}

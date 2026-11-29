@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-e2729d">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -101,7 +101,7 @@
 
 <main class="wrap" id="isi"><p class="hint">Memuat&hellip;</p></main>
 
-<script src="config.js?v=2026-11-29-0888ff"></script>
+<script src="config.js?v=2026-11-29-e2729d"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache) tampil sebagai pesan.
 addEventListener('error', function (e) {
@@ -117,19 +117,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-0888ff';
-import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-0888ff';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-0888ff';
-import { rubrikRps } from './rps.js?v=2026-11-29-0888ff';
-import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-0888ff';
-import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-0888ff';
-import { isoDari } from './pengingat-rps.js?v=2026-11-29-0888ff';
-import { tugasSaya } from './tugas-saya.js?v=2026-11-29-0888ff';
-import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-0888ff';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-11-29-e2729d';
+import { kelasMengajarSaya } from './mk-saya.js?v=2026-11-29-e2729d';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-e2729d';
+import { rubrikRps } from './rps.js?v=2026-11-29-e2729d';
+import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-11-29-e2729d';
+import { bacaTinjauan } from './tinjauan-rps.js?v=2026-11-29-e2729d';
+import { isoDari } from './pengingat-rps.js?v=2026-11-29-e2729d';
+import { tugasSaya } from './tugas-saya.js?v=2026-11-29-e2729d';
+import { fiturAktif, halamanAktif } from './fitur.js?v=2026-11-29-e2729d';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
-import { barisDosen } from './target-kinerja.js?v=2026-11-29-0888ff';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
+import { barisDosen } from './target-kinerja.js?v=2026-11-29-e2729d';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-e2729d';
 
 const sb = createClient(window.SB_URL, window.SB_KEY);
 const $ = id => document.getElementById(id);
@@ -193,7 +193,8 @@ function layarMasuk(){
     Kami kirimkan tautan masuk — tidak ada kata sandi yang perlu diingat.</p>
     <label for="em">Alamat email</label>
     <input id="em" type="email" autocomplete="email" placeholder="nama@kampus.ac.id">
-    <button class="btn" id="kirim">Kirim tautan masuk</button><span class="msg" id="m"></span></div>`;
+    <button class="btn" id="kirim">Kirim tautan masuk</button><span class="msg" id="m"></span>
+    <p class="hint">Baru pertama kali? Baca <a href="mulai.html">Mulai di sini</a>: cara masuk dan lima langkah pertama.</p></div>`;
   const em = $('em'), m = $('m'), kirim = $('kirim');
   em.onkeydown = e => { if (e.key === 'Enter') kirim.click(); };
   kirim.onclick = async () => {
@@ -223,7 +224,7 @@ async function layarTidakTerdaftar(email){
 
 // "Tugas saya" (pemilik 2026-11-12; tugas-saya.js). Tabel yang belum ada (patch belum
 // dijalankan) dibaca sebagai kosong; RLS membatasi pada data milik sendiri.
-const LABEL_JENIS = { profil: 'Profil', karya: 'Karya', bkd: 'BKD', rapat: 'Rapat', hibah: 'Hibah', ami: 'AMI', cpl: 'CPL', target: 'Target', evaluasi: 'Evaluasi', cpmk: 'CPMK', portofolio: 'Portofolio', tinjauan: 'Tinjauan RPS', review: 'Review RPS', rps: 'RPS', insentif: 'Insentif', perwalian: 'Perwalian', agenda: 'Agenda', survei: 'Survei', kotak: 'Kotak masuk', ujian: 'Ujian', sdm: 'Pengembangan', lab: 'Laboratorium', pemangku: 'Pemangku', surat: 'Surat', karier: 'Karier', dosen: 'Data dosen', jurnal: 'Jurnal' };
+const LABEL_JENIS = { profil: 'Profil', karya: 'Karya', bkd: 'BKD', rapat: 'Rapat', hibah: 'Hibah', ami: 'AMI', cpl: 'CPL', target: 'Target', evaluasi: 'Evaluasi', cpmk: 'CPMK', portofolio: 'Portofolio', tinjauan: 'Tinjauan RPS', review: 'Review RPS', rps: 'RPS', insentif: 'Insentif', perwalian: 'Perwalian', agenda: 'Agenda', survei: 'Survei', kotak: 'Kotak masuk', ujian: 'Ujian', sdm: 'Pengembangan', lab: 'Laboratorium', pemangku: 'Pemangku', surat: 'Surat', karier: 'Karier', dosen: 'Data dosen', jurnal: 'Jurnal', laporan: 'Laporan' };
 const MAKS_TAMPIL = 8;
 async function muatTugas(saya){
   const baca = q => q.then(r => r.error ? [] : (r.data || []), () => []);
@@ -346,7 +347,7 @@ async function muatTugas(saya){
     const buka = await baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
       .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false));
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-0888ff');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-11-29-e2729d');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
@@ -408,10 +409,22 @@ async function muatTugas(saya){
         rencana: (kur, kode) => renc.get(`${kur}|${kode}`) || 0 };
     }
   }
+  // Laporan akhir semester (214): admin dan Kaprodi aktif; tanpa tabel (patch 214 belum dijalankan) tidak diingatkan.
+  let dataLaporan = null;
+  const kaprodiAktif = (saya.koordinator || []).includes('kaprodi');
+  if (saya.peran === 'admin' || kaprodiAktif) {
+    const lap = await sb.from('laporan_semester').select('tahun_akademik,semester,status');
+    if (!lap.error) {
+      const [smt, kal] = await Promise.all([baca(sb.from('kelas_kuliah').select('tahun_akademik,semester')),
+        baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai'))]);
+      dataLaporan = { admin: saya.peran === 'admin', kaprodi: kaprodiAktif, laporan: lap.data || [], kalender: kal,
+        semester: smt.map(x => ({ ta: x.tahun_akademik, sm: x.semester })), hariIni: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) };
+    }
+  }
   const rekrutmenAsisten = (await baca(sb.from('asisten_rekrutmen').select('id,judul,status,tutup,sk_surat_id,lamaran:asisten_lamaran(status)')
     .in('status', ['buka', 'tutup', 'selesai']))).filter(r => (r.lamaran || []).length);
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
-                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, peringatanTa, perwalian, dataMK, dataJurnal, reviewSaya, rekapReview, bolehRps, mkNama,
+                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
 

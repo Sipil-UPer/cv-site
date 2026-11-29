@@ -60,7 +60,9 @@ export function penerimaKarya(dosen, karya, berBukti, kini = new Date()){
 // ids = hasil rpc dosen_belum_masuk(); rinci = tiga hal pertama yang diisi, sama untuk semua penerima.
 export const RINCI_BELUM_MASUK = ['- Profil saya: SINTA, ORCID, jabatan, pendidikan, foto',
   '- Jadwal berhalangan: jam yang tidak bisa Anda pakai semester depan',
-  '- RPS mata kuliah Anda (tombol Prompt AI dan templat Excel membantu)'].join('\n');
+  '- RPS mata kuliah Anda (tombol Prompt AI dan templat Excel membantu)',
+  // Mulai di sini (pemilik 2026-11-29): halaman terbuka tanpa masuk, ditautkan dari layar masuk.
+  'Langkah pertama per peran: halaman "Mulai di sini" (tautan di layar masuk ruang kerja).'].join('\n');
 export const penerimaBelumMasuk = (dosen, ids) => {
   const belum = new Set(ids || []);
   return (dosen || []).filter(d => belum.has(d.id) && d.email && d.aktif !== false && ['dosen', 'admin'].includes(d.peran))

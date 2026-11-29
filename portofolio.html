@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-e2729d">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-e2729d">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -56,7 +56,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-0888ff"></script>
+<script src="config.js?v=2026-11-29-e2729d"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -75,18 +75,20 @@ addEventListener('error', function (e) {
 // Internal (login): koordinator MK, pengampu kelas, GKM, admin, pimpinan, asesor aktif. Auditor AMI: ?ami=<token>, hanya baca.
 // Berkas selalu privat; dibuka lewat Apps Script (portofolio_buka / ami_portofolio_buka) sesudah izin diperiksa basis data.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-0888ff';
-import { bolehMutu } from './koordinator.js?v=2026-11-29-0888ff';
-import { kelasMengajarSaya, kunciKelasSaya } from './mk-saya.js?v=2026-11-29-0888ff';
-import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=2026-11-29-0888ff';
-import { keB64 } from './pengajuan-mhs.js?v=2026-11-29-0888ff';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
-import { periksaStruktur } from './templat-cpl.js?v=2026-11-29-0888ff';
-import { cplMK, dataTemplat, statusStruktur } from './cpmk.js?v=2026-11-29-0888ff';
-import { judul, teks, tabel, tautan, run, buatDocx } from './docx-dasar.js?v=2026-11-29-0888ff';
-import { rubrikRps } from './rps.js?v=2026-11-29-0888ff';
-import { KOMPONEN, komponenUntuk, daftarSemester, mkSemester, kelengkapan, persen, labelBerkas } from './portofolio.js?v=2026-11-29-0888ff';
-import { rencanaRps, rekapJurnal, susunJurnal, buatBap, namaBerkasBap } from './jurnal.js?v=2026-11-29-0888ff';
+import { gerbang } from './menu.js?v=2026-11-29-e2729d';
+import { bolehMutu } from './koordinator.js?v=2026-11-29-e2729d';
+import { kelasMengajarSaya, kunciKelasSaya } from './mk-saya.js?v=2026-11-29-e2729d';
+import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=2026-11-29-e2729d';
+import { keB64 } from './pengajuan-mhs.js?v=2026-11-29-e2729d';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-e2729d';
+import { periksaStruktur } from './templat-cpl.js?v=2026-11-29-e2729d';
+import { cplMK, dataTemplat, statusStruktur } from './cpmk.js?v=2026-11-29-e2729d';
+import { judul, teks, tabel, tautan, run, buatDocx } from './docx-dasar.js?v=2026-11-29-e2729d';
+import { rubrikRps } from './rps.js?v=2026-11-29-e2729d';
+import { KOMPONEN, komponenUntuk, daftarSemester, mkSemester, kelengkapan, persen, labelBerkas } from './portofolio.js?v=2026-11-29-e2729d';
+import { buatLaporanSemester, namaBerkasLaporan, opsiDariIsi, urlVerifikasiLaporan } from './laporan-semester.js?v=2026-11-29-e2729d';
+import { pngQr } from './rps-word.js?v=2026-11-29-e2729d';
+import { rencanaRps, rekapJurnal, susunJurnal, buatBap, namaBerkasBap } from './jurnal.js?v=2026-11-29-e2729d';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,6 +119,8 @@ async function muat(){
     if (error || !data) throw new Error('Tautan AMI ini tidak berlaku (lewat tanggal, dicabut, atau tidak lengkap).');
     MK = data.mk.map(m => ({ ...m, aktif: true })); KELAS = data.kelas; EVAL = data.evaluasi; BERKAS = data.berkas;
     STR = new Map(data.mk.filter(m => m.struktur).map(m => [`${m.kurikulum}|${m.kode}`, { data: m.struktur }]));
+    // Laporan akhir semester yang disahkan dalam cakupan tautan (214); tanpa patch 214 = kosong.
+    LAPORAN_AMI = await sb.rpc('ami_laporan_semester', { p_token: AMI }).then(r => (r.error ? [] : r.data || []), () => []);
   } else {
     const [mk, cpl, peta, str, boleh, ringkas, berkas] = await Promise.all([
       baca(sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks,rps_url,rps_9_komponen,aktif,pengampu')),
@@ -265,8 +269,30 @@ function htmlDetail(){
     </section>`;
 }
 
+// Laporan akhir semester untuk auditor AMI (214): Word ber-QR dari isi yang disahkan.
+let LAPORAN_AMI = [];
+function htmlLaporanAmi(){
+  if (!AMI || !LAPORAN_AMI.length) return '';
+  return `<section class="kartu"><h2>Laporan akhir semester</h2>
+    <p class="ket">Laporan pembelajaran per semester yang disahkan Kaprodi (ringkasan, pelaksanaan per kelas, evaluasi, CPL, tindak lanjut).</p>
+    <div class="alat">${LAPORAN_AMI.map(l => `<button class="b" data-lap-ami="${l.id}">${esc(l.semester)} ${esc(l.tahun_akademik)} (Word)</button>`).join('')}
+      <span class="msg" id="mLapAmi" role="status"></span></div></section>`;
+}
+async function unduhLaporanAmi(id){
+  const l = LAPORAN_AMI.find(x => x.id === id), m = $('mLapAmi');
+  m.textContent = 'Menyusun…';
+  try {
+    const url = urlVerifikasiLaporan(l.kode_verifikasi, location.href), qr = await pngQr(url).catch(() => null), p = l.sah?.penandatangan || {};
+    const blob = await buatLaporanSemester({ ...opsiDariIsi(l.isi), url, sahPada: String(l.sah_pada).slice(0, 10),
+      kaprodi: { nama: p.nama, nip: p.nip || '', sebutan: p.sebutan || '' } }, qr);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = namaBerkasLaporan(l.tahun_akademik, l.semester); a.click(); URL.revokeObjectURL(a.href);
+    m.textContent = 'Diunduh.';
+  } catch (e) { m.textContent = 'Gagal: ' + (e.message || e); }
+}
+
 function gambar(){
-  $('isi').innerHTML = PILIH ? htmlDetail() : htmlDaftar();
+  $('isi').innerHTML = PILIH ? htmlDetail() : htmlDaftar() + htmlLaporanAmi();
+  document.querySelectorAll('[data-lap-ami]').forEach(b => { b.onclick = () => unduhLaporanAmi(+b.dataset.lapAmi); });
   if ($('fSem')) $('fSem').onchange = () => { const [ta, sm] = $('fSem').value.split('|'); SEM = { ta, sm }; PILIH = null; gambar(); };
   if ($('fSaya')) $('fSaya').onchange = () => { F.saya = $('fSaya').checked; ingatHanyaSaya('portofolio', F.saya); gambar(); };
   if ($('fLuar')) $('fLuar').onchange = () => { F.luar = $('fLuar').checked; gambar(); };

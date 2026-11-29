@@ -2,6 +2,7 @@
 // skripnya masing-masing, dengan banyak pembuat formulir; modul ini menambal semuanya di satu tempat, setiap kali isi halaman berubah:
 //   * kolom isian (input/select/textarea) yang belum bernama mendapat nama dari, berurutan: <label> tepat di depannya (dihubungkan
 //     lewat for), judul kolom tabel (thead) untuk kolom di dalam tabel, lalu title atau placeholder (aria-label);
+//   * judul kolom tabel yang kosong (kolom tombol) menjadi sel biasa (role cell);
 //   * area tabel bergulir (kelas ...gulir) yang memang bisa digulir dibuat bisa dicapai papan ketik (tabindex=0; tanpa role region,
 //     supaya tidak ada landmark kembar).
 // Kolom yang sudah bernama (label terhubung, label pembungkus, aria-label/aria-labelledby) tidak diubah. Dipasang dari menu.js pasangMenu() (semua halaman ruang kerja).
@@ -36,6 +37,12 @@ export function tambalAksesibilitas(akar = document){
     if (x.label) { if (!el.id) el.id = `kolom-${++nomor}`; x.label.htmlFor = el.id; }
     else el.setAttribute('aria-label', x.nama);
     n++;
+  }
+  // Judul kolom kosong (biasanya kolom tombol; 68 di 42 berkas, axe empty-table-header 2026-11-29): role cell, supaya pembaca
+  // layar tidak mengumumkan judul kolom tanpa nama. Tampilan tetap (elemen dan kelasnya tidak berubah).
+  for (const th of akar.querySelectorAll('th')) {
+    if (th.hasAttribute('role') || teks(th) || th.getAttribute('aria-label') || th.querySelector('img[alt]:not([alt=""]), input, select, button')) continue;
+    th.setAttribute('role', 'cell');
   }
   for (const g of akar.querySelectorAll('[class*="gulir"]')) {
     if (g.hasAttribute('tabindex') || g.scrollWidth <= g.clientWidth + 1) continue;

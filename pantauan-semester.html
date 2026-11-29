@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-e2729d">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-e2729d">
 <style>
   /* Pantauan semester (pemilik 2026-11-29): kemajuan pengajaran per kelas untuk Kaprodi, admin, dan GKM. */
   *{box-sizing:border-box}
@@ -26,6 +26,7 @@
   select, input[type=search]{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
   .b{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
   .b.kecil{font-size:12.5px;padding:2px 8px}
+  .b.utama{background:var(--biru);border-color:var(--biru);color:#fff}
   .angka{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
   .angka div{border:1px solid var(--line);padding:6px 12px;min-width:120px}
   .angka b{display:block;font-size:20px;color:var(--ink)}
@@ -35,7 +36,7 @@
   table.ds th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:5px 6px}
   table.ds td{padding:5px 6px;border-bottom:1px solid var(--line-soft);vertical-align:top}
   .st{font-size:12px;font-weight:600;padding:1px 7px;border:1px solid var(--line);white-space:nowrap;display:inline-block}
-  .st.ok{color:var(--hijau);border-color:var(--hijau)}
+  .st.ok{color:#00753F;border-color:#00753F}   /* --hijau #00954E di atas putih = 3,9 < 4,5 (axe 2026-11-29) */
   .st.kurang{color:#8A5A00;border-color:#8A5A00}
   .st.awas{color:var(--merah);border-color:var(--merah)}
   .st.netral{color:var(--muted)}
@@ -50,7 +51,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-0888ff"></script>
+<script src="config.js?v=2026-11-29-e2729d"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -69,13 +70,14 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-0888ff';
-import { buatLaporanSemester, namaBerkasLaporan } from './laporan-semester.js?v=2026-11-29-0888ff';
-import { punya, aktifPada } from './koordinator.js?v=2026-11-29-0888ff';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-0888ff';
-import { rencanaRps } from './jurnal.js?v=2026-11-29-0888ff';
+import { gerbang } from './menu.js?v=2026-11-29-e2729d';
+import { pngQr } from './rps-word.js?v=2026-11-29-e2729d';
+import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan } from './laporan-semester.js?v=2026-11-29-e2729d';
+import { punya, aktifPada } from './koordinator.js?v=2026-11-29-e2729d';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-11-29-e2729d';
+import { rencanaRps } from './jurnal.js?v=2026-11-29-e2729d';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
-  from './pantauan-semester.js?v=2026-11-29-0888ff';
+  from './pantauan-semester.js?v=2026-11-29-e2729d';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -85,6 +87,9 @@ const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 1
 const tglPendek = t => t ? new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
 
 let SAYA = null, SEM = null, SEMUA_SEM = [], MK = [], RPS = [], DOSEN = new Map(), HASIL = null;
+// Arsip laporan akhir semester (214): baris laporan_semester tanpa isi; null = tabel belum ada (patch 214 belum dijalankan).
+let LAPORAN = null;
+const KAPRODI = () => punya(SAYA, 'kaprodi'), PENYUSUN = () => SAYA?.peran === 'admin' || KAPRODI();
 const F = { tampil: PARAM.get('tampil') === 'perhatian' ? 'perhatian' : 'semua', dosen: '', cari: '' };
 const bolehLihat = s => s?.peran === 'admin' || punya(s, 'kaprodi') || punya(s, 'gkm');
 
@@ -178,7 +183,7 @@ function gambar(){
         <td>${b.perhatian.length ? `<ul class="perhatian">${b.perhatian.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<span class="ket">—</span>'}</td></tr>`).join('')
       || '<tr><td colspan="9" class="kosong">Tidak ada kelas yang cocok dengan saringan.</td></tr>'}
       </tbody></table></div>` : `<p class="kosong">Belum ada kelas pada semester ini di <a href="kelas.html">Penyusunan kelas</a>.</p>`}
-  </section>`;
+  </section>${htmlArsip(ta, sm)}`;
   $('sSem').onchange = async e => { SEM = e.target.value; F.dosen = ''; $('isi').innerHTML = '<p class="kosong">Memuat…</p>'; await muatSemester(); gambar(); };
   $('sTampil').onchange = e => { F.tampil = e.target.value; gambar(); };
   $('sDosen').onchange = e => { F.dosen = e.target.value; gambar(); };
@@ -189,31 +194,101 @@ function gambar(){
     a.download = `pantauan-semester-${ta.replace('/', '-')}-${sm}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
   if ($('bLaporan')) $('bLaporan').onclick = () => unduhLaporan(ta, sm);
+  if ($('bSimpanLap')) $('bSimpanLap').onclick = () => simpanLaporan(ta, sm);
+  if ($('bSahkanLap')) $('bSahkanLap').onclick = () => sahkanLaporan(ta, sm);
+  document.querySelectorAll('[data-unduh-lap]').forEach(b => { b.onclick = () => unduhArsip(+b.dataset.unduhLap); });
 }
 
 // Laporan akhir semester (pemilik 2026-11-29, nomor 3): semua kelas semester itu (saringan tabel tidak dipakai). Evaluasi semua
 // dosen terbaca admin/pimpinan, dan Kaprodi/GKM aktif setelah patch 212; Kaprodi penanda tangan = yang menjabat pada tanggal laporan.
+// Bahan laporan semester yang sedang dilihat (tanpa penanda tangan): dipakai unduh langsung dan Simpan untuk disahkan.
+async function bahanKini(ta, sm){
+  const [evaluasi, tindak, ringkas, ambang, dj] = await Promise.all([
+    baca(sb.from('evaluasi_mk').select('id,tahun_akademik,semester,kode_mk,nama_mk,dosen_id,edom,rps_sesuai').eq('tahun_akademik', ta).eq('semester', sm)),
+    baca(sb.from('evaluasi_tindak').select('evaluasi_id,status')),
+    baca(sb.from('cpl_ringkasan').select('data').order('diunggah', { ascending: false }).limit(1)),
+    baca(sb.from('pengaturan').select('nilai').eq('kunci', 'ambang_edom')),
+    fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
+  return { ta, sm, tanggal: hariIni(), pantauan: HASIL, evaluasi, tindak, ringkasanCpl: ringkas[0]?.data || null,
+    ambang: ambang[0]?.nilai != null ? +ambang[0].nilai : undefined, namaDosen: id => DOSEN.get(id) || '?',
+    prodi: dj.prodi || '', institusi: dj.institusi || '' };
+}
+const unduh = (blob, nama) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama; a.click(); URL.revokeObjectURL(a.href); };
+
 async function unduhLaporan(ta, sm){
   const m = $('mLaporan');
   m.textContent = 'Menyusun…';
   try {
-    const [evaluasi, tindak, ringkas, ambang, koor, dj] = await Promise.all([
-      baca(sb.from('evaluasi_mk').select('id,tahun_akademik,semester,kode_mk,nama_mk,dosen_id,edom,rps_sesuai').eq('tahun_akademik', ta).eq('semester', sm)),
-      baca(sb.from('evaluasi_tindak').select('evaluasi_id,status')),
-      baca(sb.from('cpl_ringkasan').select('data').order('diunggah', { ascending: false }).limit(1)),
-      baca(sb.from('pengaturan').select('nilai').eq('kunci', 'ambang_edom')),
-      baca(sb.from('koordinator').select('jabatan,mulai,selesai,sebutan,dosen(nama,nama_gelar,nip)').eq('jabatan', 'kaprodi')),
-      fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
-    const tanggal = hariIni();
-    const kp = aktifPada(koor, new Date(tanggal + 'T12:00:00+07:00'))[0];
-    const blob = await buatLaporanSemester({ ta, sm, tanggal, pantauan: HASIL, evaluasi, tindak, ringkasanCpl: ringkas[0]?.data || null,
-      ambang: ambang[0]?.nilai != null ? +ambang[0].nilai : undefined, namaDosen: id => DOSEN.get(id) || '?',
-      prodi: dj.prodi || '', institusi: dj.institusi || '',
-      kaprodi: kp?.dosen ? { nama: kp.dosen.nama_gelar || kp.dosen.nama, nip: kp.dosen.nip || '', sebutan: kp.sebutan || '' } : null });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = namaBerkasLaporan(ta, sm); a.click(); URL.revokeObjectURL(a.href);
+    const [o, koor] = await Promise.all([bahanKini(ta, sm),
+      baca(sb.from('koordinator').select('jabatan,mulai,selesai,sebutan,dosen(nama,nama_gelar,nip)').eq('jabatan', 'kaprodi'))]);
+    const kp = aktifPada(koor, new Date(o.tanggal + 'T12:00:00+07:00'))[0];
+    unduh(await buatLaporanSemester({ ...o,
+      kaprodi: kp?.dosen ? { nama: kp.dosen.nama_gelar || kp.dosen.nama, nip: kp.dosen.nip || '', sebutan: kp.sebutan || '' } : null }), namaBerkasLaporan(ta, sm));
     m.textContent = `Diunduh${kp ? '' : '; Kaprodi yang menjabat belum tercatat di Koordinator prodi, nama penanda tangan dikosongkan'}.`;
   } catch (e) { m.textContent = 'Gagal menyusun laporan: ' + (e.message || e); }
+}
+
+// ---------- Pengesahan dan arsip (214) ----------
+async function muatLaporan(){
+  const r = await sb.from('laporan_semester').select('id,tahun_akademik,semester,status,diajukan_oleh,diajukan_pada,sah,sah_pada,kode_verifikasi')
+    .order('tahun_akademik', { ascending: false }).order('semester', { ascending: false });
+  LAPORAN = r.error ? null : r.data || [];
+}
+const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) : '');
+function htmlArsip(ta, sm){
+  if (LAPORAN == null) return '';
+  const ini = LAPORAN.find(l => l.tahun_akademik === ta && l.semester === sm);
+  const status = !ini ? 'belum disimpan' : ini.status === 'disahkan'
+    ? `disahkan ${esc(ini.sah?.penandatangan?.nama || '')}, ${esc(waktu(ini.sah_pada))}` : `menunggu pengesahan Kaprodi (disimpan ${esc(waktu(ini.diajukan_pada))})`;
+  return `<section class="kartu" id="arsip"><h2>Pengesahan dan arsip laporan</h2>
+    <p class="ket">Setelah masa kuliah berakhir, admin atau Kaprodi menekan <b>Simpan untuk disahkan</b>: isi laporan saat itu dibekukan. Kaprodi yang
+      menjabat menekan <b>Sahkan</b>; Word yang diunduh sesudahnya memuat kode QR verifikasi. Menyimpan ulang mencabut pengesahan sebelumnya.
+      Laporan yang disahkan dapat dibuka auditor lewat tautan AMI (Portofolio mata kuliah).</p>
+    <p>${esc(sm)} ${esc(ta)}: <b>${status}</b></p>
+    <div class="alat">
+      ${PENYUSUN() && HASIL.baris.length ? `<button class="b" id="bSimpanLap">${ini ? 'Simpan ulang untuk disahkan' : 'Simpan untuk disahkan'}</button>` : ''}
+      ${ini?.status === 'diajukan' && KAPRODI() ? '<button class="b utama" id="bSahkanLap">Sahkan</button>' : ''}
+      ${ini ? `<button class="b" data-unduh-lap="${ini.id}">Unduh Word ${ini.status === 'disahkan' ? 'disahkan (ber-QR)' : 'yang disimpan'}</button>` : ''}
+      <span class="ket" id="mArsip" role="status"></span></div>
+    ${LAPORAN.length ? `<div class="gulir"><table class="ds" style="min-width:0"><thead><tr><th>Semester</th><th>Status</th><th>Unduh</th></tr></thead><tbody>
+      ${LAPORAN.map(l => `<tr><td>${esc(l.semester)} ${esc(l.tahun_akademik)}</td>
+        <td>${l.status === 'disahkan' ? `<span class="st ok">disahkan</span> <span class="ket">${esc(l.sah?.penandatangan?.nama || '')}, ${esc(waktu(l.sah_pada))}</span>`
+          : '<span class="st kurang">menunggu pengesahan</span>'}</td>
+        <td><button class="b kecil" data-unduh-lap="${l.id}">Word</button></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+  </section>`;
+}
+async function simpanLaporan(ta, sm){
+  const ini = LAPORAN.find(l => l.tahun_akademik === ta && l.semester === sm);
+  if (ini?.status === 'disahkan' && !confirm('Laporan semester ini sudah disahkan. Menyimpan ulang mencabut pengesahan dan kode QR lama. Lanjutkan?')) return;
+  $('mArsip').textContent = 'Menyimpan…';
+  try {
+    const { error } = await sb.rpc('laporan_simpan', { p_ta: ta, p_sm: sm, p_isi: isiSimpan(await bahanKini(ta, sm)) });
+    if (error) throw error;
+    await muatLaporan(); gambar();
+    $('mArsip').textContent = KAPRODI() ? 'Tersimpan. Periksa Word-nya, lalu tekan Sahkan.' : 'Tersimpan; menunggu Kaprodi mengesahkan.';
+  } catch (e) { $('mArsip').textContent = 'Gagal: ' + (e.message || e); }
+}
+async function sahkanLaporan(ta, sm){
+  const ini = LAPORAN.find(l => l.tahun_akademik === ta && l.semester === sm);
+  if (!ini || !confirm(`Sahkan laporan akhir semester ${sm} ${ta}? Isi yang disimpan ${waktu(ini.diajukan_pada)} menjadi versi resmi.`)) return;
+  const { error } = await sb.rpc('laporan_sahkan', { p_id: ini.id });
+  if (error) { $('mArsip').textContent = 'Gagal: ' + error.message; return; }
+  await muatLaporan(); gambar(); $('mArsip').textContent = 'Disahkan. Unduh Word yang ber-QR.';
+}
+async function unduhArsip(id){
+  $('mArsip').textContent = 'Menyusun…';
+  try {
+    const { data, error } = await sb.from('laporan_semester').select('*').eq('id', id).single();
+    if (error) throw error;
+    const sah = data.status === 'disahkan' && data.kode_verifikasi;
+    const url = sah ? urlVerifikasiLaporan(data.kode_verifikasi, location.href) : null;
+    const qr = url ? await pngQr(url).catch(() => null) : null;
+    const p = data.sah?.penandatangan;
+    unduh(await buatLaporanSemester({ ...opsiDariIsi(data.isi), url, sahPada: sah ? String(data.sah_pada).slice(0, 10) : null,
+      kaprodi: p ? { nama: p.nama, nip: p.nip || '', sebutan: p.sebutan || '' } : null }, qr), namaBerkasLaporan(data.tahun_akademik, data.semester));
+    $('mArsip').textContent = sah ? 'Diunduh (ber-QR).' : 'Diunduh (belum disahkan: tanpa tanda tangan).';
+  } catch (e) { $('mArsip').textContent = 'Gagal: ' + (e.message || e); }
 }
 
 async function mulai(){
@@ -230,7 +305,7 @@ async function mulai(){
   const { ta, sm } = semesterKini(), kini = `${ta}|${sm}`;
   SEMUA_SEM = [...new Set([kini, ...sems.map(s => `${s.tahun_akademik}|${s.semester}`)])].sort().reverse();
   SEM = SEMUA_SEM.includes(PARAM.get('sem')) ? PARAM.get('sem') : kini;
-  await muatSemester();
+  await Promise.all([muatSemester(), muatLaporan()]);
   gambar();
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });

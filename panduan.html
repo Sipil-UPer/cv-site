@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-e2729d">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-0888ff">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-e2729d">
 </head>
 <body>
 
@@ -201,7 +201,9 @@
       saja</b> untuk daftar tindak lanjut, dan <b>Unduh CSV</b> untuk rapat atau AMI. Setelah masa kuliah berakhir,
       <b>Unduh laporan akhir semester (Word)</b> menyusun laporan SPMI semester itu (ringkasan, pelaksanaan per kelas, evaluasi pembelajaran,
       CPL belum tercapai, tindak lanjut) dengan tanda tangan Kaprodi yang menjabat; laporan yang diunduh sebelum masa kuliah berakhir
-      ditandai <i>laporan sementara</i>.</p>
+      ditandai <i>laporan sementara</i>. Di kartu <b>Pengesahan dan arsip laporan</b>, admin atau Kaprodi menekan <b>Simpan untuk disahkan</b>
+      (isi saat itu dibekukan) dan Kaprodi menekan <b>Sahkan</b>: Word sesudahnya memuat kode QR verifikasi, laporan tersimpan per semester,
+      dan auditor AMI membukanya lewat tautan AMI. <b>Tugas saya</b> mengingatkan admin dan Kaprodi setelah masa kuliah berakhir.</p>
     <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabel alur satu semester"><table style="min-width:560px">
       <tr><th>Langkah</th><th>Siapa</th><th>Di mana</th><th>Hasil yang diharapkan</th></tr>
       <tr><td>1. Tetapkan koordinator dan tim MK</td><td>Kaprodi atau admin</td><td>Pengajaran ▾ › Koordinator dan tim MK</td>
@@ -775,7 +777,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-11-29-0888ff"></script>
+<script src="config.js?v=2026-11-29-e2729d"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -792,8 +794,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-0888ff';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-0888ff';
+import { gerbang } from './menu.js?v=2026-11-29-e2729d';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-e2729d';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }
