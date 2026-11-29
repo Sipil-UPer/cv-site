@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-1b094f">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-1b094f">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-bba9c2">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-bba9c2">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -78,7 +78,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-1b094f"></script>
+<script src="config.js?v=2026-11-29-bba9c2"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -98,20 +98,20 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-1b094f';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-29-1b094f';
+import { gerbang } from './menu.js?v=2026-11-29-bba9c2';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-29-bba9c2';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
-         teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN } from './pengajuan-mhs.js?v=2026-11-29-1b094f';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-29-1b094f';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-1b094f';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-29-1b094f';
-import { siapkan } from './pembimbing.js?v=2026-11-29-1b094f';
-import { usulPenguji, bebanUji, tsDari } from './usulan-penguji.js?v=2026-11-29-1b094f';
-import { calonTA } from './dosen-hitung.js?v=2026-11-29-1b094f';
-import { usulanWaktu } from './cari-waktu.js?v=2026-11-29-1b094f';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-29-1b094f';
+         teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN } from './pengajuan-mhs.js?v=2026-11-29-bba9c2';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-29-bba9c2';
+import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-bba9c2';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-29-bba9c2';
+import { siapkan } from './pembimbing.js?v=2026-11-29-bba9c2';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-29-bba9c2';
+import { calonTA } from './dosen-hitung.js?v=2026-11-29-bba9c2';
+import { usulanWaktu } from './cari-waktu.js?v=2026-11-29-bba9c2';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-29-bba9c2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -301,6 +301,7 @@ function kartu(p){
         ${bolehTetapkanTA(p) ? htmlTetapkanTA(p) : ''}
         ${bolehTetapkanTA(p) && p.data?.kurikulum_ta === 'K26' ? htmlVerifMK(p) : ''}
         ${bolehGantiTA(p) ? htmlGantiTA(p) : ''}
+        ${bolehLuarTA(p) ? htmlLuarTA(p) : ''}
         ${bolehNilai(p) ? `<div class="baris" style="margin-top:8px"><input type="file" id="nl_${p.id}" accept=".pdf,.docx,.jpg,.jpeg,.png"
           aria-label="Berkas nilai pembimbing lapangan"><button class="b" data-pengantar="${p.id}" data-jenis="nilai_lapangan" data-input="nl_${p.id}">
           Unggah nilai pembimbing lapangan</button></div>
@@ -394,6 +395,34 @@ function htmlTetapkanTA(p){
 const adaLuar = p => !p?.data?.pembimbing_2 && !!String(p?.data?.pembimbing_2_lain || '').trim();
 const opsiLuar = p => adaLuar(p) ? `<option value="${PB_LAIN}" selected>${esc(teksPb2Luar(p.data))}</option>` : '';
 const bacaDua = (p, v) => ({ dua: v && v !== PB_LAIN ? v : null, hapus: !v && adaLuar(p) });
+
+// 221 (pemilik 2026-11-29): koordinator TA/admin memperbaiki pembimbing 2 yang diketik mahasiswa (nama sering salah ketik).
+const bolehLuarTA = p => penetapanTA(p) && boleh(p) && adaLuar(p) && !['ditolak', 'dibatalkan'].includes(p.status);
+function htmlLuarTA(p){
+  const d = p.data || {}, saran = [...new Set([...saranPengujiLuar(DOSEN, SEMUA_JADWAL),
+    ...DATA.map(x => String(x.data?.pembimbing_2_lain || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
+  return `<h3>Pembimbing 2 di luar daftar</h3>
+    <p class="ket">Ditulis mahasiswa: <b>${esc(teksPb2Luar(d))}</b>. Perbaiki bila nama, jabatan, atau instansinya salah; seminar/sidang
+      berjalan ikut diperbarui dan perubahannya tercatat di jalur proses.</p>
+    <div class="baris"><label>Nama <input id="pln_${p.id}" list="pls_${p.id}" maxlength="120" size="28" autocomplete="off" value="${esc(d.pembimbing_2_lain || '')}"></label>
+      <datalist id="pls_${p.id}">${saran.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <label>Jabatan <input id="plj_${p.id}" maxlength="120" size="16" value="${esc(d.pembimbing_2_jabatan || '')}"></label>
+      <label>Instansi <input id="pli_${p.id}" maxlength="120" size="24" value="${esc(d.pembimbing_2_instansi || '')}"></label>
+      <button class="b" data-luar-ta="${p.id}">Simpan perbaikan</button></div>`;
+}
+async function perbaikiLuarTA(id, b){
+  const v = k => $(k + id).value.trim();
+  if (v('pln_').length < 3) return pesan(id, 'buruk', 'Nama pembimbing 2 minimal 3 huruf.');
+  if (v('pli_').length < 2) return pesan(id, 'buruk', 'Tulis instansi pembimbing 2.');
+  b.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('ta_ubah_pembimbing_luar', { p_id: id, p_nama: v('pln_'), p_jabatan: v('plj_') || null, p_instansi: v('pli_') });
+    if (error) throw new Error(error.message);
+    BUKA.add(id);
+    await muat(); gambar(); gambarRekap();
+    pesan(id, 'ok', data === 'tetap' ? 'Tidak ada perubahan.' : 'Pembimbing 2 diperbaiki.');
+  } catch (e) { pesan(id, 'buruk', e.message); b.disabled = false; }
+}
 
 // Syarat TA K26 (196): koordinator TA memeriksa 2 MK pilihan terhadap transkrip; Sahkan ditolak sebelum hasilnya sesuai.
 function htmlVerifMK(p){
@@ -495,7 +524,7 @@ async function tetapkan(id, b){
 function htmlUsulan(p, pbId){
   const kecuali = new Set(DOSEN.filter(x => pbId.includes(x.id)).map(x => x.nidn));
   const ts = tsDari(new Date().toISOString().slice(0, 10));
-  const xs = usulPenguji(p.data?.judul, MODEL, CALON, { kecuali, beban: bebanUji(SEMUA_JADWAL, ts) });
+  const xs = usulPenguji(p.data?.judul, MODEL, CALON.filter(dtpsYa), { kecuali, beban: bebanUji(SEMUA_JADWAL, ts) });   // DTPS saja (pemilik 2026-11-29)
   if (!xs.length) return `<p class="ket">Usulan penguji: ${MODEL ? 'tidak ada dosen yang cocok dengan judul ini; pilih manual.' : 'data keahlian belum termuat.'}</p>`;
   const JN = { topik: 'topik keahlian', bidang: 'bidang', publikasi: 'publikasi', kegiatan: 'penelitian/PkM' };
   return `<div class="usulan"><div class="ket" style="margin-top:6px">Usulan penguji (cocok dengan judul; beban menguji TS ${ts - 1}/${ts}):</div>
@@ -510,9 +539,11 @@ function htmlJadwal(p){
     <div class="baris"><label>Tanggal <input type="date" id="jt_${p.id}"></label><label>Jam <input id="jj_${p.id}" placeholder="09.00–10.30" size="12"></label>
       <label>Ruang <input id="jr_${p.id}" size="14"></label><label>Tautan daring <input id="jd_${p.id}" type="url" placeholder="https://… (opsional)" size="24"></label></div>
     ${htmlUsulan(p, pb)}
-    <div class="ket" style="margin-top:6px">Penguji (prodi):</div>
-    <div class="penguji">${CALON.filter(x => !pb.includes(x.id)).map(x => `<label><input type="checkbox" data-uji="${p.id}" value="${esc(x.nidn)}"> ${esc(x.nama)}</label>`).join('')}</div>
-    <div class="baris"><label>Penguji luar prodi <input id="jl_${p.id}" placeholder="nama, instansi (opsional)" size="30"></label></div>
+    <div class="ket" style="margin-top:6px">Penguji (DTPS):</div>
+    <div class="penguji">${CALON.filter(x => dtpsYa(x) && !pb.includes(x.id)).map(x => `<label><input type="checkbox" data-uji="${p.id}" value="${esc(x.nidn)}"> ${esc(x.nama)}</label>`).join('')}</div>
+    <div class="baris"><label>Penguji di luar DTPS <input id="jl_${p.id}" list="jls_${p.id}" placeholder="ketik nama, instansi (opsional)" size="36"
+      autocomplete="off"></label><datalist id="jls_${p.id}">${saranPengujiLuar(DOSEN, SEMUA_JADWAL).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <span class="ket">Saran muncul dari dosen bukan DTPS dan penguji luar yang pernah dicatat.</span></div>
     <div class="baris"><label>Durasi <input type="number" id="jdur_${p.id}" value="90" min="30" max="300" step="15" style="width:70px"> menit</label>
       <button class="b" type="button" data-cekjadwal="${p.id}">Periksa jadwal dosen</button>
       <span class="ket">pembimbing + penguji yang dicentang: berhalangan, mengajar, rapat, dan sidang TA lain; plus usulan jam kosong 14 hari</span></div>
@@ -625,6 +656,7 @@ function gambar(){
   document.querySelectorAll('[data-tetapkan-ta]').forEach(b => { b.onclick = () => tetapkanTA(+b.dataset.tetapkanTa, b); });
   document.querySelectorAll('[data-verif-mk]').forEach(b => { b.onclick = () => verifMK(+b.dataset.verifMk, b.dataset.sesuai === '1', b); });
   document.querySelectorAll('[data-ganti-ta]').forEach(b => { b.onclick = () => gantiTA(+b.dataset.gantiTa, b); });
+  document.querySelectorAll('[data-luar-ta]').forEach(b => { b.onclick = () => perbaikiLuarTA(+b.dataset.luarTa, b); });   // 221
   document.querySelectorAll('[data-usul]').forEach(b => { b.onclick = () => {
     const pilih = new Set(b.dataset.nidn.split(','));
     document.querySelectorAll(`[data-uji="${b.dataset.usul}"]`).forEach(c => { if (pilih.has(c.value)) c.checked = true; });

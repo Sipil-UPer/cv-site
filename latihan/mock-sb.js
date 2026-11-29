@@ -300,6 +300,25 @@ function pmRpc(nama, a){
     return { data: { ta: a.p_ta, sm: a.p_sm, ta_tahap, ta_penetapan: sahSm.filter(r => r.p.jenis === 'ta' && r.p.data?.tahap_ta === 'penetapan_pembimbing').length,
       kp_disetujui: sahSm.filter(r => r.p.jenis === 'kp' && (r.tahap || 'pengajuan') === 'pengajuan').length, kp_selesai: kpSelesai.length, dosen }, error: null };
   }
+  // 221: koordinator TA/admin memperbaiki pembimbing 2 ketikan (tiruan ta_ubah_pembimbing_luar).
+  if (nama === 'ta_ubah_pembimbing_luar') {
+    const p = PM().find(x => x.id === a.p_id), saya = sayaAdmin();
+    if (!saya) return pmGagal('Pembimbing 2 diperbaiki koordinator TA atau admin.');
+    if (!p || !penetapan(p)) return pmGagal('Pengajuan pembimbing TA tidak ditemukan.');
+    if (p.data?.pembimbing_2 || !p.data?.pembimbing_2_lain) return pmGagal('Pembimbing 2 pengajuan ini bukan nama yang diketik mahasiswa.');
+    const r = v => String(v || '').trim().replace(/\s+/g, ' '), nm = r(a.p_nama), jb = r(a.p_jabatan), ins = r(a.p_instansi);
+    if (nm.length < 3 || nm.length > 120) return pmGagal('Nama pembimbing 2: 3 sampai 120 huruf.');
+    if (ins.length < 2 || ins.length > 120) return pmGagal('Instansi pembimbing 2: 2 sampai 120 huruf.');
+    const teks = d => [d.pembimbing_2_lain, d.pembimbing_2_jabatan, d.pembimbing_2_instansi].filter(Boolean).join(', ');
+    const lama = teks(p.data), baru = [nm, jb, ins].filter(Boolean).join(', ');
+    if (lama === baru) return { data: 'tetap', error: null };
+    const isi = d => { d = { ...d, pembimbing_2_lain: nm, pembimbing_2_instansi: ins }; if (jb) d.pembimbing_2_jabatan = jb; else delete d.pembimbing_2_jabatan; return d; };
+    p.data = isi(p.data);
+    for (const o of PM().filter(o => o.nim === p.nim && o.jenis === 'ta' && o.id !== p.id && !penetapan(o) && o.data?.pembimbing_2_lain
+      && ['draf', 'pembimbing', 'admin', 'dikembalikan'].includes(o.status))) o.data = isi(o.data);
+    pmRiwayat(p, p.status, saya.nama + ' (koordinator TA/admin)', `Pembimbing 2 (di luar daftar) diperbaiki: ${lama} -> ${baru}`); simpan();
+    return { data: 'diubah', error: null };
+  }
   if (nama === 'ta_ganti_pembimbing') {
     const p = PM().find(x => x.id === a.p_id), alasan = String(a.p_alasan || '').trim(), judul = String(a.p_judul || '').trim();
     if (!sayaAdmin()) return pmGagal('Pembimbing TA diganti koordinator TA atau admin.');
