@@ -72,3 +72,15 @@ export function penerimaRevisi(rows, dosen = {}, email = new Map(), kini = new D
   }
   return { penerima: [...out, ...[...per.values()].map(p => ({ nama: p.nama, email: p.email, rinci: p.baris.join('\n') }))], tanpaEmail };
 }
+
+// 218 (pemilik 2026-11-29): pembimbing 2 TA di luar daftar DTPS (nama, jabatan, instansi diketik mahasiswa saat pengajuan pembimbing).
+// rows = pengajuan_mahasiswa jenis TA; dosen = Map id -> nama. Hanya pengajuan pembimbing yang tidak ditolak/dibatalkan.
+const KEADAAN_LUAR = { draf: 'Draf', dikembalikan: 'Dikembalikan', pembimbing: 'Diperiksa', admin: 'Diperiksa koordinator TA', disetujui: 'Ditetapkan' };
+export function pembimbingLuar(rows, dosen = new Map()){
+  return (rows || []).filter(p => p.data?.tahap_ta === 'penetapan_pembimbing' && String(p.data?.pembimbing_2_lain || '').trim()
+      && !['ditolak', 'dibatalkan'].includes(p.status))
+    .map(p => ({ nim: p.nim, nama: p.nama, judul: p.data.judul || '', pembimbing_1: dosen.get(p.pembimbing_id) || '',
+      pembimbing_2: p.data.pembimbing_2_lain.trim(), jabatan: String(p.data.pembimbing_2_jabatan || '').trim(),
+      instansi: String(p.data.pembimbing_2_instansi || '').trim(), keadaan: KEADAAN_LUAR[p.status] || p.status }))
+    .sort((a, b) => a.instansi.localeCompare(b.instansi) || a.pembimbing_2.localeCompare(b.pembimbing_2) || a.nim.localeCompare(b.nim));
+}

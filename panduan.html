@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-75bf4e">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-75bf4e">
 </head>
 <body>
 
@@ -495,8 +495,9 @@
         <i>Masukan Anda, tindakan kami</i> tanpa isi kiriman. Tulis tindakan tanpa nama orang. Kiriman baru muncul di Tugas saya (target 7 hari).</li>
       <li><b>Pembimbing KP dan TA</b>: di formulir pengajuan, mahasiswa memilih dari daftar dosen tetap prodi (DTPS). Pembimbing di luar daftar
         ditulis namanya lewat pilihan <i>Pembimbing lain</i> (pembimbing KP dan pembimbing 2 TA; pembimbing 1 TA selalu DTPS) dan tampil di
-        <b>Pengajuan mahasiswa</b> dengan tanda "di luar daftar". Koordinator KP lalu menetapkan dosen pembimbingnya. Lapor selesai KP tanpa
-        dosen pembimbing di sistem langsung diperiksa koordinator KP atau admin.</li>
+        <b>Pengajuan mahasiswa</b> dengan tanda "di luar daftar". KP seperti ini muncul di <b>Tugas saya</b> koordinator KP
+        (<i>Tetapkan dosen pembimbing</i>); Sahkan baru bisa ditekan sesudah dosen pembimbingnya ditetapkan. Pembimbing 2 TA di luar daftar
+        dicatat dengan jabatan dan instansinya; daftarnya ada di <b>Rekap TA › Pembimbing 2 luar</b> (bisa diunduh Excel).</li>
       <li><b>Nilai layanan</b>: setelah pengajuan mahasiswa (KP, surat, TA, yudisium, dan lainnya) disahkan atau ditolak, mahasiswa memberi nilai 1–5
         dan komentar lewat tautan pribadinya (bisa diubah 30 hari). Rata-rata per layanan dan komentarnya ada di kartu <b>Nilai kepuasan
         layanan</b> pada halaman yang sama; rata-rata tanpa komentar tampil di halaman mahasiswa. Bukti butir 57.</li>
@@ -792,7 +793,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-11-29-07eefc"></script>
+<script src="config.js?v=2026-11-29-75bf4e"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -809,8 +810,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-07eefc';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-07eefc';
+import { gerbang } from './menu.js?v=2026-11-29-75bf4e';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-11-29-75bf4e';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }

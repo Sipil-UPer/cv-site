@@ -15,12 +15,12 @@
    angka yang sama dengan halaman skor. Lembar lain dibiarkan untuk diisi
    prodi; kolom yang tidak disimpan situs (mis. pita waktu tunggu) kosong.
    ===================================================================== */
-import { versiUntukTS, daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=2026-11-29-07eefc';
-import { teksPendidikan, nidnNuptk, masaBerlaku } from './profil-dosen.js?v=2026-11-29-07eefc';
-import { barisKerjaSama } from './kerjasama-karya.js?v=2026-11-29-07eefc';
-import { kunciIntegrasi } from './rps-integrasi.js?v=2026-11-29-07eefc';
-import { karya4i } from './sitasi.js?v=2026-11-29-07eefc';
-import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=2026-11-29-07eefc';
+import { versiUntukTS, daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=2026-11-29-75bf4e';
+import { teksPendidikan, nidnNuptk, masaBerlaku } from './profil-dosen.js?v=2026-11-29-75bf4e';
+import { barisKerjaSama } from './kerjasama-karya.js?v=2026-11-29-75bf4e';
+import { kunciIntegrasi } from './rps-integrasi.js?v=2026-11-29-75bf4e';
+import { karya4i } from './sitasi.js?v=2026-11-29-75bf4e';
+import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=2026-11-29-75bf4e';
 
 const TEMPLATE = 'lkps-template.xlsx';
 export const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';

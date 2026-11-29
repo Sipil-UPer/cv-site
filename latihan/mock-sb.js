@@ -97,7 +97,7 @@ function pmRpc(nama, a){
     return { data: koor ? pmArsipSiap() : [], error: null };
   }
   if (nama === 'pembimbing_pilihan') return { data: (DB.dosen || []).filter(d => d.aktif && d.peran !== 'asesor' && (d.dtps || d.kategori) && !d.tugas_belajar)
-    .map(d => ({ id: d.id, nama: d.nama })).sort((x, y) => x.nama.localeCompare(y.nama)), error: null };
+    .map(d => ({ id: d.id, nama: d.nama, dtps: !!d.dtps })).sort((x, y) => x.nama.localeCompare(y.nama)), error: null };   // 217: dtps
   // Kuota dan penetapan pembimbing KP (107), tiruan: "koordinator" = admin.
   const tsDari = t => { const m = String(t || '').match(/^(\d{4})-(\d{2})/); return m ? (+m[2] >= 9 ? +m[1] + 1 : +m[1]) : 0; };
   const tsKP = p => tsDari(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat);
@@ -309,6 +309,7 @@ function pmRpc(nama, a){
     if (!cocok && alasan.length < 5) return pmGagal('Pembimbing 1 di luar kelompok keahlian TA: tulis alasannya.');
     const nm = id => (DB.dosen || []).find(d => d.id === id)?.nama;
     p.pembimbing_id = a.p_dosen; p.data = { ...p.data, pembimbing_2: a.p_dosen2 || undefined, alasan_luar_kk: cocok ? undefined : alasan };
+    if (a.p_dosen2) for (const k of ['pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']) delete p.data[k];   // 217, 218
     pmRiwayat(p, p.status, saya.nama + ' (koordinator TA/admin)', `Pembimbing 1 ditetapkan: ${nm(a.p_dosen)}; pembimbing 2: ${nm(a.p_dosen2) || 'tidak ada'}`
       + (cocok ? '' : '. Di luar kelompok keahlian TA: ' + alasan)); simpan();
     return { data: 'diganti', error: null };
@@ -458,6 +459,8 @@ function pmRpc(nama, a){
     if (a.p_aksi !== 'setujui' && !a.p_catatan) return pmGagal('Tulis catatan untuk mahasiswa.');
     if (a.p_aksi === 'setujui' && p.status === 'pembimbing' && p.jenis === 'ta' && p.data?.tahap_ta === 'sidang_akhir' && !p.data?.kemiripan_cek)   // 185
       return pmGagal('Periksa laporan cek kemiripan dulu (isi persennya menurut laporan, lalu centang sudah diperiksa).');
+    if (p.jenis === 'kp' && p.status === 'admin' && a.p_aksi === 'setujui' && !p.pembimbing_id)   // 218
+      return pmGagal('Tetapkan dosen pembimbing KP dulu (mahasiswa menulis pembimbing di luar daftar).');
     if (p.jenis === 'surat' && p.status === 'admin' && a.p_aksi === 'setujui' && !(DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === 'surat_jadi'))
       return pmGagal('Unggah surat yang sudah ditandatangani dulu.');
     // 108: lomba satu persetujuan.
@@ -549,15 +552,17 @@ function pmRpc(nama, a){
   if (nama === 'mhs_kirim_selesai') {
     if (!jendela) return pmGagal('Laporan selesai KP sudah dikirim atau belum bisa dikirim.');
     // Urutan dan bunyi pesan sama dengan mhs_kirim_selesai (106), 2026-11-24.
-    if (tahap === 'pengajuan' && (!p.data?.instansi || !p.pembimbing_id)) return pmGagal('Isi nama instansi dan pilih dosen pembimbing KP.');
+    if (tahap === 'pengajuan' && (!p.data?.instansi || (!p.pembimbing_id && !p.data?.pembimbing_lain)))
+      return pmGagal('Isi nama instansi dan pilih dosen pembimbing KP (atau tulis nama pembimbing lain).');
     const ds = p.data_selesai || {};
     if (!ds.tanggal_mulai || !ds.tanggal_selesai || !ds.pembimbing_lapangan || String(ds.ringkasan || '').length < 30)
       return pmGagal('Lengkapi tanggal mulai dan selesai, pembimbing lapangan, dan ringkasan kegiatan (minimal 30 huruf).');
     for (const j of ['laporan_kp', 'surat_selesai']) if (!(DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === j))
       return pmGagal(`Unggah berkas wajib dulu: ${j === 'laporan_kp' ? 'laporan KP' : 'surat keterangan selesai'}.`);
-    Object.assign(p, { tahap: 'selesai', status: 'pembimbing', diperbarui: new Date().toISOString() });
-    (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status: 'pembimbing', oleh: 'mahasiswa', tahap: 'selesai', waktu: new Date().toISOString() });
-    simpan(); return { data: 'pembimbing', error: null };
+    const ke = p.pembimbing_id ? 'pembimbing' : 'admin';   // 217: pembimbing lain (diketik) langsung ke admin
+    Object.assign(p, { tahap: 'selesai', status: ke, diperbarui: new Date().toISOString() });
+    (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status: ke, oleh: 'mahasiswa', tahap: 'selesai', waktu: new Date().toISOString() });
+    simpan(); return { data: ke, error: null };
   }
   const jd = (DB.jadwal_ta || []).find(j => j.pengajuan_id === p.id);
   const tetapTA = PM().filter(o => o.nim === p.nim && o.jenis === 'ta' && o.data?.tahap_ta === 'penetapan_pembimbing' && o.status === 'disetujui').at(-1);
@@ -633,6 +638,7 @@ function pmRpc(nama, a){
         if (!/^\d{1,3}(\.\d{1,2})?$/.test(d.kemiripan_persen) || +d.kemiripan_persen > 100) return pmGagal('Persen kemiripan harus angka 0 sampai 100.'); }
       if (d.tahap_ta !== 'seminar_proposal' || !d.metopen) delete d.metopen;
     }
+    if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
     Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); simpan(); return { data: 'ok', error: null };
   }
   // 122: tautan Google Drive untuk berkas yudisium yang terlalu besar.
@@ -655,7 +661,9 @@ function pmRpc(nama, a){
       if (!(k && (k === t || DB.ta_kk_dekat.some(x => (x.kk_a === t && x.kk_b === k) || (x.kk_b === t && x.kk_a === k)))))
         return pmGagal('Pembimbing 1 harus dari kelompok keahlian TA Anda atau yang berdekatan; pilih dari daftar.');
     }
-    if (p.jenis === 'ta' && !aju && tetapTA) { p.pembimbing_id = tetapTA.pembimbing_id; p.data = { ...p.data, pembimbing_2: tetapTA.data.pembimbing_2 }; }
+    if (p.jenis === 'ta' && !aju && tetapTA) { p.pembimbing_id = tetapTA.pembimbing_id; p.data = { ...p.data, pembimbing_2: tetapTA.data.pembimbing_2,
+      pembimbing_2_lain: tetapTA.data.pembimbing_2_lain, pembimbing_2_instansi: tetapTA.data.pembimbing_2_instansi,   // 217, 218
+      pembimbing_2_jabatan: tetapTA.data.pembimbing_2_jabatan }; }
     // Berkas wajib dan bunyi pesannya sama dengan mhs_kirim (144); kabar = foto kegiatan (2026-11-24: sebelumnya tidak ditiru).
     const wajib = p.jenis === 'lomba' ? 'laporan_lomba' : p.jenis === 'ta' && !aju ? 'naskah_ta' : p.jenis === 'luaran' ? 'bukti_luaran'
       : p.jenis === 'kabar' ? 'foto' : null;   // surat (93): tanpa berkas wajib

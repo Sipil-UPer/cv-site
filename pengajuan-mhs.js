@@ -253,9 +253,12 @@ export const teksAnggota = xs => (xs || []).map(a => a.nim ? `${a.nim} - ${a.nam
 export const PB_LAIN = '__lain';
 export const pembimbingDTPS = (dosen, terpilih = '') => (dosen || []).filter(d => d.dtps !== false || (!!terpilih && d.id === terpilih));
 export const teksPbLain = s => String(s || '').trim() ? `${String(s).trim()} (di luar daftar)` : '';
+// 218: pembimbing 2 di luar daftar dengan jabatan dan instansinya.
+export const teksPb2Luar = d => String(d?.pembimbing_2_lain || '').trim()
+  ? teksPbLain([d.pembimbing_2_lain, d.pembimbing_2_jabatan, d.pembimbing_2_instansi].map(x => String(x || '').trim()).filter(Boolean).join(', ')) : '';
 // Nama pembimbing untuk ringkasan: dosen dari daftar, atau nama yang diketik mahasiswa.
 export const namaPembimbing = p => [p?.pembimbing || teksPbLain(p?.data?.pembimbing_lain),
-  p?.pembimbing_2 || teksPbLain(p?.data?.pembimbing_2_lain)].filter(Boolean).join(', ');
+  p?.pembimbing_2 || teksPb2Luar(p?.data)].filter(Boolean).join(', ');
 
 // Pemeriksaan isian di peramban (basis data memeriksa lagi). Hasil: daftar pesan; kosong = lengkap.
 export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
@@ -290,6 +293,8 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
     if (data.pembimbing_2 && data.pembimbing_2 === pembimbing) g.push('Pembimbing 2 harus berbeda dari pembimbing 1.');
     if (data.pembimbing_2_lain !== undefined && !data.pembimbing_2 && String(data.pembimbing_2_lain).trim().length < 3)   // 217
       g.push('Tulis nama pembimbing 2 lain (minimal 3 huruf), atau pilih "(tidak ada)".');
+    if (data.tahap_ta === TAHAP_PEMBIMBING_TA && String(data.pembimbing_2_lain || '').trim() && !data.pembimbing_2
+        && String(data.pembimbing_2_instansi || '').trim().length < 2) g.push('Tulis instansi pembimbing 2 di luar daftar.');   // 218
     // 185: persen kemiripan laporan akhir (sama dengan mhs_rapikan); batasnya diperiksa saat dikirim.
     if (data.tahap_ta === 'sidang_akhir' && String(data.kemiripan_persen ?? '').trim() !== '' && persenKemiripan(data.kemiripan_persen) == null)
       g.push('Persen kemiripan harus angka 0 sampai 100.');

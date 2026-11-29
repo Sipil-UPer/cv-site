@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-75bf4e">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -120,7 +120,7 @@
   <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, surat, dan yudisium.</p>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-07eefc"></script>
+<script src="config.js?v=2026-11-29-75bf4e"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -136,7 +136,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=2026-11-29-07eefc';
+import { pasangKerangka } from './kerangka.js?v=2026-11-29-75bf4e';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -146,7 +146,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-11-29-07eefc')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-11-29-75bf4e')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -174,10 +174,10 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing } from './pengajuan-mhs.js?v=2026-11-29-07eefc';
-import { saranInstansi } from './rekap-kp.js?v=2026-11-29-07eefc';
-import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-11-29-07eefc';
-import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat } from './bimbingan-ta.js?v=2026-11-29-07eefc';
+         PB_LAIN, pembimbingDTPS, namaPembimbing } from './pengajuan-mhs.js?v=2026-11-29-75bf4e';
+import { saranInstansi } from './rekap-kp.js?v=2026-11-29-75bf4e';
+import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-11-29-75bf4e';
+import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat } from './bimbingan-ta.js?v=2026-11-29-75bf4e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -310,8 +310,10 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
     <div class="fld"><label for="f_pb2">Pembimbing 2 <span>(opsional)</span></label>
       <select id="f_pb2"><option value="">(tidak ada)</option>${pembimbingDTPS(DOSEN, d.pembimbing_2).map(x => `<option value="${x.id}"${x.id === d.pembimbing_2 ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}
         <option value="${PB_LAIN}"${!d.pembimbing_2 && d.pembimbing_2_lain ? ' selected' : ''}>Pembimbing lain (tulis nama)</option></select>
-      <input id="f_pb2_lain" maxlength="120" aria-label="Nama pembimbing 2 lain" placeholder="Nama dan gelar pembimbing 2"
-        value="${esc(d.pembimbing_2_lain)}"${!d.pembimbing_2 && d.pembimbing_2_lain ? '' : ' hidden'}>
+      <span id="f_pb2_luar" class="baris"${!d.pembimbing_2 && d.pembimbing_2_lain ? '' : ' hidden'}>   <!-- 218: nama, jabatan, instansi -->
+        <input id="f_pb2_lain" maxlength="120" aria-label="Nama pembimbing 2 lain" placeholder="Nama dan gelar pembimbing 2" value="${esc(d.pembimbing_2_lain)}">
+        <input id="f_pb2_jab" maxlength="120" aria-label="Jabatan pembimbing 2 lain" placeholder="Jabatan (opsional), mis. Lektor, Manajer Proyek" value="${esc(d.pembimbing_2_jabatan)}">
+        <input id="f_pb2_inst" maxlength="120" aria-label="Instansi pembimbing 2 lain" placeholder="Instansi, mis. Teknik Geologi UP, PT Contoh" value="${esc(d.pembimbing_2_instansi)}"></span>
       <small>Daftar berisi dosen tetap prodi (DTPS); pembimbing 2 di luar daftar: pilih "Pembimbing lain" dan tulis namanya.
         Belum punya pembimbing? <a href="layanan-mahasiswa.html#pembimbing" target="_blank" rel="noopener">Cari calon pembimbing TA</a>
         menurut judul. Pembimbing 1 memeriksa kesiapan Anda, lalu admin prodi menetapkan jadwal dan penguji.</small></div>
@@ -369,10 +371,10 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
 
 // 217: kolom nama "Pembimbing lain" tampil bila pilihan itu dipilih (KP: f_pb, TA: f_pb2).
 function pasangLain(){
-  for (const [sel, kol] of [['f_pb', 'f_pb_lain'], ['f_pb2', 'f_pb2_lain']]) {
+  for (const [sel, kol] of [['f_pb', 'f_pb_lain'], ['f_pb2', 'f_pb2_luar']]) {
     const s = $(sel), k = $(kol); if (!s || !k) continue;
     const atur = () => { k.hidden = s.value !== PB_LAIN; };
-    s.addEventListener('change', () => { atur(); if (!k.hidden) k.focus(); }); atur();
+    s.addEventListener('change', () => { atur(); if (!k.hidden) (k.matches('input') ? k : k.querySelector('input')).focus(); }); atur();
   }
 }
 
@@ -427,7 +429,8 @@ function bacaIsian(jenis){
       : { ...umum, jenis_pub: v('f_jp'), tingkat: v('f_tk'), indeksasi: v('f_ix'), terbitan: v('f_tb') } };
   }
   if (jenis === 'ta') return { nama: v('f_nama'), pembimbing: v('f_pb'), data: { tahap_ta: v('f_tahap'), judul: v('f_judul'),
-    pembimbing_2: v('f_pb2') === PB_LAIN ? '' : v('f_pb2'), ...(v('f_pb2') === PB_LAIN ? { pembimbing_2_lain: v('f_pb2_lain') } : {}),   // 217
+    pembimbing_2: v('f_pb2') === PB_LAIN ? '' : v('f_pb2'), ...(v('f_pb2') === PB_LAIN ? { pembimbing_2_lain: v('f_pb2_lain'),   // 217
+      pembimbing_2_jabatan: v('f_pb2_jab'), pembimbing_2_instansi: v('f_pb2_inst') } : {}),   // 218
     tampil_nama: $('f_tampil').checked, ...(v('f_tahap') === TAHAP_PEMBIMBING_TA ? { kk_ta: v('f_kk'),
       kurikulum_ta: v('f_kur'), ...(v('f_kur') === 'K26' ? { mk_pilihan_ta: [v('f_mkp1'), v('f_mkp2')].filter(Boolean) } : {}) } : {}),   // 196
     ...(v('f_tahap') === 'sidang_akhir' ? { kemiripan_persen: v('f_kemiripan') } : {}),   // 185

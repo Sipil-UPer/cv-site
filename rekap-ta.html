@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-07eefc">
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-75bf4e">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-75bf4e">
 <style>
   .tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
   .tag.tinggi{border-color:var(--merah);color:var(--merah)}
@@ -46,7 +46,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-29-07eefc"></script>
+<script src="config.js?v=2026-11-29-75bf4e"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -65,14 +65,14 @@ addEventListener('error', function (e) {
 // dan beban membimbing/menguji per dosen pada periode terpilih (TS, 3 TS, tahun). Sumber: jadwal_ta (semua pengguna login
 // membaca). Unduh Excel khusus admin (memuat NIM).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-29-07eefc';
-import { pasangTab } from './tab-seksi.js?v=2026-11-29-07eefc';   // susunan bertab (pemilik 2026-11-25)
-import { punya } from './koordinator.js?v=2026-11-29-07eefc';
-import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan } from './rekap-ta.js?v=2026-11-29-07eefc';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya, tsBerjalan } from './sdgs-unduh.js?v=2026-11-29-07eefc';
-import { barisKuota } from './rekap-kp.js?v=2026-11-29-07eefc';
-import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=2026-11-29-07eefc';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-07eefc';
+import { gerbang } from './menu.js?v=2026-11-29-75bf4e';
+import { pasangTab } from './tab-seksi.js?v=2026-11-29-75bf4e';   // susunan bertab (pemilik 2026-11-25)
+import { punya } from './koordinator.js?v=2026-11-29-75bf4e';
+import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan, pembimbingLuar } from './rekap-ta.js?v=2026-11-29-75bf4e';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya, tsBerjalan } from './sdgs-unduh.js?v=2026-11-29-75bf4e';
+import { barisKuota } from './rekap-kp.js?v=2026-11-29-75bf4e';
+import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=2026-11-29-75bf4e';
+import { SHEETJS } from './nilai-cpl.js?v=2026-11-29-75bf4e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -265,6 +265,37 @@ function gambarMetopen(){
   };
 }
 
+// 218: pembimbing 2 di luar daftar DTPS (koordinator TA/admin; RLS pengajuan_mahasiswa).
+let LUAR = null;
+async function muatLuar(){
+  const [pq, dq] = await Promise.all([sb.from('pengajuan_mahasiswa').select('nim,nama,status,pembimbing_id,data').eq('jenis', 'ta').limit(5000),
+    sb.from('dosen').select('id,nama')]);
+  LUAR = pq.error ? null : pembimbingLuar(pq.data, new Map((dq.data || []).map(d => [d.id, d.nama])));
+}
+function gambarLuar(){
+  const el = $('luarIsi'); if (!el) return;
+  if (!LUAR) { el.innerHTML = '<p class="kosong">Belum tersedia.</p>'; return; }
+  el.innerHTML = `<p class="ket">Pembimbing 2 yang ditulis mahasiswa karena tidak ada di daftar DTPS (dosen prodi lain, dosen kampus lain,
+      atau praktisi), dari pengajuan pembimbing TA. Data ini belum dimasukkan ke tabel LKPS mana pun.</p>
+    ${LUAR.length ? `<div class="saring"><button type="button" class="b" id="luarUnduh">Unduh Excel</button></div>
+      <div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Pembimbing 1</th><th>Pembimbing 2</th><th>Jabatan</th>
+        <th>Instansi</th><th>Keadaan</th></tr></thead>
+      <tbody>${LUAR.map(r => `<tr><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}</div></td><td>${esc(r.judul)}</td><td>${esc(r.pembimbing_1 || '—')}</td>
+        <td>${esc(r.pembimbing_2)}</td><td>${esc(r.jabatan || '—')}</td><td>${esc(r.instansi || '—')}</td><td>${esc(r.keadaan)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="kosong">Belum ada pembimbing 2 dari luar daftar.</p>'}`;
+  TAB?.angka(TAB.panel.findIndex(p => p.contains(el)), LUAR.length);
+  if ($('luarUnduh')) $('luarUnduh').onclick = async () => {
+    try {
+      const X = await import(SHEETJS), wb = X.utils.book_new();
+      const ws = X.utils.aoa_to_sheet([['NIM', 'Nama', 'Judul', 'Pembimbing 1', 'Pembimbing 2', 'Jabatan', 'Instansi', 'Keadaan'],
+        ...LUAR.map(r => [r.nim, r.nama, r.judul, r.pembimbing_1, r.pembimbing_2, r.jabatan, r.instansi, r.keadaan])]);
+      ws['!cols'] = [12, 28, 50, 30, 30, 20, 30, 16].map(wch => ({ wch }));
+      X.utils.book_append_sheet(wb, ws, 'Pembimbing luar');
+      X.writeFile(wb, 'pembimbing-2-luar.xlsx');
+    } catch (e) { alert('Unduh gagal: ' + (e.message || e)); }
+  };
+}
+
 // Batas kemiripan sidang akhir (185): koordinator TA/admin.
 async function gambarBatasKemiripan(){
   const el = $('batasKm'); if (!el) return;
@@ -403,6 +434,7 @@ async function mulai(){
     ${KOOR ? '<h2 id="kuota-ta">Kuota pembimbing</h2><div id="kuota"></div>' : ''}
     ${ADMIN ? '<h2 id="urutan-tahap">Pengecualian urutan</h2><div id="kecuali"></div>' : ''}
     ${SAYA.peran === 'asesor' ? '' : '<h2 id="metopen">Metopen</h2><div id="metopenIsi"></div>'}
+    ${ADMIN ? '<h2 id="pembimbing-luar">Pembimbing 2 luar</h2><div id="luarIsi"></div>' : ''}
     ${ADMIN ? '<h2 id="berkas-ta">Berkas per tahap</h2><div id="batasKm"></div><div id="berkasTA"></div>' : ''}`;
   TAB = pasangTab($('isi'));
   $('fPeriode').onchange = e => { PERIODE = e.target.value; gambar(); };
@@ -412,6 +444,7 @@ async function mulai(){
   if ($('kecuali')) { await muatKecuali(); gambarKecuali(); }
   if ($('berkasTA')) { await muatBerkasTA(); gambarBerkasTA(); await gambarBatasKemiripan(); }
   if ($('metopenIsi')) { await muatMetopen(); gambarMetopen(); }
+  if ($('luarIsi')) { await muatLuar(); gambarLuar(); }
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>

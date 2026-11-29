@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="tema.css?v=2026-11-29-75bf4e">
 <style>
   :root{--bg:#EEF0ED; --ink:#161E26; --muted:#616C76; --line:#D8DDD8; --line-soft:#E8EBE7; --accent:var(--biru); --accent-soft:var(--biru-m7); --pending:#8A5A00; --pending-soft:#FAF0DC; --reject:#8C2F2F; --reject-soft:#F7E7E7;}
   *{box-sizing:border-box}
@@ -177,7 +177,7 @@
   .cek-berkas li.ada{color:var(--hijau)} .cek-berkas li.kurang{color:var(--merah)}
   .cek-insentif{font-size:13px;margin-left:8px}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-11-29-07eefc">
+<link rel="stylesheet" href="kepala.css?v=2026-11-29-75bf4e">
 </head>
 <body>
 
@@ -191,7 +191,7 @@
 
 <main class="wrap" id="app"></main>
 
-<script src="config.js?v=2026-11-29-07eefc"></script>
+<script src="config.js?v=2026-11-29-75bf4e"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -215,30 +215,30 @@ const SUPABASE_URL = window.SB_URL;
 const SUPABASE_ANON_KEY = window.SB_KEY;
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { JENIS_BUKTI_KARYA, namaJenisBukti, JENIS_KARYA_PRIVAT, teksAksesBukti } from './rencana-bukti.js?v=2026-11-29-07eefc';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-07eefc';
-import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-07eefc';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-07eefc';
-import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=2026-11-29-07eefc';
-import { pasangMenu } from './menu.js?v=2026-11-29-07eefc';
-import { dosenLogin } from './dosen-login.js?v=2026-11-29-07eefc';
-import { pasangPrestasi } from './prestasi.js?v=2026-11-29-07eefc';
-import { htmlSaran } from './saran-bukti.js?v=2026-11-29-07eefc';
-import { pasangBkd } from './bkd.js?v=2026-11-29-07eefc';
-import { htmlTautanButir } from './tautan-butir.js?v=2026-11-29-07eefc';
-import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=2026-11-29-07eefc';
-import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS } from './form-karya.js?v=2026-11-29-07eefc';
+import { JENIS_BUKTI_KARYA, namaJenisBukti, JENIS_KARYA_PRIVAT, teksAksesBukti } from './rencana-bukti.js?v=2026-11-29-75bf4e';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-11-29-75bf4e';
+import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-11-29-75bf4e';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-11-29-75bf4e';
+import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=2026-11-29-75bf4e';
+import { pasangMenu } from './menu.js?v=2026-11-29-75bf4e';
+import { dosenLogin } from './dosen-login.js?v=2026-11-29-75bf4e';
+import { pasangPrestasi } from './prestasi.js?v=2026-11-29-75bf4e';
+import { htmlSaran } from './saran-bukti.js?v=2026-11-29-75bf4e';
+import { pasangBkd } from './bkd.js?v=2026-11-29-75bf4e';
+import { htmlTautanButir } from './tautan-butir.js?v=2026-11-29-75bf4e';
+import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=2026-11-29-75bf4e';
+import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS } from './form-karya.js?v=2026-11-29-75bf4e';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
-  pasangHapusBuktiAdmin } from './karya-tampil.js?v=2026-11-29-07eefc';
-import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=2026-11-29-07eefc';
+  pasangHapusBuktiAdmin } from './karya-tampil.js?v=2026-11-29-75bf4e';
+import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=2026-11-29-75bf4e';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=2026-11-29-07eefc';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=2026-11-29-75bf4e';
 let KLAIM = new Map(), ADA163 = true;   // karya_id -> baris insentif_publikasi
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-07eefc';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-11-29-75bf4e';
 import { daftarDoi, ambilDoi, drafDari, rapiDoi, sitasiTahunan, cariJudul, bacaBibtex, judulRapi, pilihCocok,
-  drafDariBib, teksBatas, karyaOrcid, isianFormDari, KOLOM_FORM_DOI } from './impor-karya.js?v=2026-11-29-07eefc';
-import { SUMBER_SITASI } from './sitasi.js?v=2026-11-29-07eefc';
+  drafDariBib, teksBatas, karyaOrcid, isianFormDari, KOLOM_FORM_DOI } from './impor-karya.js?v=2026-11-29-75bf4e';
+import { SUMBER_SITASI } from './sitasi.js?v=2026-11-29-75bf4e';
 
 const app = document.getElementById('app');
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY
