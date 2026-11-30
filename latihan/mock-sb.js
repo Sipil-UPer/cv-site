@@ -101,7 +101,7 @@ function pmRpc(nama, a){
   // Kuota dan penetapan pembimbing KP (107), tiruan: "koordinator" = admin.
   const tsDari = t => { const m = String(t || '').match(/^(\d{4})-(\d{2})/); return m ? (+m[2] >= 9 ? +m[1] + 1 : +m[1]) : 0; };
   // 223: semester SKS KP (Ganjil = 1 Sep tahun pertama, Genap = 1 Feb tahun kedua) didahulukan.
-  const tsKP = p => tsDari(pmAcuanSks(p.data) || p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat);
+  const tsKP = p => tsDari(pmAcuanSks(p.data) || pmGeserLibur(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || '') || p.dibuat);
   const sayaAdmin = () => (DB.dosen || []).find(d => d.email === email() && d.peran === 'admin');
   // 186: perwalian, tiruan (aturan sama dengan 186-patch-perwalian.sql).
   if (nama.startsWith('perwalian_')) {
@@ -2070,5 +2070,11 @@ export function createClient(){
 
 // 223: tanggal acuan semester SKS KP (sama dengan acuanSemesterKP di pengajuan-mhs.js dan kp_acuan_semester di SQL).
 function pmAcuanSks(d){
-  const m = String(d?.sks_ta || '').match(/^(\d{4})\/(\d{4})$/); return !m ? '' : d.sks_semester === 'Ganjil' ? `${m[1]}-09-01` : d.sks_semester === 'Genap' ? `${m[2]}-02-01` : '';
+  const m = String(d?.sks_ta || '').match(/^(\d{4})\/(\d{4})$/); return !m ? '' : d.sks_semester === 'Ganjil' ? `${m[1]}-09-01` : d.sks_semester === 'Genap' ? `${m[2]}-03-01` : '';
+}
+
+// 225: KP saat libur dihitung semester sesudahnya (sama dengan geserLiburKP dan kp_geser_libur).
+function pmGeserLibur(t){
+  const m = String(t || '').match(/^(\d{4})-(\d{2})/); if (!m) return String(t || '');
+  return +m[2] >= 6 && +m[2] <= 8 ? `${m[1]}-09-01` : +m[2] <= 2 ? `${m[1]}-03-01` : String(t);
 }

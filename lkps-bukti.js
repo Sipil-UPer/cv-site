@@ -8,13 +8,13 @@
    Data prodi (lkps_bukti, tautan_bukti), dan dokumen pustaka sesuai tabelnya.
    Pemilihan baris mengikuti lkps.js petaDaftar (jendela TS, kategori karya).
    ===================================================================== */
-import { urlDoi } from './tautan-publikasi.js?v=2026-12-01-8dbedf';
-import { versiUntukTS } from './pustaka-dokumen.js?v=2026-12-01-8dbedf';
-import { JSZIP } from './lkps.js?v=2026-12-01-8dbedf';
-import { labelDokumenLED } from './led-isi.js?v=2026-12-01-8dbedf';
-import { barisKerjaSama } from './kerjasama-karya.js?v=2026-12-01-8dbedf';
-import { karya4i, tautanPengutip } from './sitasi.js?v=2026-12-01-8dbedf';
-import { POS_A5, labelPos } from './keuangan-a5.js?v=2026-12-01-8dbedf';
+import { urlDoi } from './tautan-publikasi.js?v=2026-12-01-a4d561';
+import { versiUntukTS } from './pustaka-dokumen.js?v=2026-12-01-a4d561';
+import { JSZIP } from './lkps.js?v=2026-12-01-a4d561';
+import { labelDokumenLED } from './led-isi.js?v=2026-12-01-a4d561';
+import { barisKerjaSama } from './kerjasama-karya.js?v=2026-12-01-a4d561';
+import { karya4i, tautanPengutip } from './sitasi.js?v=2026-12-01-a4d561';
+import { POS_A5, labelPos } from './keuangan-a5.js?v=2026-12-01-a4d561';
 
 const OUTLINE = 'lkps-outline.json';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
