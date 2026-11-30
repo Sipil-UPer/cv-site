@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-30-4a15e8">
-<link rel="stylesheet" href="kepala.css?v=2026-11-30-4a15e8">
+<link rel="stylesheet" href="tema.css?v=2026-11-30-0ad811">
+<link rel="stylesheet" href="kepala.css?v=2026-11-30-0ad811">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -84,7 +84,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-30-4a15e8"></script>
+<script src="config.js?v=2026-11-30-0ad811"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -104,21 +104,21 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-30-4a15e8';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-30-4a15e8';
-import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
+import { gerbang } from './menu.js?v=2026-11-30-0ad811';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-30-0ad811';
+import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-11-30-4a15e8';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-30-4a15e8';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-30-4a15e8';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-30-4a15e8';
-import { siapkan } from './pembimbing.js?v=2026-11-30-4a15e8';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-30-4a15e8';
-import { calonTA } from './dosen-hitung.js?v=2026-11-30-4a15e8';
-import { usulanWaktu } from './cari-waktu.js?v=2026-11-30-4a15e8';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-30-4a15e8';
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-11-30-0ad811';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-30-0ad811';
+import { SHEETJS } from './nilai-cpl.js?v=2026-11-30-0ad811';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-30-0ad811';
+import { siapkan } from './pembimbing.js?v=2026-11-30-0ad811';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-30-0ad811';
+import { calonTA } from './dosen-hitung.js?v=2026-11-30-0ad811';
+import { usulanWaktu } from './cari-waktu.js?v=2026-11-30-0ad811';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-30-0ad811';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -134,7 +134,7 @@ let MKP = [];   // 196: MK pilihan K26 dari data.json
 let DOSEN = [], CALON = [], JADWAL = new Map(), SEMUA_JADWAL = [], MODEL = null;   // MODEL: mesin Cari pembimbing (usulan penguji)
 // Pembimbing KP ditetapkan koordinator KP/admin (107): beban dan kuota per TS (kp_beban), Map ts -> baris.
 let BEBAN = new Map();
-const tsKP = p => tsDari(String(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat || ''));
+const tsKP = p => tsDari(String(acuanSemesterKP(p.data) || p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat || ''));
 const bolehTetapkan = p => p.jenis === 'kp' && boleh(p) && !['draf', 'ditolak'].includes(p.status)
   && !(p.tahap === 'selesai' && p.status === 'disetujui');
 // Pembimbing TA ditetapkan koordinator TA/admin (110): KK topik TA, pasangan KK berdekatan, beban/kuota TA per semester (180).
@@ -252,6 +252,7 @@ function ringkas(p){
        // 217: mahasiswa menulis pembimbing di luar daftar DTPS; tetapkan dosennya lewat Pembimbing KP.
        ['Usulan pembimbing (diketik mahasiswa)', p.pembimbing_id ? '' : teksPbLain(d.pembimbing_lain)],
        ['Rencana', [d.rencana_mulai, d.rencana_selesai].filter(Boolean).join(' s.d. ')],
+       ['Semester SKS', teksSemesterKP(d)],   // 223
        // Jawaban instansi atas surat pengantar (107).
        ['Jawaban instansi', d.jawaban_instansi === 'diterima' ? `diterima${d.tanggal_mulai ? ', mulai ' + d.tanggal_mulai : ''}`
          : d.jawaban_instansi === 'ditolak' ? `ditolak${d.alasan_instansi ? ': ' + d.alasan_instansi : ''} (pengajuan ditutup)` : ''],
@@ -309,6 +310,7 @@ function kartu(p){
         ${bolehTetapkanTA(p) && p.data?.kurikulum_ta === 'K26' ? htmlVerifMK(p) : ''}
         ${bolehGantiTA(p) ? htmlGantiTA(p) : ''}
         ${bolehLuarTA(p) ? htmlLuarTA(p) : ''}
+        ${bolehSemesterKP(p) ? htmlSemesterKP(p) : ''}
         ${bolehNilai(p) ? `<div class="baris" style="margin-top:8px"><input type="file" id="nl_${p.id}" accept=".pdf,.docx,.jpg,.jpeg,.png"
           aria-label="Berkas nilai pembimbing lapangan"><button class="b" data-pengantar="${p.id}" data-jenis="nilai_lapangan" data-input="nl_${p.id}">
           Unggah nilai pembimbing lapangan</button></div>
@@ -428,6 +430,34 @@ async function perbaikiLuarTA(id, b){
     BUKA.add(id);
     await muat(); gambar(); gambarRekap();
     pesan(id, 'ok', data === 'tetap' ? 'Tidak ada perubahan.' : 'Pembimbing 2 diperbaiki.');
+  } catch (e) { pesan(id, 'buruk', e.message); b.disabled = false; }
+}
+
+// 223 (pemilik 2026-11-30): semester pengambilan SKS KP, mis. KP di libur Genap 2025/2026 tetapi SKS di Ganjil 2026/2027.
+// Tanggal pelaksanaan tetap; periode di Rekap KP, saringan TS, dan kuota pembimbing mengikuti semester ini.
+const bolehSemesterKP = p => p.jenis === 'kp' && boleh(p) && !['draf', 'ditolak', 'dibatalkan'].includes(p.status);
+function htmlSemesterKP(p){
+  const d = p.data || {}, th = new Date().getFullYear(), pilihan = [];
+  for (let y = th - 3; y <= th + 1; y++) pilihan.push(`${y}/${y + 1}`);
+  const opsi = (xs, v) => xs.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${x || '(mengikuti tanggal mulai)'}</option>`).join('');
+  return `<details style="margin-top:8px"${d.sks_ta ? ' open' : ''}><summary>Semester SKS KP${d.sks_ta ? ': ' + esc(teksSemesterKP(d)) : ''}</summary>
+    <p class="ket">Isi bila SKS KP diambil di semester lain dari waktu pelaksanaan (mis. KP saat libur, SKS di semester berikutnya).
+      Tanggal KP tidak berubah; periode di Rekap KP dan kuota pembimbing mengikuti semester ini. Tercatat di jalur proses.</p>
+    <div class="baris"><label>Tahun akademik <select id="sta_${p.id}">${opsi(['', ...pilihan], d.sks_ta || '')}</select></label>
+      <label>Semester <select id="ssm_${p.id}">${opsi(['Ganjil', 'Genap'], d.sks_semester || 'Ganjil')}</select></label>
+      <label>Alasan <input id="sal_${p.id}" maxlength="300" size="34" placeholder="mis. KP saat libur, SKS diambil semester berikutnya"></label>
+      <button class="b" data-sks-kp="${p.id}">Simpan</button></div></details>`;
+}
+async function aturSemesterKP(id, b){
+  const ta = $('sta_' + id).value || null, alasan = ($('sal_' + id).value || '').trim();
+  if (alasan.length < 5) return pesan(id, 'buruk', 'Tulis alasan (minimal 5 huruf).');
+  b.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('kp_atur_semester_sks', { p_id: id, p_ta: ta, p_semester: ta ? $('ssm_' + id).value : null, p_alasan: alasan });
+    if (error) throw new Error(error.message);
+    BUKA.add(id);
+    await muat(); gambar(); gambarRekap();
+    pesan(id, 'ok', data === 'tetap' ? 'Tidak ada perubahan.' : 'Semester SKS KP disimpan.');
   } catch (e) { pesan(id, 'buruk', e.message); b.disabled = false; }
 }
 
@@ -668,6 +698,7 @@ function gambar(){
   document.querySelectorAll('[data-verif-mk]').forEach(b => { b.onclick = () => verifMK(+b.dataset.verifMk, b.dataset.sesuai === '1', b); });
   document.querySelectorAll('[data-ganti-ta]').forEach(b => { b.onclick = () => gantiTA(+b.dataset.gantiTa, b); });
   document.querySelectorAll('[data-luar-ta]').forEach(b => { b.onclick = () => perbaikiLuarTA(+b.dataset.luarTa, b); });   // 221
+  document.querySelectorAll('[data-sks-kp]').forEach(b => { b.onclick = () => aturSemesterKP(+b.dataset.sksKp, b); });   // 223
   document.querySelectorAll('[data-usul]').forEach(b => { b.onclick = () => {
     const pilih = new Set(b.dataset.nidn.split(','));
     document.querySelectorAll(`[data-uji="${b.dataset.usul}"]`).forEach(c => { if (pilih.has(c.value)) c.checked = true; });

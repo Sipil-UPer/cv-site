@@ -100,7 +100,8 @@ function pmRpc(nama, a){
     .map(d => ({ id: d.id, nama: d.nama, dtps: !!d.dtps })).sort((x, y) => x.nama.localeCompare(y.nama)), error: null };   // 217: dtps
   // Kuota dan penetapan pembimbing KP (107), tiruan: "koordinator" = admin.
   const tsDari = t => { const m = String(t || '').match(/^(\d{4})-(\d{2})/); return m ? (+m[2] >= 9 ? +m[1] + 1 : +m[1]) : 0; };
-  const tsKP = p => tsDari(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat);
+  // 223: semester SKS KP (Ganjil = 1 Sep tahun pertama, Genap = 1 Feb tahun kedua) didahulukan.
+  const tsKP = p => tsDari(pmAcuanSks(p.data) || p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || p.dibuat);
   const sayaAdmin = () => (DB.dosen || []).find(d => d.email === email() && d.peran === 'admin');
   // 186: perwalian, tiruan (aturan sama dengan 186-patch-perwalian.sql).
   if (nama.startsWith('perwalian_')) {
@@ -319,6 +320,24 @@ function pmRpc(nama, a){
     for (const o of PM().filter(o => o.nim === p.nim && o.jenis === 'ta' && o.id !== p.id && !penetapan(o) && o.data?.pembimbing_2_lain
       && ['draf', 'pembimbing', 'admin', 'dikembalikan'].includes(o.status))) o.data = isi(o.data);
     pmRiwayat(p, p.status, saya.nama + ' (koordinator TA/admin)', `Pembimbing 2 (di luar daftar) diperbaiki: ${lama} -> ${baru}`); simpan();
+    return { data: 'diubah', error: null };
+  }
+  // 223: admin/koordinator KP mengatur semester pengambilan SKS KP (tiruan kp_atur_semester_sks).
+  if (nama === 'kp_atur_semester_sks') {
+    const p = PM().find(x => x.id === a.p_id), saya = sayaAdmin();
+    if (!saya) return pmGagal('Semester SKS KP diatur koordinator KP atau admin.');
+    if (!p || p.jenis !== 'kp') return pmGagal('Pengajuan KP tidak ditemukan.');
+    if (['draf', 'ditolak', 'dibatalkan'].includes(p.status)) return pmGagal('Pengajuan draf, ditolak, atau dibatalkan tidak bisa diubah.');
+    const ta = String(a.p_ta || '').trim() || null, m = ta && ta.match(/^(\d{4})\/(\d{4})$/);
+    if (ta && (!m || +m[2] !== +m[1] + 1)) return pmGagal('Tahun akademik ditulis seperti 2026/2027.');
+    if (ta && !['Ganjil', 'Genap'].includes(a.p_semester)) return pmGagal('Pilih semester Ganjil atau Genap.');
+    const alasan = String(a.p_alasan || '').trim().replace(/\s+/g, ' ');
+    if (alasan.length < 5 || alasan.length > 300) return pmGagal('Tulis alasan (5 sampai 300 huruf).');
+    const d = p.data || {}, lama = d.sks_ta ? `${d.sks_semester} ${d.sks_ta}` : 'mengikuti tanggal mulai', baru = ta ? `${a.p_semester} ${ta}` : 'mengikuti tanggal mulai';
+    if (lama === baru) return { data: 'tetap', error: null };
+    const { sks_ta, sks_semester, ...sisa } = d;
+    p.data = ta ? { ...sisa, sks_ta: ta, sks_semester: a.p_semester } : sisa;
+    pmRiwayat(p, p.status, saya.nama + ' (koordinator KP/admin)', `Semester SKS KP: ${lama} -> ${baru}. Alasan: ${alasan}`); simpan();
     return { data: 'diubah', error: null };
   }
   if (nama === 'ta_ganti_pembimbing') {
@@ -1830,7 +1849,7 @@ export function createClient(){
         return Promise.resolve({ data: [...g.values()].sort((a, b) => b.n - a.n), error: null }); }
       if (nama === 'kp_rekap_baris') return Promise.resolve({ data: PM().filter(p => p.jenis === 'kp' && p.status !== 'draf').map(p => ({
         id: p.id, instansi: p.data?.instansi, program: p.data?.program || 'kp', status: p.status, tahap: p.tahap || 'pengajuan',
-        mulai: p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || null, dibuat: p.dibuat, pembimbing_id: p.pembimbing_id,
+        mulai: pmAcuanSks(p.data) || p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || null, dibuat: p.dibuat, pembimbing_id: p.pembimbing_id,
         jawaban: p.data?.jawaban_instansi || null })), error: null });
       if (nama === 'kp_pelaksanaan_mitra') { const kk = s => String(s ?? '').trim().replace(/[.,]/g, '').replace(/\s+/g, ' ').toLowerCase(), g = new Map();
         for (const k of DB.lkps_kerjasama || []) for (const p of PM()) {
@@ -2051,4 +2070,9 @@ export function createClient(){
     auth: { getSession: async () => ({ data: { session: sesi() } }), onAuthStateChange(){ return { data: { subscription: { unsubscribe(){} } } }; },
       signOut: async () => { localStorage.mockSaya = 'tamu'; }, signInWithOtp: async () => ({ error: null }) },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null }) }) } };
+}
+
+// 223: tanggal acuan semester SKS KP (sama dengan acuanSemesterKP di pengajuan-mhs.js dan kp_acuan_semester di SQL).
+function pmAcuanSks(d){
+  const m = String(d?.sks_ta || '').match(/^(\d{4})\/(\d{4})$/); return !m ? '' : d.sks_semester === 'Ganjil' ? `${m[1]}-09-01` : d.sks_semester === 'Genap' ? `${m[2]}-02-01` : '';
 }

@@ -2,11 +2,11 @@
 // semester, ditandatangani Kaprodi. Isi: identitas, ringkasan, pelaksanaan per kelas (pantauan-semester.js), evaluasi pembelajaran
 // (evaluasi-pembelajaran.js: EDOM, refleksi, tindak lanjut), CPL belum tercapai per MK (ringkasan nilai CPL), dan tindak lanjut.
 // Fungsi murni kecuali buatLaporanSemester (JSZip).
-import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-30-4a15e8';
-import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-30-4a15e8';
-import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-30-4a15e8';
-import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-30-4a15e8';
-import { JENIS } from './pengajuan-mhs.js?v=2026-11-30-4a15e8';
+import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=2026-11-30-0ad811';
+import { tglPanjang, PENANDATANGAN } from './surat.js?v=2026-11-30-0ad811';
+import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=2026-11-30-0ad811';
+import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=2026-11-30-0ad811';
+import { JENIS } from './pengajuan-mhs.js?v=2026-11-30-0ad811';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;

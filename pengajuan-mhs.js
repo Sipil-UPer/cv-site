@@ -350,9 +350,16 @@ export async function appsScript(isi){
 // ---------- Rekap dan unduhan per periode (pemilik 2026-11-17) ----------
 // Waktu satu pengajuan untuk saringan TS/tahun (sdgs-unduh.js cocokPeriode memakai {tahun, bulan}):
 // KP = tanggal mulai di laporan selesai, lalu tanggal mulai dari jawaban instansi (107), lalu rencana mulai, lalu tanggal dibuat; lomba = tanggal lomba, lalu dibuat.
+// 223 (pemilik 2026-11-30): semester pengambilan SKS KP (diatur admin/koordinator KP) menentukan periode bila diisi:
+// Ganjil = 1 September tahun pertama, Genap = 1 Februari tahun kedua (TS berganti bulan 9). '' bila tidak diisi.
+export function acuanSemesterKP(d){
+  const m = String(d?.sks_ta || '').match(/^(\d{4})\/(\d{4})$/);
+  return !m ? '' : d.sks_semester === 'Ganjil' ? `${m[1]}-09-01` : d.sks_semester === 'Genap' ? `${m[2]}-02-01` : '';
+}
+export const teksSemesterKP = d => acuanSemesterKP(d) ? `${d.sks_semester} ${d.sks_ta}` : '';
 export function waktuPengajuan(p){
   const d = p.data || {}, s = p.data_selesai || {};
-  const t = String((p.jenis === 'kp' ? s.tanggal_mulai || d.tanggal_mulai || d.rencana_mulai : d.tanggal) || p.dibuat || '');
+  const t = String((p.jenis === 'kp' ? acuanSemesterKP(d) || s.tanggal_mulai || d.tanggal_mulai || d.rencana_mulai : d.tanggal) || p.dibuat || '');
   const m = t.match(/^(\d{4})-(\d{2})/);
   return m ? { tahun: +m[1], bulan: +m[2] } : { tahun: 0, bulan: 0 };
 }

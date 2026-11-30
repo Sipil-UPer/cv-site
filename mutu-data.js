@@ -3,7 +3,7 @@
 // Masukan M = { karya, karyaBukti, karyaPenulis, dosen, mk, kerjasama, tracer, rps, rpsTtd }.
 // Tiap pemeriksaan -> { id, judul, tingkat: 'penting'|'periksa'|'info', ket, ke, temuan: [{teks}] }.
 
-import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-30-4a15e8';
+import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-30-0ad811';
 // Rujukan butir LAM Teknik di pesan hanya untuk instrumen itu (2026-11-25).
 const B15 = (lam, lain) => BUTIR_LAM_TEKNIK ? lam : lain;
 const BATAS_MIRIP = 0.85;     // kemiripan kata judul (Jaccard) untuk dugaan entri ganda
