@@ -222,7 +222,7 @@ function pmRpc(nama, a){
   }
   // Pembimbing TA menurut KK + kuota TA (110), tiruan.
   const kkDosen = id => (DB.dosen || []).find(d => d.id === id)?.kelompok_keahlian || null;
-  const cocokKK = (t, k) => !!t && !!k && (t === k || DB.ta_kk_dekat.some(x => (x.kk_a === t && x.kk_b === k) || (x.kk_b === t && x.kk_a === k)));
+  const cocokKK = () => true;   // 224: lintas KK boleh (ta_kk_wajib = 0)
   const penetapan = x => x.jenis === 'ta' && x.data?.tahap_ta === 'penetapan_pembimbing';
   if (nama === 'pembimbing_pilihan_ta') return { data: pmRpc('pembimbing_pilihan').data.map(d => { const k = kkDosen(d.id);
     return { ...d, kk: k, kk_cocok: k ? [...new Set([k, ...DB.ta_kk_dekat.filter(x => [x.kk_a, x.kk_b].includes(k)).map(x => x.kk_a === k ? x.kk_b : x.kk_a)])].sort() : [] }; }), error: null };
@@ -751,11 +751,7 @@ function pmRpc(nama, a){
     // 110: pengajuan pembimbing TA langsung ke koordinator TA; seminar/sidang memakai pembimbing yang ditetapkan.
     const aju = p.jenis === 'ta' && p.data?.tahap_ta === 'penetapan_pembimbing';
     if (aju && !p.data?.kk_ta) return pmGagal('Pilih kelompok keahlian TA dan tulis judul awal.');
-    if (aju) {
-      const k = (DB.dosen || []).find(d => d.id === p.pembimbing_id)?.kelompok_keahlian, t = p.data.kk_ta;
-      if (!(k && (k === t || DB.ta_kk_dekat.some(x => (x.kk_a === t && x.kk_b === k) || (x.kk_b === t && x.kk_a === k)))))
-        return pmGagal('Pembimbing 1 harus dari kelompok keahlian TA Anda atau yang berdekatan; pilih dari daftar.');
-    }
+    // 224 (pemilik 2026-12-01): pembimbing 1 boleh lintas KK; tidak ada tolakan KK.
     if (p.jenis === 'ta' && !aju && tetapTA) { p.pembimbing_id = tetapTA.pembimbing_id; p.data = { ...p.data, pembimbing_2: tetapTA.data.pembimbing_2,
       pembimbing_2_lain: tetapTA.data.pembimbing_2_lain, pembimbing_2_instansi: tetapTA.data.pembimbing_2_instansi,   // 217, 218
       pembimbing_2_jabatan: tetapTA.data.pembimbing_2_jabatan }; }

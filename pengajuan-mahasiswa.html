@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-30-0ad811">
-<link rel="stylesheet" href="kepala.css?v=2026-11-30-0ad811">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-8dbedf">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-8dbedf">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -84,7 +84,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-30-0ad811"></script>
+<script src="config.js?v=2026-12-01-8dbedf"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -104,21 +104,21 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-30-0ad811';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-30-0ad811';
+import { gerbang } from './menu.js?v=2026-12-01-8dbedf';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-8dbedf';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-11-30-0ad811';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-30-0ad811';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-30-0ad811';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-30-0ad811';
-import { siapkan } from './pembimbing.js?v=2026-11-30-0ad811';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-30-0ad811';
-import { calonTA } from './dosen-hitung.js?v=2026-11-30-0ad811';
-import { usulanWaktu } from './cari-waktu.js?v=2026-11-30-0ad811';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-30-0ad811';
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-8dbedf';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-8dbedf';
+import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-8dbedf';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-8dbedf';
+import { siapkan } from './pembimbing.js?v=2026-12-01-8dbedf';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-8dbedf';
+import { calonTA } from './dosen-hitung.js?v=2026-12-01-8dbedf';
+import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-8dbedf';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-8dbedf';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -388,13 +388,11 @@ function htmlTetapkanTA(p){
   const xs = pilihanPembimbingTA(rows, p.data?.kk_ta, DEKAT), kini = xs.find(r => r.dosen_id === p.pembimbing_id);
   const opsiDua = rows.map(r => `<option value="${r.dosen_id}"${r.dosen_id === p.data?.pembimbing_2 ? ' selected' : ''}>${esc(r.nama)}</option>`).join('');
   return `<h3>Dosen pembimbing TA</h3>
-    <p class="ket">Kelompok keahlian TA: <b>${esc(namaKK(p.data?.kk_ta) || '—')}</b>. Pembimbing 1 harus KK sama atau berdekatan; di luar itu tulis alasan.</p>
+    <p class="ket">Kelompok keahlian TA: <b>${esc(namaKK(p.data?.kk_ta) || '—')}</b>. Pembimbing 1 boleh dari kelompok keahlian mana pun (KK sama tampil paling atas).</p>
     <div class="baris"><label>Pembimbing 1 <select id="pt1_${p.id}">${xs.map(r => `<option value="${r.dosen_id}"${r.dosen_id === p.pembimbing_id
       ? ' selected' : ''}>${esc(r.teks)}</option>`).join('')}${kini ? '' : `<option value="" selected>${esc(p.dosen?.nama || '(belum ada)')}</option>`}</select></label>
       <label>Pembimbing 2 <select id="pt2_${p.id}"><option value="">(tidak ada)</option>${opsiLuar(p)}${opsiDua}</select></label></div>
-    <div class="baris"><label style="flex:1">Alasan bila di luar kelompok keahlian <input id="pta_${p.id}" maxlength="600" style="width:100%"
-      value="${esc(p.data?.alasan_luar_kk || '')}"></label>
-      <button class="b" data-tetapkan-ta="${p.id}">Tetapkan pembimbing</button></div>
+    <div class="baris"><button class="b" data-tetapkan-ta="${p.id}">Tetapkan pembimbing</button></div>
     <p class="ket">Angka = beban/kuota pembimbing 1 TA pada semester ${teksSemester(smt)} (mahasiswa lama yang masih dibimbing tidak dihitung).
       Kuota diatur di <a href="rekap-ta.html#kuota">Rekap TA</a>.
       Penetapan tercatat di jalur proses.</p>`;
@@ -485,12 +483,11 @@ async function verifMK(id, sesuai, b){
 }
 
 async function tetapkanTA(id, b){
-  const p = DATA.find(x => x.id === id), satu = $('pt1_' + id).value, alasan = $('pta_' + id).value.trim();
+  const p = DATA.find(x => x.id === id), satu = $('pt1_' + id).value, alasan = '';   // 224: lintas KK tanpa alasan
   const { dua, hapus } = bacaDua(p, $('pt2_' + id).value);   // 219
   if (!satu) return pesan(id, 'buruk', 'Pilih pembimbing 1.');
   if (dua && dua === satu) return pesan(id, 'buruk', 'Pembimbing 2 harus berbeda dari pembimbing 1.');
   const r = (BEBAN_TA.get(kunciSemester(smtTA(p))) || []).find(x => x.dosen_id === satu);
-  if (r && !kkCocok(p.data?.kk_ta, r.kk, DEKAT) && alasan.length < 5) return pesan(id, 'buruk', 'Pembimbing 1 di luar kelompok keahlian TA: tulis alasannya.');
   if (r && r.kuota != null && r.beban >= r.kuota && !confirm(`Kuota TA ${r.nama} pada semester ini sudah penuh (${r.beban}/${r.kuota}). Tetap tetapkan?`)) return;
   b.disabled = true;
   try {

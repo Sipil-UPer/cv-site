@@ -9,12 +9,12 @@
    Tautan di dalam teks memakai token ⟦url|label⟧; auto() di led.js
    mengubahnya menjadi hyperlink Word.
    ===================================================================== */
-import { versiUntukTS } from './pustaka-dokumen.js?v=2026-11-30-0ad811';
-import { infoJenis, JENIS_DOKUMEN, kelompokDokumen, buktiButir, saranDokumen } from './rencana-bukti.js?v=2026-11-30-0ad811';
-import { teksPendidikan, nidnNuptk } from './profil-dosen.js?v=2026-11-30-0ad811';
-import { karya4i } from './sitasi.js?v=2026-11-30-0ad811';
-import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=2026-11-30-0ad811';
-import { tabelModul } from './led-modul.js?v=2026-11-30-0ad811';
+import { versiUntukTS } from './pustaka-dokumen.js?v=2026-12-01-8dbedf';
+import { infoJenis, JENIS_DOKUMEN, kelompokDokumen, buktiButir, saranDokumen } from './rencana-bukti.js?v=2026-12-01-8dbedf';
+import { teksPendidikan, nidnNuptk } from './profil-dosen.js?v=2026-12-01-8dbedf';
+import { karya4i } from './sitasi.js?v=2026-12-01-8dbedf';
+import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=2026-12-01-8dbedf';
+import { tabelModul } from './led-modul.js?v=2026-12-01-8dbedf';
 
 export const tokenTautan = (url, label) => `⟦${url}|${String(label).replace(/[⟦⟧|]/g, ' ')}⟧`;
 const isi = t => `[isi: ${t}]`;

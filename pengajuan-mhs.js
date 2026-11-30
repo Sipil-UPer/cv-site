@@ -96,6 +96,14 @@ export const teksCekMK = c => !c ? 'belum diverifikasi koordinator TA'
   : c.sesuai ? `sesuai (${c.oleh || 'koordinator TA'})` : `TIDAK sesuai${c.catatan ? ': ' + c.catatan : ''}`;
 // Dosen yang boleh jadi pembimbing 1 untuk KK topik TA (pembimbing_pilihan_ta(): kk_cocok = KK sendiri + berdekatan).
 export const pembimbingCocok = (dosen, kk) => (dosen || []).filter(d => !!kk && (d.kk_cocok || []).includes(kk));
+// 224 (pemilik 2026-12-01): pembimbing 1 boleh lintas KK. Semua dosen tampil: KK sama dulu, lalu berdekatan, lalu KK lain
+// (abjad di tiap kelompok); ket = '' | 'berdekatan' | 'KK lain'.
+export function pembimbingUrutKK(dosen, kk){
+  const ket = d => !kk || d.kk === kk ? '' : (d.kk_cocok || []).includes(kk) ? 'berdekatan' : 'KK lain';
+  const urut = { '': 0, berdekatan: 1, 'KK lain': 2 };
+  return (dosen || []).map(d => ({ ...d, ket: ket(d) }))
+    .sort((a, b) => (urut[a.ket] - urut[b.ket]) || String(a.nama).localeCompare(String(b.nama), 'id'));
+}
 // Sama dengan public.ta_kk_cocok (110): KK sama, atau pasangan ta_kk_dekat {kk_a, kk_b} (dua arah).
 export const kkCocok = (kkTa, kkDosen, dekat = []) => !!kkTa && !!kkDosen && (kkTa === kkDosen
   || dekat.some(k => (k.kk_a === kkTa && k.kk_b === kkDosen) || (k.kk_b === kkTa && k.kk_a === kkDosen)));
