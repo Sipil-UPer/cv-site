@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-11-30-37db5e">
-<link rel="stylesheet" href="kepala.css?v=2026-11-30-37db5e">
+<link rel="stylesheet" href="tema.css?v=2026-11-30-4a15e8">
+<link rel="stylesheet" href="kepala.css?v=2026-11-30-4a15e8">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -34,6 +34,12 @@
   .kartu .meta{font-size:13px;color:var(--muted)}
   .lencana{font-family:var(--mono);font-size:11px;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line);color:var(--muted)}
   .lencana.saya{border-color:var(--biru);color:var(--biru)}
+  /* Pembeda jenis (pemilik 2026-11-30): label berwarna per jenis dan judul kelompok. */
+  .lencana.jenis{border:0;color:#fff;font-weight:600;letter-spacing:.02em}
+  .lencana.j-ta{background:#1F4E9C} .lencana.j-kp{background:#1E7B4F} .lencana.j-lomba{background:#B4531A}
+  .lencana.j-luaran{background:#6B3FA0} .lencana.j-kabar{background:#0E7C86} .lencana.j-surat{background:#5B6475} .lencana.j-yudisium{background:#8C2F39}
+  h3.kelompok-jenis{font-family:var(--serif);font-size:17px;font-weight:600;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  h3.kelompok-jenis .n{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400}
   .badan{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:760px){.badan{grid-template-columns:1fr}}
   .badan h3{font-size:13px;color:var(--muted);font-weight:500;margin:6px 0 4px;text-transform:uppercase;letter-spacing:.04em}
@@ -78,7 +84,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-11-30-37db5e"></script>
+<script src="config.js?v=2026-11-30-4a15e8"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -98,20 +104,21 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-11-30-37db5e';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-30-37db5e';
+import { gerbang } from './menu.js?v=2026-11-30-4a15e8';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-11-30-4a15e8';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
-         teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN } from './pengajuan-mhs.js?v=2026-11-30-37db5e';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-30-37db5e';
-import { SHEETJS } from './nilai-cpl.js?v=2026-11-30-37db5e';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-30-37db5e';
-import { siapkan } from './pembimbing.js?v=2026-11-30-37db5e';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-30-37db5e';
-import { calonTA } from './dosen-hitung.js?v=2026-11-30-37db5e';
-import { usulanWaktu } from './cari-waktu.js?v=2026-11-30-37db5e';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-30-37db5e';
+         teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-11-30-4a15e8';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-11-30-4a15e8';
+import { SHEETJS } from './nilai-cpl.js?v=2026-11-30-4a15e8';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-11-30-4a15e8';
+import { siapkan } from './pembimbing.js?v=2026-11-30-4a15e8';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-11-30-4a15e8';
+import { calonTA } from './dosen-hitung.js?v=2026-11-30-4a15e8';
+import { usulanWaktu } from './cari-waktu.js?v=2026-11-30-4a15e8';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-11-30-4a15e8';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -274,7 +281,7 @@ function kartu(p){
   const kelas = ['pembimbing', 'admin'].includes(p.status) ? 'tunggu' : p.status;
   const bolehTolak = boleh(p);
   return `<details class="kartu ${kelas}" data-id="${p.id}"${BUKA.has(p.id) ? ' open' : ''}>
-    <summary><span class="lencana">${esc(JENIS[p.jenis]?.singkat || p.jenis)}</span>
+    <summary><span class="lencana jenis j-${esc(p.jenis)}">${esc(labelJenisKartu(p))}</span>
       <span class="judul">${esc(judulPengajuan(p))}</span><span class="meta">${esc(p.nama)} · ${esc(p.nim)} · ${JENIS[p.jenis]?.tanpaPembimbing ? 'tanpa pembimbing'
         : p.jenis === 'kabar' && !p.dosen?.nama ? 'tanpa dosen pendamping' : esc(p.dosen?.nama || '—')}</span>
       <span class="lencana${saya ? ' saya' : ''}">${esc(labelStatus(p))}${saya ? ' · menunggu Anda' : ''}</span>
@@ -644,7 +651,11 @@ function gambar(){
       : TAB === 'proses' ? proses(p) : tuntas(p)))
     && (!jenis || p.jenis === jenis)
     && (!cari || `${p.nama} ${p.nim} ${judulPengajuan(p)} ${p.dosen?.nama || ''}`.toLowerCase().includes(cari)));
-  $('daftar').innerHTML = xs.map(kartu).join('') || '<p class="kosong">Tidak ada pengajuan untuk saringan ini.</p>';
+  // Jenis = Semua: dikelompokkan per jenis dengan judul dan jumlah (pemilik 2026-11-30).
+  const gs = kelompokJenis(xs);
+  $('daftar').innerHTML = !xs.length ? '<p class="kosong">Tidak ada pengajuan untuk saringan ini.</p>'
+    : jenis || gs.length < 2 ? xs.map(kartu).join('')
+    : gs.map(g => `<h3 class="kelompok-jenis"><span class="lencana jenis j-${esc(g.jenis)}">${esc(g.nama)}</span><span class="n">${g.xs.length} pengajuan</span></h3>${g.xs.map(kartu).join('')}`).join('');
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { TAB = b.dataset.tab; gambar(); }; });
   document.querySelectorAll('details.kartu').forEach(d => { d.ontoggle = () => { d.open ? BUKA.add(+d.dataset.id) : BUKA.delete(+d.dataset.id); }; });
   document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(b); });

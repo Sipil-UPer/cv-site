@@ -566,3 +566,21 @@ export function pembimbingBukanDTPS(rows, dosen, jadwal = []){
 // mahasiswa tidak bisa menggantinya dari formulir (mhs_ubah menolak).
 export const pbDitetapkanKP = p => p?.jenis === 'kp' && !!p?.pembimbing_id
   && (p.riwayat || []).some(r => String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:'));
+
+// Pembeda jenis di daftar Pengajuan mahasiswa (pemilik 2026-11-30: "dibedakan jenisnya, mana TA dan KP"): label kartu berwarna
+// per jenis (TA dengan tahapnya, KP dengan tahap lapor selesai) dan pengelompokan per jenis dengan urutan tetap.
+export const URUT_JENIS = [['ta', 'Tugas Akhir'], ['kp', 'Kerja Praktik'], ['lomba', 'Lomba'], ['luaran', 'Publikasi dan luaran'],
+  ['kabar', 'Kabar kegiatan'], ['surat', 'Surat'], ['yudisium', 'Yudisium']];
+const TAHAP_SINGKAT = { penetapan_pembimbing: 'Pembimbing', seminar_proposal: 'Proposal', seminar_kemajuan: 'Kemajuan', sidang_akhir: 'Sidang akhir' };
+export function labelJenisKartu(p){
+  const dasar = JENIS[p?.jenis]?.singkat || p?.jenis || '';
+  if (p?.jenis === 'ta' && TAHAP_SINGKAT[p.data?.tahap_ta]) return `${dasar} · ${TAHAP_SINGKAT[p.data.tahap_ta]}`;
+  if (p?.jenis === 'kp' && p.tahap === 'selesai') return `${dasar} · Lapor selesai`;
+  return dasar;
+}
+/** [{jenis, nama, xs}] menurut URUT_JENIS (jenis lain di akhir); kelompok kosong tidak ikut; urutan di dalam kelompok dipertahankan. */
+export function kelompokJenis(xs){
+  const urut = [...URUT_JENIS.map(([k]) => k), ...new Set((xs || []).map(p => p.jenis).filter(j => !URUT_JENIS.some(([k]) => k === j)))];
+  return urut.map(j => ({ jenis: j, nama: (URUT_JENIS.find(([k]) => k === j) || [, JENIS[j]?.label || j])[1], xs: (xs || []).filter(p => p.jenis === j) }))
+    .filter(g => g.xs.length);
+}
