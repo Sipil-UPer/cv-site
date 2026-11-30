@@ -1,15 +1,15 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=2026-11-29-bba9c2';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=2026-11-30-faa786';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   isiKerangka(D);                           // setelah data.json: nama prodi, kontak, media sosial
 // Logo: window.LOGO_KEPALA di config.js; tanpa itu logo.png. Menu hanya memuat halaman yang ada
 // dan modul yang menyala (fitur.js). Tautan relatif (situs akan pindah ke subdomain kampus).
-import { halamanAktif, alihkanBilaMati } from './fitur.js?v=2026-11-29-bba9c2';
-import { catatKunjunganPublik } from './kunjungan-publik.js?v=2026-11-29-bba9c2';
+import { halamanAktif, alihkanBilaMati } from './fitur.js?v=2026-11-30-faa786';
+import { catatKunjunganPublik } from './kunjungan-publik.js?v=2026-11-30-faa786';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
-import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=2026-11-29-bba9c2';
+import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=2026-11-30-faa786';
 
 // Enam kelompok menu (pemilik 2026-11-19, tahap 2; 2026-11-27 Akademik dipisah dari Profil dan Mahasiswa agar mudah
 // dicari): Profil, Akademik, Dosen dan riset, Mahasiswa, Kinerja, Kontak; Pendaftaran dan Masuk ruang kerja di baris atas.
@@ -337,7 +337,7 @@ function pasangCariKepala(kp, burger){
         hasil = document.getElementById('krCariHasil'), tombol = [...kp.querySelectorAll('.kr-cari-buka')];
   let siap = null, aktif = -1;
   const muat = () => siap ??= Promise.all([
-    import('./cari.js?v=2026-11-29-bba9c2'),
+    import('./cari.js?v=2026-11-30-faa786'),
     DATA_KERANGKA ? Promise.resolve(DATA_KERANGKA) : fetch('data.json', {cache: 'no-cache'}).then(r => r.json()),
   ]).then(([m, D]) => ({ m, idx: m.indeksPublik(D, k => !(window.FITUR_MATI || []).includes(k)) }));
   const tampil = async () => {
@@ -385,7 +385,9 @@ export function isiKerangka(D){
   const J = D.jumlah || {};
   const isi = (k, html) => document.querySelectorAll(`[data-kr="${k}"]`).forEach(el => { el.innerHTML = html; });
   isi('prodi', esc(D.prodi || ''));
-  isi('institusi', esc(D.institusi || ''));
+  // Singkatan institusi untuk pencarian, mis. "Universitas Pertamina (UPer)" (config public_site institution_short, 2026-11-30).
+  const sk = D.situs?.singkatan && !String(D.institusi || '').toLowerCase().includes(String(D.situs.singkatan).toLowerCase()) ? D.situs.singkatan : '';
+  isi('institusi', esc(D.institusi || '') + (D.institusi && sk ? ` (${esc(sk)})` : ''));
   isi('koma-institusi', D.institusi ? ', ' + esc(D.institusi) : '');
   const k = D.situs?.kontak || {};
   const baris = [k.address && esc(k.address),
