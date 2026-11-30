@@ -1,5 +1,5 @@
-import { dosenLogin } from './dosen-login.js?v=2026-11-30-faa786';
-import { aktifPada } from './koordinator.js?v=2026-11-30-faa786';
+import { dosenLogin } from './dosen-login.js?v=2026-11-30-37db5e';
+import { aktifPada } from './koordinator.js?v=2026-11-30-37db5e';
 // Menu bersama ruang kerja (pemilik 2026-11-04).
 //
 // Situs dibagi dua:
@@ -44,12 +44,12 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=2026-11-30-faa786';
-import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-30-faa786';
-import { pasangAksesibilitas } from './aksesibilitas.js?v=2026-11-30-faa786';
-import { pasangPemicuBangun } from './pemicu-bangun.js?v=2026-11-30-faa786';
+import { halamanAktif } from './fitur.js?v=2026-11-30-37db5e';
+import { BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-11-30-37db5e';
+import { pasangAksesibilitas } from './aksesibilitas.js?v=2026-11-30-37db5e';
+import { pasangPemicuBangun } from './pemicu-bangun.js?v=2026-11-30-37db5e';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
-import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=2026-11-30-faa786';
+import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=2026-11-30-37db5e';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -140,6 +140,9 @@ export const MODUL = [
   ]},
   { judul: 'Mahasiswa', ket: 'Pengajuan mahasiswa, Tugas Akhir, perwalian, dan koordinasi TA, KP, serta layanan mahasiswa.', halaman: [
   // Kemahasiswaan dipecah per peran (pemilik 2026-11-26): pekerjaan dosen (pembimbing, penguji, wali) dan koordinasi.
+    // Mahasiswa bimbingan saya (222, pemilik 2026-11-30): TA (pembimbing 1/2) dan KP yang saya bimbing, satu tempat.
+    { sub: 'Bimbingan', href: 'bimbingan-saya.html', judul: 'Mahasiswa bimbingan saya', boleh: s => s.peran !== 'asesor',
+      ket: 'Mahasiswa TA dan KP yang saya bimbing: tahap, jadwal berikutnya, catatan bimbingan, dan yang perlu tindakan saya.' },
     // Pengajuan KP dan laporan lomba (90, pemilik 2026-11-17): pembimbing lalu admin; mahasiswa tanpa masuk akun.
     { sub: 'Bimbingan', href: 'pengajuan-mahasiswa.html', judul: 'Pengajuan mahasiswa', boleh: s => s.peran !== 'asesor',
       ket: 'KP, laporan lomba, dan permohonan surat dari mahasiswa: pembimbing lalu admin; surat pengantar dan surat bertanda tangan.' },
@@ -517,7 +520,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=2026-11-30-faa786').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=2026-11-30-37db5e').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

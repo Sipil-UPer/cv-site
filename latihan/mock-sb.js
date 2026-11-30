@@ -236,7 +236,9 @@ function pmRpc(nama, a){
     return { data: pmRpc('pembimbing_pilihan').data.map(d => { const sendiri = k.find(x => x.dosen_id === d.id);
       return { dosen_id: d.id, nama: d.nama, kk: kkDosen(d.id), kuota: sendiri ? sendiri.kuota : bawaan, kuota_sendiri: !!sendiri,
         beban: PM().filter(p => jalan(p) && (p.data?.pembimbing_awal || p.pembimbing_id) === d.id && smtIdx(p.dibuat) === i).length,
-        dibimbing: new Set(PM().filter(p => jalan(p) && p.pembimbing_id === d.id && smtIdx(p.dibuat) < i && !lulusTA(p.nim)).map(p => p.nim)).size }; }),
+        dibimbing: new Set(PM().filter(p => jalan(p) && p.pembimbing_id === d.id && smtIdx(p.dibuat) < i && !lulusTA(p.nim)).map(p => p.nim)).size, dtps: d.dtps }; })
+      // 222: DTPS saja; bukan DTPS hanya bila masih punya beban atau mahasiswa bimbingan lama.
+      .filter(r => r.dtps || r.beban > 0 || r.dibimbing > 0).map(({ dtps, ...r }) => r),
       error: null };
   }
   if (nama === 'ta_atur_kuota') {
@@ -534,6 +536,34 @@ function pmRpc(nama, a){
     return { data: { lihat: { ...lihat, token: undefined }, periksa }, error: null };
   }
   // 175: catatan bimbingan TA, tiruan (aturan sama dengan 175-patch-bimbingan-ta.sql).
+  // 222: mahasiswa bimbingan saya (tiruan bimbingan_saya): TA sebagai pembimbing 1/2, KP sebagai dosen pembimbing.
+  if (nama === 'bimbingan_saya') {
+    const saya = (DB.dosen || []).find(d => d.email === email());
+    if (!saya) return pmGagal('Perlu masuk.');
+    const aktif = o => !['draf', 'ditolak', 'dibatalkan'].includes(o.status);
+    const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), urut = { sidang_akhir: 3, seminar_kemajuan: 2, seminar_proposal: 1 };
+    const B = DB.ta_bimbingan || [];
+    const nims = [...new Set(PM().filter(o => o.jenis === 'ta' && aktif(o)).map(o => o.nim))];
+    const ta = nims.map(nim => ({ nim, p: pmPembimbingNim(nim).find(x => x.id === saya.id) })).filter(x => x.p).map(({ nim, p }) => {
+      const xs = PM().filter(o => o.nim === nim && o.jenis === 'ta').sort((a, b) => String(a.diperbarui).localeCompare(String(b.diperbarui)));
+      const j = (DB.jadwal_ta || []).filter(t => t.nim === nim);
+      const lulus = j.filter(t => t.status === 'selesai' && ['lulus', 'lulus_revisi'].includes(t.hasil)).sort((a, b) => urut[b.tahap] - urut[a.tahap])[0];
+      const jalan = xs.filter(o => ['pembimbing', 'admin', 'dikembalikan'].includes(o.status)).at(-1);
+      const berikut = j.filter(t => t.status === 'terjadwal' && t.tanggal >= hari).sort((a, b) => a.tanggal.localeCompare(b.tanggal))[0];
+      const bb = B.filter(b => b.nim === nim);
+      return { nim, nama: xs.at(-1)?.nama, peran: p.ke, judul: xs.filter(aktif).at(-1)?.data?.judul || null, lulus: lulus?.tahap || null,
+        berjalan: jalan ? { id: jalan.id, tahap: jalan.data?.tahap_ta, status: jalan.status } : null,
+        jadwal: berikut ? { tahap: berikut.tahap, tanggal: berikut.tanggal, jam: berikut.jam || null } : null,
+        sah: bb.filter(pmBimbSah).length, menunggu: bb.filter(b => b.status === 'menunggu' && !pmBimbSah(b)).length,
+        terakhir: bb.map(b => b.tanggal).sort().at(-1) || null };
+    }).sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+    const kp = PM().filter(o => o.jenis === 'kp' && o.pembimbing_id === saya.id && aktif(o)).map(o => ({ id: o.id, nim: o.nim, nama: o.nama,
+      instansi: o.data?.instansi || null, program: o.data?.program || null, status: o.status, tahap: o.tahap || 'pengajuan',
+      mulai: o.data_selesai?.tanggal_mulai || o.data?.tanggal_mulai || o.data?.rencana_mulai || null,
+      selesai_tgl: o.data_selesai?.tanggal_selesai || o.data?.rencana_selesai || null, selesai: o.tahap === 'selesai' && o.status === 'disetujui' }))
+      .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+    return { data: { ta, kp }, error: null };
+  }
   if (['ta_bimbingan_konfirmasi', 'ta_bimbingan_rekap', 'ta_bimbingan_menunggu'].includes(nama)) {
     const saya = (DB.dosen || []).find(d => d.email === email()), B = (DB.ta_bimbingan ||= []);
     const koor = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_ta' && !k.selesai));
