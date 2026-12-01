@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e94f65">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -120,7 +120,7 @@
   <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, surat, dan yudisium.</p>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e94f65"></script>
+<script src="config.js?v=2026-12-01-592d75"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -136,7 +136,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=2026-12-01-e94f65';
+import { pasangKerangka } from './kerangka.js?v=2026-12-01-592d75';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -146,7 +146,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-e94f65')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-592d75')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -174,10 +174,10 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-e94f65';
-import { saranInstansi } from './rekap-kp.js?v=2026-12-01-e94f65';
-import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-e94f65';
-import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat } from './bimbingan-ta.js?v=2026-12-01-e94f65';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-592d75';
+import { saranInstansi } from './rekap-kp.js?v=2026-12-01-592d75';
+import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-592d75';
+import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=2026-12-01-592d75';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -617,6 +617,7 @@ async function muat(){
   if (error) throw new Error(error.message);
   P = data;
   await muatBimbingan();   // 175
+  await muatBimbinganKP(); // 226
   await muatKemajuan();    // 182
 }
 
@@ -724,6 +725,72 @@ function pasangBimbingan(){
     if (!confirm('Hapus catatan bimbingan ini?')) return;
     const { error } = await sb.rpc('mhs_bimbingan_hapus', { p_token: TOKEN, p_id: +b.dataset.hapusBimb });
     if (error) return tulis('m_bimb', 'buruk', error.message);
+    await segarkan('Catatan dihapus.');
+  }; });
+}
+
+// Catatan bimbingan KP (226, pemilik 2026-11-30): sama dengan TA tetapi satu pembimbing dan tanpa lampiran. Laporan selesai KP
+// (= daftar seminar KP) butuh minimal bimbingan terkonfirmasi (angka diatur koordinator KP). BIMB_KP = mhs_kp_bimbingan(token).
+let BIMB_KP = null, UBAH_BKP = null;
+async function muatBimbinganKP(){
+  BIMB_KP = null;
+  if (!TOKEN || P?.jenis !== 'kp') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_bimbingan', { p_token: TOKEN }); if (!error && data) BIMB_KP = data; } catch (e) { /* tanpa 226 */ }
+}
+function htmlBimbinganKP(){
+  const b = BIMB_KP, x = UBAH_BKP ? (b.catatan || []).find(c => c.id === UBAH_BKP) || {} : {};
+  const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const kelas = { dikonfirmasi: 'ada', otomatis: 'ada', dikembalikan: 'kurang', menunggu: '' };
+  const belum = ['draf', 'ditolak', 'dibatalkan'].includes(P.status);
+  return `<h2 id="bimbingan-kp">Catatan bimbingan KP</h2>
+    <p class="ket">Catat setiap bimbingan KP dengan dosen pembimbing; dosen mengonfirmasinya. Catatan yang ${b.hari_otomatis || HARI_OTOMATIS} hari
+      tidak ditanggapi terkonfirmasi otomatis. Bimbingan yang sudah lewat boleh dicatat juga.</p>
+    <p class="ket"><b>${esc(teksSyaratKP(b.syarat))}</b></p>
+    ${belum ? '<p class="kosong">Kirim pengajuan KP dulu; catatan bimbingan dibuka setelah pengajuan dikirim.</p>'
+      : !b.pembimbing ? '<p class="kosong">Dosen pembimbing KP Anda belum ditetapkan koordinator KP.</p>'
+      : `<details class="kotak"${UBAH_BKP ? ' open' : ''}><summary><b>${UBAH_BKP ? 'Ubah catatan bimbingan' : 'Catat bimbingan'}</b></summary>
+      <form id="frmBkp" novalidate><p class="ket">Dosen pembimbing: <b>${esc(b.pembimbing.nama)}</b></p><div class="dua">
+        <div class="fld"><label for="bk_tgl">Tanggal bimbingan</label><input id="bk_tgl" type="date" max="${hariIni}" value="${esc(x.tanggal || '')}"></div>
+        <div class="fld"><label for="bk_cara">Cara</label><select id="bk_cara">${CARA_BIMBINGAN.map(([k, l]) =>
+          `<option value="${k}"${k === (x.cara || 'tatap_muka') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
+        <div class="fld"><label for="bk_topik">Topik yang dibahas</label><textarea id="bk_topik" maxlength="1000" placeholder="mis. Rencana kegiatan dan sistematika laporan KP">${esc(x.topik || '')}</textarea></div>
+        <div class="fld"><label for="bk_arahan">Arahan pembimbing dan rencana berikutnya <span>(opsional)</span></label>
+          <textarea id="bk_arahan" maxlength="2000">${esc(x.arahan || '')}</textarea></div>
+        <p><button type="submit" class="b utama" id="b_bkp">${UBAH_BKP ? 'Simpan perubahan' : 'Simpan catatan'}</button>
+          ${UBAH_BKP ? '<button type="button" class="b" id="b_bkp_batal">Batal</button>' : ''}<span class="msg" id="m_bkp" role="status"></span></p></form></details>`}
+    <ul class="daftar yud">${(b.catatan || []).map(c => { const s = statusBimbingan(c), bisa = !c.sah;
+      return `<li class="${kelas[s.kode]}"><div class="isi"><span class="tanda-yud">${esc(s.kode === 'menunggu' ? 'menunggu' : s.kode === 'dikembalikan' ? 'kembali' : '✓')}</span>
+        <b>${esc(tglPendek(c.tanggal))}</b> · ${esc(labelCara(c.cara))}${c.pembimbing ? ' · ' + esc(c.pembimbing) : ''}
+        <div>${esc(c.topik)}</div>${c.arahan ? `<div class="meta">Arahan: ${esc(c.arahan)}</div>` : ''}
+        <div class="meta">${esc(s.label)}${s.otomatisPada ? ` (otomatis terkonfirmasi ${esc(tglPendek(s.otomatisPada))} bila tidak ditanggapi)` : ''}${
+          c.catatan_pembimbing ? ` · Catatan pembimbing: ${esc(c.catatan_pembimbing)}` : ''}</div>
+        ${bisa ? `<div class="meta"><button class="b kecil" data-ubah-bkp="${c.id}">Ubah</button><button class="b kecil" data-hapus-bkp="${c.id}" aria-label="Hapus catatan">×</button></div>` : ''}
+        </div></li>`; }).join('') || '<li><span class="kosong">Belum ada catatan bimbingan.</span></li>'}</ul>`;
+}
+function pasangBimbinganKP(){
+  if (!BIMB_KP || !$('bimbingan-kp')) return;
+  const ke = () => $('bimbingan-kp').scrollIntoView({ block: 'start' });
+  const segarkan = async pesan => { await muatBimbinganKP(); UBAH_BKP = null; halamanSaya(); if (pesan) tulis('m_bkp', 'ok', pesan); };
+  const f = $('frmBkp');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const pb = BIMB_KP.pembimbing;
+    const x = { tanggal: $('bk_tgl').value, cara: $('bk_cara').value, pembimbing: pb.id, topik: $('bk_topik').value, arahan: $('bk_arahan').value };
+    const g = periksaBimbingan(x, [pb]);
+    if (g.length) return tulis('m_bkp', 'buruk', g.join(' '));
+    $('b_bkp').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_bimbingan_simpan', { p_token: TOKEN, p_id: UBAH_BKP, p_tanggal: x.tanggal, p_cara: x.cara,
+      p_topik: x.topik, p_arahan: x.arahan });
+    if (error) { $('b_bkp').disabled = false; return tulis('m_bkp', 'buruk', error.message); }
+    await segarkan('Catatan tersimpan; menunggu konfirmasi dosen pembimbing.');
+    ke();
+  };
+  if ($('b_bkp_batal')) $('b_bkp_batal').onclick = () => { UBAH_BKP = null; halamanSaya(); ke(); };
+  document.querySelectorAll('[data-ubah-bkp]').forEach(b => { b.onclick = () => { UBAH_BKP = +b.dataset.ubahBkp; halamanSaya(); ke(); }; });
+  document.querySelectorAll('[data-hapus-bkp]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Hapus catatan bimbingan ini?')) return;
+    const { error } = await sb.rpc('mhs_kp_bimbingan_hapus', { p_token: TOKEN, p_id: +b.dataset.hapusBkp });
+    if (error) return tulis('m_bkp', 'buruk', error.message);
     await segarkan('Catatan dihapus.');
   }; });
 }
@@ -902,6 +969,7 @@ function halamanSaya(){
         <p><button type="button" class="b utama" id="b_kirimS">Kirim laporan selesai</button><span class="msg" id="m_kirimS" role="status"></span></p></form>`
       : `<dl class="kotak ringkas">${ringkasSelesai.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}` : ''}
     ${BIMB && p.jenis === 'ta' ? htmlBimbingan() : ''}
+    ${BIMB_KP && p.jenis === 'kp' ? htmlBimbinganKP() : ''}
     <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
     ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
@@ -938,6 +1006,7 @@ function halamanSaya(){
     $('b_kirimS').onclick = kirimSelesai;
   }
   pasangBimbingan();   // 175
+  pasangBimbinganKP(); // 226
   gambarNilai();       // 194
 }
 

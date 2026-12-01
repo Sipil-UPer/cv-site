@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e94f65">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
 <style>
   /* Panduan pengguna ruang kerja (pemilik 2026-11-04). Bagian admin hanya
      tampil untuk peran admin. Perbarui bila tombol atau halaman berubah. */
@@ -43,7 +43,7 @@
   @media(max-width:640px){nav.isi ol{columns:1}.wrap{padding:18px 16px 60px}}
   @media print{nav.isi{display:none}section{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e94f65">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-592d75">
 </head>
 <body>
 
@@ -458,6 +458,26 @@
     <p>Buka <b>Data saya ▾ › Jadwal berhalangan</b>. Isinya dipakai untuk menyusun jadwal kuliah, mencari waktu sidang, dan mencari waktu rapat.
       Judul atau alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlahnya.</p>
     <ol>
+      <li><b>Jadwal tetap sepanjang semester</b> (mis. mengajar di prodi lain, tugas rutin fakultas): buka tab <b>Mingguan semester</b>, pilih
+        <b>Semester</b>, pilih <b>Jenis</b>, isi <b>Alasan</b> (opsional), lalu klik sel hari dan jam yang tidak bisa. Sel langsung tersimpan dan
+        bertanda ✕; klik sekali lagi untuk membatalkan.</li>
+      <li><b>Halangan pada tanggal tertentu</b> (dinas luar, konferensi, cuti): buka tab <b>Kalender saya</b>, pindah ke minggunya dengan
+        <b>Minggu berikutnya ›</b>, lalu seret dari jam mulai sampai jam selesai. Isi <b>judul</b> (wajib) dan jenis, lalu <b>Simpan blok</b>.
+        Untuk sepanjang hari: klik nama hari di kepala kolom, atau centang <b>Sepanjang hari</b> di formulir blok.</li>
+      <li><b>Beberapa hari berturut-turut atau rutin dalam rentang tanggal</b>: di formulir blok, ubah <b>Sampai</b> dan centang <b>Hari</b>.
+        Baca ringkasan <i>Akan diblok: …</i> sebelum menyimpan untuk memastikan tanggal dan jamnya benar.</li>
+      <li><b>Mengubah atau menghapus</b>: klik blok di Kalender saya untuk melihat atau menghapusnya. Isian mingguan dibatalkan dengan mengklik
+        selnya lagi di tab Mingguan semester.</li>
+      <li><b>Tandai isian lengkap</b> di tab Mingguan semester setelah semua diisi, <b>juga bila tidak ada halangan sama sekali</b>, supaya
+        penyusun jadwal tahu Anda sudah memeriksa.</li>
+    </ol>
+    <p><b>Contoh.</b> Mengajar di Teknik Lingkungan tiap Senin 08.00–10.00: tab Mingguan semester, jenis <i>Mengajar/tugas di prodi lain</i>,
+      klik sel Senin pada slot-slot 08.00–10.00. Konferensi 10–12 Desember: tab Kalender saya, centang Sepanjang hari, Dari 10 Desember, Sampai
+      12 Desember, judul "Konferensi …".</p>
+    <p>Judul dan alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah dosen yang berhalangan.
+      Isian dipakai untuk menyusun jadwal kuliah, mencari waktu sidang, dan mencari waktu rapat.</p>
+    <p class="ket">Ringkasan per tab:</p>
+    <ol>
       <li><b>Kalender saya</b>: seret dari jam mulai sampai jam selesai yang tidak bisa Anda pakai, lalu isi judul (wajib) dan jenis. Seret melintasi
         beberapa hari untuk jam yang sama di hari-hari itu. Klik nama hari di kepala kolom untuk memblok sepanjang hari. Klik blok yang sudah ada
         untuk melihat atau menghapusnya. Hari libur ditandai di kepala kolom.</li>
@@ -796,7 +816,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026-12-01-e94f65"></script>
+<script src="config.js?v=2026-12-01-592d75"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -813,8 +833,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e94f65';
-import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-12-01-e94f65';
+import { gerbang } from './menu.js?v=2026-12-01-592d75';
+import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=2026-12-01-592d75';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
   c.innerHTML = `<b>Instrumen prodi ini: ${NAMA_INSTRUMEN}.</b> Panduan ini ditulis dengan contoh LAM Teknik Sarjana (butir 1–60). Untuk instrumen ini: elemen, bobot, rubrik, dan syarat status mengikuti halaman <a href="skor.html">Skor dan LED</a>; draf LED dan LKPS memakai templat resmi instrumen ini (diunduh dari halaman yang sama); Simulasi PJP, grafik bernomor di draf LED, dan nomor butir di bagian lain panduan ini tidak berlaku.`; }

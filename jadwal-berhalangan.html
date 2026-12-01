@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e94f65">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e94f65">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-592d75">
 <style>
   /* Jadwal berhalangan dosen (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20) */
   *{box-sizing:border-box}
@@ -84,7 +84,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e94f65"></script>
+<script src="config.js?v=2026-12-01-592d75"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -103,14 +103,14 @@ addEventListener('error', function (e) {
 // bisa (mingguan per semester dan tanggal tertentu, termasuk jadwal di luar prodi); pengatur jadwal (admin, Kaprodi,
 // koordinator TA/KP) melihat semua dan mencari slot kosong; dosen lain hanya jumlah per slot. Logika: jadwal-berhalangan.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e94f65';
-import { punya } from './koordinator.js?v=2026-12-01-e94f65';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-e94f65';
+import { gerbang } from './menu.js?v=2026-12-01-592d75';
+import { punya } from './koordinator.js?v=2026-12-01-592d75';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-592d75';
 import { HARI, namaHari, JENIS_HALANGAN, namaJenis, labelSlot, cekSlot, perSel, cariSlotKosong, hariISO,
   cekRentang, labelRentang, rentangPadaTanggal, buatSlot, tambahHari, mingguDari, slotAntara, blokBaru, isiKalender, barisEkspor, EKSPOR_MAKS_HARI, ringkasBlok,
-  kelengkapanBerhalangan, LABEL_KELENGKAPAN } from './jadwal-berhalangan.js?v=2026-12-01-e94f65';
-import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-e94f65';
-import { petaLibur } from './hari-libur.js?v=2026-12-01-e94f65';
+  kelengkapanBerhalangan, LABEL_KELENGKAPAN } from './jadwal-berhalangan.js?v=2026-12-01-592d75';
+import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-592d75';
+import { petaLibur } from './hari-libur.js?v=2026-12-01-592d75';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -177,12 +177,35 @@ function gambar(){
   if (!ADA) { $('isi').innerHTML = '<div class="kartu"><p class="kosong">Tabel jadwal belum ada. Admin menjalankan supabase/132-patch-jadwal-berhalangan.sql di Supabase.</p></div>'; return; }
   const tabs = [['kalender', 'Kalender saya'], ['saya', 'Mingguan semester'], ['rekap', PENGATUR() ? 'Rekap dan cari slot kosong' : 'Rekap prodi'], ...(ADMIN() ? [['atur', 'Atur slot dan hari']] : [])];
   const per = periodeDaftar();
-  $('isi').innerHTML = `<div class="tab">${tabs.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${l}</button>`).join('')}</div>
+  $('isi').innerHTML = `${htmlPetunjuk()}<div class="tab">${tabs.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${l}</button>`).join('')}</div>
     ${TAB === 'saya' || TAB === 'rekap' ? `<div class="alat"><label>Semester <select id="fPeriode">${per.map((p, i) => `<option value="${i}"${p.ta === PERIODE.ta && p.sm === PERIODE.sm ? ' selected' : ''}>${p.sm} ${p.ta}</option>`).join('')}</select></label></div>` : ''}
     ${TAB === 'kalender' ? gambarKalender() : TAB === 'saya' ? gambarSaya() : TAB === 'rekap' ? gambarRekap() : gambarAtur()}`;
   pasang();
 }
 
+// Petunjuk pengisian (pemilik 2026-12-01): terbuka sendiri selama semester terpilih belum ditandai lengkap. Isi sama dengan
+// panduan.html#berhalangan.
+const htmlPetunjuk = () => `<details class="kartu"${ADA_KONF && konfSaya(PERIODE) ? '' : ' open'}><summary><b>Petunjuk pengisian</b>
+    <span class="ket">(5 langkah; lengkapnya di <a href="panduan.html#berhalangan">Panduan</a>)</span></summary>
+    <ol>
+      <li><b>Jadwal tetap sepanjang semester</b> (mis. mengajar di prodi lain, tugas rutin fakultas): buka tab <b>Mingguan semester</b>, pilih
+        <b>Semester</b>, pilih <b>Jenis</b>, isi <b>Alasan</b> (opsional), lalu klik sel hari dan jam yang tidak bisa. Sel langsung tersimpan dan
+        bertanda ✕; klik sekali lagi untuk membatalkan.</li>
+      <li><b>Halangan pada tanggal tertentu</b> (dinas luar, konferensi, cuti): buka tab <b>Kalender saya</b>, pindah ke minggunya dengan
+        <b>Minggu berikutnya ›</b>, lalu seret dari jam mulai sampai jam selesai. Isi <b>judul</b> (wajib) dan jenis, lalu <b>Simpan blok</b>.
+        Untuk sepanjang hari: klik nama hari di kepala kolom, atau centang <b>Sepanjang hari</b> di formulir blok.</li>
+      <li><b>Beberapa hari berturut-turut atau rutin dalam rentang tanggal</b>: di formulir blok, ubah <b>Sampai</b> dan centang <b>Hari</b>.
+        Baca ringkasan <i>Akan diblok: …</i> sebelum menyimpan untuk memastikan tanggal dan jamnya benar.</li>
+      <li><b>Mengubah atau menghapus</b>: klik blok di Kalender saya untuk melihat atau menghapusnya. Isian mingguan dibatalkan dengan mengklik
+        selnya lagi di tab Mingguan semester.</li>
+      <li><b>Tandai isian lengkap</b> di tab Mingguan semester setelah semua diisi, <b>juga bila tidak ada halangan sama sekali</b>, supaya
+        penyusun jadwal tahu Anda sudah memeriksa.</li>
+    </ol>
+    <p><b>Contoh.</b> Mengajar di Teknik Lingkungan tiap Senin 08.00–10.00: tab Mingguan semester, jenis <i>Mengajar/tugas di prodi lain</i>,
+      klik sel Senin pada slot-slot 08.00–10.00. Konferensi 10–12 Desember: tab Kalender saya, centang Sepanjang hari, Dari 10 Desember, Sampai
+      12 Desember, judul "Konferensi …".</p>
+    <p>Judul dan alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah dosen yang berhalangan.
+      Isian dipakai untuk menyusun jadwal kuliah, mencari waktu sidang, dan mencari waktu rapat.</p></details>`;
 // Tanda "isian lengkap" (140) untuk semester terpilih, termasuk bila memang tidak ada halangan.
 const konfSaya = ({ ta, sm }) => KONF_SAYA.find(k => k.tahun_akademik === ta && k.semester === sm);
 function htmlKonfirmasi(){

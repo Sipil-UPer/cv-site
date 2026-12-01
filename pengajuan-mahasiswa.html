@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e94f65">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e94f65">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-592d75">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -85,7 +85,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e94f65"></script>
+<script src="config.js?v=2026-12-01-592d75"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -105,21 +105,22 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e94f65';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-e94f65';
+import { gerbang } from './menu.js?v=2026-12-01-592d75';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-592d75';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-e94f65';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-e94f65';
-import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-e94f65';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-e94f65';
-import { siapkan } from './pembimbing.js?v=2026-12-01-e94f65';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-e94f65';
-import { calonTA } from './dosen-hitung.js?v=2026-12-01-e94f65';
-import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-e94f65';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-e94f65';
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-592d75';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-592d75';
+import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-592d75';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-592d75';
+import { siapkan } from './pembimbing.js?v=2026-12-01-592d75';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-592d75';
+import { calonTA } from './dosen-hitung.js?v=2026-12-01-592d75';
+import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-592d75';
+import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-592d75';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-592d75';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -203,6 +204,7 @@ async function muat(){
     DEKAT = dk.error ? [] : dk.data || [];
     for (const [k, s] of smtTa) { const { data: b, error: eb } = await sb.rpc('ta_beban', { p_ts: s.ts, p_sm: s.sm }); if (!eb) BEBAN_TA.set(k, b || []); }
   }
+  await muatBimbinganKP();   // 226
   if (!MODEL) MODEL = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null)
     .then(d => { if (d) { KK = d.situs?.kelompok_keahlian || []; MKP = mkPilihanK26(d); } return d ? siapkan(d) : null; }).catch(() => null);
 }
@@ -313,6 +315,7 @@ function kartu(p){
         ${bolehGantiTA(p) ? htmlGantiTA(p) : ''}
         ${bolehLuarTA(p) ? htmlLuarTA(p) : ''}
         ${bolehSemesterKP(p) ? htmlSemesterKP(p) : ''}
+        ${bolehBimbKP(p) ? htmlBimbKP(p) : ''}
         ${bolehNilai(p) ? `<div class="baris" style="margin-top:8px"><input type="file" id="nl_${p.id}" accept=".pdf,.docx,.jpg,.jpeg,.png"
           aria-label="Berkas nilai pembimbing lapangan"><button class="b" data-pengantar="${p.id}" data-jenis="nilai_lapangan" data-input="nl_${p.id}">
           Unggah nilai pembimbing lapangan</button></div>
@@ -361,6 +364,66 @@ function htmlFotoKabar(berkas){
   if (!xs.length) return '<p class="ket">Belum ada foto kegiatan.</p>';
   return `<div class="foto-kabar">${xs.map((id, i) => `<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&amp;sz=w240"
     alt="Foto kegiatan ${i + 1}" loading="lazy">`).join('')}</div><p class="ket">${xs.length} foto${xs.length > 6 ? '; hanya 6 pertama yang terbit' : ''}.</p>`;
+}
+
+// Catatan bimbingan KP (226, pemilik 2026-11-30): mahasiswa mencatat lewat tautannya; dosen pembimbing KP mengonfirmasi atau
+// mengembalikan (koordinator KP/admin boleh atas namanya). BIMB_KP = Map(pengajuan_id -> catatan, terbaru dulu) dari tabel
+// kp_bimbingan (RLS: pembimbingnya, koordinator KP, admin); null = patch 226 belum dijalankan. MIN_KP = pengaturan kp_bimbingan_minimal.
+let BIMB_KP = null, MIN_KP = 4;
+async function muatBimbinganKP(){
+  const r = await sb.from('kp_bimbingan').select('id,pengajuan_id,tanggal,cara,topik,arahan,status,catatan_pembimbing,konfirmasi_oleh,diajukan')
+    .order('tanggal', { ascending: false }).order('id', { ascending: false });
+  if (r.error) { BIMB_KP = null; return; }
+  BIMB_KP = new Map();
+  for (const b of r.data || []) { if (!BIMB_KP.has(b.pengajuan_id)) BIMB_KP.set(b.pengajuan_id, []); BIMB_KP.get(b.pengajuan_id).push(b); }
+  const m = await sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bimbingan_minimal').maybeSingle();
+  if (!m.error && m.data) MIN_KP = +m.data.nilai;
+}
+const bolehBimbKP = p => !!BIMB_KP && p.jenis === 'kp' && !!p.pembimbing_id && !['draf', 'ditolak', 'dibatalkan'].includes(p.status)
+  && (p.pembimbing_id === SAYA.id || boleh(p));
+const tglBK = s => String(s || '').slice(0, 10).split('-').reverse().join('-');
+function htmlBimbKP(p){
+  const xs = BIMB_KP.get(p.id) || [], sah = xs.filter(b => sahBimbingan(b)).length, tunggu = xs.filter(b => statusBimbingan(b).kode === 'menunggu');
+  const syarat = p.data?.susulan === 'selesai' ? 'KP susulan: tanpa syarat jumlah bimbingan.'
+    : MIN_KP ? `${sah} dari minimal ${MIN_KP} bimbingan terkonfirmasi${sah >= MIN_KP ? ' (cukup)' : ''}; syarat mahasiswa mengirim laporan selesai (daftar seminar KP).`
+    : 'Tanpa syarat jumlah bimbingan.';
+  return `<details class="kotak" style="margin-top:8px"${tunggu.length ? ' open' : ''}><summary>Catatan bimbingan KP (${sah} terkonfirmasi${
+      tunggu.length ? `, ${tunggu.length} menunggu` : ''})</summary>
+    <p class="ket">${esc(syarat)} Catatan yang 14 hari tidak ditanggapi terkonfirmasi otomatis.</p>
+    ${xs.length ? `<ul class="polos">${xs.map(b => { const s = statusBimbingan(b);
+      return `<li><div class="isi">${s.kode === 'menunggu' ? `<input type="checkbox" data-bkp="${p.id}" value="${b.id}" aria-label="Pilih catatan ${esc(tglBK(b.tanggal))}"> ` : ''}
+        <b>${esc(tglBK(b.tanggal))}</b> · ${esc(labelCara(b.cara))} · ${esc(b.topik)}${b.arahan ? `<div class="ket">Arahan: ${esc(b.arahan)}</div>` : ''}
+        <div class="ket">${esc(s.label)}${s.otomatisPada ? ` (otomatis ${esc(tglBK(s.otomatisPada))})` : ''}${b.catatan_pembimbing ? ' · Catatan: ' + esc(b.catatan_pembimbing) : ''}</div></div></li>`; }).join('')}</ul>`
+      : '<p class="kosong">Belum ada catatan bimbingan.</p>'}
+    ${tunggu.length ? `<div class="baris"><input type="text" id="bkc_${p.id}" maxlength="1000" placeholder="Catatan (wajib bila dikembalikan)" aria-label="Catatan untuk mahasiswa">
+      <button class="b utama" data-bkp-ok="${p.id}">Konfirmasi yang dicentang</button><button class="b" data-bkp-balik="${p.id}">Kembalikan yang dicentang</button></div>
+      ${p.pembimbing_id !== SAYA.id ? '<p class="ket">Anda mengonfirmasi sebagai koordinator KP/admin atas nama pembimbing; nama Anda tercatat.</p>' : ''}` : ''}
+    ${boleh(p) ? `<div class="baris"><label class="ket">Minimal bimbingan KP (berlaku untuk semua mahasiswa; 0 = tanpa syarat)
+      <input type="number" id="bkm_${p.id}" min="0" max="50" value="${MIN_KP}" style="width:70px"></label>
+      <button class="b" data-bkp-min="${p.id}">Simpan</button></div>` : ''}
+    <span class="msg" id="bkm_m_${p.id}" role="status"></span></details>`;
+}
+function tulisBK(id, k, t){ const e = $('bkm_m_' + id); if (e) { e.className = 'msg ' + k; e.textContent = t; } }
+async function konfirmasiBimbKP(id, setuju, tombol){
+  const ids = [...document.querySelectorAll(`[data-bkp="${id}"]:checked`)].map(c => +c.value);
+  if (!ids.length) return tulisBK(id, 'buruk', 'Centang catatan bimbingan dulu.');
+  const catatan = ($('bkc_' + id)?.value || '').trim();
+  if (!setuju && catatan.length < 3) return tulisBK(id, 'buruk', 'Tulis alasan mengembalikan (minimal 3 huruf).');
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc('kp_bimbingan_konfirmasi', { p_ids: ids, p_setuju: setuju, p_catatan: catatan || null });
+  if (error) { tombol.disabled = false; return tulisBK(id, 'buruk', error.message); }
+  await muatBimbinganKP(); gambar();
+  tulisBK(id, 'ok', `${data} catatan ${setuju ? 'dikonfirmasi' : 'dikembalikan'}.`);
+}
+async function aturMinimalKP(id, tombol){
+  const n = +$('bkm_' + id).value;
+  if (!Number.isInteger(n) || n < 0 || n > 50) return tulisBK(id, 'buruk', 'Minimal bimbingan 0 sampai 50.');
+  if (!confirm(`Minimal bimbingan KP menjadi ${n} untuk SEMUA mahasiswa KP yang belum lapor selesai?`)) return;
+  tombol.disabled = true;
+  const { error } = await sb.rpc('kp_atur_bimbingan_minimal', { p_n: n });
+  if (error) { tombol.disabled = false; return tulisBK(id, 'buruk', error.message); }
+  await muatBimbinganKP(); gambar();
+  tulisBK(id, 'ok', `Minimal bimbingan KP sekarang ${n}.`);
 }
 
 // 218: KP tanpa dosen pembimbing di sistem (mahasiswa menulis pembimbing lain) belum bisa disahkan (sama dengan pengajuan_putuskan).
@@ -698,6 +761,9 @@ function gambar(){
   document.querySelectorAll('[data-ganti-ta]').forEach(b => { b.onclick = () => gantiTA(+b.dataset.gantiTa, b); });
   document.querySelectorAll('[data-luar-ta]').forEach(b => { b.onclick = () => perbaikiLuarTA(+b.dataset.luarTa, b); });   // 221
   document.querySelectorAll('[data-sks-kp]').forEach(b => { b.onclick = () => aturSemesterKP(+b.dataset.sksKp, b); });   // 223
+  document.querySelectorAll('[data-bkp-ok]').forEach(b => { b.onclick = () => konfirmasiBimbKP(+b.dataset.bkpOk, true, b); });   // 226
+  document.querySelectorAll('[data-bkp-balik]').forEach(b => { b.onclick = () => konfirmasiBimbKP(+b.dataset.bkpBalik, false, b); });
+  document.querySelectorAll('[data-bkp-min]').forEach(b => { b.onclick = () => aturMinimalKP(+b.dataset.bkpMin, b); });
   document.querySelectorAll('[data-usul]').forEach(b => { b.onclick = () => {
     const pilih = new Set(b.dataset.nidn.split(','));
     document.querySelectorAll(`[data-uji="${b.dataset.usul}"]`).forEach(c => { if (pilih.has(c.value)) c.checked = true; });

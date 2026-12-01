@@ -583,6 +583,35 @@ function pmRpc(nama, a){
       .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
     return { data: { ta, kp }, error: null };
   }
+  // 226: bimbingan KP, sisi dosen (tiruan; aturan sama dengan SQL).
+  if (['kp_bimbingan_konfirmasi', 'kp_bimbingan_menunggu', 'kp_atur_bimbingan_minimal'].includes(nama)) {
+    const saya = (DB.dosen || []).find(d => d.email === email()), B = (DB.kp_bimbingan ||= []);
+    const koor = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_kp' && !k.selesai));
+    if (nama === 'kp_atur_bimbingan_minimal') {
+      if (!koor) return pmGagal('Minimal bimbingan KP diatur koordinator KP atau admin.');
+      const n = a.p_n; if (!Number.isInteger(n) || n < 0 || n > 50) return pmGagal('Minimal bimbingan KP 0 sampai 50.');
+      const P = (DB.pengaturan ||= []), x = P.find(y => y.kunci === 'kp_bimbingan_minimal');
+      if (x) x.nilai = n; else P.push({ kunci: 'kp_bimbingan_minimal', nilai: n }); simpan(); return { data: n, error: null };
+    }
+    if (nama === 'kp_bimbingan_menunggu') {
+      const g = new Map();
+      for (const b of B.filter(b => b.status === 'menunggu' && !pmBimbSah(b))) {
+        const o = PM().find(x => x.id === b.pengajuan_id); if (!o || o.pembimbing_id !== saya?.id) continue;
+        const x = g.get(o.id) || { pengajuan_id: o.id, nim: o.nim, nama: o.nama, n: 0, tertua: b.diajukan }; x.n++; if (b.diajukan < x.tertua) x.tertua = b.diajukan; g.set(o.id, x); }
+      return { data: [...g.values()], error: null };
+    }
+    if (!saya) return pmGagal('Masuk sebagai dosen terdaftar dulu.');
+    const cat = String(a.p_catatan || '').trim();
+    if (!a.p_setuju && cat.length < 3) return pmGagal('Tulis alasan mengembalikan (minimal 3 huruf).');
+    const xs = B.filter(b => (a.p_ids || []).includes(b.id));
+    if (!xs.length) return pmGagal('Pilih catatan bimbingan dulu.');
+    if (xs.some(b => !koor && PM().find(o => o.id === b.pengajuan_id)?.pembimbing_id !== saya.id))
+      return pmGagal('Catatan bimbingan KP dikonfirmasi dosen pembimbingnya, koordinator KP, atau admin.');
+    const kini = new Date().toISOString();
+    xs.forEach(b => Object.assign(b, { status: a.p_setuju ? 'dikonfirmasi' : 'dikembalikan', catatan_pembimbing: cat || null,
+      konfirmasi_oleh: saya.nama, konfirmasi_pada: kini }));
+    simpan(); return { data: xs.length, error: null };
+  }
   if (['ta_bimbingan_konfirmasi', 'ta_bimbingan_rekap', 'ta_bimbingan_menunggu'].includes(nama)) {
     const saya = (DB.dosen || []).find(d => d.email === email()), B = (DB.ta_bimbingan ||= []);
     const koor = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_ta' && !k.selesai));
@@ -693,6 +722,35 @@ function pmRpc(nama, a){
     p.status = 'dibatalkan'; p.diperbarui = new Date().toISOString();
     pmRiwayat(p, 'dibatalkan', 'mahasiswa', 'Dibatalkan mahasiswa' + (al ? ': ' + al : '') + '.'); simpan();
     return { data: 'dibatalkan', error: null };
+  }
+  // 226: catatan bimbingan KP mahasiswa, tiruan.
+  if (nama === 'mhs_kp_bimbingan' || nama === 'mhs_kp_bimbingan_simpan' || nama === 'mhs_kp_bimbingan_hapus') {
+    if (p.jenis !== 'kp') return pmGagal('Catatan bimbingan KP ada di pengajuan KP.');
+    const B = (DB.kp_bimbingan ||= []), pb = (DB.dosen || []).find(d => d.id === p.pembimbing_id);
+    const minimal = +((DB.pengaturan || []).find(x => x.kunci === 'kp_bimbingan_minimal')?.nilai ?? 4);
+    const milik = B.filter(b => b.pengajuan_id === p.id);
+    if (nama === 'mhs_kp_bimbingan') {
+      const n = milik.filter(pmBimbSah).length, diperiksa = !!p.pembimbing_id && p.data?.susulan !== 'selesai';
+      return { data: { hari_otomatis: 14, pembimbing: pb ? { id: pb.id, nama: pb.nama } : null,
+        catatan: [...milik].sort((x, y) => y.tanggal.localeCompare(x.tanggal) || y.id - x.id).map(b => ({ ...b, pembimbing: pb?.nama || null, sah: pmBimbSah(b) })),
+        syarat: { minimal, terhitung: n, diperiksa, cukup: !diperiksa || n >= minimal } }, error: null };
+    }
+    if (nama === 'mhs_kp_bimbingan_hapus') {
+      const b = milik.find(x => x.id === a.p_id);
+      if (!b) return pmGagal('Catatan bimbingan tidak ditemukan.');
+      if (pmBimbSah(b)) return pmGagal('Catatan yang sudah terkonfirmasi tidak bisa dihapus.');
+      B.splice(B.indexOf(b), 1); simpan(); return { data: 'dihapus', error: null };
+    }
+    if (['draf', 'ditolak', 'dibatalkan'].includes(p.status)) return pmGagal('Kirim pengajuan KP dulu; pengajuan ditolak/dibatalkan tidak bisa dicatat.');
+    if (p.tahap === 'selesai' && p.status === 'disetujui') return pmGagal('KP sudah selesai disahkan.');
+    if (!pb) return pmGagal('Dosen pembimbing KP Anda belum ditetapkan.');
+    const kini = new Date().toISOString(), isi = { tanggal: a.p_tanggal, cara: a.p_cara, pembimbing_id: pb.id,
+      topik: String(a.p_topik || '').trim(), arahan: String(a.p_arahan || '').trim(), status: 'menunggu', catatan_pembimbing: null, diajukan: kini };
+    if (!a.p_id) { const b = { id: baru(), pengajuan_id: p.id, dibuat: kini, ...isi }; B.push(b); simpan(); return { data: b.id, error: null }; }
+    const b = milik.find(x => x.id === a.p_id);
+    if (!b) return pmGagal('Catatan bimbingan tidak ditemukan.');
+    if (pmBimbSah(b)) return pmGagal('Catatan yang sudah terkonfirmasi tidak bisa diubah.');
+    Object.assign(b, isi); simpan(); return { data: b.id, error: null };
   }
   // 175: catatan bimbingan TA mahasiswa, tiruan (tidak bergantung status pengajuan, sama dengan SQL).
   if (nama === 'mhs_bimbingan' || nama === 'mhs_bimbingan_simpan' || nama === 'mhs_bimbingan_hapus') {
