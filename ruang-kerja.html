@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-60f175">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -101,7 +101,7 @@
 
 <main class="wrap" id="isi"><p class="hint">Memuat&hellip;</p></main>
 
-<script src="config.js?v=2026-12-01-592d75"></script>
+<script src="config.js?v=2026-12-01-60f175"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache) tampil sebagai pesan.
 addEventListener('error', function (e) {
@@ -117,19 +117,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-12-01-592d75';
-import { kelasMengajarSaya } from './mk-saya.js?v=2026-12-01-592d75';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-12-01-592d75';
-import { rubrikRps } from './rps.js?v=2026-12-01-592d75';
-import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-12-01-592d75';
-import { bacaTinjauan } from './tinjauan-rps.js?v=2026-12-01-592d75';
-import { isoDari } from './pengingat-rps.js?v=2026-12-01-592d75';
-import { tugasSaya } from './tugas-saya.js?v=2026-12-01-592d75';
-import { fiturAktif, halamanAktif } from './fitur.js?v=2026-12-01-592d75';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-12-01-60f175';
+import { kelasMengajarSaya } from './mk-saya.js?v=2026-12-01-60f175';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-12-01-60f175';
+import { rubrikRps } from './rps.js?v=2026-12-01-60f175';
+import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-12-01-60f175';
+import { bacaTinjauan } from './tinjauan-rps.js?v=2026-12-01-60f175';
+import { isoDari } from './pengingat-rps.js?v=2026-12-01-60f175';
+import { tugasSaya } from './tugas-saya.js?v=2026-12-01-60f175';
+import { fiturAktif, halamanAktif } from './fitur.js?v=2026-12-01-60f175';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
-import { barisDosen } from './target-kinerja.js?v=2026-12-01-592d75';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-592d75';
+import { barisDosen } from './target-kinerja.js?v=2026-12-01-60f175';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-60f175';
 
 const sb = createClient(window.SB_URL, window.SB_KEY);
 const $ = id => document.getElementById(id);
@@ -295,7 +295,7 @@ async function muatTugas(saya){
     dataMK = { mk: mkRef, struktur, refCpl, peta, kelas: kelasMK, berkas: berkasPorto, tinjau: await bacaTinjauan(sb), rubrikRps: rubrikMK, tim, dtpsEmail, jurnal };   // tinjauan RPS (115)
   }
   // Pengajuan mahasiswa (90-patch-pengajuan-mahasiswa.sql); tanpa tabel = tidak tampil.
-  const pengajuanMhs = await baca(sb.from('pengajuan_mahasiswa').select('nama,jenis,status,pembimbing_id,diperbarui')
+  const pengajuanMhs = await baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui')
     .in('status', ['pembimbing', 'admin']).limit(500));
   // Revisi TA (95-patch-revisi-ta.sql); tanpa kolom = tidak tampil.
   const revisiTa = await baca(sb.from('jadwal_ta').select('id,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
@@ -306,6 +306,9 @@ async function muatTugas(saya){
   const bimbinganTa = await sb.rpc('ta_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
   // Catatan bimbingan KP menunggu konfirmasi saya (226); tanpa patch = kosong.
   const bimbinganKp = await sb.rpc('kp_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
+  // Seminar KP (227); null = patch belum dijalankan (tugas tidak tampil).
+  const seminarKp = await sb.from('kp_seminar').select('pengajuan_id,tanggal,terlaksana,nilai_prodi,nilai_instansi,final_status,dikecualikan')
+    .then(r => (r.error ? null : r.data || []), () => null);
   // Peringatan dini TA (183-patch-peringatan-pengingat-ta.sql); tanpa patch = kosong.
   const peringatanTa = await sb.rpc('ta_peringatan_dini').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
   const perwalian = await sb.rpc('perwalian_tugas').then(r => r.data || null, () => null);   // 186
@@ -352,7 +355,7 @@ async function muatTugas(saya){
     const buka = await baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
       .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false));
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-12-01-592d75');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-12-01-60f175');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
@@ -429,7 +432,7 @@ async function muatTugas(saya){
   const rekrutmenAsisten = (await baca(sb.from('asisten_rekrutmen').select('id,judul,status,tutup,sk_surat_id,lamaran:asisten_lamaran(status)')
     .in('status', ['buka', 'tutup', 'selesai']))).filter(r => (r.lamaran || []).length);
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
-                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
+                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
 

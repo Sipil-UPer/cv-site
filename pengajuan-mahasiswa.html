@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-592d75">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-592d75">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-60f175">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-60f175">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -85,7 +85,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-592d75"></script>
+<script src="config.js?v=2026-12-01-60f175"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -105,22 +105,23 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-592d75';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-592d75';
+import { gerbang } from './menu.js?v=2026-12-01-60f175';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-60f175';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-592d75';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-592d75';
-import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-592d75';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-592d75';
-import { siapkan } from './pembimbing.js?v=2026-12-01-592d75';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-592d75';
-import { calonTA } from './dosen-hitung.js?v=2026-12-01-592d75';
-import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-592d75';
-import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-592d75';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-592d75';
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-60f175';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-60f175';
+import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-60f175';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-60f175';
+import { siapkan } from './pembimbing.js?v=2026-12-01-60f175';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-60f175';
+import { calonTA } from './dosen-hitung.js?v=2026-12-01-60f175';
+import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-60f175';
+import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=2026-12-01-60f175';
+import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-60f175';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-60f175';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -205,6 +206,7 @@ async function muat(){
     for (const [k, s] of smtTa) { const { data: b, error: eb } = await sb.rpc('ta_beban', { p_ts: s.ts, p_sm: s.sm }); if (!eb) BEBAN_TA.set(k, b || []); }
   }
   await muatBimbinganKP();   // 226
+  await muatSeminarKP();     // 227
   if (!MODEL) MODEL = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null)
     .then(d => { if (d) { KK = d.situs?.kelompok_keahlian || []; MKP = mkPilihanK26(d); } return d ? siapkan(d) : null; }).catch(() => null);
 }
@@ -316,6 +318,7 @@ function kartu(p){
         ${bolehLuarTA(p) ? htmlLuarTA(p) : ''}
         ${bolehSemesterKP(p) ? htmlSemesterKP(p) : ''}
         ${bolehBimbKP(p) ? htmlBimbKP(p) : ''}
+        ${bolehSeminarKP(p) ? htmlSeminarKP(p) : ''}
         ${bolehNilai(p) ? `<div class="baris" style="margin-top:8px"><input type="file" id="nl_${p.id}" accept=".pdf,.docx,.jpg,.jpeg,.png"
           aria-label="Berkas nilai pembimbing lapangan"><button class="b" data-pengantar="${p.id}" data-jenis="nilai_lapangan" data-input="nl_${p.id}">
           Unggah nilai pembimbing lapangan</button></div>
@@ -328,7 +331,7 @@ function kartu(p){
         <textarea id="c_${p.id}" maxlength="2000"></textarea>
         ${perluCekKemiripan(p) ? htmlKemiripan(p) : ''}
         ${p.jenis === 'ta' && p.status === 'admin' && boleh(p) && !penetapanTA(p) ? htmlJadwal(p) : ''}
-        <div class="baris">${p.jenis === 'ta' && p.status === 'admin' && !penetapanTA(p) ? '' : `<button class="b utama" data-aksi="setujui" data-p="${p.id}"${kpTanpaDosen(p) ? ' disabled title="Tetapkan dosen pembimbing KP dulu"' : ''}>${p.status === 'pembimbing' && !['lomba', 'kabar'].includes(p.jenis) ? 'Setujui, teruskan ke admin' : 'Sahkan'}</button>`}
+        <div class="baris">${p.jenis === 'ta' && p.status === 'admin' && !penetapanTA(p) ? '' : `<button class="b utama" data-aksi="setujui" data-p="${p.id}"${kpTanpaDosen(p) ? ' disabled title="Tetapkan dosen pembimbing KP dulu"' : seminarBelum(p) ? ' disabled title="Lengkapi seminar KP dulu (lihat Seminar KP di atas)"' : ''}>${p.status === 'pembimbing' && !['lomba', 'kabar'].includes(p.jenis) ? 'Setujui, teruskan ke admin' : 'Sahkan'}</button>`}
           <button class="b" data-aksi="kembalikan" data-p="${p.id}">Kembalikan untuk diperbaiki</button>
           ${bolehTolak ? `<button class="b awas" data-aksi="tolak" data-p="${p.id}">Tolak</button>` : ''}
           <span class="msg" id="m_${p.id}" role="status"></span></div>
@@ -424,6 +427,115 @@ async function aturMinimalKP(id, tombol){
   if (error) { tombol.disabled = false; return tulisBK(id, 'buruk', error.message); }
   await muatBimbinganKP(); gambar();
   tulisBK(id, 'ok', `Minimal bimbingan KP sekarang ${n}.`);
+}
+
+// Seminar KP (227, pemilik 2026-12-01): sesudah pembimbing menyetujui laporan selesai (= daftar seminar; status admin):
+// jadwal per mahasiswa -> berita acara + nilai pembimbing prodi (+ nilai instansi diketik dari lembar, boleh menyusul) -> laporan
+// final dari mahasiswa -> setujui/revisi -> Sahkan (dikunci sampai lengkap; SQL kp_periksa_seminar juga menolak).
+// SEM_KP = Map(pengajuan_id -> baris kp_seminar; RLS: pembimbingnya, koordinator KP, admin); null = patch 227 belum dijalankan.
+let SEM_KP = null, BOBOT_KP = BOBOT_INSTANSI;
+async function muatSeminarKP(){
+  const r = await sb.from('kp_seminar').select('*');
+  if (r.error) { SEM_KP = null; return; }
+  SEM_KP = new Map((r.data || []).map(s => [s.pengajuan_id, s]));
+  const b = await sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bobot_instansi').maybeSingle();
+  if (!b.error && b.data) BOBOT_KP = +b.data.nilai;
+}
+const hariIniWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const bolehSeminarKP = p => !!SEM_KP && seminarBerlaku(p, SEM_KP.get(p.id)) && ['admin', 'disetujui'].includes(p.status)
+  && (p.pembimbing_id === SAYA.id || boleh(p));
+const seminarBelum = p => !!SEM_KP && p.jenis === 'kp' && p.status === 'admin' && kurangSeminar(p, SEM_KP.get(p.id), hariIniWIB()).length > 0;
+const tglSem = t => t ? String(t).slice(0, 10).split('-').reverse().join('-') : '—';
+const jamSem = t => String(t || '').slice(0, 5);
+function htmlNilaiKP(id, pihak, aspek, n){
+  return `<table class="t kecil"><tbody>${aspek.map(([k, kode, l]) => `<tr><td style="white-space:nowrap">${kode}</td><td>${esc(l)}</td>
+    <td><input type="text" inputmode="decimal" size="5" data-nkp="${id}" data-pihak="${pihak}" data-k="${k}" value="${esc(n?.[k] ?? '')}"
+      aria-label="Nilai ${pihak} ${kode}"></td></tr>`).join('')}</tbody></table>`;
+}
+function htmlSeminarKP(p){
+  const s = SEM_KP.get(p.id) || {}, hari = hariIniWIB(), kur = kurangSeminar(p, s, hari), id = p.id, kunci = p.status !== 'admin';
+  const akhir = nilaiAkhir(s, BOBOT_KP);
+  const ringkas = [
+    ['Jadwal', s.tanggal ? `${tglSem(s.tanggal)}, ${jamSem(s.jam_mulai)}–${jamSem(s.jam_selesai)}${s.ruang ? ', ' + s.ruang : ''}${s.tautan_daring ? ' (daring)' : ''}` : 'belum'],
+    ['Berita acara', s.terlaksana ? 'sudah diisi' : 'belum'],
+    ['Nilai pembimbing prodi', nilaiLengkap(s.nilai_prodi, ASPEK_PRODI) ? 'lengkap' : 'belum'],
+    ['Nilai pembimbing instansi', nilaiLengkap(s.nilai_instansi, ASPEK_INSTANSI) ? 'lengkap' : 'belum'],
+    ['Laporan final', { belum: 'belum dikirim', menunggu: 'menunggu diperiksa', revisi: 'diminta revisi', disetujui: 'disetujui' }[s.final_status || 'belum']],
+    ['Nilai akhir', akhir == null ? '—' : `${String(akhir).replace('.', ',')} (instansi ${BOBOT_KP}%, prodi ${100 - BOBOT_KP}%)`]];
+  return `<details class="kotak" style="margin-top:8px"${kunci ? '' : ' open'}><summary>Seminar KP${kunci ? '' : ': ' + esc(kur.length ? kur[0].label : 'lengkap, siap disahkan')}</summary>
+    <table class="t kecil"><tbody>${ringkas.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+    ${kunci ? '' : `${!s.terlaksana ? `<div class="baris" style="margin-top:6px"><label>Tanggal <input type="date" id="sjt_${id}" value="${esc(s.tanggal || '')}"></label>
+        <label>Mulai <input type="time" id="sjm_${id}" value="${esc(jamSem(s.jam_mulai))}"></label>
+        <label>Selesai <input type="time" id="sjs_${id}" value="${esc(jamSem(s.jam_selesai))}"></label></div>
+      <div class="baris"><input type="text" id="sjr_${id}" maxlength="200" placeholder="Ruang" value="${esc(s.ruang || '')}" aria-label="Ruang seminar">
+        <input type="url" id="sju_${id}" placeholder="Tautan daring (opsional)" value="${esc(s.tautan_daring || '')}" aria-label="Tautan daring seminar"></div>
+      <div class="baris"><button class="b utama" data-sem-jadwal="${id}">${s.tanggal ? 'Ubah jadwal' : 'Simpan jadwal'}</button>
+        <button class="b" data-sem-cek="${id}">Periksa jadwal pembimbing</button></div><div id="semc_${id}"></div>` : ''}
+    ${s.tanggal && s.tanggal <= hari ? `<h4>Hasil seminar</h4>
+      <label class="ket" for="sba_${id}">Berita acara: catatan pelaksanaan dan perbaikan laporan (tampil untuk mahasiswa)</label>
+      <textarea id="sba_${id}" maxlength="3000" rows="3" style="width:100%;box-sizing:border-box">${esc(s.berita_acara || '')}</textarea>
+      <p class="ket"><b>Nilai pembimbing prodi</b> (Lampiran 8; angka 1–100)</p>${htmlNilaiKP(id, 'prodi', ASPEK_PRODI, s.nilai_prodi)}
+      <p class="ket"><b>Nilai pembimbing instansi</b> diketik dari lembar penilaian instansi (Lampiran 7); unggah pindaiannya lewat
+        <i>Unggah nilai pembimbing lapangan</i>. Boleh diisi menyusul; nilai tidak tampil untuk mahasiswa.</p>${htmlNilaiKP(id, 'instansi', ASPEK_INSTANSI, s.nilai_instansi)}
+      <div class="baris"><button class="b utama" data-sem-hasil="${id}">Simpan hasil seminar</button></div>`
+      : s.tanggal ? '<p class="ket">Berita acara dan nilai diisi pada atau setelah tanggal seminar.</p>' : ''}
+    ${s.final_url ? `<p>Laporan final: <a href="${esc(s.final_url)}" target="_blank" rel="noopener">buka tautan</a>${s.final_catatan ? ` · catatan: ${esc(s.final_catatan)}` : ''}</p>
+      ${s.final_status === 'menunggu' ? `<div class="baris"><input type="text" id="sfc_${id}" maxlength="1000" placeholder="Catatan (wajib bila minta revisi)" aria-label="Catatan laporan final">
+        <button class="b utama" data-final-ok="${id}">Setujui laporan final</button><button class="b" data-final-revisi="${id}">Minta revisi</button></div>` : ''}` : ''}`}
+    <span class="msg" id="semm_${id}" role="status"></span></details>`;
+}
+function tulisSem(id, k, t){ const e = $('semm_' + id); if (e) { e.className = 'msg ' + k; e.textContent = t; } }
+async function rpcSem(id, tombol, nama, arg, ok){
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc(nama, arg);
+  if (error) { tombol.disabled = false; return tulisSem(id, 'buruk', error.message); }
+  await muat(); gambar();   // muat ulang semua: riwayat (jalur proses) ikut baru
+  tulisSem(id, 'ok', typeof ok === 'function' ? ok(data) : ok);
+}
+async function jadwalSeminarKP(id, b){
+  const v = k => ($(k + id)?.value || '').trim();
+  if (!v('sjt_') || !v('sjm_') || !v('sjs_')) return tulisSem(id, 'buruk', 'Isi tanggal, jam mulai, dan jam selesai seminar.');
+  if (v('sjs_') <= v('sjm_')) return tulisSem(id, 'buruk', 'Jam selesai harus setelah jam mulai.');
+  if (!v('sjr_') && !v('sju_')) return tulisSem(id, 'buruk', 'Isi ruang atau tautan daring seminar.');
+  if (v('sju_') && !/^https:\/\/\S+$/.test(v('sju_'))) return tulisSem(id, 'buruk', 'Tautan daring harus diawali https://');
+  await rpcSem(id, b, 'kp_seminar_jadwal', { p_id: id, p_tanggal: v('sjt_'), p_mulai: v('sjm_'), p_selesai: v('sjs_'),
+    p_ruang: v('sjr_') || null, p_tautan: v('sju_') || null }, 'Jadwal seminar tersimpan dan tercatat di jalur proses mahasiswa.');
+}
+async function hasilSeminarKP(id, b){
+  const isi = pihak => Object.fromEntries([...document.querySelectorAll(`[data-nkp="${id}"][data-pihak="${pihak}"]`)].map(x => [x.dataset.k, x.value]));
+  const pr = bacaNilai(isi('prodi'), ASPEK_PRODI, 'Nilai pembimbing prodi'), ins = bacaNilai(isi('instansi'), ASPEK_INSTANSI, 'Nilai pembimbing instansi');
+  if (pr.galat || ins.galat) return tulisSem(id, 'buruk', pr.galat || ins.galat);
+  const ba = ($('sba_' + id)?.value || '').trim();
+  if (ba.length < 5) return tulisSem(id, 'buruk', 'Tulis berita acara seminar.');
+  await rpcSem(id, b, 'kp_seminar_hasil', { p_id: id, p_berita_acara: ba, p_nilai_prodi: pr.nilai, p_nilai_instansi: ins.nilai },
+    d => d?.nilai_akhir != null ? `Tersimpan. Nilai akhir ${String(d.nilai_akhir).replace('.', ',')}.` : 'Tersimpan.');
+}
+async function finalKP(id, setuju, b){
+  const c = ($('sfc_' + id)?.value || '').trim();
+  if (!setuju && c.length < 3) return tulisSem(id, 'buruk', 'Tulis bagian yang perlu direvisi.');
+  await rpcSem(id, b, 'kp_final_putuskan', { p_id: id, p_setuju: setuju, p_catatan: c || null },
+    setuju ? 'Laporan final disetujui.' : 'Mahasiswa diminta merevisi laporan final.');
+}
+// Halangan dosen pembimbing pada tanggal + jam seminar (jadwal berhalangan, rapat, sidang TA); sama dengan pemeriksaan jadwal TA.
+async function cekJadwalSeminarKP(id, b){
+  const p = DATA.find(x => x.id === id), el = $('semc_' + id), t = $('sjt_' + id).value, m = $('sjm_' + id).value, s = $('sjs_' + id).value;
+  if (!t || !m || !s) { el.innerHTML = '<p class="ket">Isi tanggal dan jam dulu.</p>'; return; }
+  b.disabled = true; el.innerHTML = '<p class="ket">Memeriksa…</p>';
+  try {
+    if (!SLOT_SIDANG) {
+      const [sl, h] = await Promise.all([sb.from('jadwal_slot').select('id,mulai,selesai').eq('aktif', true).order('mulai'), sb.from('jadwal_hari').select('hari')]);
+      SLOT_SIDANG = { slot: sl.data || [], hari: (h.data || []).map(x => +x.hari) };
+    }
+    const { data, error } = await sb.rpc('cari_waktu_rapat', { p_peserta: [p.pembimbing_id], p_dari: t, p_sampai: t });
+    if (error) throw error;
+    const menit = x => +x.slice(0, 2) * 60 + +x.slice(3, 5);
+    const r = periksaWaktu({ tanggal: t, mulai: menit(m), selesai: menit(s), slot: SLOT_SIDANG.slot, sibukRapat: data.sibuk || [],
+      jadwal: data.nama ? SEMUA_JADWAL : [], dosen: DOSEN, peserta: [p.pembimbing_id], nama: x => DOSEN.find(d => d.id === x)?.nama || '?' });
+    el.innerHTML = r.bentrok.length || r.tanpaNama
+      ? `<p class="pesan buruk">Dosen pembimbing berhalangan pada jam itu${r.bentrok.length ? ': ' + esc(r.bentrok.flatMap(x => x.sebab).join('; ')) : ''}.</p>`
+      : '<p class="pesan ok">Dosen pembimbing tidak berhalangan pada jam itu.</p>';
+  } catch (e) { el.innerHTML = `<p class="pesan buruk">${esc(/cari_waktu_rapat/.test(e.message || '') ? 'Fungsi Cari waktu belum ada (patch 138).' : (e.message || String(e)))}</p>`; }
+  b.disabled = false;
 }
 
 // 218: KP tanpa dosen pembimbing di sistem (mahasiswa menulis pembimbing lain) belum bisa disahkan (sama dengan pengajuan_putuskan).
@@ -764,6 +876,11 @@ function gambar(){
   document.querySelectorAll('[data-bkp-ok]').forEach(b => { b.onclick = () => konfirmasiBimbKP(+b.dataset.bkpOk, true, b); });   // 226
   document.querySelectorAll('[data-bkp-balik]').forEach(b => { b.onclick = () => konfirmasiBimbKP(+b.dataset.bkpBalik, false, b); });
   document.querySelectorAll('[data-bkp-min]').forEach(b => { b.onclick = () => aturMinimalKP(+b.dataset.bkpMin, b); });
+  document.querySelectorAll('[data-sem-jadwal]').forEach(b => { b.onclick = () => jadwalSeminarKP(+b.dataset.semJadwal, b); });   // 227
+  document.querySelectorAll('[data-sem-cek]').forEach(b => { b.onclick = () => cekJadwalSeminarKP(+b.dataset.semCek, b); });
+  document.querySelectorAll('[data-sem-hasil]').forEach(b => { b.onclick = () => hasilSeminarKP(+b.dataset.semHasil, b); });
+  document.querySelectorAll('[data-final-ok]').forEach(b => { b.onclick = () => finalKP(+b.dataset.finalOk, true, b); });
+  document.querySelectorAll('[data-final-revisi]').forEach(b => { b.onclick = () => finalKP(+b.dataset.finalRevisi, false, b); });
   document.querySelectorAll('[data-usul]').forEach(b => { b.onclick = () => {
     const pilih = new Set(b.dataset.nidn.split(','));
     document.querySelectorAll(`[data-uji="${b.dataset.usul}"]`).forEach(c => { if (pilih.has(c.value)) c.checked = true; });

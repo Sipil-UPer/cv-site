@@ -15,7 +15,7 @@
    Pemakaian: pasangYatim(sb, elemenWadah)
    ===================================================================== */
 
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-592d75';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-60f175';
 
 // Tabel yang bisa memuat tautan Drive. Tambahkan tabel baru yang
 // menyimpan tautan bukti di sini, kalau tidak berkasnya tampak tak terpakai.
@@ -55,9 +55,11 @@ export const TABEL_RUJUKAN = ['karya', 'karya_bukti', 'butir_bukti', 'dokumen', 
   // Surat dan SK prodi (201-patch-surat-sk-prodi.sql, 2026-11-28): lampiran_url (konsep) dan arsip_url (berkas bertanda tangan).
   'surat',
   // Lowongan (202-patch-karier-asisten.sql, 2026-11-28): tautan lamaran/poster bisa berupa berkas Drive.
-  'lowongan'];
+  'lowongan',
+  // Seminar KP (227-patch-seminar-kp.sql, 2026-12-01): final_url laporan KP final (tautan Drive mahasiswa).
+  'kp_seminar'];
 // Kolom urut tiap tabel (sama dengan supabase.tables di config.yaml); bawaan 'id'.
-const URUT = { pengaturan: ['kunci'], spmi_capaian: ['standar_id', 'tahun_ts'], ta_arsip: ['nim'] };
+const URUT = { pengaturan: ['kunci'], spmi_capaian: ['standar_id', 'tahun_ts'], ta_arsip: ['nim'], kp_seminar: ['pengajuan_id'] };
 const BARU_MS = 24 * 3600 * 1000;
 const POLA_ID = /(?:\/d\/|[?&]id=|[?&]f=|\/folders\/)([A-Za-z0-9_-]{20,})/g;
 

@@ -583,6 +583,52 @@ function pmRpc(nama, a){
       .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
     return { data: { ta, kp }, error: null };
   }
+  // 227: seminar KP, sisi dosen (tiruan; aturan sama dengan SQL, tanpa periksa nilai: halaman memeriksanya).
+  if (['kp_seminar_jadwal', 'kp_seminar_hasil', 'kp_final_putuskan', 'kp_nilai_akhir'].includes(nama)) {
+    const saya = (DB.dosen || []).find(d => d.email === email()), S = (DB.kp_seminar ||= []);
+    const koor = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_kp' && !k.selesai));
+    const p = PM().find(o => o.id === a.p_id && o.jenis === 'kp');
+    if (!p) return pmGagal('Pengajuan KP tidak ditemukan.');
+    const bobot = +((DB.pengaturan || []).find(x => x.kunci === 'kp_bobot_instansi')?.nilai ?? 70);
+    let s = S.find(x => x.pengajuan_id === p.id);
+    if (!koor && p.pembimbing_id !== saya?.id) return nama === 'kp_nilai_akhir' ? { data: null, error: null }
+      : pmGagal('Seminar KP diatur dosen pembimbingnya, koordinator KP, atau admin.');
+    if (nama === 'kp_nilai_akhir') return { data: pmNilaiAkhir(s, bobot), error: null };
+    if (p.tahap !== 'selesai' || p.status !== 'admin')
+      return pmGagal('Seminar KP diatur setelah laporan selesai (daftar seminar) disetujui pembimbing dan sebelum KP disahkan.');
+    if (s?.dikecualikan || p.data?.susulan === 'selesai') return pmGagal('KP ini tidak memakai seminar di situs (KP susulan atau lapor selesai sebelum seminar di situs).');
+    const riw = c => pmRiwayat(p, p.status, saya?.nama || 'prodi', c);
+    if (nama === 'kp_seminar_jadwal') {
+      if (s?.terlaksana) return pmGagal('Seminar sudah terlaksana; jadwal tidak bisa diubah.');
+      if (!a.p_tanggal || !a.p_mulai || !a.p_selesai) return pmGagal('Isi tanggal, jam mulai, dan jam selesai seminar.');
+      if (a.p_selesai <= a.p_mulai) return pmGagal('Jam selesai harus setelah jam mulai.');
+      const ruang = String(a.p_ruang || '').trim() || null, tautan = String(a.p_tautan || '').trim() || null;
+      if (!ruang && !tautan) return pmGagal('Isi ruang atau tautan daring seminar.');
+      if (!s) { s = { pengajuan_id: p.id, terlaksana: false, final_status: 'belum', dikecualikan: false }; S.push(s); }
+      Object.assign(s, { tanggal: a.p_tanggal, jam_mulai: a.p_mulai.slice(0, 5) + ':00', jam_selesai: a.p_selesai.slice(0, 5) + ':00', ruang, tautan_daring: tautan,
+        diperbarui: new Date().toISOString(), oleh: saya?.nama || null });
+      riw(`Seminar KP dijadwalkan: ${a.p_tanggal.split('-').reverse().join('-')} ${a.p_mulai.slice(0, 5).replace(':', '.')}–${a.p_selesai.slice(0, 5).replace(':', '.')}`
+        + `${ruang ? ', ' + ruang : ''}${tautan ? ' (daring)' : ''}`);
+      simpan(); return { data: 'dijadwalkan', error: null };
+    }
+    if (nama === 'kp_seminar_hasil') {
+      if (!s?.tanggal) return pmGagal('Jadwalkan seminar KP dulu.');
+      if (s.tanggal > new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)) return pmGagal('Hasil seminar diisi pada atau setelah tanggal seminar.');
+      const ba = String(a.p_berita_acara || '').trim() || s.berita_acara;
+      if (!ba || ba.length < 5) return pmGagal('Tulis berita acara seminar (catatan pelaksanaan dan perbaikan laporan).');
+      const pertama = !s.terlaksana;
+      Object.assign(s, { terlaksana: true, berita_acara: ba, nilai_prodi: a.p_nilai_prodi || s.nilai_prodi || null,
+        nilai_instansi: a.p_nilai_instansi || s.nilai_instansi || null, oleh: saya?.nama || null });
+      if (pertama) riw('Seminar KP terlaksana. Berita acara: ' + ba);
+      simpan(); return { data: { nilai_akhir: pmNilaiAkhir(s, bobot) }, error: null };
+    }
+    if (s?.final_status !== 'menunggu') return pmGagal('Belum ada laporan final yang menunggu diperiksa.');
+    const cat = String(a.p_catatan || '').trim();
+    if (!a.p_setuju && cat.length < 3) return pmGagal('Tulis bagian yang perlu direvisi.');
+    Object.assign(s, { final_status: a.p_setuju ? 'disetujui' : 'revisi', final_catatan: cat || null });
+    riw(a.p_setuju ? 'Laporan KP final disetujui.' + (cat ? ' ' + cat : '') : 'Laporan KP final perlu revisi: ' + cat);
+    simpan(); return { data: a.p_setuju ? 'disetujui' : 'revisi', error: null };
+  }
   // 226: bimbingan KP, sisi dosen (tiruan; aturan sama dengan SQL).
   if (['kp_bimbingan_konfirmasi', 'kp_bimbingan_menunggu', 'kp_atur_bimbingan_minimal'].includes(nama)) {
     const saya = (DB.dosen || []).find(d => d.email === email()), B = (DB.kp_bimbingan ||= []);
@@ -722,6 +768,24 @@ function pmRpc(nama, a){
     p.status = 'dibatalkan'; p.diperbarui = new Date().toISOString();
     pmRiwayat(p, 'dibatalkan', 'mahasiswa', 'Dibatalkan mahasiswa' + (al ? ': ' + al : '') + '.'); simpan();
     return { data: 'dibatalkan', error: null };
+  }
+  // 227: seminar KP mahasiswa, tiruan (nilai tidak dikirim).
+  if (nama === 'mhs_kp_seminar' || nama === 'mhs_kp_final_kirim') {
+    if (p.jenis !== 'kp') return pmGagal('Catatan bimbingan KP ada di pengajuan KP.');
+    const s = (DB.kp_seminar ||= []).find(x => x.pengajuan_id === p.id);
+    if (nama === 'mhs_kp_seminar') return { data: { berlaku: p.tahap === 'selesai' && p.data?.susulan !== 'selesai' && !s?.dikecualikan,
+      tahap: p.tahap, status: p.status,
+      jadwal: s?.tanggal ? { tanggal: s.tanggal, mulai: String(s.jam_mulai).slice(0, 5), selesai: String(s.jam_selesai).slice(0, 5), ruang: s.ruang, tautan: s.tautan_daring } : null,
+      terlaksana: !!s?.terlaksana, berita_acara: s?.berita_acara || null,
+      final: { url: s?.final_url || null, status: s?.final_status || 'belum', catatan: s?.final_catatan || null } }, error: null };
+    if (p.tahap !== 'selesai' || p.status !== 'admin' || !s || s.dikecualikan || !s.terlaksana) return pmGagal('Laporan final dikirim setelah seminar KP terlaksana.');
+    if (s.final_status === 'disetujui') return pmGagal('Laporan final sudah disetujui pembimbing.');
+    const u = String(a.p_url || '').trim();
+    if (!/^https:\/\/\S+$/.test(u)) return pmGagal('Tempel tautan berkas laporan final (https://…, mis. Google Drive yang bisa dibuka prodi).');
+    const rev = s.final_status === 'revisi';
+    Object.assign(s, { final_url: u, final_status: 'menunggu' });
+    pmRiwayat(p, p.status, 'mahasiswa', rev ? 'Laporan KP final (revisi) dikirim.' : 'Laporan KP final dikirim.'); simpan();
+    return { data: 'menunggu', error: null };
   }
   // 226: catatan bimbingan KP mahasiswa, tiruan.
   if (nama === 'mhs_kp_bimbingan' || nama === 'mhs_kp_bimbingan_simpan' || nama === 'mhs_kp_bimbingan_hapus') {
@@ -2135,4 +2199,12 @@ function pmAcuanSks(d){
 function pmGeserLibur(t){
   const m = String(t || '').match(/^(\d{4})-(\d{2})/); if (!m) return String(t || '');
   return +m[2] >= 6 && +m[2] <= 8 ? `${m[1]}-09-01` : +m[2] <= 2 ? `${m[1]}-03-01` : String(t);
+}
+
+// 227: nilai akhir KP (sama dengan nilaiAkhir di seminar-kp.js dan kp_nilai_akhir).
+function pmNilaiAkhir(s, bobot){
+  const ok = (n, k) => !!n && k.every(x => typeof n[x] === 'number');
+  if (!s || !ok(s.nilai_instansi, ['b2', 'c2', 'c3', 'd1', 'd5', 'f2']) || !ok(s.nilai_prodi, ['b2', 'c1', 'c2', 'd1', 'd5', 'f1'])) return null;
+  const r = n => Object.values(n).reduce((a, b) => a + b, 0) / Object.values(n).length;
+  return Math.round((bobot / 100 * r(s.nilai_instansi) + (100 - bobot) / 100 * r(s.nilai_prodi)) * 100) / 100;
 }

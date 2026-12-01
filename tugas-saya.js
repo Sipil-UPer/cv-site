@@ -1,27 +1,28 @@
 // "Tugas saya" di Ruang kerja (pemilik 2026-11-12): hal yang menunggu tindakan dosen yang
 // sedang masuk, dari data yang sudah boleh ia baca (RLS). Aturan tenggat sama dengan halaman
 // Pengingat: rapat.js, hibah.js, temuan-ami.js, pengingat-dosen.js.
-import { kurangProfil } from './pengingat-dosen.js?v=2026-12-01-592d75';
-import { tindakTerbuka, tglID } from './rapat.js?v=2026-12-01-592d75';
-import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-12-01-592d75';
-import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-12-01-592d75';
-import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-12-01-592d75';
-import { bolehPengajuan } from './koordinator.js?v=2026-12-01-592d75';
-import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-12-01-592d75';
-import { tugasInsentif } from './insentif.js?v=2026-12-01-592d75';
-import { tugasMK } from './tugas-mk.js?v=2026-12-01-592d75';
-import { tugasPerwalian } from './perwalian.js?v=2026-12-01-592d75';
-import { halamanAktif } from './fitur.js?v=2026-12-01-592d75';
-import { tugasKarier } from './karier.js?v=2026-12-01-592d75';
-import { tugasSurat } from './surat.js?v=2026-12-01-592d75';
-import { tugasPemangku } from './pemangku.js?v=2026-12-01-592d75';
-import { tugasLab } from './lab.js?v=2026-12-01-592d75';
-import { tugasSdm } from './sdm.js?v=2026-12-01-592d75';
-import { tugasLaporan } from './laporan-semester.js?v=2026-12-01-592d75';
-import { tugasJurnal } from './pantauan-semester.js?v=2026-12-01-592d75';
-import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=2026-12-01-592d75';
-import { tugasUjian } from './ujian.js?v=2026-12-01-592d75';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-12-01-592d75';
+import { kurangProfil } from './pengingat-dosen.js?v=2026-12-01-60f175';
+import { tindakTerbuka, tglID } from './rapat.js?v=2026-12-01-60f175';
+import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-12-01-60f175';
+import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-12-01-60f175';
+import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-12-01-60f175';
+import { bolehPengajuan } from './koordinator.js?v=2026-12-01-60f175';
+import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-12-01-60f175';
+import { tugasInsentif } from './insentif.js?v=2026-12-01-60f175';
+import { tugasMK } from './tugas-mk.js?v=2026-12-01-60f175';
+import { tugasPerwalian } from './perwalian.js?v=2026-12-01-60f175';
+import { halamanAktif } from './fitur.js?v=2026-12-01-60f175';
+import { tugasSeminarKP } from './seminar-kp.js?v=2026-12-01-60f175';
+import { tugasKarier } from './karier.js?v=2026-12-01-60f175';
+import { tugasSurat } from './surat.js?v=2026-12-01-60f175';
+import { tugasPemangku } from './pemangku.js?v=2026-12-01-60f175';
+import { tugasLab } from './lab.js?v=2026-12-01-60f175';
+import { tugasSdm } from './sdm.js?v=2026-12-01-60f175';
+import { tugasLaporan } from './laporan-semester.js?v=2026-12-01-60f175';
+import { tugasJurnal } from './pantauan-semester.js?v=2026-12-01-60f175';
+import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=2026-12-01-60f175';
+import { tugasUjian } from './ujian.js?v=2026-12-01-60f175';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-12-01-60f175';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
@@ -47,6 +48,7 @@ const kpTanpaDosen = p => p.jenis === 'kp' && p.status === 'admin' && !p.pembimb
  *   nilaiTa: ta_nilai_tugas() [{jadwal_id, tahap, nama_mahasiswa, tanggal, tugas: 'nilai'|'tetapkan'|'siup'|'arsip'}] (173, 177, 178),
  *   bimbinganTa: ta_bimbingan_menunggu() [{nim, nama, n, tertua}] catatan bimbingan menunggu konfirmasi saya (175),
  *   bimbinganKp: kp_bimbingan_menunggu() [{pengajuan_id, nim, nama, n, tertua}] sama untuk bimbingan KP (226),
+ *   seminarKp: baris kp_seminar (227) atau null bila patch belum ada; langkah seminar yang menunggu pembimbing,
  *   peringatanTa: ta_peringatan_dini() [{nim, nama, sinyal, ...}] mahasiswa bimbingan saya (koordinator TA: semua) yang perlu disapa (183),
  *   dataMK: data koordinator MK/pengampu untuk tugas-mk.js (null bila bukan keduanya),
  *   reviewSaya: baris mk_rps_review milik sendiri [{kurikulum, kode_mk, ditunjuk_pada, kirim_pada}] (118),
@@ -214,6 +216,9 @@ export function tugasSaya(d, kini = new Date()){
     tambah('bimbingan_kp', `Konfirmasi ${n} catatan bimbingan KP`, bkp.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bkp.length > 3 ? ', …' : ''),
       'pengajuan-mahasiswa.html', 14 - Math.floor((+kini - tertua) / 864e5));
   }
+  // Seminar KP (227): jadwal, berita acara/nilai, atau laporan final yang menunggu saya sebagai pembimbing.
+  const smk = tugasSeminarKP(d.pengajuanMhs, d.seminarKp, s.id, new Date(+kini + 7 * 3600e3).toISOString().slice(0, 10));
+  if (smk) tambah(smk.jenis, smk.judul, smk.rinci, smk.href);
   // Peringatan dini TA (183): bimbingan berhenti, terlalu lama di satu tahap, atau revisi lewat batas. Tanpa tenggat.
   const pd = d.peringatanTa || [];
   if (pd.length) tambah('peringatan_ta', `Peringatan dini TA: ${pd.length} mahasiswa perlu disapa`,
