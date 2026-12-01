@@ -516,7 +516,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-01-06826a';
+const VERSI = '2026-12-01-6bb417';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -744,8 +744,12 @@ async function unduhLKPS(idTombol){
       .filter(r => r.rencana_tindak_lanjut).map(r => [r.aspek, r.rencana_tindak_lanjut]));
     const daftar = await ambilDaftarLKPS(sb);
     // Hanya tertulis di berkas unduhan, tidak disimpan di situs (pemilik 2026-11-06).
-    const sandiLkd = idTombol === 'unduhIndeksBukti' ? (prompt('Kata sandi berkas privat yang ditulis di indeks untuk asesor '
-      + '(sama dengan LKD_SANDI di Apps Script). Kosongkan bila diberikan terpisah:') || '').trim() : '';
+    // Pemilik 2026-12-01 ("kenapa perlu memasukkan password"): selama akses asesor terbuka, berkas privat terbuka tanpa
+    // sandi, jadi tidak ditanyakan; saat tertutup tetap ditanyakan (boleh kosong).
+    const asesorBuka = document.getElementById('aksesAsesor')?.dataset.buka === '1';
+    const sandiLkd = idTombol === 'unduhIndeksBukti' && !asesorBuka ? (prompt('Akses asesor sedang TERTUTUP, jadi berkas bukti privat '
+      + 'hanya terbuka dengan kata sandi. Tulis kata sandi itu (LKD_SANDI di Apps Script) bila ingin dicantumkan di indeks untuk '
+      + 'asesor. Ini bukan kata sandi masuk Anda. Kosongkan bila diberikan terpisah atau akses asesor akan dibuka:') || '').trim() : '';
     // Mesin LKPS menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik lkps-tabel.js (salin-tempel),
     // LAMDEPILAR lkps-lamdepilar.js (templat resmi diisi langsung).
     const MESIN_LKPS = { 'lkps-tabel.js': async () => (await import('./lkps-tabel.js?v=72858247')).buatTabelLKPS,
