@@ -583,6 +583,21 @@ function pmRpc(nama, a){
       .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
     return { data: { ta, kp }, error: null };
   }
+  // 230: batalkan tanda "pembimbing/judul diganti" (perbaikan data), tiruan.
+  if (nama === 'ta_ganti_batal_ulang') {
+    const saya = (DB.dosen || []).find(d => d.email === email());
+    const koor = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_ta' && !k.selesai));
+    if (!koor) return pmGagal('Tanda pergantian dibatalkan koordinator TA atau admin.');
+    const o = PM().find(x => x.id === a.p_id);
+    if (!o || o.jenis !== 'ta' || o.data?.tahap_ta !== 'penetapan_pembimbing' || o.status !== 'disetujui') return pmGagal('Hanya untuk penetapan pembimbing TA yang sudah disetujui.');
+    if (!o.data.ganti_pada) return pmGagal('Penetapan ini tidak bertanda pembimbing/judul diganti.');
+    const al = String(a.p_alasan || '').trim();
+    if (al.length < 5 || al.length > 300) return pmGagal('Tulis alasan (5–300 huruf), mis. "perbaikan ejaan judul".');
+    const lama = o.data.ganti_pada; delete o.data.ganti_pada;
+    o.data.ganti_dibatalkan = { tanggal: lama, oleh: saya.nama, pada: new Date().toISOString(), alasan: al };
+    pmRiwayat(o, o.status, saya.nama, `Tanda "pembimbing/judul diganti" (${lama.split('-').reverse().join('-')}) dibatalkan: perbaikan data, bimbingan dan seminar tidak diulang. Alasan: ${al}`);
+    simpan(); return { data: 'dibatalkan', error: null };
+  }
   // 228: dispensasi KP, sisi dosen (tiruan). Hanya Koordinator KP aktif yang menyetujui (admin tidak atas nama).
   if (nama === 'kp_dispensasi_putuskan' || nama === 'kp_dispensasi_tembusan') {
     const saya = (DB.dosen || []).find(d => d.email === email()), X = (DB.kp_dispensasi ||= []);
