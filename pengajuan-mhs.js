@@ -134,7 +134,9 @@ export function pilihanPembimbingTA(rows = [], kkTa = '', dekat = []){
   }).sort((a, b) => (b.cocok - a.cocok) || String(a.nama).localeCompare(String(b.nama), 'id'));
 }
 
-export const JENIS_SURAT = [['aktif_kuliah', 'Surat keterangan aktif kuliah'], ['izin_penelitian', 'Surat izin penelitian/survei'],
+// Pemilik 2026-12-01: surat keterangan aktif kuliah TIDAK diterbitkan prodi -> bukan pilihan lagi; labelnya tetap untuk data lama.
+export const JENIS_SURAT_LAMA = [['aktif_kuliah', 'Surat keterangan aktif kuliah']];
+export const JENIS_SURAT = [['izin_penelitian', 'Surat izin penelitian/survei'],
                             ['rekomendasi', 'Surat rekomendasi']];
 export const NAMA_TAHAP_SURAT = ['Isi permohonan', 'Dikirim ke prodi', 'Diproses admin prodi', 'Surat terbit'];
 
@@ -316,6 +318,7 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
   }
   if (jenis === 'surat') {
     if (!data.jenis_surat) g.push('Pilih jenis surat.');
+    else if (data.jenis_surat === 'aktif_kuliah') g.push('Surat keterangan aktif kuliah tidak diterbitkan prodi.');
     if (String(data.keperluan || '').trim().length < 5) g.push('Tulis keperluan surat.');
     if (['izin_penelitian', 'rekomendasi'].includes(data.jenis_surat) && !String(data.tujuan_surat || '').trim()) g.push('Tulis tujuan surat (kepada siapa).');
     if (data.jenis_surat === 'izin_penelitian' && !String(data.judul_penelitian || '').trim()) g.push('Tulis judul penelitian.');
@@ -326,7 +329,7 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
 export const judulPengajuan = p => p.jenis === 'kp' ? (p.data?.instansi || 'KP') : p.jenis === 'ta' ? (p.data?.judul || 'Tugas Akhir')
   : p.jenis === 'luaran' ? (p.data?.judul || 'Publikasi/luaran') : p.jenis === 'yudisium' ? 'Berkas yudisium'
   : p.jenis === 'kabar' ? (p.data?.judul || 'Kabar kegiatan')
-  : p.jenis === 'surat' ? ((JENIS_SURAT.find(x => x[0] === p.data?.jenis_surat) || [, 'Surat'])[1]) : (p.data?.nama_kegiatan || 'Lomba');
+  : p.jenis === 'surat' ? (([...JENIS_SURAT, ...JENIS_SURAT_LAMA].find(x => x[0] === p.data?.jenis_surat) || [, 'Surat'])[1]) : (p.data?.nama_kegiatan || 'Lomba');
 
 export const keB64 = f => new Promise((ok, gagal) => {
   const r = new FileReader();
