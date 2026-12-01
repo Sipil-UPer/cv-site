@@ -3,11 +3,11 @@
 // mahasiswa (pasangPrestasi) dan verifikasi.html (pasangVerifikasiPrestasi).
 // Admin tetap bisa mengisi langsung di Data prodi.
 
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-12-01-a4d561';
-import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-a4d561';
-import { htmlSaran } from './saran-bukti.js?v=2026-12-01-a4d561';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-12-01-a4d561';
-import { htmlTautanButir, tsBaris } from './tautan-butir.js?v=2026-12-01-a4d561';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-12-01-622d39';
+import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-622d39';
+import { htmlSaran } from './saran-bukti.js?v=2026-12-01-622d39';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-12-01-622d39';
+import { htmlTautanButir, tsBaris } from './tautan-butir.js?v=2026-12-01-622d39';
 
 export const TABEL = 'lkps_prestasi_mahasiswa';
 

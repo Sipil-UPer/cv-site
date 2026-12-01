@@ -8,7 +8,7 @@
    ===================================================================== */
 
 export { BUTIR_MANUAL, SEKSI_MANUAL, SEKSI_KARTU, ASPEK_KEPUASAN, cekKepuasan, tkKepuasan }
-  from './instrumen/lam-teknik-s1/butir-manual.js?v=2026-12-01-a4d561';
+  from './instrumen/lam-teknik-s1/butir-manual.js?v=2026-12-01-622d39';
 
 // Kunci pengaturan untuk satu butir.
 export function kunciButir(b){
