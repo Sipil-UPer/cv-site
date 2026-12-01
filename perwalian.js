@@ -66,6 +66,25 @@ export const teksSm = s => s ? `${s.ts - 1}/${s.ts} ${s.sm}` : '';
 /** Perlu perhatian: IPK ada dan di bawah 2,00 (angkatan baru tanpa nilai: kosong/0 dengan SKS kosong tidak dihitung). */
 export const ipkRendah = r => r?.ipk != null && r.ipk !== '' && Number(r.ipk) < 2 && !(Number(r.ipk) === 0 && !r.sks_total);
 
+// Indikator studi (235, pemilik 2026-12-01; butir 44 masa studi, 45 lulus tepat waktu LAM Teknik). Lulus tepat waktu = paling
+// lama 4 tahun (8 semester); syarat yudisium minimal 144 SKS (formulir pendaftaran yudisium). Cuti tidak dikurangkan.
+export const SKS_LULUS = 144;
+export const SEMESTER_TEPAT = 8;
+/** Semester ke berapa pada semester s ({ts, sm}) untuk angkatan (tahun masuk, Ganjil angkatan/angkatan+1 = semester 1); null bila tidak diketahui. */
+export function semesterKe(angkatan, s){
+  if (!angkatan || !s?.ts) return null;
+  const n = (s.ts - (Number(angkatan) + 1)) * 2 + (s.sm === 'Genap' ? 2 : 1);
+  return n >= 1 ? n : null;
+}
+/** Tanda untuk satu mahasiswa: [{teks, kelas}] (kelas 'merah' = perlu perhatian, 'hijau' = lulus). lulus = tanggal (ISO) atau null. */
+export function indikatorStudi(r, s, lulus = null){
+  if (lulus) return [{ teks: 'lulus', kelas: 'hijau' }];
+  const out = [], n = semesterKe(r?.angkatan, s);
+  if (n && n > SEMESTER_TEPAT) out.push({ teks: `semester ke-${n}: lewat ${SEMESTER_TEPAT} semester, belum lulus`, kelas: 'merah' });
+  if (ipkRendah(r)) out.push({ teks: 'IPK di bawah 2,00', kelas: 'merah' });
+  return out;
+}
+
 /** Baris perwalian_daftar -> rekap per wali: [{wali, jumlah, cukup, belum, ipk_rendah}] (tanpa wali di akhir). */
 export function rekapWali(rows = []){
   const m = new Map();

@@ -90,7 +90,7 @@
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="tugas-saya.js?v=13d800a4">
+<link rel="modulepreload" href="tugas-saya.js?v=e015e212">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -109,7 +109,7 @@
 <link rel="modulepreload" href="temuan-ami.js?v=3736677c">
 <link rel="modulepreload" href="insentif.js?v=2587dd25">
 <link rel="modulepreload" href="tugas-mk.js?v=a76aab29">
-<link rel="modulepreload" href="perwalian.js?v=4c959250">
+<link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="karier.js?v=35750f43">
@@ -183,7 +183,7 @@ import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { tugasSaya } from './tugas-saya.js?v=13d800a4';
+import { tugasSaya } from './tugas-saya.js?v=e015e212';
 import { fiturAktif, halamanAktif } from './fitur.js?v=d6f5813f';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -459,7 +459,7 @@ async function muatTugas(saya){
         .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
     if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=98920124');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=40f105bc');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));

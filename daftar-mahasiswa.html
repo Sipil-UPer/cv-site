@@ -40,14 +40,14 @@
 <link rel="modulepreload" href="menu.js?v=03e78e65">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="daftar-mahasiswa.js?v=4d220119">
+<link rel="modulepreload" href="daftar-mahasiswa.js?v=90c1feb0">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="perwalian.js?v=4c959250">
+<link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -81,7 +81,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=03e78e65';
 import { punya } from './koordinator.js?v=45474958';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { susunDaftar, saringDaftar, ringkasDaftar, lembarDaftar, STATUS_MHS, teksPeriode } from './daftar-mahasiswa.js?v=4d220119';
+import { susunDaftar, saringDaftar, ringkasDaftar, lembarDaftar, STATUS_MHS, teksPeriode } from './daftar-mahasiswa.js?v=90c1feb0';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 const sb = createClient(window.SB_URL, window.SB_KEY);

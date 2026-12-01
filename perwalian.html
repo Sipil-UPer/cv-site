@@ -52,7 +52,7 @@
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="perwalian.js?v=4c959250">
+<link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -93,9 +93,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=03e78e65';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';
 import { punya } from './koordinator.js?v=45474958';
-import { semesterTA } from './pengajuan-mhs.js?v=40765fdb';
+import { semesterTA, JENIS as JENIS_PENGAJUAN, labelStatus, TAHAP_TA } from './pengajuan-mhs.js?v=40765fdb';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { bacaCsv, barisMahasiswa, semesterDariNama, urutSemester, teksSm, ipkRendah, rekapWali, lembarWali } from './perwalian.js?v=4c959250';
+import { bacaCsv, barisMahasiswa, semesterDariNama, urutSemester, teksSm, ipkRendah, rekapWali, lembarWali, semesterKe, indikatorStudi, SKS_LULUS, SEMESTER_TEPAT } from './perwalian.js?v=3aad11b9';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,6 +110,7 @@ const tulis = (id, k, t) => { const m = $(id); if (m) { m.className = 'msg ' + k
 
 let SAYA = null, ADMIN = false, SEMUA = false, ATUR_MIN = false, TAB = null;
 let SMS = [], SM = null, ROWS = [], DOSEN = [], CALON = [], CAT = new Map(), BUKA = null;
+const RIW = new Map();   // 235: nim -> riwayat akademik (wali_riwayat_mahasiswa) atau {galat}
 const kunci = s => `${s.ts}|${s.sm}`;
 
 async function muatSemester(){
@@ -143,17 +144,56 @@ function gambarSaya(){
       <div><b>${belum}</b><span>belum ${min} kali</span></div><div><b>${xs.filter(ipkRendah).length}</b><span>IPK di bawah 2,00</span></div></div>
     <div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th class="n">Angkatan</th><th class="n">SKS</th><th class="n">IPK</th>
       <th>Pertemuan</th><th>Terakhir</th><th></th></tr></thead><tbody>${xs.map(r => `
-      <tr${BUKA === r.nim ? ' class="buka"' : ''}><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}</div></td><td class="n">${esc(r.angkatan ?? '')}</td>
+      <tr${BUKA === r.nim ? ' class="buka"' : ''}><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}</div>${tandaStudi(r)}</td><td class="n">${esc(r.angkatan ?? '')}</td>
         <td class="n">${esc(r.sks_total ?? '—')}</td><td class="n">${r.ipk == null ? '—' : `<span class="${ipkRendah(r) ? 'tag merah' : ''}">${Number(r.ipk).toFixed(2)}</span>`}</td>
         <td><span class="tag ${r.pertemuan >= r.minimal ? 'hijau' : 'merah'}">${r.pertemuan} / ${r.minimal}</span></td><td>${tglID(r.terakhir)}</td>
         <td><button type="button" class="b kecil ${BUKA === r.nim ? 'ringan' : ''}" data-buka="${esc(r.nim)}">${BUKA === r.nim ? 'Tutup' : 'Catat / riwayat'}</button></td></tr>
       ${BUKA === r.nim ? `<tr class="buka"><td colspan="7">${htmlCatat(r)}</td></tr>` : ''}`).join('')}</tbody></table></div>`;
-  el.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => { BUKA = BUKA === b.dataset.buka ? null : b.dataset.buka; gambarSaya(); }; });
+  el.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => { BUKA = BUKA === b.dataset.buka ? null : b.dataset.buka; gambarSaya();
+    if (BUKA && !RIW.has(BUKA)) muatRiwayat(BUKA); }; });
   if (BUKA) pasangCatat(xs.find(r => r.nim === BUKA));
 }
+// ---------- Riwayat akademik satu mahasiswa (235, pemilik 2026-12-01; butir 44, 45, 4 LAM Teknik) ----------
+function tandaStudi(r){
+  const xs = indikatorStudi(r, SM, RIW.get(r.nim)?.lulus || null);
+  return xs.map(x => `<div><span class="tag ${x.kelas}">${esc(x.teks)}</span></div>`).join('');
+}
+async function muatRiwayat(nim){
+  const { data, error } = await sb.rpc('wali_riwayat_mahasiswa', { p_nim: nim });
+  RIW.set(nim, error ? { galat: /wali_riwayat_mahasiswa|schema cache/.test(error.message)
+    ? 'Riwayat belum tersedia: jalankan supabase/235-patch-riwayat-mahasiswa-wali.sql.' : error.message } : data);
+  if (BUKA === nim) gambarSaya();
+}
+const STATUS_JADWAL = { terjadwal: 'terjadwal', selesai: 'selesai', ditunda: 'ditunda', batal: 'batal' };
+const HASIL_TA = { lulus: 'lulus', lulus_revisi: 'lulus dengan revisi', mengulang: 'mengulang' };
+function htmlRiwayat(r){
+  const x = RIW.get(r.nim);
+  if (!x) return '<h3>Riwayat akademik</h3><p class="kosong">Memuat…</p>';
+  if (x.galat) return `<h3>Riwayat akademik</h3><p class="kosong">${esc(x.galat)}</p>`;
+  const n = semesterKe(r.angkatan, SM), sks = r.sks_total;
+  const tahap = k => (TAHAP_TA.find(t => t[0] === k) || [, k])[1];
+  const judulP = p => `${JENIS_PENGAJUAN[p.jenis]?.label || p.jenis}${p.jenis === 'ta' && p.tahap_ta ? ' (' + (p.tahap_ta === 'penetapan_pembimbing' ? 'pengajuan pembimbing' : tahap(p.tahap_ta)) + ')' : ''}`;
+  return `<h3>Riwayat akademik</h3>
+    <p>${r.angkatan ? `Angkatan ${esc(r.angkatan)}` : 'Angkatan belum tercatat'}${n ? ` · semester ke-${n} pada ${esc(teksSm(SM))}` : ''}
+      · SKS ${sks ?? '—'} dari ${SKS_LULUS}${r.ipk != null ? ` · IPK ${Number(r.ipk).toFixed(2)}` : ''}
+      · ${x.lulus ? `<b>lulus ${esc(tglID(x.lulus))}</b>` : n && n > SEMESTER_TEPAT ? `<span class="tag merah">belum lulus, lewat ${SEMESTER_TEPAT} semester</span>` : 'belum lulus'}</p>
+    <p class="ket">Lulus tepat waktu = paling lama ${SEMESTER_TEPAT} semester (butir 45); masa studi rata-rata 3,5–4,5 tahun (butir 44). Isi pengajuan
+      (alasan, berkas) tidak ditampilkan di sini.</p>
+    ${x.semester.length ? `<div class="lebar-tabel"><table><thead><tr><th>Semester</th><th class="n">SKS</th><th class="n">IPK</th><th>Dosen wali</th></tr></thead><tbody>
+      ${x.semester.map(s => `<tr><td>${esc(teksSm({ ts: s.ts, sm: s.semester }))}</td><td class="n">${esc(s.sks_total ?? '—')}</td>
+        <td class="n">${s.ipk == null ? '—' : Number(s.ipk).toFixed(2)}</td><td>${esc(s.wali || '—')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <h4>Layanan dan pengajuan</h4>
+    ${x.pengajuan.length ? `<ul class="catatan">${x.pengajuan.map(p => `<li><div class="meta">${tglID(p.dibuat)} · ${esc(judulP(p))}</div>
+      <div>${esc(p.judul || '')} · <span class="ket">${esc(labelStatus({ ...p, data: { tahap_ta: p.tahap_ta } }))}</span></div></li>`).join('')}</ul>` : '<p class="kosong">Belum ada pengajuan di situs.</p>'}
+    ${x.jadwal.length ? `<h4>Seminar dan sidang TA</h4><ul class="catatan">${x.jadwal.map(j => `<li>${tglID(j.tanggal)} · ${esc(tahap(j.tahap))} ·
+      ${esc(STATUS_JADWAL[j.status] || j.status)}${j.hasil ? ' · ' + esc(HASIL_TA[j.hasil] || j.hasil) : ''}</li>`).join('')}</ul>` : ''}
+    ${x.dispensasi.length ? `<h4>Dispensasi kuliah karena KP</h4><ul class="catatan">${x.dispensasi.map(d => `<li>${tglID(d.mulai)} s.d. ${tglID(d.selesai)} ·
+      ${esc(d.status)}</li>`).join('')}</ul>` : ''}`;
+}
+
 function htmlCatat(r){
   const cat = CAT.get(r.nim) || [], nmD = id => DOSEN.find(d => d.id === id)?.nama || '';
-  return `<h3>Catat pertemuan: ${esc(r.nama)}</h3>
+  return `${htmlRiwayat(r)}<h3>Catat pertemuan: ${esc(r.nama)}</h3>
     <div class="form">
       <label class="fld">Tanggal<input type="date" id="cTgl" value="${hariIni()}"></label>
       <label class="fld">Jenis<select id="cJenis">${JENIS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>

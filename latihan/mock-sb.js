@@ -104,7 +104,7 @@ function pmRpc(nama, a){
   const tsKP = p => tsDari(pmAcuanSks(p.data) || pmGeserLibur(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || '') || p.dibuat);
   const sayaAdmin = () => (DB.dosen || []).find(d => d.email === email() && d.peran === 'admin');
   // 186: perwalian, tiruan (aturan sama dengan 186-patch-perwalian.sql).
-  if (nama.startsWith('perwalian_')) {
+  if (nama.startsWith('perwalian_') || nama === 'wali_riwayat_mahasiswa') {   // 235
     const saya = (DB.dosen || []).find(d => d.email === email());
     const semua = !!saya && (saya.peran === 'admin' || saya.peran === 'pimpinan'
       || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai));
@@ -118,6 +118,24 @@ function pmRpc(nama, a){
       for (const s of MS.filter(lihat)) { const k = `${s.ts}|${s.semester}`; const x = g.get(k) || { ts: s.ts, semester: s.semester, jumlah: 0, tanpa_wali: 0 };
         x.jumlah++; if (!s.wali_id) x.tanpa_wali++; g.set(k, x); }
       return { data: [...g.values()].sort((x, y) => ke(y.ts, y.semester) - ke(x.ts, x.semester)), error: null };
+    }
+    // 235: riwayat akademik satu mahasiswa untuk dosen wali (tiruan; aturan sama dengan SQL: wali mahasiswa itu atau admin/Kaprodi).
+    if (nama === 'wali_riwayat_mahasiswa') {
+      if (!(semua || MS.some(s => s.nim === a.p_nim && s.wali_id === saya?.id)))
+        return pmGagal('Riwayat ini hanya untuk dosen wali mahasiswa tersebut, Kaprodi, atau admin prodi.');
+      const nmD = id => (DB.dosen || []).find(d => d.id === id)?.nama || null;
+      const pj = PM().filter(p => p.nim === a.p_nim && p.status !== 'dibatalkan');
+      const jd = (DB.jadwal_ta || []).filter(j => String(j.nim || '').trim() === a.p_nim);
+      const lulus = jd.filter(j => j.tahap === 'sidang_akhir' && j.status === 'selesai' && (j.hasil === 'lulus' || (j.hasil === 'lulus_revisi' && j.revisi_selesai)))
+        .map(j => j.hasil === 'lulus' ? j.tanggal : j.revisi_selesai).sort().at(-1) || null;
+      return { data: {
+        semester: MS.filter(s => s.nim === a.p_nim).sort((x, y) => ke(x.ts, x.semester) - ke(y.ts, y.semester))
+          .map(s => ({ ts: s.ts, semester: s.semester, sks_total: s.sks_total, ipk: s.ipk, wali: nmD(s.wali_id) })),
+        pengajuan: pj.map(p => ({ id: p.id, jenis: p.jenis, judul: p.data?.judul || p.data?.instansi || p.jenis, tahap: p.tahap || 'pengajuan',
+          tahap_ta: p.data?.tahap_ta || null, status: p.status, dibuat: p.dibuat, diperbarui: p.diperbarui })),
+        dispensasi: (DB.kp_dispensasi || []).filter(x => pj.some(p => p.id === x.pengajuan_id) && x.status !== 'dibatalkan')
+          .map(x => ({ mulai: x.mulai, selesai: x.selesai, status: x.status })),
+        jadwal: jd.map(j => ({ tahap: j.tahap, tanggal: j.tanggal, status: j.status, hasil: j.hasil || null })), lulus }, error: null };
     }
     if (nama === 'perwalian_daftar') {
       const nmD = id => (DB.dosen || []).find(d => d.id === id)?.nama || null;
