@@ -12,6 +12,11 @@ const teks = n => (n?.textContent || '').replace(/\s+/g, ' ').trim();
 const sudahBernama = el => (el.labels && el.labels.length) || el.closest('label')
   || (el.getAttribute('aria-label') || '').trim() || el.getAttribute('aria-labelledby');
 let nomor = 0;
+// Percepat (pemilik 2026-12-01, Skor akreditasi lambat): tiap elemen diperiksa sekali saja; sebelumnya seluruh halaman diperiksa
+// ulang setiap bingkai yang berubah, termasuk scrollWidth (memaksa hitung tata letak). Halaman membangun ulang isi dengan elemen
+// baru, jadi elemen baru tetap diperiksa. Area gulir diperiksa ulang saat ukuran jendela berubah.
+// Area gulir: dicatat bersama anak terakhirnya saat diperiksa; isi yang dibangun ulang (anak baru) diperiksa lagi.
+let selesai = new WeakSet(), guliran = new WeakMap();
 
 /** Nama yang bisa dipakai untuk satu kolom tanpa nama: { label } (elemen label di depannya) atau { nama } (teks), atau null. */
 export function namaKolom(el){
@@ -30,6 +35,8 @@ export function namaKolom(el){
 export function tambalAksesibilitas(akar = document){
   let n = 0;
   for (const el of akar.querySelectorAll('input, select, textarea')) {
+    if (selesai.has(el)) continue;
+    selesai.add(el);
     if (el.tagName === 'INPUT' && BUKAN_ISIAN.has((el.getAttribute('type') || '').toLowerCase())) continue;
     if (sudahBernama(el)) continue;
     const x = namaKolom(el);
@@ -41,11 +48,15 @@ export function tambalAksesibilitas(akar = document){
   // Judul kolom kosong (biasanya kolom tombol; 68 di 42 berkas, axe empty-table-header 2026-11-29): role cell, supaya pembaca
   // layar tidak mengumumkan judul kolom tanpa nama. Tampilan tetap (elemen dan kelasnya tidak berubah).
   for (const th of akar.querySelectorAll('th')) {
+    if (selesai.has(th)) continue;
+    selesai.add(th);
     if (th.hasAttribute('role') || teks(th) || th.getAttribute('aria-label') || th.querySelector('img[alt]:not([alt=""]), input, select, button')) continue;
     th.setAttribute('role', 'cell');
   }
   for (const g of akar.querySelectorAll('[class*="gulir"]')) {
-    if (g.hasAttribute('tabindex') || g.scrollWidth <= g.clientWidth + 1) continue;
+    if (g.hasAttribute('tabindex') || (guliran.has(g) && guliran.get(g) === g.lastElementChild)) continue;
+    guliran.set(g, g.lastElementChild);
+    if (g.scrollWidth <= g.clientWidth + 1) continue;
     g.tabIndex = 0;
   }
   return n;
@@ -60,5 +71,5 @@ export function pasangAksesibilitas(){
   const jalan = () => { tunda = null; try { tambalAksesibilitas(document); } catch { /* tidak boleh menghentikan halaman */ } };
   jalan();
   new MutationObserver(() => { if (!tunda) tunda = requestAnimationFrame(jalan); }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('resize', () => { if (!tunda) tunda = requestAnimationFrame(jalan); });
+  addEventListener('resize', () => { guliran = new WeakMap(); if (!tunda) tunda = requestAnimationFrame(jalan); });
 }

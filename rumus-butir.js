@@ -1,3 +1,3 @@
 /* PINTU INSTRUMEN: jangan disunting. Isi ada di site/instrumen/<id>/rumus-butir.js.
    Id di path diganti tools/pilih_instrumen.py sesuai config.yaml accreditation.instrument. */
-export * from './instrumen/lam-teknik-s1/rumus-butir.js?v=2026-12-01-e54d9b';
+export * from './instrumen/lam-teknik-s1/rumus-butir.js?v=2026-12-01-e3ae4d';

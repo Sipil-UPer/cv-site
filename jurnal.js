@@ -1,8 +1,8 @@
 // Jurnal perkuliahan (206-patch-jurnal-perkuliahan.sql, pemilik 2026-11-28): realisasi materi per pertemuan oleh pengajar kelas;
 // rencana dari materi pekan RPS (versi disahkan bila ada); BAP Word; kelengkapan untuk portofolio (komponen BAP).
-import { rentangPekan } from './rps.js?v=2026-12-01-e54d9b';
-import { tglPanjang } from './surat.js?v=2026-12-01-e54d9b';
-import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-12-01-e54d9b';
+import { rentangPekan } from './rps.js?v=2026-12-01-e3ae4d';
+import { tglPanjang } from './surat.js?v=2026-12-01-e3ae4d';
+import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-12-01-e3ae4d';
 
 const LABEL_UJIAN = { uts: 'Ujian Tengah Semester (UTS)', uas: 'Ujian Akhir Semester (UAS)' };
 const bersih = s => String(s ?? '').replace(/\s+/g, ' ').trim();

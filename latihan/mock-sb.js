@@ -516,6 +516,26 @@ function pmRpc(nama, a){
   if (nama === 'pengajuan_putuskan') {
     const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
     if (!p || !saya) return pmGagal('Pengajuan tidak ditemukan.');
+    // 231: cuti/undur diri (aturan layanan_akademik_jaga): setujui hanya dosen wali itu lalu Kaprodi aktif; tidak atas nama.
+    if (['cuti', 'undur_diri'].includes(p.jenis)) {
+      const kap = (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
+      const adm = saya.peran === 'admin' || kap;
+      if (!['pembimbing', 'admin'].includes(p.status)) return pmGagal('Pengajuan tidak sedang menunggu pemeriksaan.');
+      if (!(adm || (p.status === 'pembimbing' && p.pembimbing_id === saya.id))) return pmGagal('Hanya dosen pembimbing, koordinator, atau admin.');
+      if (a.p_aksi !== 'setujui' && !a.p_catatan) return pmGagal('Tulis catatan untuk mahasiswa.');
+      const ttd = { nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, waktu: new Date().toISOString() };
+      if (a.p_aksi === 'setujui') {
+        if (p.status === 'pembimbing') {
+          if (p.pembimbing_id !== saya.id) return pmGagal('Cuti akademik disetujui dosen wali mahasiswa sendiri (tidak bisa atas nama).');
+          p.data = { ...p.data, sah_wali: ttd }; p.status = 'admin';
+        } else {
+          if (!kap) return pmGagal(`${p.jenis === 'cuti' ? 'Cuti akademik' : 'Pengunduran diri'} disetujui Kaprodi yang sedang menjabat (tidak bisa atas nama).`);
+          p.data = { ...p.data, sah_kaprodi: ttd, kode_verifikasi: p.data?.kode_verifikasi || crypto.randomUUID() }; p.status = 'disetujui';
+        }
+      } else p.status = a.p_aksi === 'tolak' ? 'ditolak' : 'dikembalikan';
+      p.diperbarui = new Date().toISOString(); pmRiwayat(p, p.status, saya.nama, a.p_catatan); simpan();
+      return { data: p.status, error: null };
+    }
     const adm = saya.peran === 'admin';
     if (p.status === 'pembimbing' && !(adm || p.pembimbing_id === saya.id)) return pmGagal('Hanya dosen pembimbing atau admin.');
     if (p.status === 'admin' && !adm) return pmGagal('Tahap ini diputuskan admin.');
@@ -626,6 +646,13 @@ function pmRpc(nama, a){
     simpan(); return { data: a.p_setuju ? 'disetujui' : 'dikembalikan', error: null };
   }
   // 228: verifikasi publik dispensasi (isi QR), tanpa masuk akun.
+  // 231: verifikasi publik formulir cuti/undur diri (isi QR), tanpa masuk akun.
+  if (nama === 'formulir_mhs_verifikasi') {
+    const o = PM().find(x => ['cuti', 'undur_diri'].includes(x.jenis) && x.status === 'disetujui' && x.data?.kode_verifikasi === a.p_kode);
+    if (!o) return { data: null, error: null };
+    const w = (DB.dosen || []).find(d => d.id === o.pembimbing_id), { kode_verifikasi, ...data } = o.data || {};
+    return { data: { jenis: o.jenis, nama: o.nama, nim: o.nim, data, wali: w ? (w.nama_gelar || w.nama) : null, wali_nip: w?.nip || null, diajukan: o.dibuat }, error: null };
+  }
   if (nama === 'dispensasi_kp_verifikasi') {
     const x = (DB.kp_dispensasi || []).find(y => y.kode_verifikasi === a.p_kode && y.status === 'disetujui');
     const o = x && PM().find(p => p.id === x.pengajuan_id);
@@ -981,6 +1008,22 @@ function pmRpc(nama, a){
     (DB.pengajuan_berkas ||= []).push(b); simpan(); return { data: b.id, error: null };
   }
   if (nama === 'mhs_kirim') {
+    // 231: cuti (dokumen pendukung + dosen wali dari perwalian terakhir) dan undur diri (langsung Kaprodi); pesan sama dengan SQL.
+    if (['cuti', 'undur_diri'].includes(p.jenis)) {
+      const d = p.data || {}, cuti = p.jenis === 'cuti';
+      if (!(cuti ? d.semester_cuti && d.ta_cuti : d.semester_mulai && d.ta_mulai) || String(d.alasan || '').length < 10)
+        return pmGagal(cuti ? 'Isi semester dan tahun akademik cuti, serta alasan cuti (minimal 10 huruf).'
+          : 'Isi semester dan tahun akademik mulai mengundurkan diri, serta alasannya (minimal 10 huruf).');
+      let wali = null;
+      if (cuti) {
+        if (!(DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === 'dokumen_pendukung')) return pmGagal('Unggah dokumen pendukung alasan cuti dulu (wajib).');
+        const ms = (DB.mahasiswa_semester || []).filter(x => x.nim === p.nim).sort((x, y) => (y.ts - x.ts) || String(y.semester).localeCompare(String(x.semester)));
+        wali = ms[0]?.wali_id || null;
+        if (!wali) return pmGagal('Dosen wali Anda belum tercatat di situs prodi; hubungi admin prodi.');
+      }
+      p.status = cuti ? 'pembimbing' : 'admin'; p.pembimbing_id = wali; p.diperbarui = new Date().toISOString();
+      pmRiwayat(p, p.status, 'mahasiswa'); simpan(); return { data: p.status, error: null };
+    }
     if (p.jenis === 'kp' && p.data?.susulan === 'selesai') return pmGagal('KP yang sudah selesai dikirim dengan tombol Kirim laporan selesai.');
     // 107: KP = surat permohonan atau surat balasan, langsung ke koordinator KP/admin.
     if (p.jenis === 'kp' && !(DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && ['surat_permohonan', 'surat_balasan'].includes(b.jenis)))

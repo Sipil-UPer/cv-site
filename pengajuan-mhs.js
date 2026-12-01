@@ -19,7 +19,20 @@ export const JENIS = {
   // Kabar kegiatan dari mahasiswa (144-patch-kabar-mahasiswa.sql, pemilik 2026-11-21): dosen pendamping opsional; satu
   // persetujuan (pendamping, pembina kemahasiswaan, atau admin) lalu terbit di kabar.html dan beranda. Foto maks. 6 tampil.
   kabar: { label: 'Kabar kegiatan', singkat: 'Kabar', wajib: 'foto', pembimbingOpsional: true, berkas: ['foto', 'lainnya'] },
+  // Cuti akademik dan pengunduran diri (231, pemilik 2026-12-01): dicatat lewat situs; dosen wali ditentukan sistem saat dikirim
+  // (data perwalian). Cuti: dosen wali lalu Kaprodi menyetujui; undur diri: Kaprodi mengetahui. Formulir cetak ber-QR.
+  cuti: { label: 'Cuti akademik', singkat: 'Cuti', wajib: 'dokumen_pendukung', tanpaPembimbing: true, berkas: ['dokumen_pendukung', 'lainnya'] },
+  undur_diri: { label: 'Pengunduran diri', singkat: 'Undur diri', wajib: null, tanpaPembimbing: true, berkas: ['lainnya'] },
 };
+export const LAYANAN_AKADEMIK = ['cuti', 'undur_diri'];
+export const SEMESTER_GG = [['Ganjil', 'Ganjil'], ['Genap', 'Genap']];
+/** Pilihan tahun akademik 'YYYY/YYYY' (sama dengan pola mhs_rapikan 231): tahun lalu, kini, dan dua berikutnya. */
+export function opsiTahunAkademik(kini = new Date()){
+  const y = kini.getUTCFullYear(), m = kini.getUTCMonth() + 1, a = m >= 8 ? y : y - 1;   // TA baru mulai Agustus
+  return [a - 1, a, a + 1, a + 2].map(t => [`${t}/${t + 1}`, `${t}/${t + 1}`]);
+}
+export const NAMA_TAHAP_CUTI = ['Isi permohonan dan unggah dokumen pendukung', 'Disetujui dosen wali', 'Disetujui Kaprodi', 'Disetujui; formulir siap dicetak'];
+export const NAMA_TAHAP_UNDUR = ['Isi pernyataan', 'Dikirim ke prodi', 'Diketahui Kaprodi', 'Diketahui; formulir siap dicetak'];
 
 // Jenis kegiatan kabar = kabar_kegiatan_jenis_check (patch 81), tanpa 'penelitian' (khusus kabar dosen, patch 92).
 export const JENIS_KEGIATAN = [['kuliah_tamu', 'Kuliah tamu'], ['kunjungan_lapangan', 'Kunjungan lapangan'], ['seminar', 'Seminar'],
@@ -149,6 +162,7 @@ export const LABEL_BERKAS = {
   ta_bukti_bimbingan: 'Bukti bimbingan SIUP', ta_terdaftar_siup: 'Bukti terdaftar TA di SIUP', ta_transkrip: 'Transkrip atau KHS', ta_artikel: 'Draf artikel atau bukti publikasi',   // 174
   ta_kemiripan: 'Laporan cek kemiripan',   // 185
   bukti_luaran: 'Bukti publikasi/luaran (naskah, LoA, sertifikat HKI, halaman ISBN)',
+  dokumen_pendukung: 'Dokumen pendukung alasan cuti',   // 231
 };
 
 export const LABEL_STATUS = {
@@ -186,6 +200,10 @@ export const labelProgram = v => (PROGRAM_KP.find(x => x[0] === (v || 'kp')) || 
 
 // Status untuk dibaca manusia, dengan tahap KP.
 export function labelStatus(p){
+  if (p.jenis === 'cuti') return { pembimbing: 'Menunggu persetujuan dosen wali', admin: 'Menunggu persetujuan Kaprodi',
+    disetujui: 'Disetujui; formulir siap dicetak' }[p.status] || LABEL_STATUS[p.status] || p.status;
+  if (p.jenis === 'undur_diri') return { admin: 'Menunggu Kaprodi', disetujui: 'Diketahui Kaprodi; formulir siap dicetak' }[p.status]
+    || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'surat') return { admin: 'Diproses admin prodi', disetujui: 'Surat terbit' }[p.status] || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'yudisium') return { admin: 'Diperiksa admin prodi', disetujui: 'Berkas lengkap; disahkan admin prodi' }[p.status]
     || LABEL_STATUS[p.status] || p.status;
@@ -212,7 +230,8 @@ export function labelStatus(p){
 // Jalur satu tahap KP (atau lomba): status dan riwayat tahap itu saja. Riwayat tanpa tahap = pengajuan (patch 90).
 export function jalurTahap(p, tahap = 'pengajuan'){
   const r = (p.riwayat || p.pengajuan_riwayat || []).filter(x => (x.tahap || 'pengajuan') === tahap);
-  if (tahap === 'pengajuan') return jalur(p.tahap === 'selesai' ? 'disetujui' : p.status, r, p.jenis === 'surat' ? NAMA_TAHAP_SURAT : p.jenis === 'ta' ? (penetapanTA(p) ? NAMA_TAHAP_PEMBIMBING_TA : NAMA_TAHAP_TA) : p.jenis === 'kp' ? NAMA_TAHAP_KP : p.jenis === 'lomba' ? NAMA_TAHAP_LOMBA : p.jenis === 'yudisium' ? NAMA_TAHAP_YUDISIUM : p.jenis === 'kabar' ? NAMA_TAHAP_KABAR : null);
+  if (tahap === 'pengajuan') return jalur(p.tahap === 'selesai' ? 'disetujui' : p.status, r, p.jenis === 'surat' ? NAMA_TAHAP_SURAT : p.jenis === 'ta' ? (penetapanTA(p) ? NAMA_TAHAP_PEMBIMBING_TA : NAMA_TAHAP_TA) : p.jenis === 'kp' ? NAMA_TAHAP_KP : p.jenis === 'lomba' ? NAMA_TAHAP_LOMBA : p.jenis === 'yudisium' ? NAMA_TAHAP_YUDISIUM : p.jenis === 'kabar' ? NAMA_TAHAP_KABAR
+    : p.jenis === 'cuti' ? NAMA_TAHAP_CUTI : p.jenis === 'undur_diri' ? NAMA_TAHAP_UNDUR : null);
   return jalur(p.tahap === 'selesai' ? p.status : 'draf', r, NAMA_TAHAP_SELESAI);
 }
 
@@ -316,6 +335,14 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
     if (n < 20 || n > 1200) g.push('Tulis ringkasan kegiatan (20–1200 huruf).');
     if (data.tautan && !/^https?:\/\/\S+$/i.test(data.tautan)) g.push('Tautan harus diawali https://');
   }
+  // 231: sama dengan mhs_rapikan/mhs_kirim (alasan minimal 10 huruf; tahun akademik YYYY/YYYY).
+  if (jenis === 'cuti' || jenis === 'undur_diri') {
+    const [sm, ta] = jenis === 'cuti' ? [data.semester_cuti, data.ta_cuti] : [data.semester_mulai, data.ta_mulai];
+    if (!['Ganjil', 'Genap'].includes(sm)) g.push(jenis === 'cuti' ? 'Pilih semester cuti.' : 'Pilih semester mulai mengundurkan diri.');
+    if (!/^\d{4}\/\d{4}$/.test(String(ta || ''))) g.push('Pilih tahun akademik.');
+    if (String(data.alasan || '').trim().length < 10) g.push(jenis === 'cuti' ? 'Tulis alasan cuti (minimal 10 huruf).' : 'Tulis alasan pengunduran diri (minimal 10 huruf).');
+    if (jenis === 'cuti' && data.angkatan && !/^\d{4}$/.test(String(data.angkatan))) g.push('Angkatan ditulis 4 angka tahun, mis. 2023.');
+  }
   if (jenis === 'surat') {
     if (!data.jenis_surat) g.push('Pilih jenis surat.');
     else if (data.jenis_surat === 'aktif_kuliah') g.push('Surat keterangan aktif kuliah tidak diterbitkan prodi.');
@@ -329,6 +356,8 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
 export const judulPengajuan = p => p.jenis === 'kp' ? (p.data?.instansi || 'KP') : p.jenis === 'ta' ? (p.data?.judul || 'Tugas Akhir')
   : p.jenis === 'luaran' ? (p.data?.judul || 'Publikasi/luaran') : p.jenis === 'yudisium' ? 'Berkas yudisium'
   : p.jenis === 'kabar' ? (p.data?.judul || 'Kabar kegiatan')
+  : p.jenis === 'cuti' ? ['Cuti akademik', p.data?.semester_cuti, p.data?.ta_cuti].filter(Boolean).join(' ')
+  : p.jenis === 'undur_diri' ? ['Pengunduran diri', p.data?.semester_mulai && `mulai ${p.data.semester_mulai}`, p.data?.ta_mulai].filter(Boolean).join(' ')
   : p.jenis === 'surat' ? (([...JENIS_SURAT, ...JENIS_SURAT_LAMA].find(x => x[0] === p.data?.jenis_surat) || [, 'Surat'])[1]) : (p.data?.nama_kegiatan || 'Lomba');
 
 export const keB64 = f => new Promise((ok, gagal) => {
@@ -600,7 +629,7 @@ export const pbDitetapkanKP = p => p?.jenis === 'kp' && !!p?.pembimbing_id
 // Pembeda jenis di daftar Pengajuan mahasiswa (pemilik 2026-11-30: "dibedakan jenisnya, mana TA dan KP"): label kartu berwarna
 // per jenis (TA dengan tahapnya, KP dengan tahap lapor selesai) dan pengelompokan per jenis dengan urutan tetap.
 export const URUT_JENIS = [['ta', 'Tugas Akhir'], ['kp', 'Kerja Praktik'], ['lomba', 'Lomba'], ['luaran', 'Publikasi dan luaran'],
-  ['kabar', 'Kabar kegiatan'], ['surat', 'Surat'], ['yudisium', 'Yudisium']];
+  ['kabar', 'Kabar kegiatan'], ['surat', 'Surat'], ['yudisium', 'Yudisium'], ['cuti', 'Cuti akademik'], ['undur_diri', 'Pengunduran diri']];
 const TAHAP_SINGKAT = { penetapan_pembimbing: 'Pembimbing', seminar_proposal: 'Proposal', seminar_kemajuan: 'Kemajuan', sidang_akhir: 'Sidang akhir' };
 export function labelJenisKartu(p){
   const dasar = JENIS[p?.jenis]?.singkat || p?.jenis || '';

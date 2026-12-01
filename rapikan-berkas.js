@@ -20,9 +20,9 @@
      tabel  = TABEL Data prodi (id, tabel, judul) untuk nama tab dan saran jenis
      saran  = SARAN_DOK (id tab -> jenis dokumen yang disarankan)
    ===================================================================== */
-import { opsiJenis, kunciDokumen, labelDokumen } from './pustaka-dokumen.js?v=2026-12-01-e54d9b';
-import { infoJenis } from './rencana-bukti.js?v=2026-12-01-e54d9b';
-import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-e54d9b';
+import { opsiJenis, kunciDokumen, labelDokumen } from './pustaka-dokumen.js?v=2026-12-01-e3ae4d';
+import { infoJenis } from './rencana-bukti.js?v=2026-12-01-e3ae4d';
+import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-e3ae4d';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
