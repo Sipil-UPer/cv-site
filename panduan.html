@@ -98,6 +98,7 @@
       <li class="adm" hidden><a href="#ppepp">Admin: standar SPMI dan siklus PPEPP</a></li>
       <li class="adm" hidden><a href="#skor">Admin: skor dan draf LED</a></li>
       <li class="adm" hidden><a href="#perbarui">Admin: kapan situs diperbarui</a></li>
+      <li class="adm" hidden><a href="#serah-terima">Admin: serah terima pengelola</a></li>
     </ol>
   </nav>
 
@@ -823,6 +824,33 @@
     <p>Situs dibangun ulang otomatis tiap jam pada menit ke-23 (GitHub Actions). Untuk memperbarui saat itu
       juga, pengelola teknis menjalankan <span class="tbl">bangun-dan-push.bat</span> lalu menjawab
       <b>y</b> pada "Bangun dan terbitkan sekarang?".</p>
+  </section>
+
+  <section id="serah-terima" class="admin">
+    <h2>29. Serah terima pengelola <span class="peran">admin</span></h2>
+    <p>Supaya situs tetap berjalan bila pengelolanya berganti (butir 4, 5, dan 53 LAM Teknik). Rincian teknis ada di
+      <span class="tbl">docs/serah-terima-pengelola.md</span> pada repo situs.</p>
+    <h3>Pergantian pejabat</h3>
+    <ol>
+      <li><b>Kaprodi dan koordinator</b>: Pengelolaan › Penugasan koordinator. Isi tanggal selesai pada pejabat lama, tambah
+        pejabat baru dengan tanggal mulai, unggah SK-nya. Tanda tangan elektronik (RPS, surat, laporan semester, cuti dan
+        pengunduran diri) memakai pejabat yang menjabat pada tanggal itu.</li>
+      <li><b>Admin prodi</b>: Pengelolaan › Kelola dosen, peran admin. Admin menandatangani atas nama hanya untuk RPS.</li>
+      <li><b>Dosen pindah</b>: Kelola dosen, matikan Aktif; jangan dihapus.</li>
+      <li><b>Akun Google, GitHub, dan Supabase prodi</b>: masing-masing punya paling sedikit dua pemilik yang masih aktif
+        di prodi, dengan verifikasi dua langkah. Rahasia diserahkan lewat media prodi, tidak lewat chat atau email.</li>
+    </ol>
+    <h3>Pekerjaan rutin</h3>
+    <ul>
+      <li><b>Mingguan</b>: baca email ringkasan Kesehatan sistem (Senin), buka Dasbor operasional bila ada yang merah;
+        jalankan cadangan Drive di komputer prodi.</li>
+      <li><b>Awal semester</b>: hari libur dan kalender kegiatan; penyusunan kelas dan jadwal kuliah (disahkan Kaprodi);
+        Perwalian › Data mahasiswa: impor mahasiswa aktif dari SIAKAD dan atur dosen wali.</li>
+      <li><b>Akhir semester</b>: laporan akhir semester di Pantauan semester (disahkan Kaprodi); evaluasi pembelajaran dan
+        nilai CPL; nilai dan waktu layanan di Kelola layanan mahasiswa.</li>
+      <li><b>Tahunan</b> (TS berganti September): Data prodi TS baru, LKPS dan draf LED, laporan tahunan, survei kepuasan,
+        AMI dan RTM; periksa pemilik akun.</li>
+    </ul>
   </section>
   </div>
 </main>
