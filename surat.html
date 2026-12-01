@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
 <style>
   /* Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28) */
   *{box-sizing:border-box}
@@ -50,6 +50,34 @@
   code{font-family:var(--mono);font-size:12.5px}
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="surat.js?v=9b30a9e5">
+<link rel="modulepreload" href="rps-word.js?v=3547e461">
+<link rel="modulepreload" href="karier.js?v=35750f43">
+<link rel="modulepreload" href="kelas.js?v=a2004de5">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
+<link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
+<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
+<link rel="modulepreload" href="rps.js?v=3424e5c9">
+<link rel="modulepreload" href="cpmk.js?v=af8c24d6">
+<link rel="modulepreload" href="rps-docx.js?v=dabed53e">
+<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -58,7 +86,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -77,15 +105,15 @@ addEventListener('error', function (e) {
 // sendiri (tanpa a.n.); nomor dari pola per jenis diberikan saat disahkan; Word ber-QR ke verifikasi-surat.html.
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e3ae4d';
-import { unggahKePustaka } from './pustaka-dokumen.js?v=2026-12-01-e3ae4d';
-import { punya } from './koordinator.js?v=2026-12-01-e3ae4d';
+import { gerbang } from './menu.js?v=03e78e65';
+import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
+import { punya } from './koordinator.js?v=45474958';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua }
-  from './surat.js?v=2026-12-01-e3ae4d';
-import { pngQr } from './rps-word.js?v=2026-12-01-e3ae4d';
-import { drafSkAsisten } from './karier.js?v=2026-12-01-e3ae4d';
-import { drafSkPengajaran } from './kelas.js?v=2026-12-01-e3ae4d';
+  from './surat.js?v=9b30a9e5';
+import { pngQr } from './rps-word.js?v=3547e461';
+import { drafSkAsisten } from './karier.js?v=35750f43';
+import { drafSkPengajaran } from './kelas.js?v=a2004de5';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);

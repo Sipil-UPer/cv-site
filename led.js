@@ -26,12 +26,12 @@
    Peta subbagian LED ke butir: docs/led-peta-butir.md.
    ===================================================================== */
 
-import { RENCANA_BUKTI, LKPS_TABEL, kelompokDokumen, buktiButir, saranDokumen } from './rencana-bukti.js?v=2026-12-01-e3ae4d';
-import { grafikButir, tabelGrafik, tabelPendukung, BUTIR_GRAFIK, kalimatGrafik } from './led-data.js?v=2026-12-01-e3ae4d';
-import { gambarGrafik } from './led-grafik.js?v=2026-12-01-e3ae4d';
-import { faktaNarasi, anggotaTim, kalimatTren, buktiOtomatis, dokumenBelumAda, periksaTersisa, buktiLembar, tabelPenjelas } from './led-isi.js?v=2026-12-01-e3ae4d';
-import { ISIAN_IDENTITAS, KOTA_PT, FOLDER_INDUK, NARAHUBUNG, nilaiIdentitas, KRITERIA, terapkanIsian, kunciTambahan, kalimatButir, kalimatCapaian, kalimatKriteria, kalimatUmum } from './led-narasi.js?v=2026-12-01-e3ae4d';
-import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=2026-12-01-e3ae4d';
+import { RENCANA_BUKTI, LKPS_TABEL, kelompokDokumen, buktiButir, saranDokumen } from './rencana-bukti.js?v=6ca842ca';
+import { grafikButir, tabelGrafik, tabelPendukung, BUTIR_GRAFIK, kalimatGrafik } from './led-data.js?v=700f28bc';
+import { gambarGrafik } from './led-grafik.js?v=bb9951b9';
+import { faktaNarasi, anggotaTim, kalimatTren, buktiOtomatis, dokumenBelumAda, periksaTersisa, buktiLembar, tabelPenjelas } from './led-isi.js?v=ad217c73';
+import { ISIAN_IDENTITAS, KOTA_PT, FOLDER_INDUK, NARAHUBUNG, nilaiIdentitas, KRITERIA, terapkanIsian, kunciTambahan, kalimatButir, kalimatCapaian, kalimatKriteria, kalimatUmum } from './led-narasi.js?v=d7af2848';
+import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=63580dd8';
 
 const NS = {
   w:  'http://schemas.openxmlformats.org/wordprocessingml/2006/main',

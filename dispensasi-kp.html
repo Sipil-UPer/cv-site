@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -39,6 +39,9 @@
   @media print{ .hero,.hasil,.alat,#galat-muat{display:none!important} body{background:#fff} .wrap{max-width:none;padding:0} .kertas{border:0;padding:0} }
   @media (max-width:600px){ .kertas{padding:20px 16px} .ttd{grid-template-columns:1fr} }
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman">
@@ -48,7 +51,7 @@
   </div>
 </div>
 <main class="wrap" id="isi"><p class="ket">Memeriksa…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -65,7 +68,7 @@ addEventListener('error', function (e) {
 // dispensasi_kp_verifikasi(kode); kode QR di surat membuka halaman ini (?k=<kode>), jadi halaman ini sekaligus verifikasi.
 // Mahasiswa menandatangani basah di kolom "Mengajukan"; Koordinator KP sudah menyetujui secara elektronik (QR).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { tglPanjangDisp, rentangDisp } from './dispensasi-kp.js?v=2026-12-01-e3ae4d';
+import { tglPanjangDisp, rentangDisp } from './dispensasi-kp.js?v=a6baabec';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '');
 const tglWIB = w => (w ? new Date(+new Date(w) + 7 * 3600e3).toISOString().slice(0, 10) : '');

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -77,6 +77,29 @@
   .penguji{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;font-size:13.5px}
   .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=25a9f6d8">
+<link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
+<link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
+<link rel="modulepreload" href="rekap-kp.js?v=8545ee69">
+<link rel="modulepreload" href="pembimbing.js?v=4c38598d">
+<link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
+<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
+<link rel="modulepreload" href="seminar-kp.js?v=8482948d">
+<link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
+<link rel="modulepreload" href="cari-waktu.js?v=364e326c">
+<link rel="modulepreload" href="jadwal-sidang.js?v=a7ed7e8e">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -85,7 +108,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -105,24 +128,24 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e3ae4d';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-e3ae4d';
+import { gerbang } from './menu.js?v=03e78e65';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=45474958';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK } from './pengajuan-mhs.js?v=2026-12-01-e3ae4d';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-e3ae4d';
-import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-e3ae4d';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-e3ae4d';
-import { siapkan } from './pembimbing.js?v=2026-12-01-e3ae4d';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-e3ae4d';
-import { calonTA } from './dosen-hitung.js?v=2026-12-01-e3ae4d';
-import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-e3ae4d';
-import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=2026-12-01-e3ae4d';
-import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-e3ae4d';
-import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-e3ae4d';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-e3ae4d';
+         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK } from './pengajuan-mhs.js?v=25a9f6d8';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
+import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=8545ee69';
+import { siapkan } from './pembimbing.js?v=4c38598d';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=f21d0ce0';
+import { calonTA } from './dosen-hitung.js?v=882cfc5f';
+import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
+import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
+import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
+import { usulanWaktu } from './cari-waktu.js?v=364e326c';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=a7ed7e8e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

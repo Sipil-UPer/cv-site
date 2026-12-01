@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -177,7 +177,37 @@
     font-size:13px;line-height:1.5}
   @media print{.png-baris, #ami-admin, .kontrol-seksi{display:none}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
+<link rel="modulepreload" href="temuan-ami.js?v=3736677c">
+<link rel="modulepreload" href="ami-tautan.js?v=eea2489b">
+<link rel="modulepreload" href="capaian-cpl.js?v=2d6f75f3">
+<link rel="modulepreload" href="rapat.js?v=c983b1ba">
+<link rel="modulepreload" href="hibah.js?v=ff6261ad">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="iku-otomatis.js?v=0c5f02bb">
+<link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
+<link rel="modulepreload" href="grafik-cpl.js?v=5547bfcc">
+<link rel="modulepreload" href="kurikulum-cpl.js?v=2ae1a0fb">
+<link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
+<link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
+<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
+<link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
+<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
+<!-- /muat-awal -->
 </head>
 <body>
 
@@ -1085,7 +1115,7 @@ function kartuRinci(judul, peta){
       <div class="an">${v}</div></div>`).join('')}</div>`;
 }
 </script>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -1104,13 +1134,13 @@ addEventListener('error', function (e) {
 // Ruang kerja, khusus email terdaftar (pemilik 2026-11-04); tanpa masuk akun hanya
 // lewat tautan AMI yang masih berlaku (pemilik 2026-11-11, 50-patch-tautan-ami.sql).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e3ae4d';
-import * as CAPAIAN_IKU from './capaian-iku.js?v=2026-12-01-e3ae4d';
-import * as TEMUAN_AMI from './temuan-ami.js?v=2026-12-01-e3ae4d';
-import * as TAUTAN_AMI from './ami-tautan.js?v=2026-12-01-e3ae4d';
-import * as CAPAIAN_CPL from './capaian-cpl.js?v=2026-12-01-e3ae4d';
-import * as RAPAT_M from './rapat.js?v=2026-12-01-e3ae4d';
-import * as HIBAH from './hibah.js?v=2026-12-01-e3ae4d';
+import { gerbang } from './menu.js?v=03e78e65';
+import * as CAPAIAN_IKU from './capaian-iku.js?v=a1bda1a1';
+import * as TEMUAN_AMI from './temuan-ami.js?v=3736677c';
+import * as TAUTAN_AMI from './ami-tautan.js?v=eea2489b';
+import * as CAPAIAN_CPL from './capaian-cpl.js?v=2d6f75f3';
+import * as RAPAT_M from './rapat.js?v=c983b1ba';
+import * as HIBAH from './hibah.js?v=ff6261ad';
 const sb = createClient(window.SB_URL, window.SB_KEY);
 window.HIBAH = HIBAH;
 window.RAPAT_M = RAPAT_M;

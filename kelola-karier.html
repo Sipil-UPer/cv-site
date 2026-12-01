@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
 <style>
   /* Karier dan rekrutmen asisten (202-patch-karier-asisten.sql, pemilik 2026-11-28) */
   *{box-sizing:border-box}
@@ -49,6 +49,18 @@
   .tab a.aktif{background:var(--biru);color:#fff;border-color:var(--biru)}
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="karier.js?v=35750f43">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -57,7 +69,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -76,10 +88,10 @@ addEventListener('error', function (e) {
 // alumni/mitra dari karier.html). Asisten: admin/Kaprodi semua; kepala lab untuk lab-nya; PJ dosen memutuskan lamaran
 // rekrutmennya; SK asisten dibuat di Surat dan SK (admin/Kaprodi). Logika: karier.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e3ae4d';
-import { punya } from './koordinator.js?v=2026-12-01-e3ae4d';
+import { gerbang } from './menu.js?v=03e78e65';
+import { punya } from './koordinator.js?v=45474958';
 import { JENIS_LOWONGAN, SUMBER_LOWONGAN, STATUS_LOWONGAN, JENIS_ASISTEN, STATUS_REKRUTMEN, STATUS_LAMARAN, tempatRekrutmen, rekapAsisten, rekapLowongan, kiniWIB }
-  from './karier.js?v=2026-12-01-e3ae4d';
+  from './karier.js?v=35750f43';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);

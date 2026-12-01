@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   *{box-sizing:border-box}
   /* Daftar per kelompok (154, pemilik 2026-11-22) */
@@ -74,7 +74,25 @@
   .masuk{max-width:420px;margin:40px auto;background:#fff;border:1px solid var(--line);padding:20px}
   .masuk input{width:100%;padding:8px 10px;margin:8px 0;font:inherit}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
+<link rel="modulepreload" href="cv-dosen.js?v=91119732">
+<link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
+<link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
+<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
 </head>
 <body>
 
@@ -88,7 +106,7 @@
 
 <main class="wrap" id="isi"></main>
 
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -105,14 +123,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu, hanyaBaca } from './menu.js?v=2026-12-01-e3ae4d';
-import { dosenLogin } from './dosen-login.js?v=2026-12-01-e3ae4d';
-import { htmlSaran } from './saran-bukti.js?v=2026-12-01-e3ae4d';
-import { unduhCV } from './cv-dosen.js?v=2026-12-01-e3ae4d';
+import { pasangMenu, hanyaBaca } from './menu.js?v=03e78e65';
+import { dosenLogin } from './dosen-login.js?v=de7bcf68';
+import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
+import { unduhCV } from './cv-dosen.js?v=91119732';
 import { KOLOM_PROFIL, KATEGORI, JABATAN,
-  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=2026-12-01-e3ae4d';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-12-01-e3ae4d';
-import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=2026-12-01-e3ae4d';
+  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=797d11e8';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
+import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=882cfc5f';
 
 /* =====================================================================
    KELOLA DOSEN — daftar dosen prodi diisi admin di situs (keputusan

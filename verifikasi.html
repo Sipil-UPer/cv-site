@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   /* gaya dari karya.html, supaya panel karya, BKD, dan prestasi tampil sama */
   :root{--bg:#EEF0ED; --ink:#161E26; --muted:#616C76; --line:#D8DDD8; --line-soft:#E8EBE7; --accent:var(--biru); --accent-soft:var(--biru-m7); --pending:#8A5A00; --pending-soft:#FAF0DC; --reject:#8C2F2F; --reject-soft:#F7E7E7;}
@@ -153,7 +153,39 @@
   nav.tabs button .n.ada{background:var(--pending);color:#fff}
   .info-v{font-size:13.5px;color:var(--muted);margin:22px 0 0}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="verifikasi-karya.js?v=1f55d7cd">
+<link rel="modulepreload" href="verifikasi-profil.js?v=4b383193">
+<link rel="modulepreload" href="bkd.js?v=fa7712aa">
+<link rel="modulepreload" href="prestasi.js?v=d55cc6f1">
+<link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
+<link rel="modulepreload" href="karya-tampil.js?v=d62bb6b1">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
+<link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
+<link rel="modulepreload" href="form-karya.js?v=ae41863d">
+<link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
+<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
+<link rel="modulepreload" href="tautan-butir.js?v=2d720051">
+<link rel="modulepreload" href="surat.js?v=9b30a9e5">
+<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
+<link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
+<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
+<link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
+<!-- /muat-awal -->
 </head>
 <body>
 
@@ -167,7 +199,7 @@
 
 <main class="wrap" id="app"></main>
 
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -191,14 +223,14 @@ addEventListener('error', function (e) {
    (verifikasi-hitung.js). RLS di Supabase tetap penjaga sebenarnya.
    ===================================================================== */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu } from './menu.js?v=2026-12-01-e3ae4d';
-import { dosenLogin } from './dosen-login.js?v=2026-12-01-e3ae4d';
-import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=2026-12-01-e3ae4d';
-import { pasangVerifikasiProfil } from './verifikasi-profil.js?v=2026-12-01-e3ae4d';
-import { pasangVerifikasiBkd } from './bkd.js?v=2026-12-01-e3ae4d';
-import { pasangVerifikasiPrestasi } from './prestasi.js?v=2026-12-01-e3ae4d';
-import { hitungVerifikasi, TAB_VERIFIKASI } from './verifikasi-hitung.js?v=2026-12-01-e3ae4d';
-import { pasangHapusBuktiAdmin } from './karya-tampil.js?v=2026-12-01-e3ae4d';
+import { pasangMenu } from './menu.js?v=03e78e65';
+import { dosenLogin } from './dosen-login.js?v=de7bcf68';
+import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=1f55d7cd';
+import { pasangVerifikasiProfil } from './verifikasi-profil.js?v=4b383193';
+import { pasangVerifikasiBkd } from './bkd.js?v=fa7712aa';
+import { pasangVerifikasiPrestasi } from './prestasi.js?v=d55cc6f1';
+import { hitungVerifikasi, TAB_VERIFIKASI } from './verifikasi-hitung.js?v=5b8daa1c';
+import { pasangHapusBuktiAdmin } from './karya-tampil.js?v=d62bb6b1';
 
 const app = document.getElementById('app');
 const $ = id => document.getElementById(id);

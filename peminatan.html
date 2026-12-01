@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -42,6 +42,13 @@
   footer{margin-top:50px;padding-top:20px;border-top:3px solid var(--biru);font-size:12.5px;color:var(--muted)}
   footer a{margin-right:14px}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="kerangka.js?v=129cee20">
+<link rel="modulepreload" href="peminatan.js?v=538ea060">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -49,7 +56,7 @@
   <div class="prodi" id="hProdi"></div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -66,8 +73,8 @@ addEventListener('error', function (e) {
 <script type="module">
 // Peminatan dan MK pilihan K26 (pemilik 2026-11-27). Data dari data.json (kurikulum K26, kelompok keahlian, dosen);
 // aturan dari Dokumen Kurikulum K26 Bab 4 (peminatan.js). Perencana tidak menyimpan apa pun.
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=2026-12-01-e3ae4d';
-import { susunPeminatan, cekRencana, SKS_PILIHAN, SEBARAN_PILIHAN, MK_BIDANG_TA } from './peminatan.js?v=2026-12-01-e3ae4d';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=129cee20';
+import { susunPeminatan, cekRencana, SKS_PILIHAN, SEBARAN_PILIHAN, MK_BIDANG_TA } from './peminatan.js?v=538ea060';
 pasangKerangka({ aktif: 'akademik' });
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
 <style>
   /* Mulai di sini (pemilik 2026-11-29, "1-4" nomor 4): langkah pertama per peran untuk dosen yang belum pernah masuk; terbuka tanpa
      masuk akun supaya bisa ditautkan dari email pengingat dan layar masuk. Perbarui bila menu berubah. */
@@ -32,6 +32,17 @@
   nav.peran a{border:1px solid var(--line);padding:4px 10px;text-decoration:none;font-size:14px;background:var(--panel)}
   @media(max-width:640px){.wrap{padding:18px 16px 60px}section{padding:16px 16px 12px}}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -118,7 +129,7 @@
     </ul>
   </section>
 </main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -135,7 +146,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Hanya mengisi identitas prodi di kepala halaman (menu.js); halaman ini tidak memerlukan masuk.
-import './menu.js?v=2026-11-29-0888ff';
+import './menu.js?v=03e78e65';
 </script>
 </body>
 </html>

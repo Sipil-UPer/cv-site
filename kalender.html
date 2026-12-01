@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=c3aed385">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -63,6 +63,29 @@
   table.ds td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
   @media(max-width:700px){table.kal td{height:58px} .ev{font-size:0;height:6px;padding:0} .wkt{width:96px} .wrap{padding-left:16px;padding-right:16px}}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
+<link rel="modulepreload" href="kalender.js?v=d02dc559">
+<link rel="modulepreload" href="ujian.js?v=f1b4b201">
+<link rel="modulepreload" href="hari-libur.js?v=471c2bba">
+<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
+<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
+<link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
+<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
+<link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
+<!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -71,7 +94,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -90,12 +113,12 @@ addEventListener('error', function (e) {
 // Rapat, panggilan hibah, dan kegiatan manual untuk semua pengguna terdaftar; tenggat
 // tindak lanjut, hibah tim, dan temuan AMI untuk yang bersangkutan (admin: semua).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-e3ae4d';
-import { tglID } from './masa-berlaku.js?v=2026-12-01-e3ae4d';
-import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=2026-12-01-e3ae4d';
-import { ujianSaya } from './ujian.js?v=2026-12-01-e3ae4d';
-import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=2026-12-01-e3ae4d';
-import { pertemuanKuliah } from './jadwal-kuliah.js?v=2026-12-01-e3ae4d';
+import { gerbang } from './menu.js?v=03e78e65';
+import { tglID } from './masa-berlaku.js?v=f752e66d';
+import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=d02dc559';
+import { ujianSaya } from './ujian.js?v=f1b4b201';
+import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
+import { pertemuanKuliah } from './jadwal-kuliah.js?v=52dee613';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

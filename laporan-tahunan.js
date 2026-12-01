@@ -3,13 +3,13 @@
 // Satu model isi (daftar blok) dirender ke Word (.docx, disusun sendiri tanpa templat) dan ke HTML (laporan-tahunan.html).
 // Sumber: data.json publik, rekap survei yang sudah diterbitkan (survei_rekap), dan, khusus admin, capaian IKU/IKT,
 // perkiraan status akreditasi, serta Temuan AMI. Versi publik (publik: true) tidak memuat bagian khusus admin.
-import { hitungSumber } from './iku-otomatis.js?v=2026-12-01-e3ae4d';
-import { SDGS } from './form-karya.js?v=2026-12-01-e3ae4d';
-import { run, para, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=2026-12-01-e3ae4d';
-import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=2026-12-01-e3ae4d';
-import { rekapMasukan, perKategori, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=2026-12-01-e3ae4d';
-import { rekapLab } from './lab.js?v=2026-12-01-e3ae4d';
-import { rekapSdm, JENIS_SDM } from './sdm.js?v=2026-12-01-e3ae4d';
+import { hitungSumber } from './iku-otomatis.js?v=0c5f02bb';
+import { SDGS } from './form-karya.js?v=ae41863d';
+import { run, para, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
+import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=59f4911c';
+import { rekapMasukan, perKategori, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
+import { rekapLab } from './lab.js?v=ed63a551';
+import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';
 
 const angka = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('id-ID');
 const diTS = (xs, ts) => (xs || []).filter(x => +x.tahun_ts === +ts);

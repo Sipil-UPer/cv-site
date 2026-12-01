@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-e3ae4d">
+<link rel="stylesheet" href="tema.css?v=53967002">
 <style>
   /* Laporan kinerja tahunan, versi publik (pemilik 2026-11-27): model isi yang sama dengan laporan Word admin
      (site/laporan-tahunan.js), tanpa IKU/IKT, perkiraan akreditasi, dan temuan internal. */
@@ -40,6 +40,24 @@
   .kosong{color:var(--muted);font-size:14px;margin:16px 0}
   .catatan{margin-top:30px;color:var(--muted);font-size:13px}
 </style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="kerangka.js?v=129cee20">
+<link rel="modulepreload" href="laporan-tahunan.js?v=57dc94d7">
+<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="iku-otomatis.js?v=0c5f02bb">
+<link rel="modulepreload" href="form-karya.js?v=ae41863d">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
+<link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
+<link rel="modulepreload" href="lab.js?v=ed63a551">
+<link rel="modulepreload" href="sdm.js?v=db513edb">
+<link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
+<link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
+<link rel="modulepreload" href="butir-manual.js?v=d3f77753">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
+<!-- /muat-awal -->
 </head>
 <body>
 <script>
@@ -68,12 +86,12 @@ addEventListener('error', function (e) {
   </div></div>
   <div class="isi" id="isi"><p class="kosong">Memuat…</p></div>
 </main>
-<script src="config.js?v=2026-12-01-e3ae4d"></script>
+<script src="config.js?v=698ad8ac"></script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=2026-12-01-e3ae4d';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=129cee20';
 pasangKerangka({ aktif: 'kinerja' });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=2026-12-01-e3ae4d';
+import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=57dc94d7';
 
 const $ = id => document.getElementById(id);
 let D = null, SURVEI = [], TS = null, KAL = false;

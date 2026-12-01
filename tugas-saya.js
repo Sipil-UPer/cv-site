@@ -1,29 +1,29 @@
 // "Tugas saya" di Ruang kerja (pemilik 2026-11-12): hal yang menunggu tindakan dosen yang
 // sedang masuk, dari data yang sudah boleh ia baca (RLS). Aturan tenggat sama dengan halaman
 // Pengingat: rapat.js, hibah.js, temuan-ami.js, pengingat-dosen.js.
-import { kurangProfil } from './pengingat-dosen.js?v=2026-12-01-e3ae4d';
-import { tindakTerbuka, tglID } from './rapat.js?v=2026-12-01-e3ae4d';
-import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=2026-12-01-e3ae4d';
-import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=2026-12-01-e3ae4d';
-import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=2026-12-01-e3ae4d';
-import { bolehPengajuan } from './koordinator.js?v=2026-12-01-e3ae4d';
-import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=2026-12-01-e3ae4d';
-import { tugasInsentif } from './insentif.js?v=2026-12-01-e3ae4d';
-import { tugasMK } from './tugas-mk.js?v=2026-12-01-e3ae4d';
-import { tugasPerwalian } from './perwalian.js?v=2026-12-01-e3ae4d';
-import { halamanAktif } from './fitur.js?v=2026-12-01-e3ae4d';
-import { tugasSeminarKP } from './seminar-kp.js?v=2026-12-01-e3ae4d';
-import { tugasDispensasi } from './dispensasi-kp.js?v=2026-12-01-e3ae4d';
-import { tugasKarier } from './karier.js?v=2026-12-01-e3ae4d';
-import { tugasSurat } from './surat.js?v=2026-12-01-e3ae4d';
-import { tugasPemangku } from './pemangku.js?v=2026-12-01-e3ae4d';
-import { tugasLab } from './lab.js?v=2026-12-01-e3ae4d';
-import { tugasSdm } from './sdm.js?v=2026-12-01-e3ae4d';
-import { tugasLaporan } from './laporan-semester.js?v=2026-12-01-e3ae4d';
-import { tugasJurnal } from './pantauan-semester.js?v=2026-12-01-e3ae4d';
-import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=2026-12-01-e3ae4d';
-import { tugasUjian } from './ujian.js?v=2026-12-01-e3ae4d';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=2026-12-01-e3ae4d';
+import { kurangProfil } from './pengingat-dosen.js?v=181a94ae';
+import { tindakTerbuka, tglID } from './rapat.js?v=c983b1ba';
+import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=ff6261ad';
+import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=3736677c';
+import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=b3423f81';
+import { bolehPengajuan } from './koordinator.js?v=45474958';
+import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=f5f97ffa';
+import { tugasInsentif } from './insentif.js?v=2587dd25';
+import { tugasMK } from './tugas-mk.js?v=a76aab29';
+import { tugasPerwalian } from './perwalian.js?v=4c959250';
+import { halamanAktif } from './fitur.js?v=d6f5813f';
+import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
+import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
+import { tugasKarier } from './karier.js?v=35750f43';
+import { tugasSurat } from './surat.js?v=9b30a9e5';
+import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
+import { tugasLab } from './lab.js?v=ed63a551';
+import { tugasSdm } from './sdm.js?v=db513edb';
+import { tugasLaporan } from './laporan-semester.js?v=f657a126';
+import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
+import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
+import { tugasUjian } from './ujian.js?v=f1b4b201';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=797d11e8';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
