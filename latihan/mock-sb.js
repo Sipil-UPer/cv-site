@@ -807,6 +807,22 @@ function pmRpc(nama, a){
     pmRiwayat(p, 'dibatalkan', 'mahasiswa', 'Dibatalkan mahasiswa' + (al ? ': ' + al : '') + '.'); simpan();
     return { data: 'dibatalkan', error: null };
   }
+  // 229: daftar seminar/sidang TA dari tautan yang sama, tiruan (token tujuan = token pengajuan itu, seperti mhs_tautan_lain di sini).
+  if (nama === 'mhs_ta_lanjut') {
+    if (!['seminar_proposal', 'seminar_kemajuan', 'sidang_akhir'].includes(a.p_tahap)) return pmGagal('Tahap TA tidak dikenal.');
+    const pen = PM().filter(o => o.jenis === 'ta' && o.nim === p.nim && o.data?.tahap_ta === 'penetapan_pembimbing' && o.status === 'disetujui')
+      .sort((x, y) => String(y.diperbarui || y.dibuat).localeCompare(String(x.diperbarui || x.dibuat)))[0];
+    if (!pen) return pmGagal('Pembimbing TA Anda belum ditetapkan; ajukan pembimbing TA dulu dan tunggu disetujui.');
+    const lama = PM().find(o => o.jenis === 'ta' && o.nim === p.nim && o.data?.tahap_ta === a.p_tahap && ['draf', 'dikembalikan', 'pembimbing', 'admin'].includes(o.status));
+    if (lama) return { data: lama.token, error: null };
+    const d = Object.fromEntries(['judul', 'kk_ta', 'pembimbing_2', 'pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']
+      .filter(k => pen.data?.[k] != null).map(k => [k, pen.data[k]]));
+    const kini = new Date().toISOString(), o = { id: baru(), jenis: 'ta', nim: pen.nim, nama: pen.nama, email: pen.email, pembimbing_id: pen.pembimbing_id,
+      data: { tahap_ta: a.p_tahap, ...d }, status: 'draf', tahap: 'pengajuan', token: 'ta' + crypto.randomUUID().replace(/-/g, ''), dibuat: kini, diperbarui: kini };
+    PM().push(o);
+    pmRiwayat(o, 'draf', 'mahasiswa', 'Dibuat dari tautan pengajuan TA (pembimbing dan judul dari penetapan pembimbing).'); simpan();
+    return { data: o.token, error: null };
+  }
   // 228: dispensasi KP mahasiswa, tiruan.
   if (['mhs_kp_kelas', 'mhs_kp_dispensasi', 'mhs_kp_dispensasi_ajukan', 'mhs_kp_dispensasi_batal'].includes(nama)) {
     if (p.jenis !== 'kp') return pmGagal('Catatan bimbingan KP ada di pengajuan KP.');

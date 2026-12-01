@@ -493,13 +493,19 @@ export function kemajuanTA(k){
     else if (j?.status === 'selesai') ket = 'Menunggu hasil';
     else if (a && a.status !== 'ditolak') ket = label(a);
     else ket = 'Belum mendaftar';
+    // 229: boleh didaftarkan dari tautan ini bila belum ada pendaftaran yang berjalan (atau hasilnya mengulang tanpa daftar ulang).
+    const mengulangBelum = j?.status === 'selesai' && j.hasil === 'mengulang' && !(a && String(a.dibuat).slice(0, 10) > String(j.tanggal));
+    const bolehDaftar = !lulus && ((!j && (!a || a.status === 'ditolak')) || mengulangBelum);
     return { kode: t, label: nama, id: a?.id ?? j?.pengajuan_id ?? null, selesai: lulus, kembali: !j && a?.status === 'dikembalikan', ket,
-      ada: !!j || (!!a && a.status !== 'ditolak'), dikirim: !!j || ['pembimbing', 'admin', 'disetujui'].includes(a?.status) };
+      ada: !!j || (!!a && a.status !== 'ditolak'), dikirim: !!j || ['pembimbing', 'admin', 'disetujui'].includes(a?.status), bolehDaftar };
   });
   // Tahap tanpa catatan di situs (mis. seminar sebelum situs dipakai) padahal tahap sesudahnya sudah berjalan: dianggap selesai.
   for (let i = seminar.length - 2; i >= 0; i--)
     if ((seminar[i + 1].selesai || seminar[i + 1].ada) && !seminar[i].selesai && !seminar[i].ada)
       Object.assign(seminar[i], { selesai: true, ket: 'tidak tercatat di situs' });
+
+  // 229 (pemilik 2026-12-01): tombol "Daftar …" pada tahap berikutnya sesudah penetapan pembimbing disetujui dan tahap sebelumnya lulus.
+  seminar.forEach((s, i) => { s.daftar = pen?.status === 'disetujui' && s.bolehDaftar && (i === 0 || seminar[i - 1].selesai); delete s.bolehDaftar; });
 
   // Bimbingan: syarat jumlah untuk tahap seminar/sidang yang sedang dituju, diletakkan tepat sebelum tahap itu.
   const sasaran = seminar.find(s => !s.selesai), sy = sasaran && syarat(sasaran.kode);

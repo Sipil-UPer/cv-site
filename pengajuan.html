@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-ec8083">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-58ecb5">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -120,7 +120,7 @@
   <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, surat, dan yudisium.</p>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-ec8083"></script>
+<script src="config.js?v=2026-12-01-58ecb5"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -136,7 +136,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=2026-12-01-ec8083';
+import { pasangKerangka } from './kerangka.js?v=2026-12-01-58ecb5';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -146,7 +146,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-ec8083')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-58ecb5')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -174,11 +174,11 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-ec8083';
-import { saranInstansi } from './rekap-kp.js?v=2026-12-01-ec8083';
-import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-ec8083';
-import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=2026-12-01-ec8083';
-import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-ec8083';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-58ecb5';
+import { saranInstansi } from './rekap-kp.js?v=2026-12-01-58ecb5';
+import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-58ecb5';
+import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=2026-12-01-58ecb5';
+import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-58ecb5';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -639,7 +639,16 @@ function htmlKemajuan(){
     <ol class="jalur kemajuan" aria-label="Kemajuan TA">${xs.map(t => `<li class="${t.keadaan}">
       <span class="tanda">${{ selesai: 'selesai', kini: 'sekarang', nanti: 'berikutnya', kembali: 'perlu diperbaiki' }[t.keadaan]}</span>
       <b>${esc(t.label)}</b>${t.ket ? `<div class="meta ket">${esc(t.ket)}</div>` : ''}
+      ${t.daftar ? `<button type="button" class="b kecil utama" data-daftar-ta="${esc(t.kode)}">Daftar ${esc(t.label.toLowerCase())}</button>` : ''}
       ${t.id && t.id !== P.id ? `<button type="button" class="b kecil" data-pindah="${t.id}">Buka</button>` : t.id === P.id ? '<div class="meta ket">sedang dibuka</div>' : ''}</li>`).join('')}</ol>`;
+}
+// 229 (pemilik 2026-12-01): daftar seminar/sidang TA dari tautan ini, tanpa formulir awal dan tanpa email tautan baru. Draf berisi
+// pembimbing dan judul dari penetapan; bila pendaftaran tahap itu sudah berjalan, yang itu yang dibuka. Lalu pindah seperti Buka.
+async function daftarTA(tahap, tombol){
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc('mhs_ta_lanjut', { p_token: TOKEN, p_tahap: tahap });
+  if (error || !data) { tombol.disabled = false; alert(/mhs_ta_lanjut/.test(error?.message || '') ? 'Fitur ini belum aktif (patch 229).' : (error?.message || 'Pendaftaran tidak bisa dibuat.')); return; }
+  location.hash = 't=' + encodeURIComponent(data); location.reload();
 }
 // Buka pengajuan lain dengan NIM yang sama dari tautan ini: kunci pembuka baru, lalu muat ulang dengan #t=<kunci>.
 async function pindah(id, tombol){
@@ -1130,6 +1139,7 @@ function halamanSaya(){
     <p class="ket"><a href="pengajuan.html">Buat pengajuan baru</a> (tautannya dikirim ke email kampus).</p>`;
   document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(+b.dataset.buka, b); });
   document.querySelectorAll('[data-pindah]').forEach(b => { b.onclick = () => pindah(+b.dataset.pindah, b); });
+  document.querySelectorAll('[data-daftar-ta]').forEach(b => { b.onclick = () => daftarTA(b.dataset.daftarTa, b); });   // 229
   document.querySelectorAll('[data-buang]').forEach(b => { b.onclick = () => buang(+b.dataset.buang, b); });
   if (ubah) $('b_unggah').onclick = unggah;
   if (ubah && $('b_tautan')) $('b_tautan').onclick = tempelTautan;
