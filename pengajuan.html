@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-75798b">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-ec8083">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -120,7 +120,7 @@
   <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, surat, dan yudisium.</p>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-75798b"></script>
+<script src="config.js?v=2026-12-01-ec8083"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -136,7 +136,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=2026-12-01-75798b';
+import { pasangKerangka } from './kerangka.js?v=2026-12-01-ec8083';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -146,7 +146,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-75798b')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2026-12-01-ec8083')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -174,10 +174,11 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-75798b';
-import { saranInstansi } from './rekap-kp.js?v=2026-12-01-75798b';
-import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-75798b';
-import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=2026-12-01-75798b';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP } from './pengajuan-mhs.js?v=2026-12-01-ec8083';
+import { saranInstansi } from './rekap-kp.js?v=2026-12-01-ec8083';
+import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=2026-12-01-ec8083';
+import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=2026-12-01-ec8083';
+import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-ec8083';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -620,6 +621,7 @@ async function muat(){
   await muatBimbingan();   // 175
   await muatBimbinganKP(); // 226
   await muatSeminarKP();   // 227
+  await muatDispensasi();  // 228
   await muatKemajuan();    // 182
 }
 
@@ -843,6 +845,93 @@ function pasangSeminarMhs(){
   };
 }
 
+// Dispensasi KP (228, pemilik 2026-12-01): izin tidak menghadiri perkuliahan selama KP; disetujui Koordinator KP (QR).
+// Kelas dipilih dari jadwal kuliah semester tanggal mulai (mhs_kp_kelas); mata kuliah lain boleh diketik (maks. 3 di sini).
+// DISP = mhs_kp_dispensasi(token) {boleh, daftar}; null = bukan KP, contoh, atau patch 228 belum ada.
+let DISP = null, UBAH_DISP = null;
+async function muatDispensasi(){
+  DISP = null;
+  if (!TOKEN || P?.jenis !== 'kp') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_dispensasi', { p_token: TOKEN }); if (!error && data) DISP = data; } catch (e) { /* tanpa 228 */ }
+}
+function htmlDispensasi(){
+  const d = DISP, x = UBAH_DISP ? (d.daftar || []).find(r => r.id === UBAH_DISP) || {} : {};
+  const lainX = (x.matkul || []).filter(m => !m.kelas_id);
+  const daftar = (d.daftar || []).map(r => `<li class="${r.status === 'disetujui' ? 'ada' : r.status === 'dikembalikan' ? 'kurang' : ''}"><div class="isi">
+      <b>${esc(rentangDisp(r.mulai, r.selesai))}</b> · ${esc(LABEL_STATUS_DISP[r.status] || r.status)}
+      <div class="meta">${esc(ringkasMatkul(r.matkul))}</div>
+      ${r.catatan ? `<div class="meta">Catatan Koordinator KP: ${esc(r.catatan)}</div>` : ''}
+      <div class="meta">${r.status === 'disetujui' && r.kode ? `<a class="b kecil" href="dispensasi-kp.html?k=${esc(r.kode)}" target="_blank" rel="noopener">Buka surat (cetak/PDF)</a>` : ''}
+        ${['menunggu', 'dikembalikan'].includes(r.status) ? `<button class="b kecil" data-ubah-disp="${r.id}">Ubah</button>
+          <button class="b kecil" data-batal-disp="${r.id}">Batalkan</button>` : ''}</div></div></li>`).join('');
+  const form = d.boleh ? `<details class="kotak"${UBAH_DISP ? ' open' : ''}><summary><b>${UBAH_DISP ? 'Ubah permohonan dispensasi' : 'Ajukan dispensasi'}</b></summary>
+    <form id="frmDisp" novalidate><div class="dua">
+      <div class="fld"><label for="ds_mulai">Tidak menghadiri kuliah sejak</label><input id="ds_mulai" type="date" value="${esc(x.mulai || '')}"></div>
+      <div class="fld"><label for="ds_selesai">sampai</label><input id="ds_selesai" type="date" value="${esc(x.selesai || '')}"></div></div>
+      <div class="fld"><label>Kelas yang tidak dapat dihadiri (dari jadwal kuliah semester itu)</label><div id="ds_kelas" class="ket">Isi tanggal mulai dulu.</div></div>
+      <div class="fld"><label>Mata kuliah lain, mis. dari prodi lain <span>(opsional)</span></label>
+        ${[0, 1, 2].map(i => { const m = lainX[i] || {}; return `<div class="dua" style="margin-bottom:4px">
+          <input data-dl="nama_mk" data-i="${i}" maxlength="150" placeholder="Nama mata kuliah" aria-label="Nama mata kuliah lain ${i + 1}" value="${esc(m.nama_mk || '')}">
+          <input data-dl="jadwal" data-i="${i}" maxlength="100" placeholder="Jadwal, mis. Rabu 13.00–15.00" aria-label="Jadwal mata kuliah lain ${i + 1}" value="${esc(m.jadwal || '')}">
+          <input data-dl="dosen" data-i="${i}" maxlength="200" placeholder="Dosen pengampu" aria-label="Dosen pengampu mata kuliah lain ${i + 1}" value="${esc(m.dosen || '')}"></div>`; }).join('')}</div>
+      <p><button type="submit" class="b utama" id="b_disp">${UBAH_DISP ? 'Kirim perbaikan' : 'Kirim permohonan'}</button>
+        ${UBAH_DISP ? '<button type="button" class="b" id="b_disp_batal">Batal</button>' : ''}<span class="msg" id="m_disp" role="status"></span></p></form></details>`
+    : '<p class="kosong">Dispensasi bisa diajukan setelah Anda melaporkan bahwa instansi menerima KP Anda dan dosen pembimbing KP ditetapkan.</p>';
+  return `<h2 id="dispensasi-kp">Dispensasi KP</h2>
+    <p class="ket">Izin tidak menghadiri perkuliahan selama KP. Disetujui Koordinator KP; suratnya bertanda tangan elektronik (QR), bisa dicetak,
+      Anda tanda tangani, lalu diberikan ke dosen pengampu. Dosen pembimbing dan dosen pengampu kelas yang dipilih juga melihatnya di ruang kerja.</p>
+    <p><span class="msg" id="m_disp_hasil" role="status"></span></p>${form}
+    <ul class="daftar yud">${daftar || '<li><span class="kosong">Belum ada permohonan dispensasi.</span></li>'}</ul>`;
+}
+async function muatKelasDisp(){
+  const el = $('ds_kelas'), t = $('ds_mulai')?.value;
+  if (!el) return;
+  if (!t) { el.textContent = 'Isi tanggal mulai dulu.'; return; }
+  const dipilih = new Set([...el.querySelectorAll('[data-kelas-disp]:checked')].map(c => +c.dataset.kelasDisp));
+  ((UBAH_DISP && (DISP.daftar || []).find(r => r.id === UBAH_DISP)?.matkul) || []).forEach(m => { if (m.kelas_id) dipilih.add(m.kelas_id); });
+  el.textContent = 'Memuat jadwal kuliah…';
+  const { data, error } = await sb.rpc('mhs_kp_kelas', { p_token: TOKEN, p_tanggal: t });
+  if (error) { el.textContent = error.message; return; }
+  el.innerHTML = (data || []).length ? `<input type="search" id="ds_cari" placeholder="Saring kode, mata kuliah, atau dosen" aria-label="Saring kelas" style="margin-bottom:4px">`
+    + data.map(k => `<label style="display:block" data-cari="${esc(`${k.kode_mk} ${k.nama_mk || ''} ${k.dosen || ''}`.toLowerCase())}">
+        <input type="checkbox" data-kelas-disp="${k.kelas_id}"${dipilih.has(k.kelas_id) ? ' checked' : ''}> ${esc(k.kode_mk)} ${esc(k.nama_mk || '')} kelas ${esc(k.kelas)}
+        · ${esc(k.jadwal || 'jadwal belum ada')} · ${esc(k.dosen || 'dosen belum ada')}</label>`).join('')
+    : 'Belum ada jadwal kuliah untuk semester itu di situs; tulis mata kuliahnya di bagian Mata kuliah lain.';
+  if ($('ds_cari')) $('ds_cari').oninput = () => {
+    const q = $('ds_cari').value.trim().toLowerCase();
+    el.querySelectorAll('label[data-cari]').forEach(l => { l.hidden = !!q && !l.dataset.cari.includes(q) && !l.querySelector('input').checked; });
+  };
+}
+function pasangDispensasi(){
+  if (!DISP || !$('dispensasi-kp')) return;
+  const ke = () => $('dispensasi-kp').scrollIntoView({ block: 'start' });
+  const segarkan = async pesan => { await muatDispensasi(); UBAH_DISP = null; halamanSaya(); if (pesan) tulis('m_disp_hasil', 'ok', pesan); ke(); };
+  if ($('ds_mulai')) { $('ds_mulai').onchange = muatKelasDisp; muatKelasDisp(); }
+  const f = $('frmDisp');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const mulai = $('ds_mulai').value, selesai = $('ds_selesai').value;
+    const kelas = [...document.querySelectorAll('[data-kelas-disp]:checked')].map(c => +c.dataset.kelasDisp);
+    const lain = [0, 1, 2].map(i => Object.fromEntries(['nama_mk', 'jadwal', 'dosen'].map(k => [k, f.querySelector(`[data-dl="${k}"][data-i="${i}"]`).value.trim()])))
+      .filter(m => m.nama_mk);
+    if (!mulai || !selesai) return tulis('m_disp', 'buruk', 'Isi tanggal mulai dan selesai.');
+    if (selesai < mulai) return tulis('m_disp', 'buruk', 'Tanggal selesai harus sama atau setelah tanggal mulai.');
+    if (!kelas.length && !lain.length) return tulis('m_disp', 'buruk', 'Pilih minimal satu mata kuliah yang tidak bisa dihadiri.');
+    $('b_disp').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_dispensasi_ajukan', { p_token: TOKEN, p_id: UBAH_DISP, p_mulai: mulai, p_selesai: selesai, p_kelas: kelas, p_lain: lain });
+    if (error) { $('b_disp').disabled = false; return tulis('m_disp', 'buruk', error.message); }
+    await segarkan('Permohonan dispensasi terkirim; menunggu persetujuan Koordinator KP.');
+  };
+  if ($('b_disp_batal')) $('b_disp_batal').onclick = () => { UBAH_DISP = null; halamanSaya(); ke(); };
+  document.querySelectorAll('[data-ubah-disp]').forEach(b => { b.onclick = () => { UBAH_DISP = +b.dataset.ubahDisp; halamanSaya(); ke(); }; });
+  document.querySelectorAll('[data-batal-disp]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Batalkan permohonan dispensasi ini?')) return;
+    const { error } = await sb.rpc('mhs_kp_dispensasi_batal', { p_token: TOKEN, p_id: +b.dataset.batalDisp });
+    if (error) return tulis('m_disp_hasil', 'buruk', error.message);
+    await segarkan('Permohonan dispensasi dibatalkan.');
+  }; });
+}
+
 // Pratinjau admin: pita di atas, hasil pemeriksaan tombol Kirim (bunyi pesan sama dengan yang dilihat mahasiswa), lalu
 // semua tombol, isian, dan unggahan dikunci supaya admin tidak mengubah apa pun atas nama mahasiswa.
 function kunciPratinjau(){
@@ -1019,6 +1108,7 @@ function halamanSaya(){
     ${BIMB && p.jenis === 'ta' ? htmlBimbingan() : ''}
     ${BIMB_KP && p.jenis === 'kp' ? htmlBimbinganKP() : ''}
     ${SEMKP?.berlaku && p.jenis === 'kp' ? htmlSeminarMhs() : ''}
+    ${DISP && p.jenis === 'kp' ? htmlDispensasi() : ''}
     <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
     ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
@@ -1057,6 +1147,7 @@ function halamanSaya(){
   pasangBimbingan();   // 175
   pasangBimbinganKP(); // 226
   pasangSeminarMhs();  // 227
+  pasangDispensasi();  // 228
   gambarNilai();       // 194
 }
 

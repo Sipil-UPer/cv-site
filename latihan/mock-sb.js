@@ -583,6 +583,44 @@ function pmRpc(nama, a){
       .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
     return { data: { ta, kp }, error: null };
   }
+  // 228: dispensasi KP, sisi dosen (tiruan). Hanya Koordinator KP aktif yang menyetujui (admin tidak atas nama).
+  if (nama === 'kp_dispensasi_putuskan' || nama === 'kp_dispensasi_tembusan') {
+    const saya = (DB.dosen || []).find(d => d.email === email()), X = (DB.kp_dispensasi ||= []);
+    if (nama === 'kp_dispensasi_tembusan') {
+      const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      return { data: X.filter(x => x.status === 'disetujui' && x.selesai >= hari).flatMap(x => {
+        const o = PM().find(p => p.id === x.pengajuan_id); if (!o || !saya) return [];
+        const pb = o.pembimbing_id === saya.id, mk = (x.matkul || []).filter(m => pb || (m.dosen_ids || []).includes(saya.id));
+        if (!pb && !mk.length) return [];
+        return [{ id: x.id, nama: o.nama, nim: o.nim, mulai: x.mulai, selesai: x.selesai, peran: pb ? 'pembimbing' : 'pengampu',
+          matkul: mk.map(m => m.nama_mk + (m.kelas ? ' ' + m.kelas : '')).join('; ') || null, kode_verifikasi: x.kode_verifikasi }];
+      }), error: null };
+    }
+    const koor = !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'koordinator_kp' && !k.selesai);
+    if (!koor) return pmGagal('Dispensasi KP disetujui Koordinator KP yang sedang menjabat (tidak bisa atas nama).');
+    const x = X.find(y => y.id === a.p_id);
+    if (!x) return pmGagal('Dispensasi tidak ditemukan.');
+    if (x.status !== 'menunggu') return pmGagal('Dispensasi ini tidak sedang menunggu persetujuan.');
+    const cat = String(a.p_catatan || '').trim();
+    if (!a.p_setuju && cat.length < 3) return pmGagal('Tulis alasan mengembalikan (minimal 3 huruf).');
+    const o = PM().find(p => p.id === x.pengajuan_id), kini = new Date().toISOString();
+    Object.assign(x, a.p_setuju ? { status: 'disetujui', catatan: cat || null, diputuskan: kini, kode_verifikasi: x.kode_verifikasi || crypto.randomUUID(),
+      sah: { nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, jabatan: 'Koordinator Kerja Praktik', waktu: kini } }
+      : { status: 'dikembalikan', catatan: cat, diputuskan: kini });
+    if (o) pmRiwayat(o, o.status, (saya.nama || 'prodi') + ' (koordinator KP)', a.p_setuju ? 'Dispensasi KP disetujui.' + (cat ? ' ' + cat : '') : 'Dispensasi KP dikembalikan: ' + cat);
+    simpan(); return { data: a.p_setuju ? 'disetujui' : 'dikembalikan', error: null };
+  }
+  // 228: verifikasi publik dispensasi (isi QR), tanpa masuk akun.
+  if (nama === 'dispensasi_kp_verifikasi') {
+    const x = (DB.kp_dispensasi || []).find(y => y.kode_verifikasi === a.p_kode && y.status === 'disetujui');
+    const o = x && PM().find(p => p.id === x.pengajuan_id);
+    if (!x || !o) return { data: null, error: null };
+    const pb = (DB.dosen || []).find(d => d.id === o.pembimbing_id);
+    return { data: { status: x.status, nama: o.nama, nim: o.nim, mulai: x.mulai, selesai: x.selesai, instansi: o.data?.instansi || null,
+      alamat_instansi: o.data?.alamat_instansi || null, tanggal_mulai_kp: o.data_selesai?.tanggal_mulai || o.data?.tanggal_mulai || o.data?.rencana_mulai || null,
+      tanggal_selesai_kp: o.data_selesai?.tanggal_selesai || o.data?.rencana_selesai || null, pembimbing: pb ? (pb.nama_gelar || pb.nama) : null,
+      matkul: (x.matkul || []).map(({ dosen_ids, kelas_id, ...m }) => m), disetujui: x.sah, diajukan: x.diajukan }, error: null };
+  }
   // 227: seminar KP, sisi dosen (tiruan; aturan sama dengan SQL, tanpa periksa nilai: halaman memeriksanya).
   if (['kp_seminar_jadwal', 'kp_seminar_hasil', 'kp_final_putuskan', 'kp_nilai_akhir'].includes(nama)) {
     const saya = (DB.dosen || []).find(d => d.email === email()), S = (DB.kp_seminar ||= []);
@@ -768,6 +806,52 @@ function pmRpc(nama, a){
     p.status = 'dibatalkan'; p.diperbarui = new Date().toISOString();
     pmRiwayat(p, 'dibatalkan', 'mahasiswa', 'Dibatalkan mahasiswa' + (al ? ': ' + al : '') + '.'); simpan();
     return { data: 'dibatalkan', error: null };
+  }
+  // 228: dispensasi KP mahasiswa, tiruan.
+  if (['mhs_kp_kelas', 'mhs_kp_dispensasi', 'mhs_kp_dispensasi_ajukan', 'mhs_kp_dispensasi_batal'].includes(nama)) {
+    if (p.jenis !== 'kp') return pmGagal('Catatan bimbingan KP ada di pengajuan KP.');
+    const X = (DB.kp_dispensasi ||= []);
+    const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const kelasSem = t => { const b = +t.slice(5, 7), y = +t.slice(0, 4), ta = b >= 9 ? `${y}/${y + 1}` : `${y - 1}/${y}`, sm = b >= 9 || b <= 2 ? 'Ganjil' : 'Genap';
+      return (DB.kelas_kuliah || []).filter(k => k.tahun_akademik === ta && k.semester === sm).map(k => {
+        const j = (DB.jadwal_kuliah || []).find(x => x.kelas_id === k.id), m = (DB.ref_mata_kuliah || []).find(x => x.kurikulum === k.kurikulum && x.kode === k.kode_mk);
+        const kd = (DB.kelas_dosen || []).filter(x => x.kelas_id === k.id), ds = kd.map(x => (DB.dosen || []).find(d => d.id === x.dosen_id)).filter(Boolean);
+        return { kelas_id: k.id, kode_mk: k.kode_mk, nama_mk: m?.nama || null, kelas: k.kelas,
+          jadwal: j ? `${HARI[j.hari - 1]} (${String(j.mulai).slice(0, 5).replace(':', '.')}–${String(j.selesai).slice(0, 5).replace(':', '.')})` : null,
+          dosen: ds.map(d => d.nama_gelar || d.nama).join(', ') || null, dosen_ids: ds.map(d => d.id) };
+      }).sort((x, y) => x.kode_mk.localeCompare(y.kode_mk) || x.kelas.localeCompare(y.kelas)); };
+    if (nama === 'mhs_kp_kelas') return { data: a.p_tanggal ? kelasSem(a.p_tanggal).map(({ dosen_ids, ...k }) => k) : [], error: null };
+    const boleh = !!p.pembimbing_id && p.data?.jawaban_instansi === 'diterima' && !(p.tahap === 'selesai' && p.status === 'disetujui');
+    if (nama === 'mhs_kp_dispensasi') return { data: { boleh, daftar: X.filter(x => x.pengajuan_id === p.id && x.status !== 'dibatalkan')
+      .sort((x, y) => y.mulai.localeCompare(x.mulai) || y.id - x.id)
+      .map(x => ({ id: x.id, mulai: x.mulai, selesai: x.selesai, matkul: x.matkul, status: x.status, catatan: x.catatan || null, kode: x.kode_verifikasi || null, disetujui: x.sah || null })) }, error: null };
+    if (nama === 'mhs_kp_dispensasi_batal') {
+      const x = X.find(y => y.id === a.p_id && y.pengajuan_id === p.id);
+      if (!x) return pmGagal('Dispensasi tidak ditemukan.');
+      if (!['menunggu', 'dikembalikan'].includes(x.status)) return pmGagal('Dispensasi yang sudah disetujui tidak bisa dibatalkan sendiri; hubungi koordinator KP.');
+      x.status = 'dibatalkan'; simpan(); return { data: 'dibatalkan', error: null };
+    }
+    if (!p.pembimbing_id) return pmGagal('Dosen pembimbing KP Anda belum ditetapkan.');
+    if (p.data?.jawaban_instansi !== 'diterima') return pmGagal('Dispensasi KP diajukan setelah Anda melaporkan bahwa instansi menerima KP Anda.');
+    if (!a.p_mulai || !a.p_selesai) return pmGagal('Isi tanggal mulai dan selesai dispensasi.');
+    if (a.p_selesai < a.p_mulai) return pmGagal('Tanggal selesai dispensasi harus sama atau setelah tanggal mulai.');
+    const ks = kelasSem(a.p_mulai), pilih = (a.p_kelas || []).map(i => ks.find(k => k.kelas_id === i));
+    if (pilih.some(k => !k)) return pmGagal('Kelas yang dipilih tidak ada di semester itu.');
+    const mk = [...pilih, ...(a.p_lain || []).map(m => ({ kelas_id: null, kode_mk: null, nama_mk: String(m.nama_mk || '').trim(), kelas: null,
+      jadwal: String(m.jadwal || '').trim() || null, dosen: String(m.dosen || '').trim() || null, dosen_ids: [] }))];
+    if (!mk.length) return pmGagal('Pilih minimal satu mata kuliah yang tidak bisa dihadiri.');
+    const kini = new Date().toISOString();
+    if (!a.p_id) {
+      if (X.some(x => x.pengajuan_id === p.id && x.status === 'menunggu')) return pmGagal('Masih ada dispensasi yang menunggu persetujuan; tunggu keputusannya atau batalkan dulu.');
+      X.push({ id: baru(), pengajuan_id: p.id, mulai: a.p_mulai, selesai: a.p_selesai, matkul: mk, status: 'menunggu', catatan: null, sah: null, kode_verifikasi: null, diajukan: kini });
+    } else {
+      const x = X.find(y => y.id === a.p_id && y.pengajuan_id === p.id);
+      if (!x) return pmGagal('Dispensasi tidak ditemukan.');
+      if (!['menunggu', 'dikembalikan'].includes(x.status)) return pmGagal('Dispensasi yang sudah disetujui atau dibatalkan tidak bisa diubah; ajukan yang baru.');
+      Object.assign(x, { mulai: a.p_mulai, selesai: a.p_selesai, matkul: mk, status: 'menunggu', diajukan: kini });
+    }
+    pmRiwayat(p, p.status, 'mahasiswa', `Dispensasi KP diajukan: ${a.p_mulai.split('-').reverse().join('-')} s.d. ${a.p_selesai.split('-').reverse().join('-')} (${mk.length} mata kuliah).`);
+    simpan(); return { data: a.p_id || X.at(-1).id, error: null };
   }
   // 227: seminar KP mahasiswa, tiruan (nilai tidak dikirim).
   if (nama === 'mhs_kp_seminar' || nama === 'mhs_kp_final_kirim') {
