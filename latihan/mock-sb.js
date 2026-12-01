@@ -1870,6 +1870,15 @@ export function createClient(){
           if (r) r.n++; else P.push({ tanggal: t, halaman: a.p_halaman, dosen_id: d.id, peran: d.peran, jabatan: (DB.koordinator || []).filter(k => k.dosen_id === d.id && !k.selesai).map(k => k.jabatan), n: 1 });
           simpan(); }
         return Promise.resolve({ data: null, error: null }); }
+      // 236: keterlibatan dosen, tiruan (admin atau Kaprodi aktif; dosen aktif berperan dosen/admin).
+      if (nama === 'pemakaian_dosen') { const saya = (DB.dosen || []).find(x => x.email === email());
+        const boleh = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai));
+        if (!boleh) return Promise.resolve({ data: [], error: null });
+        const P = DB.pemakaian_halaman || [], batas = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+        return Promise.resolve({ data: (DB.dosen || []).filter(d => d.aktif !== false && ['dosen', 'admin'].includes(d.peran))
+          .sort((x, y) => String(x.nama).localeCompare(String(y.nama))).map(d => { const xs = P.filter(r => r.dosen_id === d.id);
+            return { dosen_id: d.id, terakhir: xs.map(r => r.tanggal).sort().at(-1) || null,
+              hari_aktif_30: new Set(xs.filter(r => r.tanggal > batas).map(r => r.tanggal)).size, pernah_masuk: xs.length > 0 }; }), error: null }); }
       if (nama === 'pemakaian_rekap') { const P = DB.pemakaian_halaman || [], g = new Map();
         for (const r of P) { if (!g.has(r.halaman)) g.set(r.halaman, []); g.get(r.halaman).push(r); }
         const hit = (xs, f) => { const o = {}; xs.forEach(x => (f(x) || []).forEach(k => { (o[k] ||= new Set()).add(x.dosen_id); })); return Object.fromEntries(Object.entries(o).map(([k, s]) => [k, s.size])); };
