@@ -45,8 +45,8 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=25a9f6d8">
-<link rel="modulepreload" href="rekap-kp.js?v=8545ee69">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
+<link rel="modulepreload" href="rekap-kp.js?v=68248bfe">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -88,8 +88,8 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
 import { punya } from './koordinator.js?v=45474958';
-import { appsScript, bukaIsi, waktuPengajuan } from './pengajuan-mhs.js?v=25a9f6d8';
-import { rekapKP, buktiSelesai, dariRekap, rapiNama, barisKuota } from './rekap-kp.js?v=8545ee69';
+import { appsScript, bukaIsi, bukaBerkas, waktuPengajuan } from './pengajuan-mhs.js?v=40765fdb';
+import { rekapKP, buktiSelesai, dariRekap, rapiNama, barisKuota } from './rekap-kp.js?v=68248bfe';
 import { opsiPeriode, cocokPeriode, tsBerjalan } from './sdgs-unduh.js?v=c577e082';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -262,7 +262,7 @@ function gambarBukti(){
     : '<p class="kosong">Belum ada KP selesai pada periode ini.</p>';
   $('bukti').querySelectorAll('[data-buka]').forEach(b => { b.onclick = async () => {
     b.disabled = true;
-    try { bukaIsi(await appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: +b.dataset.buka })); }
+    try { await bukaBerkas('mhs_buka_prodi:' + b.dataset.buka, async () => appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: +b.dataset.buka })); }
     catch (e) { alert(e.message); } finally { b.disabled = false; }
   }; });
   $('bukti').querySelectorAll('[data-salin]').forEach(b => { b.onclick = async () => {

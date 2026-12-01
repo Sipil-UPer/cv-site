@@ -80,10 +80,10 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=25a9f6d8">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rekap-kp.js?v=8545ee69">
+<link rel="modulepreload" href="rekap-kp.js?v=68248bfe">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
@@ -130,14 +130,14 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
 import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=45474958';
-import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
+import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK } from './pengajuan-mhs.js?v=25a9f6d8';
+         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK } from './pengajuan-mhs.js?v=40765fdb';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=8545ee69';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=68248bfe';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=f21d0ce0';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
@@ -1002,7 +1002,7 @@ const pesan = (id, kelas, teks) => { const m = $('m_' + id); if (m) { m.classNam
 
 async function buka(b){
   b.disabled = true;
-  try { bukaIsi(await appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: +b.dataset.buka })); }
+  try { await bukaBerkas('mhs_buka_prodi:' + b.dataset.buka, async () => appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: +b.dataset.buka })); }
   catch (e) { alert(e.message); }
   finally { b.disabled = false; }
 }

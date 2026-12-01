@@ -44,7 +44,7 @@
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="penilaian-ta.js?v=ff27c5f7">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=25a9f6d8">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -88,7 +88,7 @@ import { punya } from './koordinator.js?v=45474958';
 import { skKategori, htmlDaftarSk, pasangSalinSk } from './surat.js?v=9b30a9e5';
 import { HARI_LAMA, NAMA_TAHAP, labelCara, statusBimbingan, hariSejak } from './bimbingan-ta.js?v=9845e320';
 import { htmlArsipTA } from './penilaian-ta.js?v=ff27c5f7';
-import { appsScript, bukaIsi } from './pengajuan-mhs.js?v=25a9f6d8';
+import { appsScript, bukaIsi, bukaBerkas } from './pengajuan-mhs.js?v=40765fdb';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -104,7 +104,7 @@ const lampiran = c => c.lampiran_url ? `<div class="ket">Lampiran: <button type=
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-lampiran]'); if (!b) return;
   b.disabled = true;
-  try { bukaIsi(await appsScript({ kind: 'ta_bimbingan_buka', token: await sesi(), id: +b.dataset.lampiran })); }
+  try { await bukaBerkas('ta_bimbingan_buka:' + b.dataset.lampiran, async () => appsScript({ kind: 'ta_bimbingan_buka', token: await sesi(), id: +b.dataset.lampiran })); }
   catch (err) { alert(err.message); }
   finally { b.disabled = false; }
 });
@@ -247,7 +247,7 @@ function gambarArsip(){
     } catch (e) { b.disabled = false; tulis('mArsip', 'err', e.message); }
   }; });
   el.querySelectorAll('[data-arsip-buka]').forEach(b => { b.onclick = async () => {
-    try { bukaIsi(await appsScript({ kind: 'ta_arsip_buka', token: await sesi(), nim: b.dataset.arsipBuka })); }
+    try { await bukaBerkas('ta_arsip_buka:' + b.dataset.arsipBuka, async () => appsScript({ kind: 'ta_arsip_buka', token: await sesi(), nim: b.dataset.arsipBuka })); }
     catch (e) { tulis('mArsip', 'err', e.message); }
   }; });
 }

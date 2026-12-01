@@ -378,6 +378,39 @@ export function bukaIsi(out){
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 
+// Buka berkas privat lewat Apps Script (pemilik 2026-12-01, "kenapa lama yang bukanya"): tab dibuka SAAT diklik dengan tulisan
+// "Memuat berkas…" (tidak dianggap pop-up, dan terlihat bahwa sedang memuat), lalu diisi saat berkas tiba; berkas yang sudah
+// dibuka disimpan selama halaman terbuka (paling banyak 8) sehingga membuka ulang langsung tampil. Panggil TANPA await sebelumnya
+// di penangan klik. kunci: pengenal berkas (mis. 'mhs_buka_prodi:12'); ambil: () => appsScript({...}).
+const SIMPAN_BERKAS = new Map();
+const tampilDiTab = mime => /^(application\/pdf|image\/)/.test(mime || '');
+export async function bukaBerkas(kunci, ambil){
+  const ada = SIMPAN_BERKAS.get(kunci);
+  let w = null;
+  if (!ada || tampilDiTab(ada.mime)) { try { w = window.open('', '_blank'); } catch { w = null; } }
+  if (w && !ada) {
+    try { w.document.title = 'Memuat berkas…';
+      w.document.body.innerHTML = '<p style="font:16px system-ui,sans-serif;margin:2em;color:#333">Memuat berkas… Berkas besar bisa perlu beberapa detik.</p>'; }
+    catch { /* tab tetap dipakai */ }
+  }
+  try {
+    const x = ada || await ambil().then(out => {
+      const b = Uint8Array.from(atob(out.data), c => c.charCodeAt(0));
+      return { url: URL.createObjectURL(new Blob([b], { type: out.mime || 'application/octet-stream' })), mime: out.mime || '', name: out.name || 'berkas' };
+    });
+    if (!ada) {
+      SIMPAN_BERKAS.set(kunci, x);
+      if (SIMPAN_BERKAS.size > 8) { const [k, lama] = SIMPAN_BERKAS.entries().next().value; URL.revokeObjectURL(lama.url); SIMPAN_BERKAS.delete(k); }
+    }
+    if (tampilDiTab(x.mime) && w) { try { w.opener = null; } catch { /* abaikan */ } w.location.href = x.url; return; }
+    if (w) w.close();
+    const a = document.createElement('a');
+    a.href = x.url;
+    if (tampilDiTab(x.mime)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = x.name;
+    a.click();
+  } catch (e) { if (w) w.close(); throw e; }
+}
+
 // Panggil Apps Script (UPLOAD_URL di config.js).
 export async function appsScript(isi){
   const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },

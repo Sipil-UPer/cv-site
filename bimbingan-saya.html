@@ -38,7 +38,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
 <link rel="modulepreload" href="bimbingan-saya.js?v=62c6c3ae">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=25a9f6d8">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -76,7 +76,7 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan } from './bimbingan-saya.js?v=62c6c3ae';
-import { labelProgram } from './pengajuan-mhs.js?v=25a9f6d8';
+import { labelProgram } from './pengajuan-mhs.js?v=40765fdb';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

@@ -6,7 +6,7 @@ import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=d925
 import { tglPanjang, PENANDATANGAN } from './surat.js?v=9b30a9e5';
 import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=fbfce0fa';
-import { JENIS } from './pengajuan-mhs.js?v=25a9f6d8';
+import { JENIS } from './pengajuan-mhs.js?v=40765fdb';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;
@@ -117,11 +117,23 @@ export function isiLaporanSemester(o){
         ...bb.dosen.map(d => [d.nama, d.dtps ? 'ya' : 'tidak', String(d.bimbing), String(d.uji), String(d.kp_selesai)])], [36, 10, 20, 14, 20])
         : teks('Belum ada seminar, sidang, atau KP selesai pada semester ini.'));
     }
-    out.push(h('6. Nilai layanan mahasiswa'));
+    out.push(h('waktu' in o ? '6. Nilai dan waktu layanan mahasiswa' : '6. Nilai layanan mahasiswa'));
     const ly = o.layanan;
     out.push(!ly ? teks('Nilai layanan tidak terbaca (hanya admin, Kaprodi, dan GKM yang membaca layanan_nilai).')
       : ly.length ? tabel([['Layanan', 'Jumlah penilaian', 'Rerata (1-5)'], ...ly.map(x => [x.label, String(x.n), angka(x.rerata)])], [50, 25, 25])
       : teks('Belum ada penilaian layanan dari mahasiswa pada semester ini.'));
+    // Waktu layanan (pemilik 2026-12-01, waktu-layanan.js): hari kerja dari masuk antrean prodi sampai diputuskan, episode yang
+    // diputuskan pada semester ini. Hanya pada laporan yang bahannya memuat kunci waktu (laporan lama tetap).
+    if ('waktu' in o) {
+      const wk = o.waktu;
+      out.push(!wk ? teks('Waktu layanan tidak terbaca (riwayat pengajuan hanya terbaca admin dan koordinator bidangnya).')
+        : wk.length ? tabel([['Layanan', 'Diputuskan', 'Rata-rata (hari kerja)', 'Median', 'Target', 'Tepat waktu', 'Terlama'],
+            ...wk.map(x => [x.label, String(x.n), angka(x.rerata), angka(x.median), x.target == null ? '-' : String(x.target),
+              `${x.tepat} (${x.persen}%)`, String(x.terlama)])], [28, 12, 16, 10, 10, 14, 10])
+        : teks('Belum ada pengajuan mahasiswa yang diputuskan pada semester ini.'));
+      if (wk && wk.length) out.push(teks('Waktu layanan dihitung dalam hari kerja (Senin-Jumat, tanpa hari libur) sejak pengajuan masuk antrean '
+        + 'prodi sampai diputuskan (disetujui, dikembalikan, atau ditolak); seminar/sidang TA dihitung sampai dijadwalkan.'));
+    }
   }
 
   out.push(h(`${tambahan ? 7 : 5}. Tindak lanjut`));
@@ -142,7 +154,7 @@ export function isiLaporanSemester(o){
     { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   out.push(para(run(`Disusun dari data situs program studi${o.tanggal ? ` pada ${tglPanjang(o.tanggal)}` : ''}: Penyusunan kelas, RPS, jurnal perkuliahan, `
     + 'validasi soal, berkas dan ringkasan nilai CPL, serta evaluasi pembelajaran'
-    + ('bimbingan' in o || 'layanan' in o ? ', jadwal seminar/sidang TA, pengajuan mahasiswa, dan nilai layanan.' : '.'), { i: true, sz: 16, warna: '555555' }), { before: 300 }));
+    + ('bimbingan' in o || 'layanan' in o ? ', jadwal seminar/sidang TA, pengajuan mahasiswa, nilai layanan' + ('waktu' in o ? ', dan riwayat pengajuan.' : '.') : '.'), { i: true, sz: 16, warna: '555555' }), { before: 300 }));
   return out.join('');
 }
 
@@ -167,6 +179,7 @@ export function isiSimpan(o){
     ringkasanCpl: o.ringkasanCpl ? { kelas: (o.ringkasanCpl.kelas || []).filter(r => cocok(r.term)) } : null,
     // pemilik 2026-11-29: ikut dibekukan bila ada di bahan (bahanKini selalu mengisinya; null = tidak terbaca).
     ...('bimbingan' in o ? { bimbingan: o.bimbingan ?? null } : {}), ...('layanan' in o ? { layanan: o.layanan ?? null } : {}),
+    ...('waktu' in o ? { waktu: o.waktu ?? null } : {}),   // 2026-12-01
     nama: Object.fromEntries([...ids].filter(Boolean).map(id => [id, nama(id)])) };
 }
 export const opsiDariIsi = isi => ({ ...isi, ambang: isi.ambang ?? undefined, namaDosen: id => isi.nama?.[id] || '?' });

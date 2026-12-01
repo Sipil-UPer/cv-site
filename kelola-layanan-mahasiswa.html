@@ -64,6 +64,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
+<link rel="modulepreload" href="waktu-layanan.js?v=89830e89">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -103,6 +105,8 @@ addEventListener('error', function (e) {
 // Halaman publiknya: layanan-mahasiswa.html.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
+import { episodeLayanan, episodeTerbuka, rekapWaktuLayanan, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=89830e89';
+import { JENIS as JENIS_PENGAJUAN } from './pengajuan-mhs.js?v=40765fdb';
 import { punya } from './koordinator.js?v=45474958';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,7 +180,8 @@ async function gambarNilai(){
   const { data, error } = await sb.from('layanan_nilai').select('jenis,skor,komentar,dinilai').gte('dinilai', dari).order('dinilai', { ascending: false }).limit(2000);
   if (error) { box.innerHTML = `<p class="kosong">Belum bisa dibaca (${esc(error.message)}). Jalankan supabase/194-patch-nilai-layanan.sql.</p>`; return; }
   if (!data.length) { box.innerHTML = '<p class="kosong">Belum ada nilai.</p>'; return; }
-  const NAMA = { kp: 'KP', lomba: 'Lomba', surat: 'Surat', ta: 'Seminar/sidang TA', luaran: 'Luaran', yudisium: 'Yudisium', kabar: 'Kabar kegiatan' };
+  const NAMA = { kp: 'KP', lomba: 'Lomba', surat: 'Surat', ta: 'Seminar/sidang TA', luaran: 'Luaran', yudisium: 'Yudisium', kabar: 'Kabar kegiatan',
+    cuti: 'Cuti akademik', undur_diri: 'Pengunduran diri' };   // 231
   const per = new Map();
   for (const x of data) { if (!per.has(x.jenis)) per.set(x.jenis, []); per.get(x.jenis).push(x.skor); }
   const rata = xs => (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2).replace('.', ',');
@@ -185,6 +190,52 @@ async function gambarNilai(){
     ${[...per].map(([j, xs]) => `<tr><td>${esc(NAMA[j] || j)}</td><td>${xs.length}</td><td>${rata(xs)}</td><td>${xs.filter(v => v <= 2).length}</td></tr>`).join('')}
     <tr><th>Semua</th><th>${data.length}</th><th>${rata(data.map(x => x.skor))}</th><th>${data.filter(x => x.skor <= 2).length}</th></tr></tbody></table></div>
     ${kom.length ? `<h3>Komentar terbaru</h3><ul>${kom.map(x => `<li><span class="ket">${esc(tgl(x.dinilai))} · ${esc(NAMA[x.jenis] || x.jenis)} · nilai ${x.skor}</span><br>${esc(x.komentar)}</li>`).join('')}</ul>` : ''}`;
+}
+
+// Waktu layanan (pemilik 2026-12-01, waktu-layanan.js): hari kerja dari masuk antrean prodi sampai diputuskan, 12 bulan terakhir,
+// dan pengajuan yang sedang menunggu melewati target. Butir 4, 54, 56 LAM Teknik. Kaprodi/GKM non-admin: hanya pengajuan yang terbaca.
+const SEKSI_WAKTU = `
+    <section class="kartu" id="waktu-layanan"><h2>Waktu layanan</h2>
+      <p class="ket">Hari kerja (Senin–Jumat, tanpa hari libur) sejak pengajuan masuk antrean prodi sampai diputuskan: disetujui
+        (seminar/sidang TA: dijadwalkan), dikembalikan, atau ditolak; 12 bulan terakhir. Dikembalikan lalu dikirim ulang dihitung dua kali.
+        Bukti butir 4 (pengelolaan efektif dan akuntabel), 54 (IKT terukur), dan 56 (evaluasi indikator) LAM Teknik.</p>
+      <div id="waktu_isi"><p class="kosong">Memuat…</p></div></section>`;
+async function semuaBaris(q){   // PostgREST membatasi 1000 baris per permintaan
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await q().range(i, i + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+async function gambarWaktu(){
+  const box = $('waktu_isi');
+  if (!box) return;
+  const dari = new Date(Date.now() - 365 * 864e5).toISOString();
+  try {
+    const [pj, rw, lb, tg] = await Promise.all([
+      semuaBaris(() => sb.from('pengajuan_mahasiswa').select('id,jenis,nama,nim').order('id')),
+      semuaBaris(() => sb.from('pengajuan_riwayat').select('pengajuan_id,status,tahap,waktu').gte('waktu', new Date(Date.now() - 400 * 864e5).toISOString()).order('id')),
+      sb.from('hari_libur').select('tanggal').then(r => r.data || [], () => []),
+      sb.from('pengaturan').select('nilai').eq('kunci', 'layanan_target_hari').maybeSingle().then(r => r.data?.nilai ?? null, () => null)]);
+    const libur = new Set(lb.map(x => String(x.tanggal).slice(0, 10)));
+    const target = (() => { try { return typeof tg === 'string' && tg.trim().startsWith('{') ? JSON.parse(tg) : tg; } catch { return null; } })() ?? TARGET_BAWAAN;
+    const rek = rekapWaktuLayanan(episodeLayanan(pj, rw, libur), target, e => e.putus >= dari);
+    const nama = new Map(pj.map(p => [p.id, p]));
+    const lewat = episodeTerbuka(pj, rw, libur).filter(x => x.hari > targetUntuk(target, x.jenis)).sort((a, b) => b.hari - a.hari);
+    const lbl = j => JENIS_PENGAJUAN[j]?.label || j;
+    box.innerHTML = (rek.length ? `<div class="tabel-gulir"><table><thead><tr><th>Layanan</th><th>Diputuskan</th><th>Rata-rata</th><th>Median</th>
+        <th>Target</th><th>Tepat waktu</th><th>Terlama</th><th>Di pemeriksa / admin</th><th>Dikembalikan</th></tr></thead><tbody>
+      ${rek.map(x => `<tr${x.jenis === 'semua' ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${x.n}</td><td>${String(x.rerata).replace('.', ',')}</td>
+        <td>${String(x.median).replace('.', ',')}</td><td>${x.target ?? '—'}</td><td>${x.tepat} (${x.persen}%)</td><td>${x.terlama}</td>
+        <td>${String(x.rerataPemeriksa).replace('.', ',')} / ${String(x.rerataAdmin).replace('.', ',')}</td><td>${x.dikembalikan}</td></tr>`).join('')}
+      </tbody></table></div><p class="ket">Angka dalam hari kerja. Target bawaan ${TARGET_BAWAAN} hari kerja; ubah lewat pengaturan
+      <code>layanan_target_hari</code> (angka, atau mis. <code>{"bawaan":3,"ta":5}</code>).</p>` : '<p class="kosong">Belum ada pengajuan yang diputuskan dalam 12 bulan terakhir.</p>')
+      + `<h3>Menunggu melewati target (${lewat.length})</h3>` + (lewat.length ? `<ul>${lewat.slice(0, 30).map(x => { const p = nama.get(x.pengajuan_id) || {};
+          return `<li>${esc(lbl(x.jenis))} · ${esc(p.nama || '')} (${esc(p.nim || '')}) · menunggu ${x.hari} hari kerja sejak ${esc(tgl(x.masuk))}
+            · <a href="pengajuan-mahasiswa.html">buka</a></li>`; }).join('')}</ul>` : '<p class="kosong">Tidak ada; semua yang menunggu masih dalam target.</p>');
+  } catch (e) { box.innerHTML = `<p class="kosong">Belum bisa dibaca (${esc(e.message || e)}).</p>`; }
 }
 
 const SEKSI_EA = `
@@ -197,8 +248,8 @@ const SEKSI_EA = `
 
 function kerangka(){
   if (SAYA.peran !== 'admin') {
-    $('isi').innerHTML = (bacaKotak(SAYA) ? SEKSI_KOTAK + SEKSI_NILAI : '') + (bolehEA(SAYA) ? SEKSI_EA : '');
-    if (bacaKotak(SAYA)) { gambarKotak(); gambarNilai(); }
+    $('isi').innerHTML = (bacaKotak(SAYA) ? SEKSI_KOTAK + SEKSI_NILAI + SEKSI_WAKTU : '') + (bolehEA(SAYA) ? SEKSI_EA : '');
+    if (bacaKotak(SAYA)) { gambarKotak(); gambarNilai(); gambarWaktu(); }
     if (bolehEA(SAYA)) gambarEA();
     return;
   }
@@ -207,13 +258,14 @@ function kerangka(){
     <nav class="loncat">
       <a href="#kotak">Kotak masuk${nBaru ? `<span class="n">${nBaru}</span>` : ''}</a>
       <a href="#nilai-layanan">Nilai layanan</a>
+      <a href="#waktu-layanan">Waktu layanan</a>
       <a href="#faq">Tanya-jawab</a>
       <a href="#pengumuman">Pengumuman teks</a>
       <a href="#email-alt">Email alternatif</a>
       <a href="data-prodi.html?tab=dokumen">Berkas untuk mahasiswa (Data prodi › Dokumen)</a>
       <a href="layanan-mahasiswa.html" target="_blank" rel="noopener">Lihat halaman mahasiswa ↗</a>
     </nav>
-${SEKSI_KOTAK}${SEKSI_NILAI}
+${SEKSI_KOTAK}${SEKSI_NILAI}${SEKSI_WAKTU}
     <section class="kartu" id="faq"><h2>Tanya-jawab (pertanyaan yang sering ditanya)</h2>
       <p class="ket">Disusun admin; yang dicentang <b>Tampil</b> muncul di halaman mahasiswa, dikelompokkan per topik
         (urutan kecil lebih atas). Alamat https://… di jawaban menjadi tautan.</p>
@@ -223,7 +275,7 @@ ${SEKSI_KOTAK}${SEKSI_NILAI}
         lalu hilang sendiri. Pengumuman berupa berkas (PDF jadwal sidang, dll.) diunggah di
         <a href="data-prodi.html?tab=dokumen">Data prodi › Dokumen</a> dengan jenis <i>Pengumuman untuk mahasiswa</i>.</p>
       <div id="peng_isi"></div></section>` + SEKSI_EA;
-  gambarKotak(); gambarNilai(); gambarFaq(); gambarPeng(); gambarEA();
+  gambarKotak(); gambarNilai(); gambarWaktu(); gambarFaq(); gambarPeng(); gambarEA();
 }
 
 function gambarEA(){
