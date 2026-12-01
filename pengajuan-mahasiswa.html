@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-cee4fe">
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-cee4fe">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-e54d9b">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-e54d9b">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -85,7 +85,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=2026-12-01-cee4fe"></script>
+<script src="config.js?v=2026-12-01-e54d9b"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -105,24 +105,24 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2026-12-01-cee4fe';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-cee4fe';
+import { gerbang } from './menu.js?v=2026-12-01-e54d9b';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=2026-12-01-e54d9b';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-cee4fe';
-import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-cee4fe';
-import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-cee4fe';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-cee4fe';
-import { siapkan } from './pembimbing.js?v=2026-12-01-cee4fe';
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-cee4fe';
-import { calonTA } from './dosen-hitung.js?v=2026-12-01-cee4fe';
-import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-cee4fe';
-import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=2026-12-01-cee4fe';
-import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-cee4fe';
-import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-cee4fe';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-cee4fe';
+         labelJenisKartu, kelompokJenis } from './pengajuan-mhs.js?v=2026-12-01-e54d9b';
+import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=2026-12-01-e54d9b';
+import { SHEETJS } from './nilai-cpl.js?v=2026-12-01-e54d9b';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=2026-12-01-e54d9b';
+import { siapkan } from './pembimbing.js?v=2026-12-01-e54d9b';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2026-12-01-e54d9b';
+import { calonTA } from './dosen-hitung.js?v=2026-12-01-e54d9b';
+import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=2026-12-01-e54d9b';
+import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=2026-12-01-e54d9b';
+import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=2026-12-01-e54d9b';
+import { usulanWaktu } from './cari-waktu.js?v=2026-12-01-e54d9b';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=2026-12-01-e54d9b';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -175,19 +175,25 @@ async function muat(){
       // (*): kolom tautan (122) ikut bila patch sudah dijalankan, tanpa memutus halaman bila belum.
       + 'pengajuan_berkas(*),pengajuan_riwayat(status,oleh,catatan,waktu' + kr + ')')
     .order('diperbarui', { ascending: false }).limit(1000);
-  let { data, error } = await baca('tahap,data_selesai,', ',tahap');
-  if (error && /tahap|data_selesai/.test(error.message)) ({ data, error } = await baca('', ''));
+  // Percepat muat (pemilik 2026-12-01): gelombang 1 = daftar pengajuan + semua data pendukung sekaligus; gelombang 2 = beban
+  // KP/TA per TS/semester yang butuh daftar itu, juga sekaligus (sebelumnya ±14 permintaan berurutan).
+  const utama = baca('tahap,data_selesai,', ',tahap').then(r => (r.error && /tahap|data_selesai/.test(r.error.message)) ? baca('', '') : r);
+  const [{ data, error }, yd, tb, bk, dq, jq, dk, model] = await Promise.all([utama,
+    sb.rpc('yudisium_berkas_daftar'), sb.rpc('ta_berkas_daftar'), sb.rpc('ta_kemiripan_batas'),
+    sb.from('dosen').select('id,nidn,nama,aktif,peran,dtps,tugas_belajar,tugas_belajar_mulai,tugas_belajar_selesai').order('nama'),
+    sb.from('jadwal_ta').select('pengajuan_id,nim,hasil,tahap,tanggal,jam,ruang,tautan_daring,status,pembimbing,penguji,penguji_luar'),
+    sb.from('ta_kk_dekat').select('kk_a,kk_b'),
+    MODEL || fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) { KK = d.situs?.kelompok_keahlian || []; MKP = mkPilihanK26(d); } return d ? siapkan(d) : null; }).catch(() => null),
+    muatBimbinganKP(), muatSeminarKP(), muatDispensasiKP()]);   // 226, 227, 228
   if (error) throw new Error(/pengajuan_mahasiswa/.test(error.message) ? 'Tabel belum ada: jalankan supabase/90-patch-pengajuan-mahasiswa.sql.' : error.message);
   DATA = data || [];
+  MODEL = model;
   // Daftar berkas yudisium (122); sebelum patch 122: daftar bawaan.
-  const yd = await sb.rpc('yudisium_berkas_daftar');
   YUD = !yd.error && Array.isArray(yd.data) && yd.data.length ? yd.data : BERKAS_YUDISIUM_BAWAAN;
-  const tb = await sb.rpc('ta_berkas_daftar');
   BERKAS_TA = !tb.error && Array.isArray(tb.data) && tb.data.length ? tb.data : BERKAS_TA_BAWAAN;
-  const bk = await sb.rpc('ta_kemiripan_batas');
   if (!bk.error && bk.data != null) BATAS = Number(bk.data);
-  const [dq, jq] = await Promise.all([sb.from('dosen').select('id,nidn,nama,aktif,peran,dtps,tugas_belajar,tugas_belajar_mulai,tugas_belajar_selesai').order('nama'),
-    sb.from('jadwal_ta').select('pengajuan_id,nim,hasil,tahap,tanggal,jam,ruang,tautan_daring,status,pembimbing,penguji,penguji_luar')]);
+  DEKAT = dk.error ? [] : dk.data || [];
   // DOSEN: semua dosen aktif (nama di jadwal, bentrok jadwal). CALON penguji = calonTA (pemilik 2026-11-26): DTPS atau
   // berperan dosen, tidak sedang tugas belajar; staf admin dan pimpinan yang bukan DTPS (Dekan) tidak.
   DOSEN = (dq.data || []).filter(d => d.aktif && d.nidn);
@@ -196,23 +202,14 @@ async function muat(){
   JADWAL = new Map(SEMUA_JADWAL.filter(j => j.pengajuan_id).map(j => [j.pengajuan_id, j]));
   // Beban/kuota hanya untuk TS pengajuan KP yang pembimbingnya bisa ditetapkan; sebelum patch 107: kosong.
   BEBAN = new Map();
-  for (const ts of new Set(DATA.filter(bolehTetapkan).map(tsKP).filter(Boolean))) {
-    const { data: b, error: eb } = await sb.rpc('kp_beban', { p_ts: ts });
-    if (!eb) BEBAN.set(ts, barisKuota(b));
-  }
   BEBAN_TA = new Map();
+  const tsKp = [...new Set(DATA.filter(bolehTetapkan).map(tsKP).filter(Boolean))];
   const smtTa = new Map(DATA.filter(bolehTetapkanTA).map(smtTA).filter(Boolean).map(s => [kunciSemester(s), s]));
   if (DATA.some(bolehGantiTA)) { const s = semesterTA(new Date().toISOString()); smtTa.set(kunciSemester(s), s); }
-  if (smtTa.size) {
-    const dk = await sb.from('ta_kk_dekat').select('kk_a,kk_b');
-    DEKAT = dk.error ? [] : dk.data || [];
-    for (const [k, s] of smtTa) { const { data: b, error: eb } = await sb.rpc('ta_beban', { p_ts: s.ts, p_sm: s.sm }); if (!eb) BEBAN_TA.set(k, b || []); }
-  }
-  await muatBimbinganKP();   // 226
-  await muatSeminarKP();     // 227
-  await muatDispensasiKP();  // 228
-  if (!MODEL) MODEL = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null)
-    .then(d => { if (d) { KK = d.situs?.kelompok_keahlian || []; MKP = mkPilihanK26(d); } return d ? siapkan(d) : null; }).catch(() => null);
+  const [bKp, bTa] = await Promise.all([Promise.all(tsKp.map(ts => sb.rpc('kp_beban', { p_ts: ts }))),
+    Promise.all([...smtTa.values()].map(s => sb.rpc('ta_beban', { p_ts: s.ts, p_sm: s.sm })))]);
+  tsKp.forEach((ts, i) => { if (!bKp[i].error) BEBAN.set(ts, barisKuota(bKp[i].data)); });
+  [...smtTa.keys()].forEach((k, i) => { if (!bTa[i].error) BEBAN_TA.set(k, bTa[i].data || []); });
 }
 
 const lbl = (xs, k) => (xs.find(t => t[0] === k) || [, ''])[1];
@@ -380,12 +377,12 @@ function htmlFotoKabar(berkas){
 // kp_bimbingan (RLS: pembimbingnya, koordinator KP, admin); null = patch 226 belum dijalankan. MIN_KP = pengaturan kp_bimbingan_minimal.
 let BIMB_KP = null, MIN_KP = 4;
 async function muatBimbinganKP(){
-  const r = await sb.from('kp_bimbingan').select('id,pengajuan_id,tanggal,cara,topik,arahan,status,catatan_pembimbing,konfirmasi_oleh,diajukan')
-    .order('tanggal', { ascending: false }).order('id', { ascending: false });
+  const [r, m] = await Promise.all([sb.from('kp_bimbingan').select('id,pengajuan_id,tanggal,cara,topik,arahan,status,catatan_pembimbing,konfirmasi_oleh,diajukan')
+    .order('tanggal', { ascending: false }).order('id', { ascending: false }),
+    sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bimbingan_minimal').maybeSingle()]);
   if (r.error) { BIMB_KP = null; return; }
   BIMB_KP = new Map();
   for (const b of r.data || []) { if (!BIMB_KP.has(b.pengajuan_id)) BIMB_KP.set(b.pengajuan_id, []); BIMB_KP.get(b.pengajuan_id).push(b); }
-  const m = await sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bimbingan_minimal').maybeSingle();
   if (!m.error && m.data) MIN_KP = +m.data.nilai;
 }
 const bolehBimbKP = p => !!BIMB_KP && p.jenis === 'kp' && !!p.pembimbing_id && !['draf', 'ditolak', 'dibatalkan'].includes(p.status)
@@ -441,10 +438,10 @@ async function aturMinimalKP(id, tombol){
 // SEM_KP = Map(pengajuan_id -> baris kp_seminar; RLS: pembimbingnya, koordinator KP, admin); null = patch 227 belum dijalankan.
 let SEM_KP = null, BOBOT_KP = BOBOT_INSTANSI;
 async function muatSeminarKP(){
-  const r = await sb.from('kp_seminar').select('*');
+  const [r, b] = await Promise.all([sb.from('kp_seminar').select('*'),
+    sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bobot_instansi').maybeSingle()]);
   if (r.error) { SEM_KP = null; return; }
   SEM_KP = new Map((r.data || []).map(s => [s.pengajuan_id, s]));
-  const b = await sb.from('pengaturan').select('nilai').eq('kunci', 'kp_bobot_instansi').maybeSingle();
   if (!b.error && b.data) BOBOT_KP = +b.data.nilai;
 }
 const hariIniWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);

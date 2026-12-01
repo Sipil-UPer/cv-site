@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-cee4fe">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-e54d9b">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -101,7 +101,7 @@
 
 <main class="wrap" id="isi"><p class="hint">Memuat&hellip;</p></main>
 
-<script src="config.js?v=2026-12-01-cee4fe"></script>
+<script src="config.js?v=2026-12-01-e54d9b"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache) tampil sebagai pesan.
 addEventListener('error', function (e) {
@@ -117,19 +117,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-12-01-cee4fe';
-import { kelasMengajarSaya } from './mk-saya.js?v=2026-12-01-cee4fe';
-import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-12-01-cee4fe';
-import { rubrikRps } from './rps.js?v=2026-12-01-cee4fe';
-import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-12-01-cee4fe';
-import { bacaTinjauan } from './tinjauan-rps.js?v=2026-12-01-cee4fe';
-import { isoDari } from './pengingat-rps.js?v=2026-12-01-cee4fe';
-import { tugasSaya } from './tugas-saya.js?v=2026-12-01-cee4fe';
-import { fiturAktif, halamanAktif } from './fitur.js?v=2026-12-01-cee4fe';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=2026-12-01-e54d9b';
+import { kelasMengajarSaya } from './mk-saya.js?v=2026-12-01-e54d9b';
+import { hitungVerifikasi } from './verifikasi-hitung.js?v=2026-12-01-e54d9b';
+import { rubrikRps } from './rps.js?v=2026-12-01-e54d9b';
+import { rencanaRps, rekapJurnal } from './jurnal.js?v=2026-12-01-e54d9b';
+import { bacaTinjauan } from './tinjauan-rps.js?v=2026-12-01-e54d9b';
+import { isoDari } from './pengingat-rps.js?v=2026-12-01-e54d9b';
+import { tugasSaya } from './tugas-saya.js?v=2026-12-01-e54d9b';
+import { fiturAktif, halamanAktif } from './fitur.js?v=2026-12-01-e54d9b';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
-import { barisDosen } from './target-kinerja.js?v=2026-12-01-cee4fe';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-cee4fe';
+import { barisDosen } from './target-kinerja.js?v=2026-12-01-e54d9b';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=2026-12-01-e54d9b';
 
 const sb = createClient(window.SB_URL, window.SB_KEY);
 const $ = id => document.getElementById(id);
@@ -229,6 +229,72 @@ const MAKS_TAMPIL = 8;
 async function muatTugas(saya){
   const baca = q => q.then(r => r.error ? [] : (r.data || []), () => []);
   const em = saya.email || '';
+  // Percepat muat (pemilik 2026-12-01): permintaan yang tidak saling bergantung dikirim SEKALIGUS di sini; tiap bagian di
+  // bawah tinggal menunggu hasilnya (sebelumnya ±30 permintaan berurutan, ±0,25 detik per permintaan = 7-10 detik).
+  const th = new Date().getFullYear();
+  const peran = j => (saya.koordinator || []).includes(j);
+  const pengelolaAgenda = saya.peran === 'admin' || peran('kaprodi') || peran('gkm');
+  const hariWIB = d => new Date(Date.now() + 7 * 3600e3 + d * 864e5).toISOString().slice(0, 10);
+  const smtKini = semesterKini();
+  const P = {
+    target: Promise.all([
+      baca(sb.from('target_baku').select('*').eq('tahun', th).eq('jabatan', saya.jabatan || '-')),
+      baca(sb.from('target_dosen').select('*').eq('tahun', th).eq('dosen_id', saya.id)),
+      baca(sb.from('karya').select('id,kategori,indeksasi,tahun,status,karya_penulis!inner(dosen_id)').eq('karya_penulis.dosen_id', saya.id)
+        .eq('tahun', th).in('status', ['terverifikasi', 'diajukan'])),
+      !fiturAktif('hibah') ? [] : baca(sb.from('hibah_ajuan').select('status,tanggal_ajuan,tahun_usulan,skema_kode,hibah_tim!inner(dosen_id)').eq('hibah_tim.dosen_id', saya.id)),
+      baca(sb.from('ref_skema_dana').select('kode,kelompok'))]),
+    evaluasi: Promise.all([
+      baca(sb.from('evaluasi_mk').select('id,dosen_id,tahun_akademik,semester,kode_mk,rps_sesuai').eq('dosen_id', saya.id)),
+      baca(sb.from('evaluasi_tindak').select('id,pj_id,status,rencana,masalah,tenggat,evaluasi_mk(kode_mk,tahun_akademik,semester)')
+        .eq('pj_id', saya.id).in('status', ['terbuka', 'proses']))]),
+    perlu: Promise.all([baca(sb.rpc('evaluasi_perlu_tl')), baca(sb.rpc('cpl_belum_tanpa_evaluasi'))]),
+    // MK universitas/fakultas (pemilik 2026-11-24): penyelenggara dan PIC (koordinator_nidn, 158); tanpa patch 158 = tanpa kolom itu.
+    mkRef: (async () => {
+      const KOLOM_MK = 'kurikulum,kode,nama,semester,aktif,unit_penyelenggara,pengampu,rps_url,rps_ada';
+      const m = await sb.from('ref_mata_kuliah').select(KOLOM_MK + ',koordinator_nidn').then(r => (r.error ? null : r.data || []), () => null);
+      return m || baca(sb.from('ref_mata_kuliah').select(KOLOM_MK));
+    })(),
+    tim: kelasMengajarSaya(sb, saya),   // 137: termasuk anggota team teaching (Penyusunan kelas)
+    pengajuanMhs: baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui')
+      .in('status', ['pembimbing', 'admin']).limit(500)),
+    revisiTa: baca(sb.from('jadwal_ta').select('id,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
+      .eq('hasil', 'lulus_revisi').is('revisi_selesai', null).limit(500)),
+    nilaiTa: sb.rpc('ta_nilai_tugas').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+    bimbinganTa: sb.rpc('ta_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+    bimbinganKp: sb.rpc('kp_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+    seminarKp: sb.from('kp_seminar').select('pengajuan_id,tanggal,terlaksana,nilai_prodi,nilai_instansi,final_status,dikecualikan')
+      .then(r => (r.error ? null : r.data || []), () => null),
+    dispMenunggu: sb.from('kp_dispensasi').select('id,diajukan').eq('status', 'menunggu').then(r => (r.error ? null : r.data || []), () => null),
+    dispTembusan: sb.rpc('kp_dispensasi_tembusan').then(r => (r.error ? null : r.data || []), () => null),
+    peringatanTa: sb.rpc('ta_peringatan_dini').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+    perwalian: sb.rpc('perwalian_tugas').then(r => r.data || null, () => null),
+    review: Promise.all([
+      baca(sb.from('mk_rps_review').select('kurikulum,kode_mk,ditunjuk_pada,kirim_pada').eq('reviewer_id', saya.id)),
+      sb.rpc('rps_review_rekap').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+      baca(sb.rpc('rps_boleh_saya'))]),
+    atur: Promise.all([
+      baca(sb.from('pengaturan').select('kunci,nilai').in('kunci', ['rps_tenggat_ganjil', 'rps_tenggat_genap', 'rps_review_hari'])),
+      baca(sb.from('mk_rps').select('kurikulum,kode_mk,status,revisi,tetap_pada,smt:data->identitas->>semester'))]),
+    sertifikat: sb.from('dosen').select('sertifikat').eq('id', saya.id).maybeSingle().then(r => r.data?.sertifikat || [], () => []),
+    klaimIns: sb.from('insentif_publikasi').select('karya_id,pengklaim_id,status,catatan').in('status', ['diklaim', 'dikembalikan'])
+      .then(r => r.data || [], () => []),
+    agenda: pengelolaAgenda ? baca(sb.from('agenda_tugas').select('id,judul,keterangan,mulai,tenggat,tautan,status')
+      .eq('status', 'terbuka').lte('mulai', hariWIB(14)).order('mulai')) : [],
+    kotakMasuk: pengelolaAgenda ? baca(sb.from('masukan_mahasiswa').select('jenis,status,dikirim').eq('status', 'baru').limit(500)) : [],
+    ujian: baca(sb.from('ujian_jadwal').select('id,jenis,tanggal,mulai,selesai,ruang,kelas_kuliah(tahun_akademik,semester,kurikulum,kode_mk,kelas),ujian_pengawas(dosen_id)')
+      .gte('tanggal', hariWIB(0)).lte('tanggal', hariWIB(21))),
+    soalValidasi: baca(sb.from('soal_validasi').select('tahun_akademik,semester,kurikulum,kode_mk,asesmen,status,catatan').in('status', ['diajukan', 'revisi', 'layak']).limit(2000)),
+    sdmRencana: baca(sb.from('sdm_rencana').select('dosen_id,jenis,uraian,tahun_target,status').eq('dosen_id', saya.id).in('status', ['rencana', 'berjalan'])),
+    masukanPemangku: baca(sb.from('pemangku_masukan').select('id,tanggal,topik,isi,status,pj_dosen_id,tenggat').in('status', ['baru', 'dikaji'])),
+    surat: baca(sb.from('surat').select('id,jenis,perihal,status,penandatangan,catatan,surat_jenis(nama,penandatangan)').in('status', ['diajukan', 'dikembalikan'])),
+    lowonganUsulan: baca(sb.from('lowongan').select('id,status,diusulkan').eq('status', 'usulan')),
+    dosenSementara: saya.peran === 'admin' ? baca(sb.from('dosen').select('nama,nama_gelar,nidn,aktif').like('nidn', 'LUAR-%')) : [],
+    kelasJ: baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id,peran,urutan)')
+      .eq('tahun_akademik', smtKini.ta).eq('semester', smtKini.sm)),
+    rekrutmen: baca(sb.from('asisten_rekrutmen').select('id,judul,status,tutup,sk_surat_id,lamaran:asisten_lamaran(status)')
+      .in('status', ['buka', 'tutup', 'selesai'])),
+  };
   const [karya, draf, bkd, tindak, hibah, temuan, kelasCpl] = await Promise.all([
     baca(sb.from('karya').select('id,judul,status,bukti_url,catatan,dilaporkan_oleh,karya_penulis!inner(dosen_id)')
       .eq('karya_penulis.dosen_id', saya.id).in('status', ['ditolak', 'terverifikasi']).limit(2000)),
@@ -248,92 +314,70 @@ async function muatTugas(saya){
   // Lebih dari 300 karya tanpa bukti_url: sisanya dianggap berbukti (tidak dilaporkan keliru).
   const berBukti = new Set([...bukti.map(b => b.karya_id), ...ids.slice(300)]);
   // Target kinerja tahun berjalan (66-patch-target-dosen.sql); tanpa tabel atau tanpa target = tidak tampil.
-  const th = new Date().getFullYear();
-  const [tBaku, tKhusus, tKarya, tHibah, tSkema] = await Promise.all([
-    baca(sb.from('target_baku').select('*').eq('tahun', th).eq('jabatan', saya.jabatan || '-')),
-    baca(sb.from('target_dosen').select('*').eq('tahun', th).eq('dosen_id', saya.id)),
-    baca(sb.from('karya').select('id,kategori,indeksasi,tahun,status,karya_penulis!inner(dosen_id)').eq('karya_penulis.dosen_id', saya.id)
-      .eq('tahun', th).in('status', ['terverifikasi', 'diajukan'])),
-    !fiturAktif('hibah') ? [] : baca(sb.from('hibah_ajuan').select('status,tanggal_ajuan,tahun_usulan,skema_kode,hibah_tim!inner(dosen_id)').eq('hibah_tim.dosen_id', saya.id)),
-    baca(sb.from('ref_skema_dana').select('kode,kelompok'))]);
+  const [tBaku, tKhusus, tKarya, tHibah, tSkema] = await P.target;
   const kel = new Map(tSkema.map(s => [s.kode, s.kelompok]));
   const target = (tBaku.length || tKhusus.length) ? barisDosen(saya, th, { baku: tBaku, khusus: tKhusus, karya: tKarya,
     hibah: tHibah.map(a => ({ ...a, skema: { kelompok: kel.get(a.skema_kode) } })) }) : [];
   // Evaluasi pembelajaran (68-patch-evaluasi-pembelajaran.sql); tanpa tabel = tidak tampil.
-  const [evaluasi, tindakEval] = await Promise.all([
-    baca(sb.from('evaluasi_mk').select('id,dosen_id,tahun_akademik,semester,kode_mk,rps_sesuai').eq('dosen_id', saya.id)),
-    baca(sb.from('evaluasi_tindak').select('id,pj_id,status,rencana,masalah,tenggat,evaluasi_mk(kode_mk,tahun_akademik,semester)')
-      .eq('pj_id', saya.id).in('status', ['terbuka', 'proses']))]);
+  const [evaluasi, tindakEval] = await P.evaluasi;
   // OBE O1 (101-patch-evaluasi-cpl-gkm.sql): perlu tindak lanjut; rekap prodi hanya terbaca GKM/admin/pimpinan.
-  const [perluTL, tanpaBaris] = await Promise.all([baca(sb.rpc('evaluasi_perlu_tl')), baca(sb.rpc('cpl_belum_tanpa_evaluasi'))]);
+  const [perluTL, tanpaBaris] = await P.perlu;
   // Koordinator MK dan pengampu (OBE O2-O3, pemilik 2026-11-17): CPMK/RPS dan portofolio. Data tambahan hanya dimuat
   // bila pengguna koordinator MK (ref_mata_kuliah.pengampu) atau mengajar kelas (daftar kelas CPL).
   // MK universitas/fakultas (pemilik 2026-11-24): penyelenggara dan PIC (koordinator_nidn, 158) ikut dimuat; tanpa patch 158 = tanpa kolom itu.
-  const KOLOM_MK = 'kurikulum,kode,nama,semester,aktif,unit_penyelenggara,pengampu,rps_url,rps_ada';
-  let mkRef = await sb.from('ref_mata_kuliah').select(KOLOM_MK + ',koordinator_nidn').then(r => (r.error ? null : r.data || []), () => null);
-  if (!mkRef) mkRef = await baca(sb.from('ref_mata_kuliah').select(KOLOM_MK));
+  const mkRef = await P.mkRef;
   let dataMK = null;
-  const tim = await kelasMengajarSaya(sb, saya);   // 137: termasuk anggota team teaching (Penyusunan kelas)
+  const tim = await P.tim;
   // Admin juga (pemilik 2026-11-28): portofolio kelas dosen luar DTPS dibantu admin.
   if ((saya.nidn && mkRef.some(m => (m.pengampu || []).includes(saya.nidn))) || kelasCpl.length || tim.length || saya.peran === 'admin') {
-    const [struktur, refCpl, peta, kelasMK, berkasPorto] = await Promise.all([
+    const [struktur, refCpl, peta, kelasMK, berkasPorto, rpsBaris, kk, jr, dosenDtps, tinjau] = await Promise.all([
       baca(sb.from('mk_struktur').select('kurikulum,kode_mk,data')),
       baca(sb.from('ref_cpl').select('kurikulum,kode,rumusan,indikator,urutan')),
       baca(sb.from('ref_mk_cpl').select('kurikulum,kode_mk,cpl,indikator')),
       sb.rpc('portofolio_ringkas').then(r => r.data?.kelas || [], () => []),
-      baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kurikulum,kode_mk,kelas,komponen,asesmen'))]);
-    const rpsBaris = await baca(sb.from('mk_rps').select('kurikulum,kode_mk,data,sah'));
+      baca(sb.from('portofolio_berkas').select('tahun_akademik,semester,kurikulum,kode_mk,kelas,komponen,asesmen')),
+      baca(sb.from('mk_rps').select('kurikulum,kode_mk,data,sah')),
+      baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas')),
+      baca(sb.from('kelas_pertemuan').select('kelas_id,materi,materi_rps')),
+      saya.peran === 'admin' ? baca(sb.from('dosen').select('email,dtps,aktif')) : null,
+      bacaTinjauan(sb)]);   // tinjauan RPS (115)
     const rubrikMK = new Map(rpsBaris.map(r => [`${r.kurikulum}|${r.kode_mk}`, rubrikRps(r.sah?.rps || r.data)]));
     // Jurnal perkuliahan (206): rekap per kelas; jurnal lengkap memenuhi komponen BAP (tanpa patch = kosong).
     const rencanaMK = new Map(rpsBaris.map(r => [`${r.kurikulum}|${r.kode_mk}`, rencanaRps(r.sah?.rps || r.data)]));
-    const [kk, jr] = await Promise.all([baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas')),
-      baca(sb.from('kelas_pertemuan').select('kelas_id,materi,materi_rps'))]);
     const jurnal = new Map(kk.map(k => [`${k.tahun_akademik}|${k.semester}|${String(k.kode_mk).toUpperCase()}|${k.kelas}`,
       rekapJurnal(jr.filter(j => j.kelas_id === k.id), rencanaMK.get(`${k.kurikulum}|${k.kode_mk}`) || [])]));
-    const dtpsEmail = saya.peran === 'admin' ? new Set((await baca(sb.from('dosen').select('email,dtps,aktif')))
-      .filter(x => x.dtps === true && x.aktif !== false && x.email).map(x => String(x.email).toLowerCase())) : null;
-    dataMK = { mk: mkRef, struktur, refCpl, peta, kelas: kelasMK, berkas: berkasPorto, tinjau: await bacaTinjauan(sb), rubrikRps: rubrikMK, tim, dtpsEmail, jurnal };   // tinjauan RPS (115)
+    const dtpsEmail = dosenDtps ? new Set(dosenDtps.filter(x => x.dtps === true && x.aktif !== false && x.email).map(x => String(x.email).toLowerCase())) : null;
+    dataMK = { mk: mkRef, struktur, refCpl, peta, kelas: kelasMK, berkas: berkasPorto, tinjau, rubrikRps: rubrikMK, tim, dtpsEmail, jurnal };
   }
   // Pengajuan mahasiswa (90-patch-pengajuan-mahasiswa.sql); tanpa tabel = tidak tampil.
-  const pengajuanMhs = await baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui')
-    .in('status', ['pembimbing', 'admin']).limit(500));
+  const pengajuanMhs = await P.pengajuanMhs;
   // Revisi TA (95-patch-revisi-ta.sql); tanpa kolom = tidak tampil.
-  const revisiTa = await baca(sb.from('jadwal_ta').select('id,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
-    .eq('hasil', 'lulus_revisi').is('revisi_selesai', null).limit(500));
+  const revisiTa = await P.revisiTa;
   // Penilaian seminar/sidang TA (173-patch-penilaian-ta.sql); tanpa patch = kosong.
-  const nilaiTa = await sb.rpc('ta_nilai_tugas').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
+  const nilaiTa = await P.nilaiTa;
   // Catatan bimbingan TA menunggu konfirmasi saya (175-patch-bimbingan-ta.sql); tanpa patch = kosong.
-  const bimbinganTa = await sb.rpc('ta_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
+  const bimbinganTa = await P.bimbinganTa;
   // Catatan bimbingan KP menunggu konfirmasi saya (226); tanpa patch = kosong.
-  const bimbinganKp = await sb.rpc('kp_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
+  const bimbinganKp = await P.bimbinganKp;
   // Seminar KP (227); null = patch belum dijalankan (tugas tidak tampil).
-  const seminarKp = await sb.from('kp_seminar').select('pengajuan_id,tanggal,terlaksana,nilai_prodi,nilai_instansi,final_status,dikecualikan')
-    .then(r => (r.error ? null : r.data || []), () => null);
+  const seminarKp = await P.seminarKp;
   // Dispensasi KP (228): menunggu persetujuan (Koordinator KP) dan tembusan untuk pembimbing/pengampu; null = tanpa patch.
-  const dispMenunggu = await sb.from('kp_dispensasi').select('id,diajukan').eq('status', 'menunggu')
-    .then(r => (r.error ? null : r.data || []), () => null);
-  const dispTembusan = await sb.rpc('kp_dispensasi_tembusan').then(r => (r.error ? null : r.data || []), () => null);
+  const dispMenunggu = await P.dispMenunggu, dispTembusan = await P.dispTembusan;
   // Peringatan dini TA (183-patch-peringatan-pengingat-ta.sql); tanpa patch = kosong.
-  const peringatanTa = await sb.rpc('ta_peringatan_dini').then(r => (Array.isArray(r.data) ? r.data : []), () => []);
-  const perwalian = await sb.rpc('perwalian_tugas').then(r => r.data || null, () => null);   // 186
+  const peringatanTa = await P.peringatanTa;
+  const perwalian = await P.perwalian;   // 186
   // Review sejawat RPS (118/119): penunjukan milik sendiri (RLS), rekap per MK, dan MK yang boleh saya susun. Tanpa patch = kosong.
-  const [reviewSaya, rekapReview, bolehRps] = await Promise.all([
-    baca(sb.from('mk_rps_review').select('kurikulum,kode_mk,ditunjuk_pada,kirim_pada').eq('reviewer_id', saya.id)),
-    sb.rpc('rps_review_rekap').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
-    baca(sb.rpc('rps_boleh_saya'))]);
+  const [reviewSaya, rekapReview, bolehRps] = await P.review;
   const mkNama = new Map(mkRef.map(m => [`${m.kurikulum}|${m.kode}`, m.nama]));
   // Tenggat RPS dan review (120): pengaturan + status RPS (semester MK pilihan dari isian RPS). Tanpa patch = tanpa tenggat.
-  const [atur, rpsSt] = await Promise.all([
-    baca(sb.from('pengaturan').select('kunci,nilai').in('kunci', ['rps_tenggat_ganjil', 'rps_tenggat_genap', 'rps_review_hari'])),
-    baca(sb.from('mk_rps').select('kurikulum,kode_mk,status,revisi,tetap_pada,smt:data->identitas->>semester'))]);
+  const [atur, rpsSt] = await P.atur;
   const nilaiAtur = k => atur.find(x => x.kunci === k)?.nilai;
   const tenggatRps = { Ganjil: isoDari(nilaiAtur('rps_tenggat_ganjil')), Genap: isoDari(nilaiAtur('rps_tenggat_genap')) };
   const rpsStatus = new Map(rpsSt.map(r => [`${r.kurikulum}|${r.kode_mk}`, r]));
   // Sertifikat milik sendiri untuk pengingat masa berlaku (pemilik 2026-11-24).
-  const sertifikat = await sb.from('dosen').select('sertifikat').eq('id', saya.id).maybeSingle().then(r => r.data?.sertifikat || [], () => []);
+  const sertifikat = await P.sertifikat;
   // Insentif publikasi (163, pemilik 2026-11-24): klaim yang terbaca (milik sendiri, sebagai penulis, atau semua bagi admin/Kaprodi).
-  const klaimIns = await sb.from('insentif_publikasi').select('karya_id,pengklaim_id,status,catatan').in('status', ['diklaim', 'dikembalikan'])
-    .then(r => r.data || [], () => []);
+  const klaimIns = await P.klaimIns;
   let insentif = null;
   if (klaimIns.length) {
     const idsK = [...new Set(klaimIns.map(x => x.karya_id))];
@@ -344,40 +388,31 @@ async function muatTugas(saya){
       pengelola: saya.peran === 'admin' || (saya.koordinator || []).includes('kaprodi') };
   }
   // Agenda tugas berjadwal (191, pemilik 2026-11-27): admin, Kaprodi, GKM; tanpa tabel = kosong.
-  const kelolaAgenda = saya.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (saya.koordinator || []).includes(j));
-  const batasAgenda = new Date(Date.now() + 7 * 3600e3 + 14 * 864e5).toISOString().slice(0, 10);
-  const agenda = kelolaAgenda ? await baca(sb.from('agenda_tugas').select('id,judul,keterangan,mulai,tenggat,tautan,status')
-    .eq('status', 'terbuka').lte('mulai', batasAgenda).order('mulai')) : [];
+  const agenda = await P.agenda;
   // Survei yang sedang dibuka (pemilik 2026-11-27): admin dan GKM melihat responden dibanding target (survei-mutu.js).
   // Data target hanya dimuat bila ada survei terbuka.
   let surveiBerjalan = [], cakupanSurvei = null;
   if (saya.peran === 'admin' || (saya.koordinator || []).includes('gkm')) {
     const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     // Cakupan survei per kelompok pada TS berjalan (pemilik 2026-11-29): tanpa tabel survei = tidak diingatkan.
-    const semuaSurvei = await sb.from('survei').select('kelompok,tahun_ts,dicabut');
+    const [semuaSurvei, buka] = await Promise.all([sb.from('survei').select('kelompok,tahun_ts,dicabut'),
+      baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
+        .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
     if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
-    const buka = await baca(sb.from('survei').select('id,judul,kelompok,tahun_ts,mulai,selesai,dicabut')
-      .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false));
     if (buka.length) {
-      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-12-01-cee4fe');
+      const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=2026-12-01-e54d9b');
       const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
         sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
       surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
     }
   }
   // Kotak masuk mahasiswa (193): admin, Kaprodi, GKM; RLS menyaring (pengaduan hanya Kaprodi/GKM).
-  const kotakMasuk = (saya.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (saya.koordinator || []).includes(j)))
-    ? await baca(sb.from('masukan_mahasiswa').select('jenis,status,dikirim').eq('status', 'baru').limit(500)) : [];
+  const kotakMasuk = await P.kotakMasuk;
   // Ujian (195): jadwal 21 hari ke depan (kelas dan pengawas) dan status validasi soal; tanpa patch = kosong.
-  const hariUjian = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-  const batasUjian = new Date(Date.now() + 7 * 3600e3 + 21 * 864e5).toISOString().slice(0, 10);
-  const ujian = (await baca(sb.from('ujian_jadwal').select('id,jenis,tanggal,mulai,selesai,ruang,kelas_kuliah(tahun_akademik,semester,kurikulum,kode_mk,kelas),ujian_pengawas(dosen_id)')
-    .gte('tanggal', hariUjian).lte('tanggal', batasUjian))).map(u => ({ ...u, ...(u.kelas_kuliah || {}), pengawas: (u.ujian_pengawas || []).map(p => p.dosen_id),
+  const ujian = (await P.ujian).map(u => ({ ...u, ...(u.kelas_kuliah || {}), pengawas: (u.ujian_pengawas || []).map(p => p.dosen_id),
       nama_mk: mkRef.find(m => m.kurikulum === u.kelas_kuliah?.kurikulum && m.kode === u.kelas_kuliah?.kode_mk)?.nama }));
-  const soalValidasi = ujian.length || saya.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (saya.koordinator || []).includes(j))
-    ? await baca(sb.from('soal_validasi').select('tahun_akademik,semester,kurikulum,kode_mk,asesmen,status,catatan').in('status', ['diajukan', 'revisi', 'layak']).limit(2000)) : [];
-  const sdmRencana = await baca(sb.from('sdm_rencana').select('dosen_id,jenis,uraian,tahun_target,status').eq('dosen_id', saya.id)
-    .in('status', ['rencana', 'berjalan']));   // 198
+  const soalValidasi = ujian.length || pengelolaAgenda ? await P.soalValidasi : [];
+  const sdmRencana = await P.sdmRencana;   // 198
   // Laboratorium (199): kepala lab (labnya), admin dan Kaprodi (semua lab); tanpa patch = kosong.
   const labSaya = saya.koordinatorLab || [], kelolaSemua = saya.peran === 'admin' || (saya.koordinator || []).includes('kaprodi');
   let lab = null;
@@ -389,21 +424,20 @@ async function muatTugas(saya){
     lab = { lab: la, alat: al, pinjam: pj, labSaya: kelolaSemua ? null : labSaya };
   }
   // Forum pemangku (200): yang terbaca RLS (pengelola semua, dosen PJ miliknya), hanya yang belum diputuskan.
-  const masukanPemangku = await baca(sb.from('pemangku_masukan').select('id,tanggal,topik,isi,status,pj_dosen_id,tenggat').in('status', ['baru', 'dikaji']));
+  const masukanPemangku = await P.masukanPemangku;
   // Surat dan SK (201): yang terbaca RLS (penyusun, pimpinan), hanya yang menunggu tanda tangan atau dikembalikan.
-  const surat = await baca(sb.from('surat').select('id,jenis,perihal,status,penandatangan,catatan,surat_jenis(nama,penandatangan)').in('status', ['diajukan', 'dikembalikan']));
+  const surat = await P.surat;
   // Karier dan asisten (202): usulan lowongan (hanya terbaca pengelola) dan rekrutmen dengan lamaran yang terbaca (pengelola rekrutmen itu).
-  const lowonganUsulan = await baca(sb.from('lowongan').select('id,status,diusulkan').eq('status', 'usulan'));
+  const lowonganUsulan = await P.lowonganUsulan;
   // NIDN sementara (208): hanya admin yang melengkapi di Kelola dosen.
-  const dosenSementara = saya.peran === 'admin' ? await baca(sb.from('dosen').select('nama,nama_gelar,nidn,aktif').like('nidn', 'LUAR-%')) : [];
+  const dosenSementara = await P.dosenSementara;
   // Jurnal tertinggal (pemilik 2026-11-29): kelas semester berjalan; pengajar melihat kelasnya, admin/Kaprodi/GKM semua (butir ringkas).
   // Jadwal yang belum disahkan hanya terbaca admin/Kaprodi (150); kelas tanpa jadwal terbaca memakai batas hari (pantauan-semester.js).
   let dataJurnal = null;
   {
-    const { ta, sm } = semesterKini();
-    const pemantau = saya.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (saya.koordinator || []).includes(j));
-    const kelasJ = (await baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id,peran,urutan)')
-      .eq('tahun_akademik', ta).eq('semester', sm))).filter(k => pemantau || (k.kelas_dosen || []).some(x => x.dosen_id === saya.id));
+    const { ta, sm } = smtKini;
+    const pemantau = pengelolaAgenda;
+    const kelasJ = (await P.kelasJ).filter(k => pemantau || (k.kelas_dosen || []).some(x => x.dosen_id === saya.id));
     if (kelasJ.length) {
       const ids = kelasJ.map(k => k.id), kodeJ = [...new Set(kelasJ.map(k => k.kode_mk))];
       const [jadwal, sah, kalender, libur, jurnal, bap, rps, batal] = await Promise.all([
@@ -425,16 +459,14 @@ async function muatTugas(saya){
   let dataLaporan = null;
   const kaprodiAktif = (saya.koordinator || []).includes('kaprodi');
   if (saya.peran === 'admin' || kaprodiAktif) {
-    const lap = await sb.from('laporan_semester').select('tahun_akademik,semester,status');
+    const [lap, smt, kal] = await Promise.all([sb.from('laporan_semester').select('tahun_akademik,semester,status'),
+      baca(sb.from('kelas_kuliah').select('tahun_akademik,semester')), baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai'))]);
     if (!lap.error) {
-      const [smt, kal] = await Promise.all([baca(sb.from('kelas_kuliah').select('tahun_akademik,semester')),
-        baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai'))]);
       dataLaporan = { admin: saya.peran === 'admin', kaprodi: kaprodiAktif, laporan: lap.data || [], kalender: kal,
         semester: smt.map(x => ({ ta: x.tahun_akademik, sm: x.semester })), hariIni: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) };
     }
   }
-  const rekrutmenAsisten = (await baca(sb.from('asisten_rekrutmen').select('id,judul,status,tutup,sk_surat_id,lamaran:asisten_lamaran(status)')
-    .in('status', ['buka', 'tutup', 'selesai']))).filter(r => (r.lamaran || []).length);
+  const rekrutmenAsisten = (await P.rekrutmen).filter(r => (r.lamaran || []).length);
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });

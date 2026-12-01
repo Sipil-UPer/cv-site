@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=2026-12-01-cee4fe">
+<link rel="stylesheet" href="tema.css?v=2026-12-01-e54d9b">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -321,7 +321,7 @@
   :focus-visible{outline:2px solid var(--biru-2);outline-offset:1px}
   @media(prefers-reduced-motion:reduce){.kartu{transition:none}.kartu:hover{transform:none}}
 </style>
-<link rel="stylesheet" href="kepala.css?v=2026-12-01-cee4fe">
+<link rel="stylesheet" href="kepala.css?v=2026-12-01-e54d9b">
 </head>
 <body>
 
@@ -387,7 +387,7 @@ setTimeout(function(){
   });
 }, 8000);
 </script>
-<script src="config.js?v=2026-12-01-cee4fe"></script>
+<script src="config.js?v=2026-12-01-e54d9b"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -404,34 +404,34 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { BUTIR, isiPetaBukti, cariBukti, daftarBukti, kolomBukti } from './rincian.js?v=2026-12-01-cee4fe';
+import { BUTIR, isiPetaBukti, cariBukti, daftarBukti, kolomBukti } from './rincian.js?v=2026-12-01-e54d9b';
 import { BUTIR_MANUAL, SEKSI_MANUAL, SEKSI_KARTU, kunciButir, kunciBuktiButir, skorManual, tkKepuasan }
-  from './butir-manual.js?v=2026-12-01-cee4fe';
-import { BOBOT_TOTAL, bobotButir, SKOR_MAKS, NAMA_INSTRUMEN, SUMBER_RUMUS, BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-12-01-cee4fe';
-import { buatRumus } from './rumus-butir.js?v=2026-12-01-cee4fe';
-import { LED, LKPS } from './dokumen-instrumen.js?v=2026-12-01-cee4fe';
-import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=2026-12-01-cee4fe';
-import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=2026-12-01-cee4fe';
-import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=2026-12-01-cee4fe';
-import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=2026-12-01-cee4fe';
-import { ambilDaftarLKPS } from './data-lkps.js?v=2026-12-01-cee4fe';
-import { ambilNarasi } from './led-narasi.js?v=2026-12-01-cee4fe';
-import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=2026-12-01-cee4fe';
-import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=2026-12-01-cee4fe';
-import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=2026-12-01-cee4fe';
-import { htmlPanel, pasangPanel } from './panel-bukti.js?v=2026-12-01-cee4fe';
-import { pasangMenu } from './menu.js?v=2026-12-01-cee4fe';
-import { dosenLogin } from './dosen-login.js?v=2026-12-01-cee4fe';
-import { bukaLKD } from './bkd.js?v=2026-12-01-cee4fe';
-import { tautanBerkas } from './tautan-privat.js?v=2026-12-01-cee4fe';
-import { ambilBanyakDoi, rencanaSitasi, teksBatas, topikDari, rapiDoi } from './impor-karya.js?v=2026-12-01-cee4fe';
-import { karya4i, tautanPengutip } from './sitasi.js?v=2026-12-01-cee4fe';
-import { dataButir, pendukungButir, ambilDataButir, htmlTabelData } from './data-butir.js?v=2026-12-01-cee4fe';
-import { TAB_DATA } from './kelengkapan.js?v=2026-12-01-cee4fe';
+  from './butir-manual.js?v=2026-12-01-e54d9b';
+import { BOBOT_TOTAL, bobotButir, SKOR_MAKS, NAMA_INSTRUMEN, SUMBER_RUMUS, BUTIR_LAM_TEKNIK } from './bobot.js?v=2026-12-01-e54d9b';
+import { buatRumus } from './rumus-butir.js?v=2026-12-01-e54d9b';
+import { LED, LKPS } from './dokumen-instrumen.js?v=2026-12-01-e54d9b';
+import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=2026-12-01-e54d9b';
+import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=2026-12-01-e54d9b';
+import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=2026-12-01-e54d9b';
+import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=2026-12-01-e54d9b';
+import { ambilDaftarLKPS } from './data-lkps.js?v=2026-12-01-e54d9b';
+import { ambilNarasi } from './led-narasi.js?v=2026-12-01-e54d9b';
+import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=2026-12-01-e54d9b';
+import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=2026-12-01-e54d9b';
+import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=2026-12-01-e54d9b';
+import { htmlPanel, pasangPanel } from './panel-bukti.js?v=2026-12-01-e54d9b';
+import { pasangMenu } from './menu.js?v=2026-12-01-e54d9b';
+import { dosenLogin } from './dosen-login.js?v=2026-12-01-e54d9b';
+import { bukaLKD } from './bkd.js?v=2026-12-01-e54d9b';
+import { tautanBerkas } from './tautan-privat.js?v=2026-12-01-e54d9b';
+import { ambilBanyakDoi, rencanaSitasi, teksBatas, topikDari, rapiDoi } from './impor-karya.js?v=2026-12-01-e54d9b';
+import { karya4i, tautanPengutip } from './sitasi.js?v=2026-12-01-e54d9b';
+import { dataButir, pendukungButir, ambilDataButir, htmlTabelData } from './data-butir.js?v=2026-12-01-e54d9b';
+import { TAB_DATA } from './kelengkapan.js?v=2026-12-01-e54d9b';
 import { statusSyarat, syaratButir, SYARAT_UNGGUL, SYARAT_RERATA, SASARAN,
          statusRerata, gabungSyarat, statusRentang, TEKS_BATAS, SUMBER_STATUS,
-         NAMA_SASARAN, JUDUL_JALAN } from './syarat-unggul.js?v=2026-12-01-cee4fe';
-import { JABATAN, NAIK, PUBLIKASI, LUARAN, SUMBER, skenarioKosong, uraiSkenario, terapkanSkenario, bandingkan } from './simulasi-skor.js?v=2026-12-01-cee4fe';
+         NAMA_SASARAN, JUDUL_JALAN } from './syarat-unggul.js?v=2026-12-01-e54d9b';
+import { JABATAN, NAIK, PUBLIKASI, LUARAN, SUMBER, skenarioKosong, uraiSkenario, terapkanSkenario, bandingkan } from './simulasi-skor.js?v=2026-12-01-e54d9b';
 
 // config.js mendefinisikan window.SB_URL dan window.SB_KEY — pemetaan di
 // bawah ini WAJIB ada. skor.html versi sebelumnya melewatkannya dan mati
@@ -455,7 +455,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-01-cee4fe';
+const VERSI = '2026-12-01-e54d9b';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -687,10 +687,10 @@ async function unduhLKPS(idTombol){
       + '(sama dengan LKD_SANDI di Apps Script). Kosongkan bila diberikan terpisah:') || '').trim() : '';
     // Mesin LKPS menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik lkps-tabel.js (salin-tempel),
     // LAMDEPILAR lkps-lamdepilar.js (templat resmi diisi langsung).
-    const MESIN_LKPS = { 'lkps-tabel.js': async () => (await import('./lkps-tabel.js?v=2026-12-01-cee4fe')).buatTabelLKPS,
-                         'lkps-lamdepilar.js': async () => (await import('./lkps-lamdepilar.js?v=2026-12-01-cee4fe')).buatLKPS };
+    const MESIN_LKPS = { 'lkps-tabel.js': async () => (await import('./lkps-tabel.js?v=2026-12-01-e54d9b')).buatTabelLKPS,
+                         'lkps-lamdepilar.js': async () => (await import('./lkps-lamdepilar.js?v=2026-12-01-e54d9b')).buatLKPS };
     if (idTombol !== 'unduhIndeksBukti' && !MESIN_LKPS[LKPS.mesin]) throw new Error(`mesin LKPS tidak dikenal: ${LKPS.mesin}`);
-    const buat = idTombol === 'unduhIndeksBukti' ? (await import('./lkps-bukti.js?v=2026-12-01-cee4fe')).buatIndeksBukti
+    const buat = idTombol === 'unduhIndeksBukti' ? (await import('./lkps-bukti.js?v=2026-12-01-e54d9b')).buatIndeksBukti
       : await MESIN_LKPS[LKPS.mesin]();
     const hasil = await buat({ D, ts, prodi: D.prodi, institusi: D.institusi, rencanaKepuasan,
       daftar, sandiLkd, templat: LKPS.templat, contoh: LKPS.contoh, jenjang: LKPS.jenjang, mesin: LKPS.mesin });
@@ -717,15 +717,15 @@ async function unduhLaporan(kalender = false){
   const asli = a.textContent;
   a.textContent = 'Menyusun laporan…';
   try {
-    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=2026-12-01-cee4fe');
-    const { muatTambahan, denganTambahan } = await import('./iku-otomatis.js?v=2026-12-01-cee4fe');
+    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=2026-12-01-e54d9b');
+    const { muatTambahan, denganTambahan } = await import('./iku-otomatis.js?v=2026-12-01-e54d9b');
     const ts = CTX_LED.tsData;
     // Rekap survei terbit (publik) dan Temuan AMI (khusus admin/GKM; gagal = bagian tindak lanjut tanpa tabel), 2026-11-27.
     const [{ data: iku, error }, sv, tm] = await Promise.all([sb.from('lkps_target_kinerja').select('*'),
       sb.rpc('survei_rekap').then(r => r, () => ({ data: [] })),
       sb.from('ami_temuan').select('tahun_ts,uraian,kategori,pihak,pj_nama,tenggat,status').then(r => r, () => ({ data: null }))]);
     // Ujian dan validasi soal (195, pemilik 2026-11-27): rekap per semester; tanpa patch atau gagal = bagian ini tidak ada.
-    const { rekapUjian } = await import('./ujian.js?v=2026-12-01-cee4fe');
+    const { rekapUjian } = await import('./ujian.js?v=2026-12-01-e54d9b');
     const [kk, uj, sv2] = await Promise.all([sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk'),
       sb.from('ujian_jadwal').select('kelas_id,jenis,ujian_pengawas(dosen_id)'),
       sb.from('soal_validasi').select('tahun_akademik,semester,asesmen,status,riwayat')].map(q => q.then(r => r, () => ({ error: true }))));
@@ -772,8 +772,8 @@ async function unduhLED(){
   a.textContent = 'Menyusun draf LED…';
   try {
     // Mesin LED menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik led.js, LAMDEPILAR led-kerangka.js.
-    const MESIN_LED = { 'led.js': () => import('./led.js?v=2026-12-01-cee4fe'),
-                        'led-kerangka.js': () => import('./led-kerangka.js?v=2026-12-01-cee4fe') };
+    const MESIN_LED = { 'led.js': () => import('./led.js?v=2026-12-01-e54d9b'),
+                        'led-kerangka.js': () => import('./led-kerangka.js?v=2026-12-01-e54d9b') };
     if (!MESIN_LED[LED.mesin]) throw new Error(`mesin LED tidak dikenal: ${LED.mesin}`);
     const { buatLED } = await MESIN_LED[LED.mesin]();
     const ts = CTX_LED.tsData;
@@ -1145,13 +1145,18 @@ let PETA_JALAN = null, UNSUR_BUKTI = null;
 let TINJAU = null;
 async function muatDataProdiSkor(){
   const kolMK = 'id,kode,nama,sks,sks_kuliah,sks_seminar,sks_praktikum,basic_science,aktif';
-  const [mk0, dn, mh, ds, pj, ub] = await Promise.all([
+  // Percepat muat (pemilik 2026-12-01): periode tugas belajar, kelas mengampu, dan tinjauan RPS ikut gelombang ini.
+  const kosong = q => q.then(r => r.error ? [] : (r.data || []), () => []);
+  const [mk0, dn, mh, ds, pj, ub, tp, kl, kdd, man, tinjau] = await Promise.all([
     sb.from('ref_mata_kuliah').select(kolMK + ',capstone,rps_ada,rps_url,rps_9_komponen'),
     sb.from('lkps_penggunaan_dana').select('tahun_akademik,jenis,dana_ps'),
     sb.from('lkps_mahasiswa_ta').select('tahun_akademik,jumlah_mahasiswa_aktif'),
     sb.from('dosen').select('id,nama,kategori,aktif,peran,dtps,tugas_belajar'),
     sb.from('lkps_peta_jalan').select('id,jenis,judul,tahun_mulai,tahun_selesai'),
     sb.rpc('unsur_bukti'),
+    sb.from('dosen').select('id,tugas_belajar_mulai,tugas_belajar_selesai'),
+    kosong(sb.from('kelas_kuliah').select('id,tahun_akademik')), kosong(sb.from('kelas_dosen').select('kelas_id,dosen_id')),
+    kosong(sb.from('dosen_ampu_ts').select('dosen_id,tahun_akademik')), bacaTinjauan(sb),
   ]);
   // Tanpa 45-patch-rps-lengkap.sql / 23-patch-kurikulum.sql: kolom yang ada saja.
   let mk = mk0;
@@ -1162,17 +1167,14 @@ async function muatDataProdiSkor(){
   DOSEN_KAT = ds.error ? null : (ds.data || []);
   if (ds.error) { const ds2 = await sb.from('dosen').select('kategori,aktif,peran'); DOSEN_KAT = ds2.error ? null : (ds2.data || []); }
   // Periode tugas belajar (156, pemilik 2026-11-22): kolom opsional, digabung per id; tanpa patch = keterangan saja.
-  if (DOSEN_KAT && DOSEN_KAT[0]?.id) { const tp = await sb.from('dosen').select('id,tugas_belajar_mulai,tugas_belajar_selesai');
+  if (DOSEN_KAT && DOSEN_KAT[0]?.id) {
     if (!tp.error) { const m = new Map((tp.data || []).map(x => [x.id, x])); DOSEN_KAT.forEach(d => Object.assign(d, m.get(d.id) || {})); } }
   // Mengampu MK per tahun akademik (154, pemilik 2026-11-22): kelas Penyusunan kelas + centang manual; tabel yang belum
   // ada dibaca kosong (aturan mengampu lalu tidak diterapkan).
-  const kosong = q => q.then(r => r.error ? [] : (r.data || []), () => []);
-  const [kl, kdd, man] = await Promise.all([kosong(sb.from('kelas_kuliah').select('id,tahun_akademik')),
-    kosong(sb.from('kelas_dosen').select('kelas_id,dosen_id')), kosong(sb.from('dosen_ampu_ts').select('dosen_id,tahun_akademik'))]);
   AMPU = ampuPerTA({ kelas: kl, kd: kdd, manual: man });
   PETA_JALAN = pj.error ? null : (pj.data || []);
   UNSUR_BUKTI = ub.error ? null : (ub.data || []);
-  TINJAU = unsurDariTinjauan(await bacaTinjauan(sb));
+  TINJAU = unsurDariTinjauan(tinjau);
 }
 // Butir 15 unsur 1 dan 4 dari Data prodi › Mata kuliah (45-patch-rps-lengkap.sql,
 // pemilik 2026-11-10): semua MK aktif ber-RPS dan bercentang 9 komponen -> unsur 1;
@@ -2346,6 +2348,7 @@ async function mulai(){
   SAYA_EMAIL = saya.email;
 
   document.getElementById('nama-prodi').textContent = 'Memuat data\u2026';
+  let RBK_R = null;
   const [jsonR, danaR, pengR, buktiR, dokR, bbR, kbR] = await Promise.all([
     fetch('data.json', {cache: 'no-cache'}),
     sb.from('karya').select('id,induk_id,tahun,bulan,kategori,besaran_dana,judul,bukti_url')
@@ -2356,7 +2359,8 @@ async function mulai(){
     sb.from('dokumen').select('*'),
     sb.from('butir_bukti').select('*'),
     sb.from('karya_bukti').select('karya_id,jenis,judul,url'),
-  ]);
+    sb.rpc('rbk_prodi'),   // percepat muat (pemilik 2026-12-01): ikut gelombang pertama
+  ]).then(xs => { RBK_R = xs.pop(); return xs; });
   if (!jsonR.ok) throw new Error('data.json ' + jsonR.status);
   D = await jsonR.json();
   DANA = danaR.data || [];
@@ -2365,12 +2369,10 @@ async function mulai(){
   // pengguna yang sudah login dan terdaftar di tabel `dosen`.
   isiPetaBukti([...(danaR.data || []), ...(buktiR.data || [])], kbR.data || []);
   (pengR.data || []).forEach(r => PENG[r.kunci] = r.nilai);
-  const { data: rbk } = await sb.rpc('rbk_prodi');
-  (rbk || []).forEach(r => RBK.set(r.tahun_akademik, r));
-  P_DATA = await ambilDataButir(sb, { dana: DANA });
-  await muatSitasiKarya();
-  await muatDataProdiSkor();
-  await muatBuktiBaris();   // bukti per unsur butir 20/22/24 di kartu (admin)
+  (RBK_R?.data || []).forEach(r => RBK.set(r.tahun_akademik, r));
+  // Percepat muat (pemilik 2026-12-01): keempat pemuat tidak saling bergantung (variabel masing-masing) -> sekaligus.
+  [P_DATA] = await Promise.all([ambilDataButir(sb, { dana: DANA }), muatSitasiKarya(), muatDataProdiSkor(),
+    muatBuktiBaris()]);   // bukti per unsur butir 20/22/24 di kartu (admin)
   PENG_GAGAL = !!pengR.error;
   DOK = dokR.data || [];
   BB = bbR.data || [];

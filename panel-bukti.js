@@ -27,12 +27,12 @@
      unggah = {url, ext[], maxMb, accept} dari config.js, atau null.
    ===================================================================== */
 
-import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=2026-12-01-cee4fe';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-12-01-cee4fe';
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-cee4fe';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-12-01-cee4fe';
-import { BUKTI_SISTEM, saranBelum, urlSaran, halamanSitus } from './bukti-sistem.js?v=2026-12-01-cee4fe';
-import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=2026-12-01-cee4fe';
+import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=2026-12-01-e54d9b';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=2026-12-01-e54d9b';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=2026-12-01-e54d9b';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=2026-12-01-e54d9b';
+import { BUKTI_SISTEM, saranBelum, urlSaran, halamanSitus } from './bukti-sistem.js?v=2026-12-01-e54d9b';
+import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=2026-12-01-e54d9b';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

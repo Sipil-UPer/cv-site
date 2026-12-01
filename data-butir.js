@@ -24,8 +24,8 @@
        pakai, pembanding, labelPakai, catatan }
    ===================================================================== */
 
-import { barisBkd } from './tautan-butir.js?v=2026-12-01-cee4fe';
-import { ampuPerTA, dosenTS, bacaAmpu } from './dosen-hitung.js?v=2026-12-01-cee4fe';
+import { barisBkd } from './tautan-butir.js?v=2026-12-01-e54d9b';
+import { ampuPerTA, dosenTS, bacaAmpu } from './dosen-hitung.js?v=2026-12-01-e54d9b';
 
 const angka = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const bulat = v => Math.trunc(angka(v));
@@ -394,6 +394,7 @@ export async function ambilDataKerjasama(sb){
 // Semua butir (skor.html). dana: baris DANA yang sudah dimuat skor.html.
 export async function ambilDataButir(sb, { dana = [] } = {}){
   const rbk = async () => { const { data, error } = await sb.rpc('rbk_prodi'); if (error) console.warn('rbk_prodi', error.message); return data || []; };
+  const ampuP = bacaAmpu(sb);   // 154; percepat muat (pemilik 2026-12-01): dimulai bersamaan dengan gelombang di bawah
   const [ks, mhs, kohort, tracer, kepuasan, prestasi, pubMhs, luaranMhs, dosen, bkd, rb, ...pend] = await Promise.all([
     ambilDataKerjasama(sb), semua(sb, 'lkps_mahasiswa_ta'), semua(sb, 'lkps_kohort_lulusan'), semua(sb, 'lkps_tracer_lulusan'),
     semua(sb, 'lkps_kepuasan_pengguna'), semua(sb, 'lkps_prestasi_mahasiswa', q => q.eq('status', 'terverifikasi')),
@@ -401,7 +402,7 @@ export async function ambilDataButir(sb, { dana = [] } = {}){
     // RLS lkps_bkd: admin semua baris, dosen hanya miliknya.
     semua(sb, 'lkps_bkd', q => q.eq('verifikasi', 'terverifikasi')), rbk(),
     ...TABEL_PENDUKUNG.map(t => semua(sb, t))]);
-  const ampu = await bacaAmpu(sb);   // 154: DTPS pada TS terpilih
+  const ampu = await ampuP;   // 154: DTPS pada TS terpilih
   return { ...ks, mhs, kohort, tracer, kepuasan, prestasi, pubMhs, luaranMhs, dana, bkd, rbk: rb, ampu,
     dosen: dosen.map(d => ({ id: d.id, nama: d.nama, nidn: d.nidn, peran: d.peran, dtps: d.dtps, aktif: d.aktif, kategori: d.kategori,
       tugas_belajar: d.tugas_belajar, tugas_belajar_mulai: d.tugas_belajar_mulai, tugas_belajar_selesai: d.tugas_belajar_selesai,

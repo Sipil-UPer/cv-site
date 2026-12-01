@@ -8670,21 +8670,22 @@
  "jadwal_ta": [],
  "tempat_kp": [
   {
-   "instansi": "PT. TETHAGRA CATUR MATRA",
+   "instansi": "PT. HUTAMA KARYA (PERSERO)",
    "kp": 2,
    "magang": 0,
    "bidang": [
-    "Konsultan"
+    "ENGINEERING, OPERASIONAL, QHSSE",
+    "ENGINEERING, OPRASIONAL DAN QHSSE"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. HUTAMA KARYA (PERSERO)",
-   "kp": 1,
+   "instansi": "PT. TETHAGRA CATUR MATRA",
+   "kp": 2,
    "magang": 0,
    "bidang": [
-    "ENGINEERING, OPERASIONAL, QHSSE"
+    "Konsultan"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
