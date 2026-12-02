@@ -40,6 +40,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
+<link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
@@ -80,11 +81,13 @@ addEventListener('error', function (e) {
 <script type="module">
 // Catatan bimbingan TA (175-patch-bimbingan-ta.sql, pemilik 2026-11-25): mahasiswa mencatat tiap bimbingan lewat tautan
 // pribadi pengajuan TA-nya; pembimbing mengonfirmasi (banyak sekaligus) atau mengembalikan dengan alasan; 14 hari tanpa
-// tanggapan = terkonfirmasi otomatis. Koordinator TA/admin melihat semua mahasiswa, boleh mengonfirmasi atas nama
-// pembimbing, dan mengatur minimal bimbingan terkonfirmasi per tahap (syarat mendaftar seminar/sidang).
+// tanggapan = terkonfirmasi otomatis. Koordinator TA/admin melihat semua mahasiswa dan mengatur minimal bimbingan terkonfirmasi
+// per tahap (syarat mendaftar seminar/sidang). 238 (pemilik 2026-12-02): konfirmasi hanya dosen pembimbing; Koordinator TA
+// menggantikan bila catatan sudah 7 hari menunggu; peran admin tidak mengonfirmasi.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
+import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
 import { punya } from './koordinator.js?v=45474958';
 import { skKategori, htmlDaftarSk, pasangSalinSk } from './surat.js?v=9b30a9e5';
 import { HARI_LAMA, NAMA_TAHAP, labelCara, statusBimbingan, hariSejak } from './bimbingan-ta.js?v=9845e320';
@@ -113,19 +116,26 @@ document.addEventListener('click', async e => {
 // ---------- Menunggu konfirmasi ----------
 function gambarMenunggu(){
   const xs = CATATAN.filter(c => statusBimbingan(c).kode === 'menunggu');
+  // Bukan admin/koordinator: yang terlihat hanya mahasiswa bimbingannya sendiri (RLS), jadi semua boleh dikonfirmasi.
+  const hak = c => !KOOR ? { boleh: true, sebagai: 'pembimbing', mulai: null }
+    : hakPembimbing({ sayaId: SAYA.id, pembimbing: [c.pembimbing_id], koordinator: punya(SAYA, 'koordinator_ta'), sejak: c.diajukan });
+  const bolehAda = xs.some(c => hak(c).boleh);
   $('menunggu').innerHTML = !xs.length ? '<p class="kosong">Tidak ada catatan bimbingan yang menunggu konfirmasi. <span class="msg" id="mMenunggu"></span></p>' : `
     <p class="ket">Centang catatan yang benar, lalu <b>Konfirmasi terpilih</b>. Catatan yang tidak sesuai dikembalikan dengan alasan;
-      mahasiswa memperbaikinya. Tanpa tanggapan, catatan terkonfirmasi otomatis pada tanggal yang tertera.</p>
+      mahasiswa memperbaikinya. Tanpa tanggapan, catatan terkonfirmasi otomatis pada tanggal yang tertera.
+      ${KOOR ? `Konfirmasi oleh dosen pembimbing; ${punya(SAYA, 'koordinator_ta') ? 'sebagai Koordinator TA Anda dapat menggantikan bila catatan sudah 7 hari menunggu (nama Anda tercatat sebagai pengganti)'
+        : 'peran admin hanya melihat (Koordinator TA menggantikan setelah 7 hari)'}.` : ''}</p>
     <div class="lebar-tabel"><table><thead><tr><th><input type="checkbox" id="pilihSemua" aria-label="Pilih semua"></th><th>Mahasiswa</th><th>Tanggal</th>
       <th>Topik dan arahan</th><th>Pembimbing</th><th>Otomatis</th><th></th></tr></thead><tbody>${xs.map(c => `<tr>
-      <td><input type="checkbox" data-pilih="${c.id}" aria-label="Pilih"></td>
+      <td>${hak(c).boleh ? `<input type="checkbox" data-pilih="${c.id}" aria-label="Pilih">` : ''}</td>
       <td>${esc(c.nama)}<div class="ket">${esc(c.nim)}</div></td><td>${esc(tgl(c.tanggal))}<div class="ket">${esc(labelCara(c.cara))}</div></td>
       <td>${esc(c.topik)}${c.arahan ? `<div class="ket">Arahan: ${esc(c.arahan)}</div>` : ''}${lampiran(c)}</td>
       <td>${esc(DOSEN[c.pembimbing_id] || '')}</td><td class="ket">${esc(tgl(statusBimbingan(c).otomatisPada))}</td>
-      <td><button type="button" class="b kecil bahaya" data-kembali="${c.id}">Kembalikan</button></td></tr>`).join('')}</tbody></table></div>
-    <div class="saring" style="margin-top:8px"><button type="button" class="b" id="konfirmasi">Konfirmasi terpilih</button>
-      <span class="msg" id="mMenunggu"></span></div>`;
-  if (!xs.length) return;
+      <td>${hak(c).boleh ? `<button type="button" class="b kecil bahaya" data-kembali="${c.id}">Kembalikan</button>${hak(c).sebagai === 'pengganti' ? '<div class="ket">sebagai pengganti</div>' : ''}`
+        : `<span class="ket">${hak(c).sebagai === 'pengganti' ? `menggantikan mulai ${esc(tgl(hak(c).mulai))}` : 'oleh pembimbing'}</span>`}</td></tr>`).join('')}</tbody></table></div>
+    ${bolehAda ? `<div class="saring" style="margin-top:8px"><button type="button" class="b" id="konfirmasi">Konfirmasi terpilih</button>
+      <span class="msg" id="mMenunggu"></span></div>` : '<span class="msg" id="mMenunggu"></span>'}`;
+  if (!xs.length || !bolehAda) return;
   $('pilihSemua').onchange = e => document.querySelectorAll('[data-pilih]').forEach(x => { x.checked = e.target.checked; });
   $('konfirmasi').onclick = async () => {
     const ids = [...document.querySelectorAll('[data-pilih]:checked')].map(x => +x.dataset.pilih);

@@ -91,6 +91,7 @@
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
+<link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="cari-waktu.js?v=364e326c">
 <link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
@@ -147,6 +148,7 @@ import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=98
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
+import { hakPembimbing, sejakTahapPembimbing, teksHak } from './pengganti-pembimbing.js?v=5e4ce079';
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
 import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 
@@ -181,8 +183,14 @@ const boleh = p => bolehPengajuan(SAYA, p.jenis);
 // 231: cuti/undur diri disetujui hanya dosen wali itu (tahap pembimbing) dan Kaprodi aktif (tahap admin); tidak atas nama.
 const layanan = p => LAYANAN_AKADEMIK.includes(p.jenis);
 const bolehSetujuiLayanan = p => p.status === 'pembimbing' ? p.pembimbing_id === SAYA.id : p.status === 'admin' && punya(SAYA, 'kaprodi');
+// 238 (pemilik 2026-12-02): tahap pembimbing TA/KP hanya dosen pembimbing; Koordinator TA/KP menggantikan setelah 7 hari; peran admin tidak.
+const tahapPb = p => p.status === 'pembimbing' && ['ta', 'kp'].includes(p.jenis);
+const jabPb = jenis => jenis === 'ta' ? 'Koordinator TA' : 'Koordinator KP';
+const tglHak = d => String(d || '').slice(0, 10).split('-').reverse().join('-');
+const hakPb = p => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p.pembimbing_id], koordinator: punya(SAYA, p.jenis === 'ta' ? 'koordinator_ta' : 'koordinator_kp'),
+  sejak: sejakTahapPembimbing(p.pengajuan_riwayat || [], p.dibuat) });
 const menungguSaya = p => layanan(p) ? ['pembimbing', 'admin'].includes(p.status) && bolehSetujuiLayanan(p)
-  : (p.status === 'pembimbing' && (p.pembimbing_id === SAYA.id || boleh(p))) || (p.status === 'admin' && boleh(p))
+  : (p.status === 'pembimbing' && (tahapPb(p) ? hakPb(p).boleh : (p.pembimbing_id === SAYA.id || boleh(p)))) || (p.status === 'admin' && boleh(p))
   // 228: dispensasi KP yang menunggu persetujuan Koordinator KP aktif (kartu KP-nya bisa berstatus disetujui).
   || (p.jenis === 'kp' && koorKP() && !!DISP_KP?.get(p.id)?.some(x => x.status === 'menunggu'));
 const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
@@ -373,6 +381,7 @@ function kartu(p){
             : 'Nilai dari pembimbing lapangan (instansi) diunggah dosen pembimbing, koordinator KP, atau admin prodi.'}</p>` : ''}
         <h3>Jalur proses</h3><ul class="polos riwayat">${riwayat.map(r => `<li><b>${r.tahap === 'selesai' ? 'Laporan selesai: ' : ''}${esc(LABEL_STATUS[r.status] || r.status)}</b>
           <span class="ket"> · ${esc(r.oleh)} · ${esc(tgl(r.waktu))}</span>${r.catatan ? `<div class="cat">${esc(r.catatan)}</div>` : ''}</li>`).join('')}</ul></div>
+      ${tahapPb(p) && !hakPb(p).boleh && boleh(p) ? `<p class="ket" style="margin-top:8px">${esc(teksHak(hakPb(p), jabPb(p.jenis), tglHak))}</p>` : ''}
       ${aksi ? `<div class="aksi"><label class="ket" for="c_${p.id}">Catatan untuk mahasiswa (wajib bila dikembalikan${bolehTolak ? ' atau ditolak' : ''};
           terkirim lewat email dan tampil di halaman mahasiswa)</label>
         <textarea id="c_${p.id}" maxlength="2000"></textarea>
@@ -392,7 +401,7 @@ function kartu(p){
         : p.status === 'pembimbing' && p.pembimbing_id !== SAYA.id ? `<p class="ket">${p.jenis === 'lomba'
           ? 'Anda mengesahkan sebagai pembina kemahasiswaan/admin; cukup satu persetujuan (pembimbing atau pembina), tercatat di jalur proses.'
           : p.jenis === 'kabar' ? 'Anda mengesahkan sebagai pembina kemahasiswaan/admin; cukup satu persetujuan (dosen pendamping, pembina, atau admin), tercatat di jalur proses.'
-          : 'Anda memutuskan sebagai admin menggantikan pembimbing; tercatat di jalur proses.'}</p>` : ''}
+          : tahapPb(p) ? esc(teksHak(hakPb(p), jabPb(p.jenis), tglHak)) : 'Anda memutuskan sebagai admin menggantikan pembimbing; tercatat di jalur proses.'}</p>` : ''}
         ${['pembimbing', 'admin'].includes(p.status) && p.jenis === 'lomba' ? '<p class="ket">Sahkan = tercatat sebagai prestasi mahasiswa terverifikasi beserta buktinya (108: cukup satu persetujuan).</p>' : ''}
         ${['pembimbing', 'admin'].includes(p.status) && p.jenis === 'kabar' ? `<p class="ket">Sahkan = langsung terbit di Kabar kegiatan (beranda dan
           halaman Kabar situs publik) dengan 6 foto pertama. Periksa isi, ejaan, dan foto (tidak ada wajah orang yang tidak setuju dipublikasikan);
@@ -441,6 +450,8 @@ const bolehBimbKP = p => !!BIMB_KP && p.jenis === 'kp' && !!p.pembimbing_id && !
 const tglBK = s => String(s || '').slice(0, 10).split('-').reverse().join('-');
 function htmlBimbKP(p){
   const xs = BIMB_KP.get(p.id) || [], sah = xs.filter(b => sahBimbingan(b)).length, tunggu = xs.filter(b => statusBimbingan(b).kode === 'menunggu');
+  const hakB = b => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p.pembimbing_id], koordinator: punya(SAYA, 'koordinator_kp'), sejak: b.diajukan });
+  const bolehAda = tunggu.some(b => hakB(b).boleh), pengganti = tunggu.some(b => hakB(b).boleh && hakB(b).sebagai === 'pengganti');
   const syarat = p.data?.susulan === 'selesai' ? 'KP susulan: tanpa syarat jumlah bimbingan.'
     : MIN_KP ? `${sah} dari minimal ${MIN_KP} bimbingan terkonfirmasi${sah >= MIN_KP ? ' (cukup)' : ''}; syarat mahasiswa mengirim laporan selesai (daftar seminar KP).`
     : 'Tanpa syarat jumlah bimbingan.';
@@ -448,13 +459,16 @@ function htmlBimbKP(p){
       tunggu.length ? `, ${tunggu.length} menunggu` : ''})</summary>
     <p class="ket">${esc(syarat)} Catatan yang 14 hari tidak ditanggapi terkonfirmasi otomatis.</p>
     ${xs.length ? `<ul class="polos">${xs.map(b => { const s = statusBimbingan(b);
-      return `<li><div class="isi">${s.kode === 'menunggu' ? `<input type="checkbox" data-bkp="${p.id}" value="${b.id}" aria-label="Pilih catatan ${esc(tglBK(b.tanggal))}"> ` : ''}
+      return `<li><div class="isi">${s.kode === 'menunggu' && hakB(b).boleh ? `<input type="checkbox" data-bkp="${p.id}" value="${b.id}" aria-label="Pilih catatan ${esc(tglBK(b.tanggal))}"> ` : ''}
         <b>${esc(tglBK(b.tanggal))}</b> · ${esc(labelCara(b.cara))} · ${esc(b.topik)}${b.arahan ? `<div class="ket">Arahan: ${esc(b.arahan)}</div>` : ''}
-        <div class="ket">${esc(s.label)}${s.otomatisPada ? ` (otomatis ${esc(tglBK(s.otomatisPada))})` : ''}${b.catatan_pembimbing ? ' · Catatan: ' + esc(b.catatan_pembimbing) : ''}</div></div></li>`; }).join('')}</ul>`
+        <div class="ket">${esc(s.label)}${s.otomatisPada ? ` (otomatis ${esc(tglBK(s.otomatisPada))})` : ''}${b.catatan_pembimbing ? ' · Catatan: ' + esc(b.catatan_pembimbing) : ''}${
+          s.kode === 'menunggu' && !hakB(b).boleh && hakB(b).sebagai === 'pengganti' ? ` · Anda dapat menggantikan mulai ${esc(tglHak(hakB(b).mulai))}` : ''}</div></div></li>`; }).join('')}</ul>`
       : '<p class="kosong">Belum ada catatan bimbingan.</p>'}
-    ${tunggu.length ? `<div class="baris"><input type="text" id="bkc_${p.id}" maxlength="1000" placeholder="Catatan (wajib bila dikembalikan)" aria-label="Catatan untuk mahasiswa">
+    ${bolehAda ? `<div class="baris"><input type="text" id="bkc_${p.id}" maxlength="1000" placeholder="Catatan (wajib bila dikembalikan)" aria-label="Catatan untuk mahasiswa">
       <button class="b utama" data-bkp-ok="${p.id}">Konfirmasi yang dicentang</button><button class="b" data-bkp-balik="${p.id}">Kembalikan yang dicentang</button></div>
-      ${p.pembimbing_id !== SAYA.id ? '<p class="ket">Anda mengonfirmasi sebagai koordinator KP/admin atas nama pembimbing; nama Anda tercatat.</p>' : ''}` : ''}
+      ${pengganti ? '<p class="ket">Anda mengonfirmasi sebagai Koordinator KP, pengganti pembimbing (catatan sudah lebih dari 7 hari menunggu); nama Anda tercatat.</p>' : ''}`
+      : tunggu.length && p.pembimbing_id !== SAYA.id ? `<p class="ket">${esc(teksHak({ boleh: false, sebagai: punya(SAYA, 'koordinator_kp') ? 'pengganti' : null,
+        mulai: hakB(tunggu[0]).mulai }, 'Koordinator KP', tglHak))}</p>` : ''}
     ${boleh(p) ? `<div class="baris"><label class="ket">Minimal bimbingan KP (berlaku untuk semua mahasiswa; 0 = tanpa syarat)
       <input type="number" id="bkm_${p.id}" min="0" max="50" value="${MIN_KP}" style="width:70px"></label>
       <button class="b" data-bkp-min="${p.id}">Simpan</button></div>` : ''}
@@ -1209,8 +1223,8 @@ async function mulai(){
       koordinator KP/admin, yang menetapkan dosen pembimbing sesuai kuota (pelaporan selesai KP tetap: dosen pembimbing, lalu koordinator KP/admin);
       permohonan surat langsung ke admin (ditandatangani Kaprodi); berkas yudisium langsung ke admin prodi; laporan lomba dan
       kabar kegiatan cukup satu persetujuan (dosen pembimbing/pendamping, pembina kemahasiswaan, atau admin).
-      ${ADMIN ? 'Admin melihat semua pengajuan dan boleh memutuskan tahap pembimbing bila pembimbing berhalangan.'
-        : jab.length ? `Anda ${jab.map(labelJabatan).join(', ')}: memegang tahap admin pengajuan bidang Anda dan boleh menggantikan pembimbing yang berhalangan.` : 'Anda melihat pengajuan yang memilih Anda sebagai pembimbing.'}
+      ${ADMIN ? 'Admin melihat semua pengajuan dan memegang tahap admin (verifikasi, jadwal). Tahap pembimbing TA dan KP serta catatan bimbingan disetujui dosen pembimbing; Koordinator TA/KP menggantikan setelah 7 hari tanpa tanggapan.'
+        : jab.length ? `Anda ${jab.map(labelJabatan).join(', ')}: memegang tahap admin pengajuan bidang Anda; tahap pembimbing TA/KP dan catatan bimbingan boleh Anda gantikan bila pembimbing 7 hari belum menanggapi.` : 'Anda melihat pengajuan yang memilih Anda sebagai pembimbing.'}
       ${ADMIN ? 'Draf yang belum dikirim mahasiswa tampil di "Semua".' : 'Draf yang belum dikirim mahasiswa tidak tampil.'}</p>
     <p class="ket">Sosialisasi: <a class="b" href="pengajuan.html?latihan=1" target="_blank" rel="noopener">Buka mode latihan</a>
       alur mahasiswa lengkap dengan data fiktif (email tiruan berisi tautan pribadi, unggah, kirim, pesan merah); tidak tersimpan di

@@ -14,6 +14,9 @@ let DB = JSON.parse(localStorage[KDB] || 'null') || SEED;
 // Situs coba dibangun ulang (seed baru): data lama di peramban diganti.
 if (DB._versi !== SEED._versi) { DB = SEED; localStorage.removeItem(KN); }
 const simpan = () => { try { localStorage[KDB] = JSON.stringify(DB); } catch (e) { /* cukup di memori */ } };
+// 238: Koordinator (jabatan, bukan peran admin) aktif dan sudah menunggu > 7 hari = boleh menggantikan pembimbing.
+const penggantiBoleh = (saya, jabatan, sejak) => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === jabatan && !k.selesai)
+  && Date.parse(sejak || '') <= Date.now() - 7 * 864e5;
 const email = () => (LATIHAN ? 'tamu' : localStorage.mockSaya || 'tamu');
 window.__DB = () => DB;
 // 110: pasangan KK berdekatan untuk pembimbing TA (sama dengan isi awal ta_kk_dekat di patch 110).
@@ -534,6 +537,12 @@ function pmRpc(nama, a){
   if (nama === 'pengajuan_putuskan') {
     const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
     if (!p || !saya) return pmGagal('Pengajuan tidak ditemukan.');
+    // 238: tahap pembimbing TA/KP hanya pembimbing; koordinatornya setelah 7 hari di tahap itu; peran admin tidak.
+    if (p.status === 'pembimbing' && ['ta', 'kp'].includes(p.jenis) && p.pembimbing_id !== saya.id) {
+      const rw = (DB.pengajuan_riwayat || []).filter(r => r.pengajuan_id === p.id && r.status === 'pembimbing').map(r => r.waktu).sort();
+      if (!penggantiBoleh(saya, p.jenis === 'ta' ? 'koordinator_ta' : 'koordinator_kp', rw.at(-1) || p.dibuat))
+        return pmGagal(`Tahap pembimbing diputuskan dosen pembimbing. Koordinator ${p.jenis.toUpperCase()} dapat menggantikan setelah 7 hari menunggu.`);
+    }
     // 231: cuti/undur diri (aturan layanan_akademik_jaga): setujui hanya dosen wali itu lalu Kaprodi aktif; tidak atas nama.
     if (['cuti', 'undur_diri'].includes(p.jenis)) {
       const kap = (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
@@ -749,8 +758,8 @@ function pmRpc(nama, a){
     if (!a.p_setuju && cat.length < 3) return pmGagal('Tulis alasan mengembalikan (minimal 3 huruf).');
     const xs = B.filter(b => (a.p_ids || []).includes(b.id));
     if (!xs.length) return pmGagal('Pilih catatan bimbingan dulu.');
-    if (xs.some(b => !koor && PM().find(o => o.id === b.pengajuan_id)?.pembimbing_id !== saya.id))
-      return pmGagal('Catatan bimbingan KP dikonfirmasi dosen pembimbingnya, koordinator KP, atau admin.');
+    if (xs.some(b => PM().find(o => o.id === b.pengajuan_id)?.pembimbing_id !== saya.id && !penggantiBoleh(saya, 'koordinator_kp', b.diajukan)))
+      return pmGagal('Catatan bimbingan KP dikonfirmasi dosen pembimbingnya. Koordinator KP dapat menggantikan setelah 7 hari menunggu.');
     const kini = new Date().toISOString();
     xs.forEach(b => Object.assign(b, { status: a.p_setuju ? 'dikonfirmasi' : 'dikembalikan', catatan_pembimbing: cat || null,
       konfirmasi_oleh: saya.nama, konfirmasi_pada: kini }));
@@ -782,7 +791,8 @@ function pmRpc(nama, a){
     if (!a.p_setuju && String(a.p_catatan || '').trim().length < 3) return pmGagal('Tulis alasan mengembalikan (minimal 3 huruf).');
     const xs = B.filter(b => (a.p_ids || []).includes(b.id));
     if (!xs.length) return pmGagal('Pilih catatan bimbingan dulu.');
-    if (xs.some(b => !(koor || pbSaya(b.nim)))) return pmGagal('Catatan bimbingan dikonfirmasi pembimbingnya, koordinator TA, atau admin.');
+    if (xs.some(b => !(pbSaya(b.nim) || penggantiBoleh(saya, 'koordinator_ta', b.diajukan))))
+      return pmGagal('Catatan bimbingan dikonfirmasi dosen pembimbingnya. Koordinator TA dapat menggantikan setelah 7 hari menunggu.');
     for (const b of xs) Object.assign(b, { status: a.p_setuju ? 'dikonfirmasi' : 'dikembalikan', catatan_pembimbing: String(a.p_catatan || '').trim() || null,
       konfirmasi_oleh: saya.nama, konfirmasi_pada: new Date().toISOString() });
     simpan(); return { data: xs.length, error: null };
