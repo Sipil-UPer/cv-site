@@ -90,8 +90,9 @@
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
+<link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="cari-waktu.js?v=364e326c">
-<link rel="modulepreload" href="jadwal-sidang.js?v=a7ed7e8e">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -145,8 +146,9 @@ import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu } from './jadwal-sidang.js?v=a7ed7e8e';
+import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -868,7 +870,9 @@ function htmlJadwal(p){
       <span class="ket">pembimbing + penguji yang dicentang: berhalangan, mengajar, rapat, dan sidang TA lain; plus usulan jam kosong 14 hari</span></div>
     <div id="jcek_${p.id}"></div>
     <div class="baris"><button class="b utama" data-jadwalkan="${p.id}">Jadwalkan</button></div>
-    <p class="ket">Jadwalkan = pengajuan disetujui; mahasiswa dikabari jadwalnya lewat email lalu menginput ke SIUP. Jadwal tampil di
+    <p class="ket">Saat Jadwalkan ditekan, jadwal dosen pada tanggal dan jam itu diperiksa otomatis. Bentrok atau dosen yang belum mengisi
+      jadwal berhalangan hanya diberi peringatan; jadwal tetap bisa ditetapkan (isian dosen bisa keliru atau belum diisi).
+      Jadwalkan = pengajuan disetujui; mahasiswa dikabari jadwalnya lewat email lalu menginput ke SIUP. Jadwal tampil di
       Layanan mahasiswa dan bisa diubah kemudian di Data prodi › Jadwal seminar/sidang TA.</p></div>`;
 }
 
@@ -886,10 +890,7 @@ async function periksaJadwalDosen(id, b){
   if (!peserta.length) { el.innerHTML = '<p class="pesan buruk">Belum ada pembimbing atau penguji yang dipilih.</p>'; return; }
   b.disabled = true; el.innerHTML = '<p class="ket">Memeriksa…</p>';
   try {
-    if (!SLOT_SIDANG) {
-      const [s, h] = await Promise.all([sb.from('jadwal_slot').select('id,mulai,selesai').eq('aktif', true).order('mulai'), sb.from('jadwal_hari').select('hari')]);
-      SLOT_SIDANG = { slot: s.data || [], hari: (h.data || []).map(x => +x.hari) };
-    }
+    await siapkanSlotSidang();
     if (!SLOT_SIDANG.slot.length) throw new Error('Slot jam kuliah belum diatur (Jadwal berhalangan, admin).');
     const { data, error } = await sb.rpc('cari_waktu_rapat', { p_peserta: peserta, p_dari: dari, p_sampai: sampai });
     if (error) throw error;
@@ -929,12 +930,70 @@ async function periksaJadwalDosen(id, b){
   b.disabled = false;
 }
 
-async function jadwalkan(id, b){
+async function siapkanSlotSidang(){
+  if (SLOT_SIDANG) return;
+  const [s, h] = await Promise.all([sb.from('jadwal_slot').select('id,mulai,selesai').eq('aktif', true).order('mulai'), sb.from('jadwal_hari').select('hari')]);
+  SLOT_SIDANG = { slot: s.data || [], hari: (h.data || []).map(x => +x.hari) };
+}
+
+// Peringatan sebelum menjadwalkan (pemilik 2026-12-02): bentrok pada tanggal+jam yang diisi dan dosen yang belum mengisi jadwal
+// berhalangan. Hanya peringatan: admin/koordinator TA tetap boleh menetapkan. Kembali [] bila aman; daftar teks bila ada peringatan.
+async function peringatanJadwal(id){
+  const p = DATA.find(x => x.id === id), tanggal = ($('jt_' + id).value || '').trim();
+  const pb = [p.pembimbing_id, p.data?.pembimbing_2].filter(Boolean);
+  const uji = [...document.querySelectorAll(`[data-uji="${id}"]:checked`)].map(c => DOSEN.find(d => d.nidn === c.value)?.id).filter(Boolean);
+  const peserta = [...new Set([...pb, ...uji])], namaD = x => DOSEN.find(d => d.id === x)?.nama || '?';
+  const durasi = Math.min(300, Math.max(30, +$('jdur_' + id).value || 90));
+  const out = [];
+  try {
+    await siapkanSlotSidang();
+    const { data, error } = await sb.rpc('cari_waktu_rapat', { p_peserta: peserta, p_dari: tanggal, p_sampai: tanggal });
+    if (error) throw error;
+    const w = bacaJam($('jj_' + id).value, durasi);
+    if (!w) out.push('Jam belum terbaca (tulis seperti 09.00–10.30), jadi bentrok jam tidak diperiksa.');
+    else {
+      const r = periksaWaktu({ tanggal, mulai: w.mulai, selesai: w.selesai, slot: SLOT_SIDANG.slot, sibukRapat: data.sibuk || [],
+        jadwal: data.nama ? SEMUA_JADWAL : [], dosen: DOSEN, peserta, kecuali: id, nama: namaD, durasi });
+      r.bentrok.forEach(x => out.push(`${x.nama}: ${x.sebab.join('; ')}`));
+      if (r.tanpaNama) out.push(`${r.tanpaNama} dosen berhalangan pada jam itu`);
+    }
+    // Isian dosen lain hanya terbaca pengatur jadwal (data.nama); bagi yang lain semua tampak kosong, jadi tidak diperiksa.
+    if (data.nama) {
+      const sem = semesterKini(new Date(tanggal + 'T00:00:00'));
+      const [mg, tg, rt, kf] = await Promise.all([
+        sb.from('dosen_berhalangan').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm).limit(1000),
+        sb.from('dosen_berhalangan_tgl').select('dosen_id,tanggal').in('dosen_id', peserta).eq('tanggal', tanggal),
+        sb.from('dosen_berhalangan_rentang').select('dosen_id,mulai,selesai').in('dosen_id', peserta).lte('mulai', tanggal).gte('selesai', tanggal),
+        sb.from('berhalangan_konfirmasi').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm)]);
+      const belum = belumIsiBerhalangan({ peserta, tanggal, ta: sem.ta, sm: sem.sm, mingguan: mg.data || [], tanggalan: tg.data || [],
+        rentang: rt.data || [], konfirmasi: kf.error ? [] : kf.data || [] });
+      if (belum.length) out.push(`Belum mengisi jadwal berhalangan ${sem.sm} ${sem.ta}: ${belum.map(namaD).join(', ')} (bentrok tidak bisa dipastikan)`);
+    }
+  } catch (e) { out.push('Jadwal dosen tidak bisa diperiksa: ' + (e.message || String(e))); }
+  return out;
+}
+
+async function jadwalkan(id, b, paksa = false){
   const v = k => ($(k + id)?.value || '').trim();
   const penguji = [...document.querySelectorAll(`[data-uji="${id}"]:checked`)].map(c => c.value);
   if (!v('jt_')) return pesan(id, 'buruk', 'Isi tanggal.');
   if (!penguji.length && !v('jl_')) return pesan(id, 'buruk', 'Pilih minimal satu penguji.');
   b.disabled = true;
+  if (!paksa) {
+    $('jcek_' + id).innerHTML = '<p class="ket">Memeriksa jadwal dosen…</p>';
+    const pr = await peringatanJadwal(id);
+    if (pr.length) {
+      $('jcek_' + id).innerHTML = `<div class="pesan buruk"><b>Peringatan jadwal:</b><ul>${pr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        Jadwal tetap bisa ditetapkan; pastikan langsung ke dosen yang bersangkutan.
+        <div style="margin-top:6px"><button class="b utama" type="button" data-paksa="${id}">Tetap jadwalkan</button>
+        <button class="b" type="button" data-ubahjadwal="${id}">Ubah jadwal dulu</button></div></div>`;
+      $('jcek_' + id).querySelector('[data-paksa]').onclick = e => jadwalkan(id, e.target, true);
+      $('jcek_' + id).querySelector('[data-ubahjadwal]').onclick = () => { $('jcek_' + id).innerHTML = ''; $('jt_' + id).focus(); };
+      b.disabled = false;   // ubah tanggal/jam lalu Jadwalkan lagi = periksa ulang
+      return;
+    }
+    $('jcek_' + id).innerHTML = '';
+  }
   try {
     await catatKemiripan(id);   // 185
     const { error } = await sb.rpc('pengajuan_jadwalkan', { p_id: id, p_tanggal: v('jt_'), p_jam: v('jj_'), p_ruang: v('jr_'),

@@ -4,6 +4,7 @@
 // hibah, temuan AMI) tampil untuk yang bersangkutan; admin melihat semuanya.
 // Jam di situs ini WIB (UTC+7, tanpa musim panas); di .ics ditulis sebagai UTC.
 import { JENIS_LIBUR } from './hari-libur.js?v=471c2bba';
+import { hariISO, namaJenis } from './jadwal-berhalangan.js?v=97a94331';
 
 export const JENIS_ACARA = {
   libur:     { label: 'Hari libur', warna: '#9E3A26' },   // 139-patch-hari-libur.sql, pemilik 2026-11-21
@@ -39,12 +40,48 @@ export function saringSaya(d, saya){
     kegiatan: (d.kegiatan || []).filter(k => !tugas.has(k.id) || tugas.get(k.id).has(saya?.id)) };
 }
 
-/** Berhalangan bertanggal (132 dosen_berhalangan_tgl, 135 dosen_berhalangan_rentang) menjadi acara sepanjang hari. */
-export function acaraBerhalangan(tgl = [], rentang = []){
-  const al = x => [x.alasan, x.slot_id ? 'sesi tertentu' : ''].filter(Boolean).join(' · ');
-  return [...tgl.map(x => ({ uid: `berhalangan-t${x.id}`, judul: 'Berhalangan', mulai: iso(x.tanggal), ket: al(x) })),
-    ...rentang.map(x => ({ uid: `berhalangan-r${x.id}`, judul: 'Berhalangan', mulai: iso(x.mulai), selesai: iso(x.selesai),
-      ket: [x.alasan, x.hari?.length ? 'hari tertentu saja' : '', x.slot_ids?.length ? 'sesi tertentu' : ''].filter(Boolean).join(' · ') }))];
+/**
+ * Berhalangan bertanggal (132 dosen_berhalangan_tgl, 135 dosen_berhalangan_rentang) menjadi acara per tanggal.
+ * Pemilik 2026-12-02 ("kenapa munculnya seperti ini ... tolong dirapikan"): blok kalender yang berulang tiap minggu dulu tampil
+ * sebagai SATU acara sepanjang hari dari mulai sampai selesai, jadi muncul tiap hari (juga Sabtu/Minggu) tanpa jam. Sekarang
+ * blok dipecah per tanggal yang harinya cocok, berjam menurut slot (jadwal_slot); slot yang bersambung (jeda istirahat paling
+ * lama 15 menit) digabung menjadi satu rentang jam. Tanpa slot (sepanjang hari) = acara sepanjang hari. Judul = alasan/judul blok, atau jenis halangan.
+ */
+export const BERHALANGAN_MAKS_HARI = 400;
+const menit = j => { const [h, m] = String(j || '').split(':').map(Number); return h * 60 + (m || 0); };
+export function acaraBerhalangan(tgl = [], rentang = [], slot = []){
+  const urut = [...slot].filter(x => x.aktif !== false)
+    .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0) || String(a.mulai).localeCompare(String(b.mulai)));
+  // Id slot -> rentang jam bersambung [{mulai, selesai}] (HH:MM); [] = sepanjang hari atau slot tidak dikenal.
+  const jamDari = ids => {
+    if (!ids?.length) return [];
+    const pilih = urut.filter(x => ids.includes(x.id));
+    const out = [];
+    for (const x of pilih) {
+      const m = jam(x.mulai), sl = jam(x.selesai), akhir = out[out.length - 1];
+      if (akhir && menit(m) - menit(akhir.selesai) >= 0 && menit(m) - menit(akhir.selesai) <= 15) akhir.selesai = sl;
+      else out.push({ mulai: m, selesai: sl });
+    }
+    return out;
+  };
+  const judul = x => String(x.alasan || '').trim() || namaJenis(x.jenis) || 'Berhalangan';
+  const ket = x => (String(x.alasan || '').trim() && x.jenis ? namaJenis(x.jenis) : '');
+  const out = [];
+  const tambah = (uid, t, x, ids) => {
+    const js = jamDari(ids);
+    if (ids?.length && !js.length) return;                    // slot tidak aktif lagi: tidak ditampilkan
+    if (!js.length) out.push({ uid, judul: judul(x), mulai: t, ket: ket(x) });
+    js.forEach((j, i) => out.push({ uid: js.length > 1 ? `${uid}-${i}` : uid, judul: judul(x), mulai: t, jamMulai: j.mulai, jamSelesai: j.selesai, ket: ket(x) }));
+  };
+  for (const x of tgl) if (iso(x.tanggal)) tambah(`berhalangan-t${x.id}`, iso(x.tanggal), x, x.slot_id == null ? [] : [x.slot_id]);
+  for (const r of rentang) {
+    const m0 = iso(r.mulai), m1 = iso(r.selesai) || m0;
+    if (!m0) continue;
+    const hari = (r.hari || []).map(Number);
+    for (let i = 0, t = m0; t <= m1 && i < BERHALANGAN_MAKS_HARI; i++, t = tambahHari(t, 1))
+      if (!hari.length || hari.includes(hariISO(t))) tambah(`berhalangan-r${r.id}-${t}`, t, r, r.slot_ids || []);
+  }
+  return out;
 }
 const TINDAK_BUKA = new Set(['terbuka', 'proses']);
 const AMI_BUKA = new Set(['terbuka', 'proses']);
