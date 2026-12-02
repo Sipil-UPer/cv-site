@@ -76,6 +76,38 @@
     padding:9px 12px;text-decoration:none;color:var(--biru-2);font-weight:600;font-size:14px}
   .p-isi a:hover{background:var(--line-soft)}
   .semua-h{margin:6px 0 10px}
+  /* Halaman depan tahap 1 (pemilik 2026-12-02): kepala ringkas setelah masuk, angka, dua kolom, pintasan berikon. */
+  body.masuk .hero-in{padding:14px 24px 16px}
+  body.masuk .hero .balik,body.masuk .logo-deret,body.masuk .eyebrow{display:none}
+  body.masuk .hero-baris{margin-top:0}
+  body.masuk h1{font-family:var(--sans);font-size:24px;font-weight:600;margin:0 0 2px}
+  .chip-peran{display:inline-block;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;
+    padding:0 10px;font-size:12px;margin:6px 6px 0 0}
+  .angka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .angka button{font:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);
+    border-radius:6px;padding:10px 14px;cursor:pointer;color:var(--ink)}
+  .angka button:hover{background:var(--line-soft)}
+  .angka button[aria-pressed=true]{outline:2px solid var(--biru);outline-offset:1px}
+  .angka b{display:block;font-size:26px;line-height:1.15;font-weight:600}
+  .angka span{font-size:12.5px;color:var(--muted)}
+  .angka .a-lewat{border-left-color:var(--merah)} .angka .a-lewat b{color:var(--merah)}
+  .angka .a-dekat{border-left-color:#8A5A00} .angka .a-dekat b{color:#8A5A00}
+  .angka .a-setuju{border-left-color:var(--biru)} .angka .a-setuju b{color:var(--biru-2)}
+  .dua{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+  .dua .tugas{margin-bottom:0} .dua.satu{grid-template-columns:1fr}
+  .tugas h3.kel{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 2px}
+  .tugas h3.kel.lewat{color:var(--merah)} .tugas h3.kel.dekat{color:#8A5A00}
+  .tugas .saring-info{font-size:13px;color:var(--muted);margin:2px 0 6px}
+  .tugas .saring-info button{font:inherit;background:none;border:0;color:var(--biru-2);cursor:pointer;padding:0;text-decoration:underline}
+  aside.pintasan{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--biru);border-radius:4px;padding:14px 16px;margin-bottom:0}
+  aside.pintasan .p-isi{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  aside.pintasan .p-isi a{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border-left-width:1px;
+    padding:10px 6px;font-size:12.5px;line-height:1.3;font-weight:600}
+  aside.pintasan .ikon{color:var(--biru)}
+  details.semua{margin-top:24px}
+  details.semua>summary{cursor:pointer;font-family:var(--serif);font-size:19px;color:var(--biru);margin-bottom:10px}
+  details.semua>summary span{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400}
+  @media(max-width:900px){.dua{grid-template-columns:1fr} .angka{grid-template-columns:1fr 1fr}}
   /* Ponsel (tahap 3): kepala ringkas; Beranda umum ada di menu. */
   @media(max-width:640px){.hero-in{padding-top:16px;padding-bottom:14px}.hero .balik,.logo-deret{display:none}
     .hero-baris{margin-top:0} h1{font-size:23px}}
@@ -90,12 +122,13 @@
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
+<link rel="modulepreload" href="beranda-kerja.js?v=76664ab0">
+<link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="tugas-saya.js?v=e015e212">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -184,6 +217,8 @@ import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman } from './beranda-kerja.js?v=76664ab0';
+import { labelJabatan } from './koordinator.js?v=45474958';
 import { tugasSaya } from './tugas-saya.js?v=e015e212';
 import { fiturAktif, halamanAktif } from './fitur.js?v=d6f5813f';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
@@ -199,12 +234,12 @@ const q = new URLSearchParams(location.search);
 // ?ke= : halaman yang diminta sebelum login (dari gerbang di menu.js).
 // ?tolak= : halaman yang tidak boleh dibuka peran ini.
 const KE = q.get('ke'), TOLAK = q.get('tolak');
-let siap = false;
+let siap = false, PRODI = '', TUGAS = [], SARING = null;
 
 // Merek institusi di kepala halaman, juga di layar masuk.
 identitas().then(({ prodi, institusi }) => {
   if (institusi) { $('hInst').textContent = institusi; $('hLogo').alt = institusi; }
-  if (prodi) $('hProdi').textContent = 'Program Studi ' + prodi;
+  if (prodi) { PRODI = 'Program Studi ' + prodi; if (!siap) $('hProdi').textContent = PRODI; else if ($('hProdiKecil')) $('hProdiKecil').textContent = PRODI; }
 });
 pasangJudul();
 
@@ -217,24 +252,38 @@ async function mulai(){
   // dipakai mengalihkan ke situs lain.
   if (KE && bolehBuka(u.saya, KE)) return location.replace(KE);
   await pasangMenu(sb);
-  $('hSub').textContent = `Masuk sebagai ${u.saya.nama} (${u.saya.peran}).`;
+  // Halaman depan tahap 1 (pemilik 2026-12-02): kepala ringkas berisi sapaan, tanggal, semester, dan peran.
+  document.body.classList.add('masuk');
+  const kini = new Date(), sem = semesterKini(kini);
+  $('hProdi').textContent = `${sapaan(kini)}, ${u.saya.nama_gelar || u.saya.nama}`;
+  const peran = [u.saya.peran === 'admin' ? (u.saya.dtps || u.saya.kategori ? 'Koordinator prodi' : 'Admin prodi')
+      : u.saya.peran === 'pimpinan' ? 'Pimpinan' : u.saya.peran === 'asesor' ? 'Asesor' : 'Dosen',
+    ...(u.saya.koordinator || []).map(labelJabatan)];
+  $('hSub').innerHTML = `<span id="hProdiKecil">${esc(PRODI || 'Ruang kerja')}</span> &middot; ${esc(kini.toLocaleDateString('id-ID',
+      { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} &middot; ${esc(sem.sm)} ${esc(sem.ta)}
+    <div>${[...new Set(peran)].map(r => `<span class="chip-peran">${esc(r)}</span>`).join('')}</div>`;
   const tolak = TOLAK || (KE && bolehBuka(u.saya, KE) === false ? KE : '');
+  const pin = pintasanUntuk(u.saya), modul = halamanBoleh(u.saya), nHal = modul.reduce((a, m) => a + m.halaman.length, 0);
+  const asesor = u.saya.peran === 'asesor';
+  let bukaSemua = false; try { bukaSemua = localStorage.getItem('rk-semua') === '1'; } catch {}
   $('isi').innerHTML = (tolak ? `<div class="info">Halaman <code>${esc(tolak.split('?')[0])}</code>
       ${halamanAktif(tolak) ? `tidak tersedia untuk peran ${esc(u.saya.peran)}. Hubungi admin prodi bila perlu akses.`
         : 'termasuk modul yang tidak diaktifkan di situs ini.'}</div>` : '')
-    // Tahap 3 (pemilik 2026-11-20): Tugas saya, pintasan menurut peran/jabatan, lalu semua halaman.
-    + (pin => pin.length ? `<section class="pintasan" aria-labelledby="jPin"><h2 id="jPin">Pintasan untuk Anda</h2>
+    + (asesor ? '' : '<div class="angka" id="angka" aria-label="Ringkasan tugas"></div>')
+    + `<div class="dua${asesor ? ' satu' : ''}">${asesor ? '' : '<div id="tugas"><section class="tugas"><h2>Tugas saya</h2><p class="hint">Memuat&hellip;</p></section></div>'}`
+    + (pin.length ? `<aside class="pintasan" aria-labelledby="jPin"><h2 id="jPin">Pintasan untuk Anda</h2>
         ${pin.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
-          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${esc(h.judul)}</a>`).join('')}</div></div>`).join('')}</section>` : '')(pintasanUntuk(u.saya))
-    + `<h2 class="semua-h">Semua halaman</h2>`
-    + `<div class="modul">${halamanBoleh(u.saya).map(m => `<section class="m">
+          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${ikonHalaman(h.href)}<span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')}</aside>` : '')
+    + `</div>`
+    + `<details class="semua" id="semua"${bukaSemua ? ' open' : ''}><summary>Semua halaman <span>(${nHal} halaman; sama dengan menu di atas)</span></summary>`
+    + `<div class="modul">${modul.map(m => `<section class="m">
         <h2>${esc(m.judul)}</h2><p>${esc(m.ket)}</p>
         ${denganSub(m.halaman).map(([sub, h]) => (sub ? `<h3 class="m-sub">${esc(sub)}</h3>` : '') + `<a href="${esc(h.href)}"><b>${esc(h.judul)}</b>
-          <span>${esc(h.ket)}</span></a>`).join('')}</section>`).join('')}</div>`;
-  if (u.saya.peran !== 'asesor') {
-    ($('isi').querySelector('.pintasan') || $('isi').querySelector('.semua-h')).insertAdjacentHTML('beforebegin', '<div id="tugas"></div>');
-    muatTugas(u.saya).then(xs => { $('tugas').innerHTML = htmlTugas(xs); })
-      .catch(e => { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; });
+          <span>${esc(h.ket)}</span></a>`).join('')}</section>`).join('')}</div></details>`;
+  $('semua').addEventListener('toggle', e => { try { localStorage.setItem('rk-semua', e.target.open ? '1' : '0'); } catch {} });
+  if (!asesor) {
+    muatTugas(u.saya).then(xs => { TUGAS = xs; gambarTugas(); })
+      .catch(e => { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; $('angka').remove(); });
   }
   // Total yang menunggu verifikasi pada kartu Verifikasi (admin; pemilik 2026-11-08).
   // Juga pada petak pintasan (tahap 3): kartu = <b> di daftar modul, petak = tautannya sendiri.
@@ -532,16 +581,37 @@ async function muatTugas(saya){
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
 
+// Tugas saya menurut urgensi (pemilik 2026-12-02): lewat tenggat, segera, lalu lainnya dilipat; angka di atas menyaring.
+function gambarTugas(){
+  const r = ringkasTugas(TUGAS);
+  const kotak = (f, kelas, n, teks) => `<button type="button" class="${kelas}" data-saring="${f || ''}" aria-pressed="${SARING === f}"><b>${n}</b><span>${teks}</span></button>`;
+  $('angka').innerHTML = kotak('lewat', 'a-lewat', r.lewat, 'Lewat tenggat') + kotak('dekat', 'a-dekat', r.dekat, 'Segera')
+    + kotak('setuju', 'a-setuju', r.setuju, 'Persetujuan dan pemeriksaan') + kotak(null, '', r.semua, 'Semua tugas');
+  $('angka').querySelectorAll('[data-saring]').forEach(b => b.onclick = () => {
+    const f = b.dataset.saring || null; SARING = SARING === f ? null : f; gambarTugas(); });
+  $('tugas').innerHTML = htmlTugas(TUGAS);
+  $('tugas').querySelector('[data-hapus-saring]')?.addEventListener('click', () => { SARING = null; gambarTugas(); });
+}
 function htmlTugas(xs){
   const teks = { lewat: 'lewat', dekat: 'segera', biasa: '' };
   const li = x => `<li class="${x.tingkat}"><span class="tk">${esc(teks[x.tingkat] || LABEL_JENIS[x.jenis] || '')}</span>
     <div>${x.href ? `<a href="${esc(x.href)}">${esc(x.judul)}</a>` : `<b>${esc(x.judul)}</b>`}<span>${esc(x.rinci)}</span></div></li>`;
   if (!xs.length) return `<section class="tugas"><h2>Tugas saya</h2><p>Tidak ada yang menunggu tindakan Anda. Terima kasih.</p></section>`;
-  const lewat = xs.filter(x => x.tingkat === 'lewat').length;
+  const r = ringkasTugas(xs);
+  if (SARING) {
+    const ys = saringTugas(xs, SARING), nama = { lewat: 'lewat tenggat', dekat: 'segera', setuju: 'persetujuan dan pemeriksaan' }[SARING];
+    return `<section class="tugas"><h2>Tugas saya</h2><p class="saring-info">Hanya ${esc(nama)} (${ys.length} dari ${xs.length}).
+      <button type="button" data-hapus-saring>Tampilkan semua</button></p>
+      ${ys.length ? `<ul>${ys.map(li).join('')}</ul>` : '<p class="hint">Tidak ada.</p>'}</section>`;
+  }
+  const { lewat, dekat, lain } = r.kelompok;
+  const utama = lain.slice(0, Math.max(0, MAKS_TAMPIL - lewat.length - dekat.length)), lipat = lain.slice(utama.length);
   return `<section class="tugas"><h2>Tugas saya</h2>
-    <p>${xs.length} hal menunggu tindakan Anda${lewat ? `, ${lewat} lewat tenggat` : ''}.</p>
-    <ul>${xs.slice(0, MAKS_TAMPIL).map(li).join('')}</ul>
-    ${xs.length > MAKS_TAMPIL ? `<details><summary>Tampilkan ${xs.length - MAKS_TAMPIL} lainnya</summary><ul>${xs.slice(MAKS_TAMPIL).map(li).join('')}</ul></details>` : ''}</section>`;
+    <p>${xs.length} hal menunggu tindakan Anda${r.lewat ? `, ${r.lewat} lewat tenggat` : ''}.</p>
+    ${lewat.length ? `<h3 class="kel lewat">Lewat tenggat</h3><ul>${lewat.map(li).join('')}</ul>` : ''}
+    ${dekat.length ? `<h3 class="kel dekat">Segera</h3><ul>${dekat.map(li).join('')}</ul>` : ''}
+    ${utama.length ? `<h3 class="kel">${lewat.length || dekat.length ? 'Lainnya' : 'Menunggu'}</h3><ul>${utama.map(li).join('')}</ul>` : ''}
+    ${lipat.length ? `<details><summary>Tampilkan ${lipat.length} lainnya</summary><ul>${lipat.map(li).join('')}</ul></details>` : ''}</section>`;
 }
 
 sb.auth.onAuthStateChange(ev => {
