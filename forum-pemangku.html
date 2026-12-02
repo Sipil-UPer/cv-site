@@ -44,7 +44,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=d183eacb">
+<link rel="modulepreload" href="menu.js?v=46b985a0">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
@@ -53,6 +53,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -82,7 +83,7 @@ addEventListener('error', function (e) {
 // Forum pemangku kepentingan (200, pemilik 2026-11-27): anggota, pertemuan (Rapat jenis 'pemangku'), masukan dan tindak
 // lanjutnya. Admin, Kaprodi, GKM mengelola; pimpinan membaca; dosen PJ melihat masukan yang ditugaskan. Logika: pemangku.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=d183eacb';
+import { gerbang } from './menu.js?v=46b985a0';
 import { punya } from './koordinator.js?v=45474958';
 import { KATEGORI_PEMANGKU, SALURAN, TOPIK_MASUKAN, STATUS_MASUKAN, rekapMasukan, perKategori, kategoriSumber, csvMasukan } from './pemangku.js?v=ef7e9e3f';
 const $ = id => document.getElementById(id);

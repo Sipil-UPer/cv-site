@@ -18,10 +18,11 @@ export const JENIS_ACARA = {
   evaluasi:  { label: 'Tindak lanjut evaluasi pembelajaran', warna: '#00695C' },
   berhalangan: { label: 'Berhalangan saya', warna: '#757575' },   // 132/135, hanya di Kalender saya (162, pemilik 2026-11-24)
   ujian:     { label: 'Ujian saya', warna: '#4E342E' },   // 195: mengawas dan ujian kelas saya, hanya di Kalender saya (pemilik 2026-11-27)
+  sidang_ta: { label: 'Seminar dan sidang TA saya', warna: '#0F6E56' },   // pemilik 2026-12-02: sebagai pembimbing/penguji, hanya di Kalender saya
 };
 export const JENIS_KEGIATAN = {
   ami: 'AMI', akademik: 'Akademik (UTS/UAS, perkuliahan)', yudisium: 'Yudisium', wisuda: 'Wisuda',
-  seminar: 'Seminar / kuliah tamu', rapat_luar: 'Rapat di luar prodi',
+  seminar: 'Seminar / kuliah tamu', rapat_prodi: 'Rapat prodi (jadwal)', rapat_luar: 'Rapat di luar prodi',   // rapat_prodi: 241, pemilik 2026-12-02
   // 162 (pemilik 2026-11-24): penugasan dosen dari admin; dengan dosen terpilih tampil di Kalender saya mereka.
   mengawas: 'Mengawas ujian', sidang: 'Sidang (penguji/pembimbing)', piket: 'Piket', penugasan: 'Penugasan / kunjungan',
   lain: 'Lainnya',
@@ -83,6 +84,25 @@ export function acaraBerhalangan(tgl = [], rentang = [], slot = []){
   }
   return out;
 }
+/**
+ * Seminar/sidang TA yang mencantumkan saya (NIDN) sebagai pembimbing atau penguji (jadwal_ta 94; pemilik 2026-12-02).
+ * Hanya berstatus terjadwal/ditunda, bukan riwayat impor (187). Jam dari teks "09.00–10.30"; tanpa jam terbaca = sepanjang hari.
+ */
+export const TAHAP_SIDANG_TA = { seminar_proposal: 'Seminar proposal', seminar_kemajuan: 'Seminar kemajuan', sidang_akhir: 'Sidang akhir' };
+export function acaraSidangTa(rows = [], nidn = ''){
+  const n = String(nidn || '').trim();
+  if (!n) return [];
+  const dua = x => String(x).padStart(2, '0');
+  return rows.filter(r => !r.riwayat && ['terjadwal', 'ditunda'].includes(r.status || 'terjadwal')
+      && ((r.pembimbing || []).includes(n) || (r.penguji || []).includes(n)))
+    .map(r => {
+      const m = [...String(r.jam || '').matchAll(/(\d{1,2})[.:](\d{2})/g)].map(x => `${dua(x[1])}:${x[2]}`);
+      const peran = (r.pembimbing || []).includes(n) ? 'pembimbing' : 'penguji';
+      return { uid: `sidang-ta-${r.id}`, judul: `${TAHAP_SIDANG_TA[r.tahap] || 'Sidang TA'}: ${r.nama_mahasiswa}`, mulai: iso(r.tanggal),
+        jamMulai: m[0] || null, jamSelesai: m[1] || null, tempat: r.ruang || '',
+        ket: [`Anda ${peran}`, r.status === 'ditunda' ? 'ditunda' : ''].filter(Boolean).join(' · ') };
+    });
+}
 const TINDAK_BUKA = new Set(['terbuka', 'proses']);
 const AMI_BUKA = new Set(['terbuka', 'proses']);
 
@@ -125,6 +145,8 @@ export function kumpulkanAcara(d, saya){
 
   // Berhalangan saya (Kalender saya, 162): sudah berbentuk acara (acaraBerhalangan).
   for (const b of d.berhalangan || []) tambah({ ...b, sumber: 'berhalangan', href: 'jadwal-berhalangan.html' });
+  // Seminar/sidang TA saya (pemilik 2026-12-02): sudah berbentuk acara (acaraSidangTa).
+  for (const x of d.sidangTa || []) tambah({ ...x, sumber: 'sidang_ta', href: 'ruang-ta.html' });
 
   for (const r of d.rapat || [])
     tambah({ uid: `rapat-${r.id}`, sumber: 'rapat', judul: r.judul, mulai: iso(r.tanggal),

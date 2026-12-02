@@ -384,15 +384,57 @@ export function bukaIsi(out){
 // di penangan klik. kunci: pengenal berkas (mis. 'mhs_buka_prodi:12'); ambil: () => appsScript({...}).
 const SIMPAN_BERKAS = new Map();
 const tampilDiTab = mime => /^(application\/pdf|image\/)/.test(mime || '');
-export async function bukaBerkas(kunci, ambil){
+// Tampilan menunggu di tab baru (pemilik 2026-12-02: "tampilan menarik ketika membuka file menunggu"): kartu di tengah, putaran,
+// penghitung detik (diperbarui dari halaman asal), pesan setelah 15 detik; bila gagal, pesan galat dan tombol Tutup (tab tidak
+// ditutup diam-diam). Warna dari tema.css situs (variabel), dimuat di tab itu.
+const escT = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function htmlTungguBerkas(judul = '', tema = 'tema.css'){
+  return `<link rel="stylesheet" href="${escT(tema)}">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);
+       font:15px/1.55 var(--sans, system-ui, sans-serif);color:var(--ink)}
+  .k{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--biru);border-radius:8px;padding:32px 36px;max-width:420px;
+     width:calc(100% - 32px);text-align:center;box-sizing:border-box}
+  .p{width:44px;height:44px;margin:0 auto 18px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--biru);animation:p 0.9s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.p{animation-duration:2.5s}}
+  h1{font-size:19px;margin:0 0 4px;color:var(--biru);font-weight:600}
+  .n{font-size:14px;word-break:break-word;margin:0 0 10px}
+  .ket{font-size:13.5px;color:var(--muted);margin:0}
+  .d{font:12.5px var(--mono, monospace);color:var(--muted);margin-top:14px}
+  .lama{display:none;margin-top:12px;font-size:13px;color:#8A5A00;background:#FFF8E5;border:1px solid #E8D9A8;border-radius:4px;padding:8px 10px}
+  .k.galat{border-top-color:var(--merah)} .k.galat h1{color:var(--merah)} .k.galat .p{display:none}
+  button{margin-top:16px;font:inherit;font-weight:600;background:var(--biru);color:#fff;border:0;border-radius:4px;padding:8px 18px;cursor:pointer}
+</style>
+<div class="k" id="k" role="status" aria-live="polite">
+  <div class="p" aria-hidden="true"></div>
+  <h1 id="j">Membuka berkas</h1>
+  ${judul ? `<p class="n">${escT(judul)}</p>` : ''}
+  <p class="ket" id="ket">Berkas diambil dengan aman dari penyimpanan prodi. Berkas besar bisa perlu beberapa detik.</p>
+  <div class="d" id="d">0 detik</div>
+  <div class="lama" id="lama">Masih memuat. Koneksi atau berkas mungkin besar; jangan tutup tab ini.</div>
+</div>`;
+}
+export async function bukaBerkas(kunci, ambil, judul = ''){
   const ada = SIMPAN_BERKAS.get(kunci);
-  let w = null;
+  let w = null, jam = null;
   if (!ada || tampilDiTab(ada.mime)) { try { w = window.open('', '_blank'); } catch { w = null; } }
   if (w && !ada) {
-    try { w.document.title = 'Memuat berkas…';
-      w.document.body.innerHTML = '<p style="font:16px system-ui,sans-serif;margin:2em;color:#333">Memuat berkas… Berkas besar bisa perlu beberapa detik.</p>'; }
-    catch { /* tab tetap dipakai */ }
+    try {
+      w.document.title = 'Membuka berkas…';
+      w.document.body.innerHTML = htmlTungguBerkas(judul, new URL('tema.css', location.href).href);   // tab kosong: alamat lengkap
+      const mulai = Date.now();
+      jam = setInterval(() => {
+        try {
+          if (w.closed) return clearInterval(jam);
+          const n = Math.round((Date.now() - mulai) / 1000), d = w.document.getElementById('d');
+          if (d) d.textContent = `${n} detik`;
+          if (n >= 15) { const l = w.document.getElementById('lama'); if (l) l.style.display = 'block'; }
+        } catch { clearInterval(jam); }
+      }, 1000);
+    } catch { /* tab tetap dipakai */ }
   }
+  const henti = () => { if (jam) clearInterval(jam); };
   try {
     const x = ada || await ambil().then(out => {
       const b = Uint8Array.from(atob(out.data), c => c.charCodeAt(0));
@@ -402,13 +444,32 @@ export async function bukaBerkas(kunci, ambil){
       SIMPAN_BERKAS.set(kunci, x);
       if (SIMPAN_BERKAS.size > 8) { const [k, lama] = SIMPAN_BERKAS.entries().next().value; URL.revokeObjectURL(lama.url); SIMPAN_BERKAS.delete(k); }
     }
+    henti();
     if (tampilDiTab(x.mime) && w) { try { w.opener = null; } catch { /* abaikan */ } w.location.href = x.url; return; }
     if (w) w.close();
     const a = document.createElement('a');
     a.href = x.url;
     if (tampilDiTab(x.mime)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = x.name;
     a.click();
-  } catch (e) { if (w) w.close(); throw e; }
+  } catch (e) {
+    henti();
+    // Gagal: tampilkan alasannya di tab yang sudah terbuka (bukan menutupnya diam-diam), lalu teruskan galat ke halaman asal.
+    try {
+      if (w && !w.closed) {
+        w.document.title = 'Berkas gagal dibuka';
+        const k = w.document.getElementById('k');
+        if (k) {
+          k.classList.add('galat');
+          w.document.getElementById('j').textContent = 'Berkas gagal dibuka';
+          w.document.getElementById('ket').textContent = (e && e.message) || String(e);
+          w.document.getElementById('d').textContent = 'Coba lagi dari halaman sebelumnya; bila tetap gagal, hubungi admin prodi.';
+          w.document.getElementById('lama').style.display = 'none';
+          const b = w.document.createElement('button'); b.textContent = 'Tutup tab ini'; b.onclick = () => w.close(); k.appendChild(b);
+        } else w.close();
+      }
+    } catch { try { w?.close(); } catch { /* abaikan */ } }
+    throw e;
+  }
 }
 
 // Panggil Apps Script (UPLOAD_URL di config.js).

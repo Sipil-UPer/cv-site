@@ -64,3 +64,34 @@ export function ikonHalaman(href = ''){
   const n = (IKON.find(([re]) => re.test(b)) || [null, 'grid'])[1];
   return `<svg class="ikon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 }
+
+// ---------- Tahap 2 (pemilik 2026-12-02): Pekan ini dan Terakhir dibuka ----------
+const tambahHari = (t, n) => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export const hariIniWib = (kini = new Date()) => new Date(kini.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+/**
+ * Hari ini sampai Minggu pekan ini (WIB): [{ t, label, libur, acara: [...] }] hanya hari yang punya acara atau libur.
+ * acara: hasil kumpulkanAcara (mulai/selesai 'YYYY-MM-DD'); sumber 'libur' menjadi tanda hari, bukan baris acara.
+ * Dalam satu hari: sepanjang hari dulu, lalu menurut jam.
+ */
+export function pekanIni(acara = [], kini = new Date()){
+  const t0 = hariIniWib(kini), h0 = new Date(t0 + 'T00:00:00Z').getUTCDay(), sisa = h0 === 0 ? 0 : 7 - h0;
+  const out = [];
+  for (let i = 0; i <= sisa; i++) {
+    const t = tambahHari(t0, i), d = new Date(t + 'T00:00:00Z');
+    const xs = acara.filter(a => a.mulai <= t && t <= (a.selesai || a.mulai));
+    const libur = xs.find(a => a.sumber === 'libur')?.judul || '';
+    const ys = xs.filter(a => a.sumber !== 'libur').sort((a, b) => (a.jamMulai ? 1 : 0) - (b.jamMulai ? 1 : 0)
+      || String(a.jamMulai || '').localeCompare(String(b.jamMulai || '')) || String(a.judul).localeCompare(String(b.judul)));
+    if (ys.length || libur) out.push({ t, label: i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : `${NAMA_HARI[d.getUTCDay()]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`, libur, acara: ys });
+  }
+  return out;
+}
+
+export const KUNCI_TERAKHIR = 'rk-terakhir', MAKS_TERAKHIR = 6;
+/** Catatan halaman terakhir dibuka (peramban ini): halaman baru di depan, tanpa ganda, paling banyak MAKS_TERAKHIR. */
+export function catatTerakhir(lama = [], href, judul, kini = Date.now()){
+  if (!href || !judul) return lama;
+  return [{ href, judul, w: kini }, ...(Array.isArray(lama) ? lama : []).filter(x => x && x.href !== href)].slice(0, MAKS_TERAKHIR);
+}

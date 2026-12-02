@@ -54,6 +54,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
+import { catatTerakhir, KUNCI_TERAKHIR } from './beranda-kerja.js?v=53ba2a23';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -454,6 +455,20 @@ function catatKunjungan(sb, halaman){
   try { sb.rpc('catat_kunjungan', { p_halaman: halaman }).then(() => {}, () => {}); } catch { /* abaikan */ }
 }
 
+// Terakhir dibuka (pemilik 2026-12-02, halaman depan tahap 2): di peramban ini saja (localStorage), tanpa data ke server.
+// Alamat lengkap dengan ?query hanya bila entri menu memuatnya (mis. kalender.html?saya=1), supaya token/isian tidak tersimpan.
+function catatTerakhirDibuka(saya){
+  try {
+    const b = berkasIni();
+    if (b === 'ruang-kerja.html') return;
+    const hs = halamanBoleh(saya).flatMap(m => m.halaman), cari = location.search + location.hash;
+    const h = hs.find(x => x.href === b + cari) || hs.find(x => berkas(x.href) === b && !/[?#]/.test(x.href)) || hs.find(x => berkas(x.href) === b);
+    if (!h) return;
+    const lama = JSON.parse(localStorage.getItem(KUNCI_TERAKHIR) || '[]');
+    localStorage.setItem(KUNCI_TERAKHIR, JSON.stringify(catatTerakhir(lama, h.href, h.judul)));
+  } catch { /* penyimpanan diblokir: tidak dicatat */ }
+}
+
 export async function pasangMenu(sb){
   pasangAksesibilitas();   // nama kolom isian dan area gulir (axe 2026-11-28); semua halaman ruang kerja lewat sini
   let u = await pengguna(sb);
@@ -461,6 +476,7 @@ export async function pasangMenu(sb){
   if (!u?.saya) return null;
   const ini = berkasIni();
   catatKunjungan(sb, ini);
+  catatTerakhirDibuka(u.saya);
   const { prodi, institusi } = await identitas();
   // Diperiksa SETELAH semua await: halaman bisa memanggil pasangMenu dua kali
   // hampir bersamaan (muat awal + SIGNED_IN); tanpa ini menu terpasang dua kali.

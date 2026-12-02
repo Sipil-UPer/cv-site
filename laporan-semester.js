@@ -6,7 +6,7 @@ import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=d925
 import { tglPanjang, PENANDATANGAN } from './surat.js?v=9b30a9e5';
 import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=fbfce0fa';
-import { JENIS } from './pengajuan-mhs.js?v=40765fdb';
+import { JENIS } from './pengajuan-mhs.js?v=20fbe629';
 
 const atas = s => String(s ?? '').trim().toUpperCase();
 const dari = (a, b) => `${a} dari ${b}`;

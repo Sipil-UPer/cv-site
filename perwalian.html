@@ -47,10 +47,10 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto} .form{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=d183eacb">
+<link rel="modulepreload" href="menu.js?v=46b985a0">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=20fbe629">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
@@ -60,6 +60,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -91,10 +92,10 @@ addEventListener('error', function (e) {
 // admin, Kaprodi, dan pimpinan melihat rekap; admin mengunggah daftar mahasiswa aktif per semester (ekspor SIAKAD),
 // menetapkan wali, dan mengunduh daftar wali untuk SIUP/Dirsik. Mahasiswa tidak melihat catatan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=d183eacb';
+import { gerbang } from './menu.js?v=46b985a0';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';
 import { punya } from './koordinator.js?v=45474958';
-import { semesterTA, JENIS as JENIS_PENGAJUAN, labelStatus, TAHAP_TA } from './pengajuan-mhs.js?v=40765fdb';
+import { semesterTA, JENIS as JENIS_PENGAJUAN, labelStatus, TAHAP_TA } from './pengajuan-mhs.js?v=20fbe629';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 import { bacaCsv, barisMahasiswa, semesterDariNama, urutSemester, teksSm, ipkRendah, rekapWali, lembarWali, semesterKe, indikatorStudi, SKS_LULUS, SEMESTER_TEPAT } from './perwalian.js?v=3aad11b9';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';

@@ -105,6 +105,21 @@
     padding:10px 6px;font-size:12.5px;line-height:1.3;font-weight:600}
   aside.pintasan .ikon{color:var(--biru)}
   details.semua{margin-top:24px}
+  .kanan{display:flex;flex-direction:column;gap:16px}
+  .kotak-kanan{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--biru);border-radius:4px;padding:14px 16px}
+  .kotak-kanan h2{font-family:var(--serif);font-size:19px;margin:0 0 6px;color:var(--biru)}
+  .pekan h3{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+  .pekan h3 .lb{color:#9E3A26;text-transform:none;letter-spacing:0;font-weight:500}
+  .pekan ul,.terakhir ul{list-style:none;margin:0;padding:0}
+  .pekan li{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+  .pekan li:first-child{border-top:0}
+  .pekan .jam{flex:none;width:86px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .pekan .titik{flex:none;width:8px;height:8px;border-radius:2px;margin-top:5px}
+  .pekan li a{color:var(--ink);text-decoration:none} .pekan li a:hover{text-decoration:underline}
+  .pekan li span.ket{display:block;color:var(--muted);font-size:12px}
+  .terakhir li a{display:block;padding:5px 0;border-top:1px solid var(--line-soft);color:var(--biru-2);text-decoration:none;font-size:14px}
+  .terakhir li:first-child a{border-top:0}
+  .kotak-kanan .lagi{font-size:13px;margin-top:6px}
   details.semua>summary{cursor:pointer;font-family:var(--serif);font-size:19px;color:var(--biru);margin-bottom:10px}
   details.semua>summary span{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400}
   @media(max-width:900px){.dua{grid-template-columns:1fr} .angka{grid-template-columns:1fr 1fr}}
@@ -115,16 +130,18 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=d183eacb">
+<link rel="modulepreload" href="menu.js?v=46b985a0">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=76664ab0">
+<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
+<link rel="modulepreload" href="kalender-saya.js?v=a9a64498">
+<link rel="modulepreload" href="kalender.js?v=50ec2375">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="tugas-saya.js?v=e015e212">
+<link rel="modulepreload" href="tugas-saya.js?v=d8647054">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -136,6 +153,10 @@
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="rps-docx.js?v=dabed53e">
+<link rel="modulepreload" href="ujian.js?v=f1b4b201">
+<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
+<link rel="modulepreload" href="hari-libur.js?v=471c2bba">
+<link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
 <link rel="modulepreload" href="pengingat-dosen.js?v=181a94ae">
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
 <link rel="modulepreload" href="hibah.js?v=ff6261ad">
@@ -149,10 +170,9 @@
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <link rel="modulepreload" href="lab.js?v=ed63a551">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="laporan-semester.js?v=92762e2c">
+<link rel="modulepreload" href="laporan-semester.js?v=74840b74">
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
-<link rel="modulepreload" href="ujian.js?v=f1b4b201">
 <link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
@@ -162,8 +182,7 @@
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="portofolio.js?v=ca66d12e">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=40765fdb">
-<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=20fbe629">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
@@ -210,16 +229,18 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=d183eacb';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=46b985a0';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman } from './beranda-kerja.js?v=76664ab0';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR } from './beranda-kerja.js?v=53ba2a23';
+import { muatPekanSaya } from './kalender-saya.js?v=a9a64498';
+import { JENIS_ACARA } from './kalender.js?v=50ec2375';
 import { labelJabatan } from './koordinator.js?v=45474958';
-import { tugasSaya } from './tugas-saya.js?v=e015e212';
+import { tugasSaya } from './tugas-saya.js?v=d8647054';
 import { fiturAktif, halamanAktif } from './fitur.js?v=d6f5813f';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -271,16 +292,18 @@ async function mulai(){
         : 'termasuk modul yang tidak diaktifkan di situs ini.'}</div>` : '')
     + (asesor ? '' : '<div class="angka" id="angka" aria-label="Ringkasan tugas"></div>')
     + `<div class="dua${asesor ? ' satu' : ''}">${asesor ? '' : '<div id="tugas"><section class="tugas"><h2>Tugas saya</h2><p class="hint">Memuat&hellip;</p></section></div>'}`
-    + (pin.length ? `<aside class="pintasan" aria-labelledby="jPin"><h2 id="jPin">Pintasan untuk Anda</h2>
+    + `<div class="kanan">` + (pin.length ? `<aside class="pintasan" aria-labelledby="jPin"><h2 id="jPin">Pintasan untuk Anda</h2>
         ${pin.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
           `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${ikonHalaman(h.href)}<span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')}</aside>` : '')
-    + `</div>`
+    + (asesor ? '' : '<section class="kotak-kanan pekan" id="pekan" aria-labelledby="jPekan"><h2 id="jPekan">Pekan ini</h2><p class="hint">Memuat&hellip;</p></section>')
+    + htmlTerakhir(modul) + `</div></div>`
     + `<details class="semua" id="semua"${bukaSemua ? ' open' : ''}><summary>Semua halaman <span>(${nHal} halaman; sama dengan menu di atas)</span></summary>`
     + `<div class="modul">${modul.map(m => `<section class="m">
         <h2>${esc(m.judul)}</h2><p>${esc(m.ket)}</p>
         ${denganSub(m.halaman).map(([sub, h]) => (sub ? `<h3 class="m-sub">${esc(sub)}</h3>` : '') + `<a href="${esc(h.href)}"><b>${esc(h.judul)}</b>
           <span>${esc(h.ket)}</span></a>`).join('')}</section>`).join('')}</div></details>`;
   $('semua').addEventListener('toggle', e => { try { localStorage.setItem('rk-semua', e.target.open ? '1' : '0'); } catch {} });
+  if (!asesor) muatPekanSaya(sb, u.saya).then(gambarPekan, e => { $('pekan').innerHTML = `<h2>Pekan ini</h2><p class="hint">Gagal dimuat: ${esc(e.message || e)}</p>`; });
   if (!asesor) {
     muatTugas(u.saya).then(xs => { TUGAS = xs; gambarTugas(); })
       .catch(e => { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; $('angka').remove(); });
@@ -579,6 +602,34 @@ async function muatTugas(saya){
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
+}
+
+// Pekan ini (pemilik 2026-12-02, tahap 2): hari ini sampai Minggu dari Kalender saya (kalender-saya.js).
+const MAKS_PEKAN = 10;
+function gambarPekan(acara){
+  const hari = pekanIni(acara);
+  let n = 0;
+  const li = a => { const w = JENIS_ACARA[a.sumber] || { warna: '#757575', label: '' };
+    return `<li><span class="jam">${esc(a.jamMulai ? `${a.jamMulai}${a.jamSelesai ? '–' + a.jamSelesai : ''}` : 'sepanjang hari')}</span>
+      <span class="titik" style="background:${w.warna}" title="${esc(w.label)}"></span>
+      <div>${a.href ? `<a href="${esc(a.href)}">${esc(a.judul)}</a>` : esc(a.judul)}<span class="ket">${esc([w.label, a.tempat].filter(Boolean).join(' · '))}</span></div></li>`; };
+  const total = hari.reduce((s, h) => s + h.acara.length, 0);
+  const isi = hari.map(h => {
+    const ys = h.acara.slice(0, Math.max(0, MAKS_PEKAN - n)); n += ys.length;
+    return (ys.length || h.libur) ? `<h3>${esc(h.label)}${h.libur ? ` <span class="lb">· ${esc(h.libur)}</span>` : ''}</h3>${ys.length ? `<ul>${ys.map(li).join('')}</ul>` : ''}` : '';
+  }).join('');
+  $('pekan').innerHTML = `<h2 id="jPekan">Pekan ini</h2>${isi || '<p class="hint">Tidak ada jadwal sampai hari Minggu.</p>'}
+    <div class="lagi">${total > n ? `${total - n} acara lain · ` : ''}<a href="kalender.html?saya=1">Buka Kalender saya</a></div>`;
+}
+// Terakhir dibuka (peramban ini): hanya halaman yang masih boleh dibuka peran ini.
+function htmlTerakhir(modul){
+  let xs = [];
+  try { xs = JSON.parse(localStorage.getItem(KUNCI_TERAKHIR) || '[]'); } catch { xs = []; }
+  const boleh = new Set(modul.flatMap(m => m.halaman.map(h => h.href)));
+  xs = (Array.isArray(xs) ? xs : []).filter(x => x && boleh.has(x.href));
+  if (!xs.length) return '';
+  return `<section class="kotak-kanan terakhir" aria-labelledby="jAkhir"><h2 id="jAkhir">Terakhir dibuka</h2>
+    <ul>${xs.map(x => `<li><a href="${esc(x.href)}">${esc(x.judul)}</a></li>`).join('')}</ul></section>`;
 }
 
 // Tugas saya menurut urgensi (pemilik 2026-12-02): lewat tenggat, segera, lalu lainnya dilipat; angka di atas menyaring.

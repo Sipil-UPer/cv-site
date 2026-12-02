@@ -73,13 +73,12 @@
     table.kal.pekan td{height:150px} table.kal.pekan .ev{font-size:12px;height:auto;padding:2px 5px} .wkt{width:96px} .wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=d183eacb">
+<link rel="modulepreload" href="menu.js?v=46b985a0">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
-<link rel="modulepreload" href="kalender.js?v=1a1631ec">
-<link rel="modulepreload" href="ujian.js?v=f1b4b201">
+<link rel="modulepreload" href="kalender.js?v=50ec2375">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
+<link rel="modulepreload" href="kalender-saya.js?v=a9a64498">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -87,7 +86,10 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
+<link rel="modulepreload" href="ujian.js?v=f1b4b201">
+<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -124,13 +126,12 @@ addEventListener('error', function (e) {
 // Rapat, panggilan hibah, dan kegiatan manual untuk semua pengguna terdaftar; tenggat
 // tindak lanjut, hibah tim, dan temuan AMI untuk yang bersangkutan (admin: semua).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=d183eacb';
+import { gerbang } from './menu.js?v=46b985a0';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
-import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=1a1631ec';
-import { ujianSaya } from './ujian.js?v=f1b4b201';
+import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=50ec2375';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
 import { hariISO } from './jadwal-berhalangan.js?v=97a94331';
-import { pertemuanKuliah } from './jadwal-kuliah.js?v=52dee613';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=a9a64498';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -399,7 +400,7 @@ function gambar(){
       ${[['hari', 'Hari'], ['pekan', 'Pekan'], ['bulan', 'Bulan'], ['daftar', 'Daftar']].map(([k, l]) =>
         `<button class="b" data-mode="${k}" aria-pressed="${MODE === k}">${l}</button>`).join('')}
       <span style="flex:1"></span><button class="b utama" id="ics">Unduh .ics</button><span class="msg" id="m_ics"></span></div>
-    <div class="saring">${Object.entries(JENIS_ACARA).filter(([k]) => PRIBADI || !['berhalangan', 'ujian'].includes(k)).map(([k, w]) => `<label><input type="checkbox" data-s="${k}"${TAMPIL.has(k) ? ' checked' : ''}>
+    <div class="saring">${Object.entries(JENIS_ACARA).filter(([k]) => PRIBADI || !['berhalangan', 'ujian', 'sidang_ta'].includes(k)).map(([k, w]) => `<label><input type="checkbox" data-s="${k}"${TAMPIL.has(k) ? ' checked' : ''}>
       <span class="titik" style="background:${w.warna}"></span>${esc(w.label)}</label>`).join('')}</div>
     <div id="kal"></div>
     <p class="ket">${PRIBADI ? `Kalender saya: rapat yang mencentang Anda sebagai peserta, kegiatan prodi untuk semua dosen dan agenda yang ditugaskan
@@ -454,47 +455,21 @@ async function muat(){
   const nama = new Map(ds.data.map(d => [d.id, d.nama]));
   KEGIATAN = kg.data.map(k => ({ ...k, ditugaskan: [...(TUGAS.get(k.id) || [])].map(id => nama.get(id)).filter(Boolean).sort() }));
   DATA = { kegiatan: KEGIATAN, rapat: rp.data, panggilan: pg.data, hibah: hb.data, tindak: td.data, temuan: tm.data, tindakEval: te.data, libur: lb.data,
-           kuliah: await muatKuliah(baca, lb.data) };
+           kuliah: await muatKuliahSaya(sb, SAYA, lb.data) };
   if (PRIBADI) {
     const [ps, bt, br, sl] = await Promise.all([baca(sb.from('rapat_peserta').select('rapat_id').eq('dosen_id', SAYA.id)),
       baca(sb.from('dosen_berhalangan_tgl').select('id,tanggal,slot_id,alasan,jenis').eq('dosen_id', SAYA.id)),
       baca(sb.from('dosen_berhalangan_rentang').select('id,mulai,selesai,hari,slot_ids,alasan,jenis').eq('dosen_id', SAYA.id)),
       baca(sb.from('jadwal_slot').select('id,mulai,selesai,urutan,aktif'))]);
     DATA = { ...saringSaya({ ...DATA, pesertaRapat: ps.data, kegiatanDosen: kd.data }, SAYA), berhalangan: acaraBerhalangan(bt.data, br.data, sl.data),
-             ujian: await muatUjian(baca, nama) };
+             ujian: await muatUjianSaya(sb, SAYA, nama), sidangTa: await muatSidangTaSaya(sb, SAYA) };
   }
   // Kalender saya: tenggat milik sendiri saja, juga untuk admin (di kalender prodi admin melihat semuanya).
   ACARA = kumpulkanAcara(DATA, PRIBADI ? { ...SAYA, peran: 'dosen' } : SAYA);
   gambar();
 }
 
-// Ujian saya (195, pemilik 2026-11-27): ujian yang saya awasi dan ujian kelas yang saya ajar. Tanpa patch 195: kosong.
-async function muatUjian(baca, nama){
-  const q = 'id,jenis,tanggal,mulai,selesai,ruang,kelas_id,kelas_kuliah(kurikulum,kode_mk,kelas),ujian_pengawas(dosen_id)';
-  const [aw, kd] = await Promise.all([baca(sb.from('ujian_pengawas').select('ujian_id').eq('dosen_id', SAYA.id)),
-    baca(sb.from('kelas_dosen').select('kelas_id').eq('dosen_id', SAYA.id))]);
-  const idU = aw.data.map(x => x.ujian_id), idK = [...new Set(kd.data.map(x => x.kelas_id))];
-  if (!idU.length && !idK.length) return [];
-  const [a, b, mk] = await Promise.all([idU.length ? baca(sb.from('ujian_jadwal').select(q).in('id', idU)) : { data: [] },
-    idK.length ? baca(sb.from('ujian_jadwal').select(q).in('kelas_id', idK)) : { data: [] },
-    baca(sb.from('ref_mata_kuliah').select('kurikulum,kode,nama'))]);
-  return ujianSaya([...a.data, ...b.data], SAYA.id, idK, mk.data, id => nama.get(id) || '?');
-}
-
-// Jadwal mengajar saya (150/152, pemilik 2026-11-22): kelas yang diajar pengguna ini pada periode yang disahkan Kaprodi,
-// diuraikan per tanggal dengan aturan yang sama dengan Cari waktu rapat (pertemuanKuliah). Tanpa patch 150: kosong.
-async function muatKuliah(baca, libur){
-  const kd = (await baca(sb.from('kelas_dosen').select('kelas_id,dosen_id').eq('dosen_id', SAYA.id))).data;
-  const ids = [...new Set(kd.map(x => x.kelas_id))];
-  if (!ids.length) return [];
-  const [kl, jd, sah, mk, ka] = await Promise.all([
-    baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas').in('id', ids)),
-    baca(sb.from('jadwal_kuliah').select('kelas_id,hari,mulai,selesai,ruang').in('kelas_id', ids)),
-    baca(sb.from('jadwal_kuliah_sah').select('tahun_akademik,semester')),
-    baca(sb.from('ref_mata_kuliah').select('kurikulum,kode,nama')),
-    baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai'))]);
-  return pertemuanKuliah({ kelas: kl.data, kd, mk: mk.data, jadwal: jd.data, sah: sah.data, kalender: ka.data, libur, dosenId: SAYA.id });
-}
+// Jadwal mengajar, ujian, dan seminar/sidang TA saya: kalender-saya.js (dipakai juga kotak Pekan ini di Ruang kerja).
 
 async function mulai(){
   SAYA = await gerbang(sb);

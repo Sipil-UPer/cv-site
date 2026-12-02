@@ -338,7 +338,7 @@
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="kesiapan-butir.js?v=200aab39">
 <link rel="modulepreload" href="panel-bukti.js?v=58e896fa">
-<link rel="modulepreload" href="menu.js?v=d183eacb">
+<link rel="modulepreload" href="menu.js?v=46b985a0">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="bkd.js?v=fa7712aa">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -364,6 +364,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
 <link rel="modulepreload" href="prestasi.js?v=d55cc6f1">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
@@ -482,7 +483,7 @@ import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
 import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=200aab39';
 import { htmlPanel, pasangPanel } from './panel-bukti.js?v=58e896fa';
-import { pasangMenu } from './menu.js?v=d183eacb';
+import { pasangMenu } from './menu.js?v=46b985a0';
 import { dosenLogin } from './dosen-login.js?v=de7bcf68';
 import { bukaLKD } from './bkd.js?v=fa7712aa';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
@@ -517,7 +518,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-02-f049d8';
+const VERSI = '2026-12-02-03bf8d';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
