@@ -15,6 +15,10 @@ import { aktifPada } from './koordinator.js?v=45474958';
 // ruang-kerja.html, dan gerbang ikut membacanya.
 
 const admin = s => s.peran === 'admin';
+// Admin bukan dosen (tendik), aturan sama dengan labelPeran (koordinator.js): peran admin tanpa dtps dan kategori dosen.
+const adminNonDosen = s => admin(s) && !(s.dtps || s.kategori);
+// Halaman pekerjaan dosen sendiri yang tidak ditawarkan di menu admin non-dosen (pemilik 2026-12-02, b); tautan langsung tetap bisa.
+const HANYA_DOSEN = new Set(['mk-saya.html', 'bimbingan-saya.html', 'tinjauan-rps.html']);
 // Koordinator prodi (97-patch-koordinator.sql): Data prodi untuk tab bidangnya.
 const dataProdi = s => admin(s) || (s.koordinator || []).some(j => ['koordinator_ta', 'pembina_kemahasiswaan', 'gkm'].includes(j));
 // GKM (98): modul mutu dan akreditasi; kepala lab: halaman Laboratorium (lab miliknya).
@@ -85,9 +89,6 @@ export const MODUL = [
     // Mata kuliah saya (pemilik 2026-11-23): MK yang saya koordinasikan/ikut timnya dan kelas semester ini, urut alur kerja.
     { sub: 'Mata kuliah', href: 'mk-saya.html', judul: 'Mata kuliah saya', boleh: isiKarya,
       ket: 'MK yang Anda koordinasikan atau ikut timnya dan kelas Anda semester ini: status silabus, CPMK, RPS, dan tautan ke tiap langkah.' },
-    // Silabus (129-patch-silabus.sql, pemilik 2026-11-20): lampiran dokumen kurikulum, disahkan Kaprodi.
-    { sub: 'Mata kuliah', href: 'silabus.html', judul: 'Silabus', boleh: isiKarya,
-      ket: 'Silabus per mata kuliah dalam bahasa Indonesia dan Inggris, disahkan Kaprodi; unduh Word lampiran silabus dokumen kurikulum.' },
     // CPMK dan RPS per MK (102-patch-cpmk-rps.sql, pemilik 2026-11-17, OBE O2): templat nilai CPL terisi per kelas.
     { sub: 'Mata kuliah', href: 'cpmk.html', judul: 'CPMK dan penilaian', boleh: isiKarya,
       ket: 'CPMK, Sub-CPMK, butir asesmen, bobot, dan RPS per mata kuliah; unduh templat nilai CPL yang sudah terisi per kelas.' },
@@ -134,6 +135,10 @@ export const MODUL = [
     // Simulasi PJP butir 18 (pemilik 2026-11-19): sks praktikum/praktik/penugasan per MK, di peramban saja.
     { sub: 'Kurikulum dan CPL', href: 'pjp.html', judul: 'Simulasi PJP', lam: true, boleh: s => mutu(s) || s.peran === 'pimpinan' || (s.koordinator || []).includes('kaprodi'),
       ket: 'Butir 18 LAM Teknik: PJP sekarang dan simulasi bila sks praktikum/praktik/penugasan beberapa MK diubah; unduh CSV untuk rapat kurikulum.' },
+    // Silabus (129-patch-silabus.sql, pemilik 2026-11-20): lampiran dokumen kurikulum, disahkan Kaprodi. Pemilik 2026-12-02 (e):
+    // dipindah dari "Mata kuliah" ke sini; bagi dosen dokumen kurikulum untuk dibaca.
+    { sub: 'Kurikulum dan CPL', href: 'silabus.html', judul: 'Silabus', boleh: isiKarya,
+      ket: 'Silabus per mata kuliah dalam bahasa Indonesia dan Inggris, disahkan Kaprodi; unduh Word lampiran silabus dokumen kurikulum.' },
     // Ekuivalensi MK kurikulum lama -> baru (134, pemilik 2026-11-21): semua membaca (Dosen Wali); Kaprodi sahkan, Dekan tetapkan.
     { sub: 'Kurikulum dan CPL', href: 'ekuivalensi.html', judul: 'Ekuivalensi mata kuliah',
       ket: 'Tabel padanan MK kurikulum lama ke baru (1:1, 1:2, 2:1): disahkan Kaprodi, ditetapkan Dekan, lalu terbit di halaman publik.' },
@@ -230,7 +235,7 @@ export const MODUL = [
     { sub: 'Siklus mutu', href: 'mutu-data.html', judul: 'Mutu data', boleh: mutu,
       ket: 'Data yang perlu diperbaiki: karya tanpa bukti, DOI ganda, judul mirip, ID dosen, RPS, tracer.' },
     // Dasbor operasional (pemilik 2026-11-17): antrean dan keterlambatan per bidang dan penanggung jawabnya.
-    { sub: 'Pemantauan', href: 'dasbor.html', judul: 'Dasbor operasional', boleh: s => admin(s) || s.peran === 'pimpinan',
+    { sub: 'Pemantauan', href: 'dasbor.html', judul: 'Dasbor operasional', boleh: s => admin(s) || s.peran === 'pimpinan' || kaprodi(s),   // Kaprodi: 2026-12-02
       ket: 'Per bidang (TA, KP, kemahasiswaan, mutu, lab, administrasi): penanggung jawab, antrean, dan yang terlambat.' },
     { sub: 'Pemantauan', href: 'monitoring.html', judul: 'Pemantauan kinerja', tampil: pemantau,
       ket: 'Rekap per tahun atau TS, per dosen, dan syarat unggul.' },
@@ -267,7 +272,7 @@ export const MODUL = [
     // Kapasitas Supabase (207, pemilik 2026-11-28): rincian kuota basis data/Storage per tabel dan bucket, tren harian.
     { href: 'kapasitas.html', judul: 'Kapasitas Supabase', boleh: admin,
       ket: 'Ukuran basis data per skema dan per tabel, Storage per bucket, akun masuk, tren harian dan perkiraan kapan mencapai batas paket.' },
-    { href: 'pemakaian.html', judul: 'Pemakaian ruang kerja', boleh: admin,
+    { href: 'pemakaian.html', judul: 'Pemakaian ruang kerja', boleh: s => admin(s) || kaprodi(s),   // Kaprodi: 240, pemilik 2026-12-02
       ket: 'Halaman mana yang dibuka, oleh berapa pengguna dan peran apa; halaman yang tidak pernah dibuka sebagai calon dibuang.' },
     // Kelengkapan situs publik (pemilik 2026-11-21): bagian publik yang kosong dan tempat mengisinya.
     // Kunjungan situs publik (142-patch-kunjungan-publik.sql, pemilik 2026-11-21): jumlah saja, tanpa data pengunjung.
@@ -296,7 +301,7 @@ export function halamanBoleh(saya){
   // lam: true = halaman khusus butir LAM Teknik (2026-11-25), tidak tampil untuk instrumen lain.
   // tampil (pemilik 2026-11-26): halaman yang boleh dibuka tetapi tidak ditawarkan di menu untuk peran ini (lihat koorTA dst.).
   return MODUL.map(m => ({ ...m, halaman: m.halaman.filter(h => halamanAktif(h.href) && bolehHalaman(saya, h) && (!h.lam || BUTIR_LAM_TEKNIK)
-      && (!h.tampil || hanyaBaca(saya) || h.tampil(saya))) }))
+      && (!h.tampil || hanyaBaca(saya) || h.tampil(saya)) && !(adminNonDosen(saya) && HANYA_DOSEN.has(berkas(h.href)))) }))
     .filter(m => m.halaman.length);
 }
 
@@ -313,16 +318,19 @@ export function bolehBuka(saya, href){
 // "Dosen" terakhir; halaman yang sudah tampil di kelompok sebelumnya tidak diulang. href harus ada di MODUL.
 const jab = j => s => (s.koordinator || []).includes(j);
 export const PINTASAN = [
-  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html'] },
-  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['dasbor.html', 'koordinator-mk.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html', 'rps-kurikulum.html', 'monitoring.html', 'pjp.html'] },
+  // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
+  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html',
+    'koordinator.html', 'jadwal-berhalangan.html', 'jadwal-kuliah.html', 'kalender.html'] },
+  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['dasbor.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html', 'rps-kurikulum.html', 'monitoring.html', 'pjp.html', 'pemakaian.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
-  { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'rekap-kp.html', 'kelola-layanan-mahasiswa.html'] },
+  { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'bimbingan-saya.html', 'rekap-kp.html', 'jadwal-berhalangan.html',
+    'kelola-layanan-mahasiswa.html'] },
   { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },
   { label: 'Pembina kemahasiswaan', cocok: jab('pembina_kemahasiswaan'), href: ['pengajuan-mahasiswa.html', 'kelola-layanan-mahasiswa.html', 'data-prodi.html'] },
-  { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html'] },
+  { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'lab-inventaris.html', 'kelola-karier.html'] },
   { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
-  { label: 'Dosen', cocok: s => s.peran !== 'asesor', href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html'] },
+  { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html'] },
 ];
 
 /** Kelompok pintasan untuk `saya`: [{label, halaman: [{href, judul, ket}]}]; hanya halaman yang boleh dan aktif. */
