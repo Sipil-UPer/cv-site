@@ -292,6 +292,19 @@ async function muat(){
 }
 
 const mkDari = k => MK.find(m => kunci(m.kurikulum, m.kode) === k);
+// 239 (pemilik 2026-12-02): RPS disahkan Kaprodi dan ditetapkan Dekan yang menjabat pada TANGGAL ACUAN RPS: tanggal dokumen
+// per semester (admin), atau tanggal penyusunan isian RPS, atau hari ini. Tanpa pejabat tercatat pada tanggal itu: pejabat aktif.
+const hariIniIso = () => { const d = new Date(Date.now() + 7 * 3600e3); return d.toISOString().slice(0, 10); };
+function tanggalAcuan(k = PILIH){
+  const d = k === PILIH && R ? R : RPS.get(k)?.data, t = String(d?.identitas?.tanggal || '').slice(0, 10);
+  return tanggalDokumen(mkDari(k), d) || (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : hariIniIso());
+}
+const pejabatPeriode = (jabatan, k = PILIH) =>
+  aktifPada(KOOR.filter(x => x.jabatan === jabatan), new Date(tanggalAcuan(k) + 'T12:00:00'))[0]?.dosen || (jabatan === 'kaprodi' ? KAPRODI : DEKAN);
+const sayaPejabat = (jabatan, k = PILIH) => !!SAYA && pejabatPeriode(jabatan, k)?.id === SAYA.id;
+// Boleh menekan Sahkan/Tetapkan: pejabat periode itu, pejabat aktif, atau admin (atas nama).
+const bolehSahkan = (k = PILIH) => SAYA_KAPRODI || SAYA_ADMIN() || sayaPejabat('kaprodi', k);
+const bolehTetapkan = (k = PILIH) => SAYA_DEKAN || SAYA_ADMIN() || sayaPejabat('dekan', k);
 const ro = () => !BOLEH.has(PILIH) || RPS.get(PILIH)?.status === 'diajukan';
 const logMK = k => LOG.filter(l => kunci(l.kurikulum, l.kode_mk) === k);
 const penyusun = k => penyusunMK(mkDari(k), DOSEN, KELAS);
@@ -300,7 +313,7 @@ const namaDosen = id => DOSEN.find(d => d.id === id);
 const pengampuAwal = m => (m.pengampu || []).map(n => DOSEN.find(d => d.nidn === n)).filter(Boolean);
 function ctx(k = PILIH, r = R){
   const m = mkDari(k), S = STR.get(k) || null;
-  return { mk: m, struktur: S, rps: r, cpl: cplMK(REF_CPL, PETA, m.kurikulum, m.kode).cpl, pengembang: namaDosen(r?.pengembang) || null, kaprodi: KAPRODI,
+  return { mk: m, struktur: S, rps: r, cpl: cplMK(REF_CPL, PETA, m.kurikulum, m.kode).cpl, pengembang: namaDosen(r?.pengembang) || null, kaprodi: pejabatPeriode('kaprodi', k),
            penyusun: penyusun(k), revisi: revisiDariLog(logMK(k)) };
 }
 
@@ -500,14 +513,15 @@ function htmlSah(){
     ${bisaAju ? `<div class="alat">${r.revisi ? '<input id="catAju" maxlength="2000" style="flex:1;min-width:260px" placeholder="Ringkasan perubahan (masuk daftar revisi RPS)">' : ''}
         <button class="b utama" id="ajukan"${galat ? ' disabled' : ''}>Ajukan ke Kaprodi</button>
         <span class="ket">${galat ? `Lengkapi dulu ${galat} butir daftar periksa.` : KOTOR ? 'Simpan perubahan dulu.' : ''}</span></div>` : ''}
-    ${(SAYA_KAPRODI || SAYA_ADMIN()) && r?.status === 'diajukan' ? `<div class="alat"><input id="catSah" maxlength="2000" style="flex:1;min-width:260px" placeholder="Catatan untuk dosen (wajib bila dikembalikan)">
-        <button class="b utama" id="sahkan">${SAYA_KAPRODI ? 'Sahkan' : `Sahkan a.n. Kaprodi${KAPRODI ? ' ' + esc(KAPRODI.nama_gelar || KAPRODI.nama) : ''}`}</button><button class="b awas" id="kembalikan">Kembalikan</button></div>
+    ${bolehSahkan() && r?.status === 'diajukan' ? `<div class="alat"><input id="catSah" maxlength="2000" style="flex:1;min-width:260px" placeholder="Catatan untuk dosen (wajib bila dikembalikan)">
+        <button class="b utama" id="sahkan">${sayaPejabat('kaprodi') ? 'Sahkan' : `Sahkan a.n. Kaprodi${pejabatPeriode('kaprodi') ? ' ' + esc(pejabatPeriode('kaprodi').nama_gelar || pejabatPeriode('kaprodi').nama) : ''}`}</button><button class="b awas" id="kembalikan">Kembalikan</button></div>
         <div class="ket">${galat ? `Daftar periksa masih ${galat} butir belum lengkap.` : 'Daftar periksa lengkap.'} Sahkan = RPS dan bagian B saat ini disimpan sebagai
           versi resmi dan mata kuliah terhitung RPS ada di penilaian; bukti untuk asesor = RPS bertanda tangan Dekan yang diunggah.</div>
         ${SAYA_KAPRODI && BOLEH.has(PILIH) ? '<div style="color:#8A5A00">Anda juga koordinator (penyusun) mata kuliah ini; pengesahan Anda akan ditandai di riwayat dan di Word.</div>' : ''}
-        ${!SAYA_KAPRODI ? '<div class="ket">Anda mengesahkan sebagai admin <b>atas nama Kaprodi</b>; tercatat "a.n." di riwayat, di Word, dan di halaman verifikasi QR.</div>' : ''}` : ''}
-    ${bisaTetap(r) ? `<div class="alat"><button class="b utama" id="tetapkan">${SAYA_DEKAN ? 'Tetapkan' : `Tetapkan a.n. Dekan ${esc(DEKAN.nama_gelar || DEKAN.nama)}`}</button>
-        <span class="ket">Penetapan Dekan setelah disahkan Kaprodi${SAYA_DEKAN ? '' : '; Anda menetapkan sebagai admin atas nama Dekan'}.</span></div>` : ''}
+        ${!sayaPejabat('kaprodi') ? `<div class="ket">Anda mengesahkan <b>atas nama Kaprodi periode tanggal RPS</b>${SAYA_KAPRODI ? ' (Anda Kaprodi aktif, tanggal RPS jatuh di periode Kaprodi lain)' : ' sebagai admin'};
+          tercatat "a.n." di riwayat, di Word, dan di halaman verifikasi QR.</div>` : ''}` : ''}
+    ${bisaTetap(r) ? `<div class="alat"><button class="b utama" id="tetapkan">${sayaPejabat('dekan') ? 'Tetapkan' : `Tetapkan a.n. Dekan ${esc(pejabatPeriode('dekan')?.nama_gelar || pejabatPeriode('dekan')?.nama || '')}`}</button>
+        <span class="ket">Penetapan Dekan periode tanggal RPS setelah disahkan Kaprodi${sayaPejabat('dekan') ? '' : '; Anda menetapkan atas nama Dekan itu'}.</span></div>` : ''}
     ${htmlBeda(r)}
     ${log.length ? `<details><summary class="ket">Riwayat pengesahan (${log.length})</summary><ul>${log.map(l => `<li>${esc(waktuLokal(l.waktu))}
       · ${esc({ ajukan: 'diajukan', kembalikan: 'dikembalikan', sahkan: 'disahkan', tetapkan: 'ditetapkan' }[l.aksi] || l.aksi)} oleh ${esc(l.oleh_nama || '')}${
@@ -533,11 +547,12 @@ function htmlA(m){
         <span class="ket">Koordinator MK atau dosen pengampu MK ini (semester terakhir).</span></label>
       <div class="fld"><span>Diperiksa oleh Ketua Program Studi</span><div>${(() => {
         // Sudah disahkan: Kaprodi yang mengesahkan pada tanggal pengesahan (pemilik 2026-11-27), bukan Kaprodi saat ini.
-        const r = RPS.get(PILIH), k = r?.status === 'disahkan' ? (namaDosen(r.sah_atas_nama) || namaDosen(r.sah_oleh) || KAPRODI) : KAPRODI;
+        const r = RPS.get(PILIH), kp = pejabatPeriode('kaprodi'), k = r?.status === 'disahkan' ? (namaDosen(r.sah_atas_nama) || namaDosen(r.sah_oleh) || kp) : kp;
         return k ? esc(k.nama_gelar || k.nama) + (r?.status === 'disahkan' && r.sah_pada ? ` <span class="ket">(disahkan ${esc(tanggalLokal(r.sah_pada))})</span>` : '')
           : '<span class="kosong">belum ditetapkan (Admin › Penugasan koordinator › Kaprodi)</span>'; })()}</div></div>
     </div>
-    <p class="ket">Nama dan NIP di lembar pengesahan memakai "Nama dengan gelar" (Profil) dan NIP (Kelola dosen). Dekan menandatangani di luar situs.</p>
+    <p class="ket">Nama dan NIP di lembar pengesahan memakai "Nama dengan gelar" (Profil) dan NIP (Kelola dosen). Kaprodi dan Dekan yang mengesahkan
+      adalah yang menjabat pada tanggal RPS (${esc(tanggalAcuan())}: tanggal dokumen semester, atau tanggal penyusunan) menurut Penugasan koordinator.</p>
   </section>`;
 }
 
@@ -1532,7 +1547,7 @@ function bacaKoordinator(){
 const namaPelaku = id => { const d = namaDosen(id); if (d) return d.nama_gelar || d.nama; return [...LOG].reverse().find(l => l.oleh_id === id)?.oleh_nama || ''; };
 // Sebutan penugasan (117) yang berlaku untuk dosen dan jabatan pada suatu waktu.
 const sebutanPada = (id, jabatan, waktu) => aktifPada(KOOR.filter(k => k.jabatan === jabatan && k.dosen?.id === id), new Date(waktu || Date.now()))[0]?.sebutan || '';
-const bisaTetap = r => !!(r && r.status === 'disahkan' && 'tetap_pada' in r && !r.tetap_pada && DEKAN && (SAYA_DEKAN || SAYA_ADMIN()));
+const bisaTetap = r => !!(r && r.status === 'disahkan' && 'tetap_pada' in r && !r.tetap_pada && DEKAN && bolehTetapkan());
 function htmlTetap(r){
   if (!r || !('tetap_pada' in r)) return '';
   if (r.tetap_pada) { const d = namaDosen(r.tetap_atas_nama), w = r.tetap_oleh !== r.tetap_atas_nama ? namaPelaku(r.tetap_oleh) : '';
@@ -1556,7 +1571,8 @@ async function simpanTanggalDokumen(){
 }
 async function tetapkan(){
   const [kur, kode] = PILIH.split('|');
-  if (!confirm(SAYA_DEKAN ? 'Tetapkan RPS ini?' : `Tetapkan RPS ini atas nama Dekan ${DEKAN?.nama_gelar || DEKAN?.nama || ''}? Tercatat "a.n." di riwayat, Word, dan verifikasi.`)) return;
+  const dk = pejabatPeriode('dekan');
+  if (!confirm(sayaPejabat('dekan') ? 'Tetapkan RPS ini?' : `Tetapkan RPS ini atas nama Dekan ${dk?.nama_gelar || dk?.nama || ''} (periode tanggal RPS)? Tercatat "a.n." di riwayat, Word, dan verifikasi.`)) return;
   const { error } = await sb.rpc('rps_tetapkan', { p_kurikulum: kur, p_kode: kode });
   if (error) return tulis('mSah', 'buruk', error.message);
   const tt = await pasangTautan(kur, kode);
@@ -1567,8 +1583,8 @@ async function putuskan(aksi){
   const [kur, kode] = PILIH.split('|'), cat = $('catSah').value.trim() || null;
   if (aksi === 'kembalikan' && !cat) return tulis('mSah', 'buruk', 'Tulis catatan untuk dosen.');
   if (aksi === 'sahkan' && !confirm('Sahkan RPS ini? RPS dan bagian B saat ini disimpan sebagai versi resmi.'
-    + (SAYA_KAPRODI && BOLEH.has(PILIH) ? ' Anda juga penyusun mata kuliah ini; pengesahan akan ditandai.' : '')
-    + (!SAYA_KAPRODI ? ` Anda mengesahkan sebagai admin atas nama Kaprodi ${KAPRODI?.nama_gelar || KAPRODI?.nama || ''}; tercatat "a.n.".` : ''))) return;
+    + (sayaPejabat('kaprodi') && BOLEH.has(PILIH) ? ' Anda juga penyusun mata kuliah ini; pengesahan akan ditandai.' : '')
+    + (!sayaPejabat('kaprodi') ? ` Anda mengesahkan atas nama Kaprodi ${pejabatPeriode('kaprodi')?.nama_gelar || pejabatPeriode('kaprodi')?.nama || ''} (periode tanggal RPS); tercatat "a.n.".` : ''))) return;
   const url = new URL(`rps.html?kur=${encodeURIComponent(kur)}&kode=${encodeURIComponent(kode)}`, location.href).href;
   const { error } = await sb.rpc('rps_putuskan', { p_kurikulum: kur, p_kode: kode, p_aksi: aksi, p_catatan: cat,
     p_url: url.startsWith('https://') ? url : null });
@@ -1584,12 +1600,12 @@ async function unduh(versiSah){
     const { default: JSZip } = await import(JSZIP);
     const logo = await fetch('logo-uper.png').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
     const r = RPS.get(PILIH), c = ctx();
-    const kapSah = namaDosen(r?.sah_atas_nama) || namaDosen(r?.sah_oleh) || KAPRODI;
+    const kapSah = namaDosen(r?.sah_atas_nama) || namaDosen(r?.sah_oleh) || pejabatPeriode('kaprodi');
     if (versiSah) Object.assign(c, { rps: rapikanRps(r.sah.rps, c.mk, SITUS), struktur: r.sah.struktur, kaprodi: kapSah });
     else if (r?.status === 'disahkan') c.kaprodi = kapSah;
     // 116/117: pengesahan elektronik (QR), Dekan tercantum, tanggal dokumen per semester, sebutan penugasan.
     const sahIni = versiSah || r?.status === 'disahkan';
-    c.dekan = namaDosen(r?.tetap_atas_nama) || (r?.tetap_atas_nama ? null : DEKAN);
+    c.dekan = namaDosen(r?.tetap_atas_nama) || (r?.tetap_atas_nama ? null : (DEKAN ? pejabatPeriode('dekan') : null));
     const tglDok = tanggalDokumen(c.mk, c.rps);
     if (tglDok) c.rps = { ...c.rps, identitas: { ...c.rps.identitas, tanggal: tglDok } };
     c.esign = sahIni ? esignRps(r, logMK(PILIH), id => namaDosen(id) || { nama: namaPelaku(id) },

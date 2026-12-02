@@ -8668,7 +8668,38 @@
    ]
   }
  ],
- "jadwal_ta": [],
+ "jadwal_ta": [
+  {
+   "id": 153,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-07",
+   "jam": "10.00-11.00",
+   "ruang": "7304",
+   "daring": false,
+   "judul": "STUDI PENENTUAN TARIF UNTUK BUY THE SERVICE RENCANA BUS RAPID TRANSIT (BRT) DI KABUPATEN TANGERANG DENGAN METODE ABILITY TO PAY (ATP) DAN WILLINGNESS TO PAY (WTP)",
+   "mahasiswa": [
+    "Timothy David Anglietan Subay"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Adita Utami",
+     "slug": "adita-utami"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa"
+    },
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    }
+   ],
+   "status": "terjadwal"
+  }
+ ],
  "tempat_kp": [
   {
    "instansi": "PT. HUTAMA KARYA (PERSERO)",

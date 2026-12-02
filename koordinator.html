@@ -105,7 +105,7 @@ const WEWENANG = {
 };
 // 117 (pemilik 2026-11-19): sebutan di dokumen untuk Kaprodi/Dekan, mis. "Pjs. Dekan Fakultas Perencanaan Infrastruktur".
 const BERSEBUTAN = ['kaprodi', 'dekan'];
-let SAYA = null, BARIS = [], DOSEN = [], LAB = [], SUNTING = null;
+let SAYA = null, BARIS = [], DOSEN = [], DOSEN_SEMUA = [], LAB = [], SUNTING = null;
 
 const tulis = (k, t) => { $('msg').className = 'msg ' + k; $('msg').textContent = t; };
 const opsi = (xs, v) => xs.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -117,7 +117,9 @@ async function muat(){
     sb.from('laboratorium').select('id,nama').order('nama')]);
   if (k.error) throw new Error(/koordinator/.test(k.error.message) ? 'Tabel belum ada: jalankan supabase/97-patch-koordinator.sql.' : k.error.message);
   BARIS = k.data || [];
-  DOSEN = (d.data || []).filter(x => x.aktif && (x.dtps || ['dosen', 'pimpinan', 'admin'].includes(x.peran)));
+  // Pemilik 2026-12-02: yang bisa ditetapkan hanya dosen DTPS dan pimpinan (bukan admin/tendik atau dosen non-DTPS).
+  DOSEN_SEMUA = (d.data || []).filter(x => x.aktif);
+  DOSEN = DOSEN_SEMUA.filter(x => x.dtps === true || x.peran === 'pimpinan');
   LAB = l.data || [];
 }
 
@@ -135,7 +137,16 @@ function gambar(){
 
 function isiForm(r){
   SUNTING = r?.id || null;
-  $('f_dosen').value = r?.dosen_id || ''; $('f_jab').value = r?.jabatan || 'koordinator_ta'; $('f_lab').value = r?.laboratorium_id || '';
+  // Penugasan lama dengan dosen di luar daftar (bukan DTPS/pimpinan): tetap bisa diubah, namanya ditandai.
+  const sel = $('f_dosen');
+  sel.querySelectorAll('option[data-lama]').forEach(o => o.remove());
+  if (r?.dosen_id && !DOSEN.some(x => x.id === r.dosen_id)) {
+    const o = document.createElement('option');
+    o.value = r.dosen_id; o.dataset.lama = '1';
+    o.textContent = (DOSEN_SEMUA.find(x => x.id === r.dosen_id)?.nama || r.dosen?.nama || 'dosen lama') + ' (bukan DTPS)';
+    sel.appendChild(o);
+  }
+  sel.value = r?.dosen_id || ''; $('f_jab').value = r?.jabatan || 'koordinator_ta'; $('f_lab').value = r?.laboratorium_id || '';
   $('f_mulai').value = r?.mulai || new Date().toISOString().slice(0, 10); $('f_selesai').value = r?.selesai || '';
   $('f_sk').value = r?.nomor_sk || ''; $('f_berkas').value = ''; $('f_sebutan').value = r?.sebutan || '';
   $('judulForm').textContent = r ? 'Ubah penugasan' : 'Tetapkan koordinator';
@@ -156,7 +167,7 @@ async function simpan(akhiri = false){
     const f = [...$('f_berkas').files];
     if (f.length) {
       if (!UNGGAH) throw new Error('Layanan unggah belum disiapkan.');
-      const nama = DOSEN.find(x => x.id === isi.dosen_id)?.nama || '';
+      const nama = DOSEN_SEMUA.find(x => x.id === isi.dosen_id)?.nama || '';
       const d = await unggahKePustaka(sb, UNGGAH, { jenis: 'sk', tahun: isi.mulai.slice(0, 4), judul: `SK ${labelJabatan(isi.jabatan)} ${nama}`.slice(0, 120),
         berkas: f, oleh: SAYA.email, nomor: isi.nomor_sk, progres: s => tulis('', s) });
       isi.dokumen_id = d.id;
@@ -176,7 +187,8 @@ async function mulai(){
   await muat();
   $('isi').innerHTML = `
     <p class="ket">Koordinator membantu Kaprodi dan menggantikan admin di bidangnya; admin tetap bisa semuanya. Wewenang berlaku selama
-      periode penugasan (selesai kosong = sampai diakhiri). SK diunggah ke pustaka dokumen sebagai bukti tata pamong.</p>
+      periode penugasan (selesai kosong = sampai diakhiri). SK diunggah ke pustaka dokumen sebagai bukti tata pamong.
+      Pilihan dosen: dosen DTPS dan pimpinan.</p>
     <div id="daftar"></div>
     <div class="kotak"><b id="judulForm">Tetapkan koordinator</b>
       <div class="grid" style="margin-top:8px">
