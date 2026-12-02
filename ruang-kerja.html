@@ -106,6 +106,7 @@
   aside.pintasan .ikon{color:var(--biru)}
   details.semua{margin-top:24px}
   .kanan{display:flex;flex-direction:column;gap:16px}
+  .lama-info{color:var(--muted);font-style:italic}
   .p-kepala{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .b-atur{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:4px;color:var(--biru-2);padding:2px 10px;cursor:pointer}
   .b-atur:hover{background:var(--line-soft)}
@@ -140,15 +141,15 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c5ee57cf">
+<link rel="modulepreload" href="menu.js?v=f38f3828">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=83d92b91">
-<link rel="modulepreload" href="kalender-saya.js?v=a9a64498">
+<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="kalender-saya.js?v=4d141549">
 <link rel="modulepreload" href="kalender.js?v=50ec2375">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="tugas-saya.js?v=d8647054">
@@ -239,15 +240,15 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca } from './menu.js?v=c5ee57cf';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca } from './menu.js?v=f38f3828';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN } from './beranda-kerja.js?v=83d92b91';
-import { muatPekanSaya } from './kalender-saya.js?v=a9a64498';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=90d20de6';
+import { muatPekanSaya } from './kalender-saya.js?v=4d141549';
 import { JENIS_ACARA } from './kalender.js?v=50ec2375';
 import { labelJabatan } from './koordinator.js?v=45474958';
 import { tugasSaya } from './tugas-saya.js?v=d8647054';
@@ -318,10 +319,28 @@ async function mulai(){
   if (BOLEH_ATUR) sb.from('pintasan_saya').select('halaman').eq('dosen_id', u.saya.id).maybeSingle()
     .then(r => { if (!r.error && r.data?.halaman?.length) { PIN_SAYA = r.data.halaman; if (!SUNTING) gambarPintasan(); } }, () => {});
   $('semua').addEventListener('toggle', e => { try { localStorage.setItem('rk-semua', e.target.open ? '1' : '0'); } catch {} });
-  if (!asesor) muatPekanSaya(sb, u.saya).then(gambarPekan, e => { $('pekan').innerHTML = `<h2>Pekan ini</h2><p class="hint">Gagal dimuat: ${esc(e.message || e)}</p>`; });
+  // Kecepatan (pemilik 2026-12-02: "waktu pembukaan halaman jangan terlalu lama"): simpanan terakhir di peramban ini tampil
+  // seketika (per akun, <= 12 jam, dihapus saat keluar), lalu diganti data terbaru. Tugas saya dimuat dulu, Pekan ini sesudahnya
+  // (hanya data pekan berjalan). Waktu muat dicatat di konsol: [ruang-kerja] tugas … ms · pekan … ms.
   if (!asesor) {
-    muatTugas(u.saya).then(xs => { TUGAS = xs; gambarTugas(); })
-      .catch(e => { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; $('angka').remove(); });
+    const lama = bacaSimpanan(localStorage, u.saya.id);
+    if (lama) {
+      TUGAS = lama.tugas || []; gambarTugas(); tandaLama(lama.t);
+      if (lama.pekan) gambarPekan(lama.pekan);
+    }
+    const t0 = performance.now(), rp = rentangPekan(new Date());
+    const segar = { tugas: null, pekan: lama?.pekan || null };
+    muatTugas(u.saya).then(xs => { TUGAS = xs; segar.tugas = xs; gambarTugas(); tandaLama(null); }, e => {
+        if (!lama) { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; $('angka').remove(); } })
+      .finally(() => {
+        const t1 = performance.now();
+        muatPekanSaya(sb, u.saya, rp).then(a => { segar.pekan = a; gambarPekan(a); },
+          e => { if (!lama?.pekan) $('pekan').innerHTML = `<h2>Pekan ini</h2><p class="hint">Gagal dimuat: ${esc(e.message || e)}</p>`; })
+          .finally(() => {
+            console.info(`[ruang-kerja] tugas ${Math.round(t1 - t0)} ms · pekan ${Math.round(performance.now() - t1)} ms`);
+            if (segar.tugas) tulisSimpanan(localStorage, u.saya.id, { tugas: segar.tugas, pekan: segar.pekan });
+          });
+      });
   }
   // Total yang menunggu verifikasi pada kartu Verifikasi (admin; pemilik 2026-11-08).
   // Juga pada petak pintasan (tahap 3): kartu = <b> di daftar modul, petak = tautannya sendiri.
@@ -613,6 +632,14 @@ async function muatTugas(saya){
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
+}
+
+// Keterangan saat yang tampil masih simpanan terakhir (t = waktu simpan) atau hapus (t = null).
+function tandaLama(t){
+  const el = $('tugas')?.querySelector('section.tugas > p');
+  if (!el) return;
+  el.querySelector('.lama-info')?.remove();
+  if (t) el.insertAdjacentHTML('beforeend', ` <span class="lama-info">(tersimpan pukul ${esc(new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))}; memperbarui&hellip;)</span>`);
 }
 
 // Lencana jumlah menunggu verifikasi pada kartu Verifikasi dan petak pintasannya (admin; 2026-11-08); dipasang ulang tiap gambar.

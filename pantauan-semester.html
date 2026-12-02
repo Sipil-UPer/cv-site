@@ -44,7 +44,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c5ee57cf">
+<link rel="modulepreload" href="menu.js?v=f38f3828">
 <link rel="modulepreload" href="rps-word.js?v=3547e461">
 <link rel="modulepreload" href="waktu-layanan.js?v=e256f071">
 <link rel="modulepreload" href="laporan-semester.js?v=74840b74">
@@ -58,7 +58,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=83d92b91">
+<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -97,7 +97,7 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c5ee57cf';
+import { gerbang } from './menu.js?v=f38f3828';
 import { pngQr } from './rps-word.js?v=3547e461';
 import { episodeLayanan, rekapWaktuLayanan, TARGET_BAWAAN } from './waktu-layanan.js?v=e256f071';
 import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=74840b74';

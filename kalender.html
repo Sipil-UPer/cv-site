@@ -73,12 +73,12 @@
     table.kal.pekan td{height:150px} table.kal.pekan .ev{font-size:12px;height:auto;padding:2px 5px} .wkt{width:96px} .wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c5ee57cf">
+<link rel="modulepreload" href="menu.js?v=f38f3828">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="kalender.js?v=50ec2375">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="kalender-saya.js?v=a9a64498">
+<link rel="modulepreload" href="kalender-saya.js?v=4d141549">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d6f5813f">
@@ -86,7 +86,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=83d92b91">
+<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="ujian.js?v=f1b4b201">
 <link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
@@ -126,12 +126,12 @@ addEventListener('error', function (e) {
 // Rapat, panggilan hibah, dan kegiatan manual untuk semua pengguna terdaftar; tenggat
 // tindak lanjut, hibah tim, dan temuan AMI untuk yang bersangkutan (admin: semua).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c5ee57cf';
+import { gerbang } from './menu.js?v=f38f3828';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
 import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=50ec2375';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
 import { hariISO } from './jadwal-berhalangan.js?v=97a94331';
-import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=a9a64498';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=4d141549';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

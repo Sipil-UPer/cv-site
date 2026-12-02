@@ -54,7 +54,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR } from './beranda-kerja.js?v=83d92b91';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=90d20de6';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -477,6 +477,8 @@ export async function pasangMenu(sb){
   const ini = berkasIni();
   catatKunjungan(sb, ini);
   catatTerakhirDibuka(u.saya);
+  // Keluar akun (tombol Keluar, keluar otomatis, tab lain): simpanan Tugas saya/Pekan ini di peramban ini ikut dihapus.
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { try { hapusSimpanan(localStorage); } catch { /* abaikan */ } } });
   const { prodi, institusi } = await identitas();
   // Diperiksa SETELAH semua await: halaman bisa memanggil pasangMenu dua kali
   // hampir bersamaan (muat awal + SIGNED_IN); tanpa ini menu terpasang dua kali.
@@ -515,6 +517,7 @@ export async function pasangMenu(sb){
         autocomplete="off"></div>${bantuan}${halamanAktif('index.html') ? '<a href="index.html">Beranda umum</a>' : ''}
       <span>${esc(u.saya.nama)}</span><button type="button" title="Mengakhiri sesi akun ini di semua perangkat dan tab">Keluar</button></div></div>`;
   nav.querySelector('.rk-user button').onclick = async () => {
+    try { hapusSimpanan(localStorage); } catch { /* abaikan */ }
     await sb.auth.signOut();
     location.href = halamanAktif('index.html') ? 'index.html' : 'ruang-kerja.html';
   };
@@ -580,6 +583,7 @@ function pasangKeluarOtomatis(sb){
   };
   const periksa = async () => {
     if (!perluKeluarOtomatis(baca())) return;
+    try { hapusSimpanan(localStorage); } catch { /* abaikan */ }
     try { await sb.auth.signOut({ scope: 'local' }); } catch { /* tetap pindah ke layar masuk */ }
     location.href = 'ruang-kerja.html?habis=1';
   };

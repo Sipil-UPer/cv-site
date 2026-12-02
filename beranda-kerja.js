@@ -118,3 +118,25 @@ export function geserPintasan(xs = [], i, arah){
   if (i < 0 || i >= xs.length || j < 0 || j >= xs.length) return [...xs];
   const ys = [...xs]; [ys[i], ys[j]] = [ys[j], ys[i]]; return ys;
 }
+
+// ---------- Kecepatan (pemilik 2026-12-02): simpanan terakhir Tugas saya dan Pekan ini ----------
+export const AWALAN_SIMPANAN = 'rk-simpan:', UMUR_SIMPANAN = 12 * 3600e3;
+/** Simpanan terakhir milik dosenId bila belum kedaluwarsa; null bila tidak ada/rusak/penyimpanan diblokir. */
+export function bacaSimpanan(st, dosenId, kini = Date.now()){
+  try {
+    const x = JSON.parse(st.getItem(AWALAN_SIMPANAN + dosenId) || 'null');
+    return x && x.t && kini - x.t <= UMUR_SIMPANAN && Array.isArray(x.tugas) ? x : null;
+  } catch { return null; }
+}
+export function tulisSimpanan(st, dosenId, isi, kini = Date.now()){
+  try { st.setItem(AWALAN_SIMPANAN + dosenId, JSON.stringify({ t: kini, ...isi })); } catch { /* penuh/diblokir: lewati */ }
+}
+/** Hapus semua simpanan ruang kerja (saat keluar akun, supaya tidak tertinggal di komputer bersama). */
+export function hapusSimpanan(st){
+  try { for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (k && k.startsWith(AWALAN_SIMPANAN)) st.removeItem(k); } } catch { /* abaikan */ }
+}
+/** Hari ini sampai Minggu (WIB) untuk muatPekanSaya. */
+export function rentangPekan(kini = new Date()){
+  const dari = hariIniWib(kini), h = new Date(dari + 'T00:00:00Z').getUTCDay();
+  return { dari, sampai: new Date(Date.parse(dari + 'T00:00:00Z') + (h === 0 ? 0 : 7 - h) * 864e5).toISOString().slice(0, 10) };
+}
