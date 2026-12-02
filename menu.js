@@ -16,7 +16,8 @@ import { aktifPada } from './koordinator.js?v=45474958';
 
 const admin = s => s.peran === 'admin';
 // Admin bukan dosen (tendik), aturan sama dengan labelPeran (koordinator.js): peran admin tanpa dtps dan kategori dosen.
-const adminNonDosen = s => admin(s) && !(s.dtps || s.kategori);
+// Diekspor untuk halaman yang membedakan admin dosen (kelola-laboratorium.html: layanan dan tarif lab, patch 243).
+export const adminNonDosen = s => admin(s) && !(s.dtps || s.kategori);
 // Halaman pekerjaan dosen sendiri yang tidak ditawarkan di menu admin non-dosen (pemilik 2026-12-02, b); tautan langsung tetap bisa.
 const HANYA_DOSEN = new Set(['mk-saya.html', 'bimbingan-saya.html', 'tinjauan-rps.html']);
 // Koordinator prodi (97-patch-koordinator.sql): Data prodi untuk tab bidangnya.

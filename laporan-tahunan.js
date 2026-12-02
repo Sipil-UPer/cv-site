@@ -8,7 +8,7 @@ import { SDGS } from './form-karya.js?v=ae41863d';
 import { run, para, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
 import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=59f4911c';
 import { rekapMasukan, perKategori, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
-import { rekapLab } from './lab.js?v=ed63a551';
+import { rekapLab } from './lab.js?v=654fa466';
 import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';
 
 const angka = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('id-ID');

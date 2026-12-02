@@ -38,7 +38,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=f38f3828">
+<link rel="modulepreload" href="menu.js?v=87d0febf">
 <link rel="modulepreload" href="kapasitas.js?v=ad4359f8">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
@@ -77,7 +77,7 @@ addEventListener('error', function (e) {
 // Kapasitas Supabase (207, pemilik 2026-11-28): rincian pemakaian dari sistem_pemakaian() (admin); membuka halaman ini mencatat
 // ukuran hari ini (tren). Batas paket dari basis data (170). Egress/MAU tidak terbaca dari SQL: tautan dasbor Usage.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=f38f3828';
+import { gerbang } from './menu.js?v=87d0febf';
 import { persenPakai, statusPakai, trenHarian, hariMenuju, ukuran, tautanUsage, HARI_MIN_TREN } from './kapasitas.js?v=ad4359f8';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

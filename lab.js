@@ -96,3 +96,34 @@ export function csvAlat(alat = [], lab = [], kini = new Date()){
       .map(a => [nm(a.laboratorium_id), a.nama, a.merek_tipe || '', a.jumlah, KONDISI_ALAT[a.kondisi] || a.kondisi, a.lokasi || '',
         a.kalibrasi_terakhir || '', kalibrasiBerikut(a) || '', statusKalibrasi(a, kini)])].map(r => r.map(q).join(';')).join('\r\n');
 }
+
+// Layanan pengujian dan tarif (243-patch-lab-layanan.sql, pemilik 2026-12-02): tarif rupiah bulat, boleh kosong
+// (situs publik menulis "hubungi lab"). Penyunting: kepala lab untuk lab miliknya dan admin yang dosen.
+/** 350000 -> 'Rp 350.000' (titik pemisah ribuan, sama dengan halaman_publik.rupiah). */
+export const rupiah = n => 'Rp ' + String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export const MAKS_TARIF = 999999999999;   // batas check tarif di patch 243
+/** Isian tarif -> { tarif } (bilangan bulat, null bila kosong) atau { galat }. Menerima 350000, 350.000, Rp 350.000. */
+export function bacaTarif(t){
+  const s = String(t ?? '').trim().replace(/^rp\.?\s*/i, '').replace(/\s+/g, '');
+  if (!s) return { tarif: null };
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(s)) return { galat: 'Tarif ditulis angka rupiah tanpa sen, mis. 350000 atau 350.000.' };
+  const n = Number(s.replace(/\./g, ''));
+  return n > MAKS_TARIF ? { galat: 'Tarif terlalu besar.' } : { tarif: n };
+}
+/** Isian satu layanan -> pesan galat pertama, atau '' bila sah (batas sama dengan check tabel lab_layanan). */
+export function periksaLayanan(x = {}){
+  const nama = String(x.nama ?? '').trim();
+  if (nama.length < 2) return 'Isi jenis uji (minimal 2 huruf).';
+  if (nama.length > 200) return 'Jenis uji paling banyak 200 huruf.';
+  if (String(x.metode ?? '').trim().length > 200) return 'Metode/standar paling banyak 200 huruf.';
+  if (String(x.satuan ?? '').trim().length > 60) return 'Satuan paling banyak 60 huruf.';
+  if (String(x.lama_kerja ?? '').trim().length > 60) return 'Lama pengerjaan paling banyak 60 huruf.';
+  if (String(x.syarat_contoh ?? '').trim().length > 500) return 'Syarat benda uji paling banyak 500 huruf.';
+  if (String(x.keterangan ?? '').trim().length > 500) return 'Keterangan paling banyak 500 huruf.';
+  if (x.tarif != null && !(Number.isInteger(x.tarif) && x.tarif >= 0 && x.tarif <= MAKS_TARIF)) return 'Tarif tidak sah.';
+  return '';
+}
+/** Boleh mengubah layanan lab labId (sama dengan lab_layanan_kelola, 243): admin yang dosen, atau kepala lab lab itu.
+ *  adminDosen dihitung halaman dari menu.js adminNonDosen; labSaya = SAYA.koordinatorLab. */
+export const bolehLayanan = ({ adminDosen = false, labSaya = [] } = {}, labId) =>
+  labId != null && (!!adminDosen || labSaya.map(Number).includes(Number(labId)));
