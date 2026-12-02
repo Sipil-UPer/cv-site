@@ -106,6 +106,16 @@
   aside.pintasan .ikon{color:var(--biru)}
   details.semua{margin-top:24px}
   .kanan{display:flex;flex-direction:column;gap:16px}
+  .p-kepala{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .b-atur{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:4px;color:var(--biru-2);padding:2px 10px;cursor:pointer}
+  .b-atur:hover{background:var(--line-soft)}
+  ol.p-sunting{list-style:decimal;margin:0 0 8px;padding-left:22px}
+  ol.p-sunting li{display:flex;gap:4px;align-items:center;border-top:1px solid var(--line-soft);padding:4px 0;font-size:14px}
+  ol.p-sunting li span{flex:1}
+  ol.p-sunting button{font:inherit;width:28px;height:26px;background:var(--panel);border:1px solid var(--line);border-radius:3px;cursor:pointer;color:var(--ink)}
+  ol.p-sunting button:disabled{opacity:.35;cursor:default}
+  .p-tambah select{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:3px;margin:4px 0}
+  .p-aksi .btn{margin-top:8px}
   .kotak-kanan{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--biru);border-radius:4px;padding:14px 16px}
   .kotak-kanan h2{font-family:var(--serif);font-size:19px;margin:0 0 6px;color:var(--biru)}
   .pekan h3{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
@@ -130,14 +140,14 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=46b985a0">
+<link rel="modulepreload" href="menu.js?v=c5ee57cf">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
+<link rel="modulepreload" href="beranda-kerja.js?v=83d92b91">
 <link rel="modulepreload" href="kalender-saya.js?v=a9a64498">
 <link rel="modulepreload" href="kalender.js?v=50ec2375">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
@@ -229,14 +239,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub } from './menu.js?v=46b985a0';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca } from './menu.js?v=c5ee57cf';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR } from './beranda-kerja.js?v=53ba2a23';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN } from './beranda-kerja.js?v=83d92b91';
 import { muatPekanSaya } from './kalender-saya.js?v=a9a64498';
 import { JENIS_ACARA } from './kalender.js?v=50ec2375';
 import { labelJabatan } from './koordinator.js?v=45474958';
@@ -256,6 +266,8 @@ const q = new URLSearchParams(location.search);
 // ?tolak= : halaman yang tidak boleh dibuka peran ini.
 const KE = q.get('ke'), TOLAK = q.get('tolak');
 let siap = false, PRODI = '', TUGAS = [], SARING = null;
+// Pintasan (tahap 3): bawaan per peran, susunan saya (242), mode sunting.
+let SB_SAYA = null, PIN_BAWAAN = [], SEMUA_HAL = [], PIN_SAYA = null, SUNTING = false, DRAF = [], BOLEH_ATUR = false, NVERIF = 0, MODUL = [];
 
 // Merek institusi di kepala halaman, juga di layar masuk.
 identitas().then(({ prodi, institusi }) => {
@@ -292,9 +304,7 @@ async function mulai(){
         : 'termasuk modul yang tidak diaktifkan di situs ini.'}</div>` : '')
     + (asesor ? '' : '<div class="angka" id="angka" aria-label="Ringkasan tugas"></div>')
     + `<div class="dua${asesor ? ' satu' : ''}">${asesor ? '' : '<div id="tugas"><section class="tugas"><h2>Tugas saya</h2><p class="hint">Memuat&hellip;</p></section></div>'}`
-    + `<div class="kanan">` + (pin.length ? `<aside class="pintasan" aria-labelledby="jPin"><h2 id="jPin">Pintasan untuk Anda</h2>
-        ${pin.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
-          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${ikonHalaman(h.href)}<span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')}</aside>` : '')
+    + `<div class="kanan"><aside class="pintasan" id="pintasan" aria-labelledby="jPin"></aside>`
     + (asesor ? '' : '<section class="kotak-kanan pekan" id="pekan" aria-labelledby="jPekan"><h2 id="jPekan">Pekan ini</h2><p class="hint">Memuat&hellip;</p></section>')
     + htmlTerakhir(modul) + `</div></div>`
     + `<details class="semua" id="semua"${bukaSemua ? ' open' : ''}><summary>Semua halaman <span>(${nHal} halaman; sama dengan menu di atas)</span></summary>`
@@ -302,6 +312,11 @@ async function mulai(){
         <h2>${esc(m.judul)}</h2><p>${esc(m.ket)}</p>
         ${denganSub(m.halaman).map(([sub, h]) => (sub ? `<h3 class="m-sub">${esc(sub)}</h3>` : '') + `<a href="${esc(h.href)}"><b>${esc(h.judul)}</b>
           <span>${esc(h.ket)}</span></a>`).join('')}</section>`).join('')}</div></details>`;
+  SB_SAYA = u.saya; PIN_BAWAAN = pin; MODUL = modul; SEMUA_HAL = modul.flatMap(m => m.halaman);
+  BOLEH_ATUR = !asesor && !hanyaBaca(u.saya);
+  gambarPintasan();
+  if (BOLEH_ATUR) sb.from('pintasan_saya').select('halaman').eq('dosen_id', u.saya.id).maybeSingle()
+    .then(r => { if (!r.error && r.data?.halaman?.length) { PIN_SAYA = r.data.halaman; if (!SUNTING) gambarPintasan(); } }, () => {});
   $('semua').addEventListener('toggle', e => { try { localStorage.setItem('rk-semua', e.target.open ? '1' : '0'); } catch {} });
   if (!asesor) muatPekanSaya(sb, u.saya).then(gambarPekan, e => { $('pekan').innerHTML = `<h2>Pekan ini</h2><p class="hint">Gagal dimuat: ${esc(e.message || e)}</p>`; });
   if (!asesor) {
@@ -310,11 +325,7 @@ async function mulai(){
   }
   // Total yang menunggu verifikasi pada kartu Verifikasi (admin; pemilik 2026-11-08).
   // Juga pada petak pintasan (tahap 3): kartu = <b> di daftar modul, petak = tautannya sendiri.
-  const kartu = [...$('isi').querySelectorAll('.modul a[href="verifikasi.html"] b, .pintasan a[href="verifikasi.html"]')];
-  if (kartu.length) hitungVerifikasi(sb).then(n => {
-    if (n.total) kartu.forEach(k => k.insertAdjacentHTML('beforeend',
-      ` <span style="display:inline-block;background:#8A5A00;color:#fff;border-radius:9px;padding:0 7px;font-size:12px">${n.total} menunggu</span>`));
-  });
+  if (SEMUA_HAL.some(h => h.href === 'verifikasi.html')) hitungVerifikasi(sb).then(n => { NVERIF = n.total || 0; tandaiVerifikasi(); });
 }
 
 function layarMasuk(){
@@ -603,6 +614,64 @@ async function muatTugas(saya){
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
+
+// Lencana jumlah menunggu verifikasi pada kartu Verifikasi dan petak pintasannya (admin; 2026-11-08); dipasang ulang tiap gambar.
+function tandaiVerifikasi(){
+  if (!NVERIF) return;
+  $('isi').querySelectorAll('.modul a[href="verifikasi.html"] b, .pintasan a[href="verifikasi.html"]').forEach(k => {
+    if (k.querySelector('.lencana')) return;
+    k.insertAdjacentHTML('beforeend', ` <span class="lencana" style="display:inline-block;background:#8A5A00;color:#fff;border-radius:9px;padding:0 7px;font-size:12px">${NVERIF} menunggu</span>`);
+  });
+}
+
+// Pintasan (tahap 3, pemilik 2026-12-02): bawaan per peran atau "Pintasan saya" (242); Atur = naik/turun/hapus/tambah, Simpan.
+function gambarPintasan(){
+  const el = $('pintasan');
+  if (!el) return;
+  const atur = BOLEH_ATUR ? `<button type="button" class="b-atur" id="pAtur">${SUNTING ? 'Tutup' : 'Atur'}</button>` : '';
+  if (!SUNTING) {
+    const grup = (PIN_SAYA?.length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : []).length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : PIN_BAWAAN;
+    el.innerHTML = `<div class="p-kepala"><h2 id="jPin">Pintasan untuk Anda</h2>${atur}</div>`
+      + (grup.length ? grup.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
+          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${ikonHalaman(h.href)}<span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')
+        : '<p class="hint">Belum ada pintasan.</p>');
+  } else {
+    const judul = new Map(SEMUA_HAL.map(h => [h.href, h.judul])), ada = new Set(DRAF);
+    el.innerHTML = `<div class="p-kepala"><h2 id="jPin">Atur pintasan</h2>${atur}</div>
+      <p class="hint" style="margin:0 0 8px">Urutkan dengan panah, hapus dengan &times;, tambah dari daftar halaman. Tersimpan untuk akun Anda (sama di semua komputer).</p>
+      <ol class="p-sunting">${DRAF.map((h, i) => `<li><span>${esc(judul.get(h) || h)}</span>
+        <button type="button" data-geser="${i}" data-arah="-1" aria-label="Naikkan ${esc(judul.get(h) || h)}"${i === 0 ? ' disabled' : ''}>&uarr;</button>
+        <button type="button" data-geser="${i}" data-arah="1" aria-label="Turunkan ${esc(judul.get(h) || h)}"${i === DRAF.length - 1 ? ' disabled' : ''}>&darr;</button>
+        <button type="button" data-hapus="${i}" aria-label="Hapus ${esc(judul.get(h) || h)}">&times;</button></li>`).join('')}</ol>
+      ${DRAF.length < MAKS_PINTASAN ? `<div class="p-tambah"><select id="pTambah" aria-label="Halaman yang ditambahkan"><option value="">Tambah halaman&hellip;</option>
+        ${MODUL.map(m => { const xs = m.halaman.filter(h => !ada.has(h.href)); return xs.length ? `<optgroup label="${esc(m.judul)}">${xs.map(h =>
+          `<option value="${esc(h.href)}">${esc(h.judul)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>`
+        : `<p class="hint">Paling banyak ${MAKS_PINTASAN} pintasan.</p>`}
+      <div class="p-aksi"><button type="button" class="btn" id="pSimpan">Simpan</button>
+        <button type="button" class="btn ghost" id="pBawaan">Kembali ke bawaan</button><span class="msg" id="pPesan" role="status"></span></div>`;
+    el.querySelectorAll('[data-geser]').forEach(b => b.onclick = () => { DRAF = geserPintasan(DRAF, +b.dataset.geser, +b.dataset.arah); gambarPintasan(); });
+    el.querySelectorAll('[data-hapus]').forEach(b => b.onclick = () => { DRAF.splice(+b.dataset.hapus, 1); gambarPintasan(); });
+    $('pTambah')?.addEventListener('change', e => { if (e.target.value) { DRAF.push(e.target.value); gambarPintasan(); } });
+    $('pSimpan').onclick = async () => {
+      $('pSimpan').disabled = true;
+      const { error } = await sb.from('pintasan_saya').upsert({ dosen_id: SB_SAYA.id, halaman: DRAF });
+      if (error) { $('pSimpan').disabled = false; return tulisPin('err', /pintasan_saya|schema cache/.test(error.message) ? 'Belum tersedia: jalankan supabase/242-patch-pintasan-saya.sql.' : error.message); }
+      PIN_SAYA = [...DRAF]; SUNTING = false; gambarPintasan();
+    };
+    $('pBawaan').onclick = async () => {
+      const { error } = await sb.from('pintasan_saya').delete().eq('dosen_id', SB_SAYA.id);
+      if (error) return tulisPin('err', error.message);
+      PIN_SAYA = null; SUNTING = false; gambarPintasan();
+    };
+  }
+  $('pAtur')?.addEventListener('click', () => {
+    SUNTING = !SUNTING;
+    if (SUNTING) DRAF = drafPintasan(PIN_SAYA, PIN_BAWAAN, SEMUA_HAL);
+    gambarPintasan();
+  });
+  tandaiVerifikasi();
+}
+const tulisPin = (k, t) => { const m = $('pPesan'); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
 
 // Pekan ini (pemilik 2026-12-02, tahap 2): hari ini sampai Minggu dari Kalender saya (kalender-saya.js).
 const MAKS_PEKAN = 10;

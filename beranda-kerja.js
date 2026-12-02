@@ -95,3 +95,26 @@ export function catatTerakhir(lama = [], href, judul, kini = Date.now()){
   if (!href || !judul) return lama;
   return [{ href, judul, w: kini }, ...(Array.isArray(lama) ? lama : []).filter(x => x && x.href !== href)].slice(0, MAKS_TERAKHIR);
 }
+
+// ---------- Tahap 3 (pemilik 2026-12-02): Pintasan saya (242-patch-pintasan-saya.sql) ----------
+export const MAKS_PINTASAN = 24;
+/** Pintasan tersimpan -> [{ label: 'Pintasan saya', halaman }] hanya halaman yang boleh dibuka (semua = halaman boleh, datar);
+ *  [] bila kosong atau tidak ada yang tersisa (maka dipakai pintasan bawaan per peran). */
+export function susunPintasanSaya(hrefs = [], semua = []){
+  const peta = new Map(semua.map(h => [h.href, h]));
+  const hs = [...new Set(hrefs || [])].map(h => peta.get(h)).filter(Boolean);
+  return hs.length ? [{ label: 'Pintasan saya', halaman: hs }] : [];
+}
+/** Awal sunting: susunan tersimpan (yang masih boleh) atau pintasan bawaan per peran, tanpa ganda, maksimal MAKS_PINTASAN. */
+export function drafPintasan(simpan = [], bawaan = [], semua = []){
+  const boleh = new Set(semua.map(h => h.href));
+  const dari = (simpan || []).filter(h => boleh.has(h));
+  const xs = dari.length ? dari : bawaan.flatMap(g => g.halaman.map(h => h.href));
+  return [...new Set(xs)].slice(0, MAKS_PINTASAN);
+}
+/** Pindahkan butir i ke atas (-1) atau ke bawah (+1); di luar batas = tetap. */
+export function geserPintasan(xs = [], i, arah){
+  const j = i + arah;
+  if (i < 0 || i >= xs.length || j < 0 || j >= xs.length) return [...xs];
+  const ys = [...xs]; [ys[i], ys[j]] = [ys[j], ys[i]]; return ys;
+}

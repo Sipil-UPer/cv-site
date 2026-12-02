@@ -46,7 +46,7 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=46b985a0">
+<link rel="modulepreload" href="menu.js?v=c5ee57cf">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
@@ -55,7 +55,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=53ba2a23">
+<link rel="modulepreload" href="beranda-kerja.js?v=83d92b91">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -87,7 +87,7 @@ addEventListener('error', function (e) {
 // Satu koordinator + tim per MK per kurikulum; Kaprodi aktif atau admin menetapkan, yang lain (juga GKM) melihat.
 // Status silabus, CPMK, RPS per MK supaya Kaprodi melihat MK yang belum punya koordinator atau dokumen.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=46b985a0';
+import { gerbang } from './menu.js?v=c5ee57cf';
 import { dosenPilihan, dosenKoordinator, petaStatus, statusMK, bebanDosen, usulanPadanan, luarProdi, ringkasKoordinasi, LABEL_STATUS } from './koordinator-mk.js?v=e3f53863';
 
 const $ = id => document.getElementById(id);
