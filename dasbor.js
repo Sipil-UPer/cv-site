@@ -144,3 +144,19 @@ export function ringkasKesehatan(x, kini = new Date(), versiRepo = null){
   });
   return { butir, perlu: Number(x?.perlu_dicek || 0) + tambah, mb: x?.basis_data_mb ?? null, ringkasan: x?.ringkasan_terakhir || null };
 }
+
+// Galat halaman (237, pemilik 2026-12-02): nama peramban dan perangkat ringkas dari user agent, untuk daftar di Dasbor.
+export function namaPeramban(ua = ''){
+  const s = String(ua);
+  const nama = /Edg\//.test(s) ? 'Edge' : /OPR\/|Opera/.test(s) ? 'Opera' : /SamsungBrowser\//.test(s) ? 'Samsung Internet'
+    : /Firefox\//.test(s) ? 'Firefox' : /Chrome\//.test(s) ? 'Chrome' : /Safari\//.test(s) ? 'Safari' : '';
+  const alat = /Android/.test(s) ? 'Android' : /iPhone|iPad|iPod/.test(s) ? 'iOS' : /Windows/.test(s) ? 'Windows'
+    : /Mac OS X|Macintosh/.test(s) ? 'macOS' : /Linux/.test(s) ? 'Linux' : '';
+  return [nama, alat].filter(Boolean).join(' · ') || 'tidak dikenal';
+}
+
+/** Baris galat_daftar -> { buka (belum selesai, terbaru dulu), selesai (jumlah) }. */
+export function ringkasGalat(rows = []){
+  const buka = rows.filter(r => !r.selesai).sort((a, b) => String(b.terakhir).localeCompare(String(a.terakhir)));
+  return { buka, selesai: rows.length - buka.length, kejadian: buka.reduce((a, r) => a + (+r.jumlah || 0), 0) };
+}

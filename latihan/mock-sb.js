@@ -1870,6 +1870,16 @@ export function createClient(){
           if (r) r.n++; else P.push({ tanggal: t, halaman: a.p_halaman, dosen_id: d.id, peran: d.peran, jabatan: (DB.koordinator || []).filter(k => k.dosen_id === d.id && !k.selesai).map(k => k.jabatan), n: 1 });
           simpan(); }
         return Promise.resolve({ data: null, error: null }); }
+      // 237: galat halaman, tiruan (admin saja). Satu contoh galat terbuka supaya bagian Dasbor terlihat di situs coba.
+      if (nama === 'galat_daftar' || nama === 'galat_tandai') { const saya = (DB.dosen || []).find(x => x.email === email());
+        if (saya?.peran !== 'admin') return Promise.resolve({ data: null, error: { message: 'Daftar galat halaman hanya untuk admin.' } });
+        DB.galat_halaman ||= [{ id: 1, sidik: 'contoh', halaman: '/cv-site/kelola-layanan-mahasiswa.html', jenis: 'galat',
+          pesan: "Uncaught SyntaxError: Identifier 'JENIS' has already been declared", sumber: '/cv-site/kelola-layanan-mahasiswa.html:212:7',
+          peramban: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36', jumlah: 3,
+          pertama: new Date(Date.now() - 2 * 864e5).toISOString(), terakhir: new Date(Date.now() - 3600e3).toISOString(), selesai: false }];
+        if (nama === 'galat_tandai') { const ids = new Set(a?.p_id || []); let n = 0;
+          DB.galat_halaman.forEach(g => { if (ids.has(g.id)) { g.selesai = a?.p_selesai !== false; n++; } }); simpan(); return Promise.resolve({ data: n, error: null }); }
+        return Promise.resolve({ data: [...DB.galat_halaman].sort((x, y) => (x.selesai - y.selesai) || String(y.terakhir).localeCompare(String(x.terakhir))), error: null }); }
       // 236: keterlibatan dosen, tiruan (admin atau Kaprodi aktif; dosen aktif berperan dosen/admin).
       if (nama === 'pemakaian_dosen') { const saya = (DB.dosen || []).find(x => x.email === email());
         const boleh = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai));

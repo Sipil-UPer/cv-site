@@ -58,7 +58,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=03e78e65">
-<link rel="modulepreload" href="dasbor.js?v=59826bc0">
+<link rel="modulepreload" href="dasbor.js?v=975dd98c">
 <link rel="modulepreload" href="versi-apps-script.js?v=5649f8f1">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
@@ -80,6 +80,7 @@
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
 <script src="config.js?v=698ad8ac"></script>
+<script src="galat.js?v=53ae101f"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -98,7 +99,7 @@ addEventListener('error', function (e) {
 // menunggu/terlambat. Hanya membaca; tindakan dilakukan di halaman kerja masing-masing (tautan di tiap baris).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=03e78e65';
-import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan } from './dasbor.js?v=59826bc0';
+import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan, namaPeramban, ringkasGalat } from './dasbor.js?v=975dd98c';
 import { VERSI_APPS_SCRIPT } from './versi-apps-script.js?v=5649f8f1';   // 184: versi Code.gs di repo
 import { tsBerjalan } from './sdgs-unduh.js?v=c577e082';
 import { labelPeran } from './koordinator.js?v=45474958';
@@ -147,8 +148,10 @@ async function mulai(){
           || '<div class="ket">Profil dan alat laboratorium dikelola kepala lab di halaman Laboratorium.</div>'}</section>`;
     }).join('')}</div>
     <section class="sehat" id="kesehatan" hidden></section>
+    <section class="sehat" id="galat" hidden></section>
     <section class="beban" id="beban"><h2>Beban bimbingan per dosen</h2><p class="kosong">Memuat…</p></section>`;
   muatKesehatan();
+  muatGalat();
   await siapkanBeban();
 }
 
@@ -163,8 +166,38 @@ async function muatKesehatan(){
     <p class="ket">${k.perlu ? `<b>${k.perlu} butir perlu dicek.</b> ` : 'Semua pekerjaan otomatis berjalan sesuai jadwal. '}Ukuran basis data
       ${k.mb != null ? Number(k.mb).toLocaleString('id-ID') : '—'} MB. Ringkasan dikirim ke email admin tiap Senin pada jam kerja${k.ringkasan ? ` (terakhir ${new Date(k.ringkasan).toLocaleDateString('id-ID')})` : ''}.</p>
     <div class="gulir"><table><tbody>${k.butir.map(b => `<tr><td>${esc(b.label)}${b.rinci ? `<div class="ket">${esc(b.rinci)}</div>` : ''}${/^kapasitas_/.test(b.kunci || '')
-      ? '<div class="ket"><a href="kapasitas.html">Rincian pemakaian</a></div>' : ''}</td>
+      ? '<div class="ket"><a href="kapasitas.html">Rincian pemakaian</a></div>' : b.kunci === 'galat_halaman' && b.status !== 'baik'
+      ? '<div class="ket"><a href="#galat">Rincian galat</a></div>' : ''}</td>
       <td class="st ${b.kelas}">${esc(b.teks)}</td><td class="kapan" title="${esc(b.waktu ? new Date(b.waktu).toLocaleString('id-ID') : '')}">${esc(b.kapan)}</td></tr>`).join('')}</tbody></table></div>`;
+  el.hidden = false;
+}
+
+// Galat halaman (237-patch-galat-halaman.sql, pemilik 2026-12-02): galat JavaScript yang dicatat site/galat.js di peramban
+// pengguna. Hanya admin (galat_daftar); selain itu atau tanpa patch: bagian tidak tampil.
+async function muatGalat(){
+  const { data, error } = await sb.rpc('galat_daftar');
+  const el = $('galat');
+  if (error || !data) { el.hidden = true; return; }
+  const G = ringkasGalat(data);
+  el.className = 'sehat' + (G.buka.length ? ' awas' : '');
+  const waktu = t => t ? new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  el.innerHTML = `<h2>Galat halaman</h2>
+    <p class="ket">Galat JavaScript yang terjadi di peramban pengguna (dicatat otomatis, tanpa identitas pengguna). Setelah
+      diperbaiki dan situs terbit, tandai selesai; bila terjadi lagi, galat muncul kembali di sini.
+      ${G.buka.length ? `<b>${G.buka.length} galat belum selesai, ${G.kejadian} kejadian.</b>` : 'Tidak ada galat yang belum selesai.'}
+      ${G.selesai ? `${G.selesai} sudah ditandai selesai.` : ''}</p>
+    ${G.buka.length ? `<div class="gulir"><table><tbody>${G.buka.slice(0, 100).map(r => `<tr>
+      <td><b>${esc(r.halaman)}</b><div>${esc(r.pesan)}</div>${r.sumber ? `<div class="ket"><code>${esc(r.sumber)}</code></div>` : ''}
+        <div class="ket">${r.jenis === 'muat' ? 'gagal memuat berkas' : r.jenis === 'janji' ? 'galat proses latar' : 'galat skrip'}
+          · ${esc(namaPeramban(r.peramban))}</div></td>
+      <td class="kapan">${r.jumlah}×<div>${esc(waktu(r.terakhir))}</div><div class="ket">pertama ${esc(waktu(r.pertama))}</div></td>
+      <td><button class="btn ghost" data-selesai="${r.id}">Tandai selesai</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  el.querySelectorAll('[data-selesai]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error: e } = await sb.rpc('galat_tandai', { p_id: [+b.dataset.selesai], p_selesai: true });
+    if (e) { b.disabled = false; b.textContent = 'Gagal: ' + e.message; return; }
+    muatGalat(); muatKesehatan();
+  });
   el.hidden = false;
 }
 
