@@ -51,7 +51,7 @@
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="survei-agenda.js?v=9c90f44a">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="survei-mutu.js?v=1d6af2a2">
+<link rel="modulepreload" href="survei-mutu.js?v=b1f52851">
 <link rel="modulepreload" href="survei-laporan.js?v=75d9abcd">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -102,7 +102,7 @@ import { gerbang } from './menu.js?v=2c6f0bd6';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { drafDariAgenda } from './survei-agenda.js?v=9c90f44a';
 import { bolehMutu } from './koordinator.js?v=462902c1';
-import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=1d6af2a2';
+import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=b1f52851';
 import { buatLaporanSurvei, namaBerkasLaporanSurvei } from './survei-laporan.js?v=75d9abcd';
 import { labelAspek } from './survei-kepuasan.js?v=59f4911c';
 import { KELOMPOK_SURVEI, labelKelompok, templatSurvei, cekPertanyaan, hitungDariJawaban, rekapSurvei,
@@ -126,7 +126,7 @@ let SAYA = null, SURVEI = [], JAWAB = new Map(), UBAH = null, PQ = [], BUKA = nu
 // CPL kurikulum terbaru (ref_cpl) untuk bagian penilaian CPL di templat (pemilik 2026-11-27).
 let CPL = [], KUR_CPL = '';
 // Populasi untuk target responden (survei-mutu.js, pemilik 2026-11-27); null = tidak terbaca dengan hak akses ini.
-let POP = {}, AGENDA = [];
+let POP = {}, AGENDA = [], POP_SIAP = false;   // POP_SIAP: populasi dimuat menyusul (halaman tampil lebih dulu, 2026-12-03)
 // Target per survei: aturan dan pemuat data bersama di survei-mutu.js (juga dipakai Tugas saya).
 const targetSurvei = s => ({ n: (JAWAB.get(s.id) || []).length, ...targetSurveiMutu(s, POP, iso(new Date())) });
 async function muatPopulasi(){ POP = await muatPopulasiMutu(sb, SAYA); }
@@ -143,19 +143,20 @@ function status(s){
 }
 
 async function muat(){
-  const [s, j] = await Promise.all([
+  // Satu gelombang (2026-12-03): survei, jawaban, agenda, dan temuan diminta bersamaan.
+  const [s, j, ag, tm] = await Promise.all([
     sb.from('survei').select('*').order('dibuat', { ascending: false }),
     (async () => { const out = []; for (let a = 0; ; a += 1000) {
       const { data, error } = await sb.from('survei_jawaban').select('id,survei_id,diisi,jawaban,nama,nim,email').order('id').range(a, a + 999);
       if (error) throw new Error(error.message); out.push(...(data || [])); if (!data || data.length < 1000) return out; } })()
-      .catch(e => ({ galat: e.message }))]);
+      .catch(e => ({ galat: e.message })),
+    // Agenda survei (191, pemilik 2026-11-27) untuk "Siapkan dari Agenda tugas"; tanpa tabel = kosong.
+    sb.from('agenda_tugas').select('id,judul,mulai,tenggat,status').eq('status', 'terbuka').order('mulai').then(r => r.data || [], () => []),
+    sb.from('ami_temuan').select('kode').then(r => r, e => ({ error: e }))]);
   if (s.error) throw new Error(/does not exist|schema cache/i.test(s.error.message)
     ? 'Tabel survei belum ada: jalankan supabase/54-patch-survei-kepuasan.sql.' : s.error.message);
   SURVEI = s.data || [];
-  // Agenda survei (191, pemilik 2026-11-27) untuk "Siapkan dari Agenda tugas"; tanpa tabel = kosong.
-  AGENDA = await sb.from('agenda_tugas').select('id,judul,mulai,tenggat,status').eq('status', 'terbuka').order('mulai')
-    .then(r => r.data || [], () => []);
-  const tm = await sb.from('ami_temuan').select('kode').then(r => r, e => ({ error: e }));
+  AGENDA = ag;
   TEMUAN_ADA = !tm.error;
   KODE_TEMUAN = new Set((tm.data || []).map(r => r.kode).filter(k => String(k || '').startsWith('SV')));
   JAWAB = new Map();
@@ -168,6 +169,19 @@ const nTerbit = s => (s.rekap_terbit ? +s.rekap_terbit.n || 0 : null);
 const terbitInfo = (s, n) => !ADA130() ? '' : s.rekap_terbit
   ? ` · terbit ${tgl(String(s.terbit_pada || '').slice(0, 10))} (${nTerbit(s)} resp.)${n !== nTerbit(s) ? ` · <b>${n - nTerbit(s) > 0 ? `${n - nTerbit(s)} baru` : 'berubah'}, belum terbit</b>` : ''}`
   : ' · <b>belum diterbitkan</b>';
+
+// Sel Responden: n / target; target menyusul setelah populasi termuat.
+function htmlTarget(s, n){
+  if (!POP_SIAP) return `${n}<br><small class="ket">target dihitung…</small>`;
+  const g = targetSurvei(s);
+  return g.target ? `${n} / ${g.target}<br><small class="ket" title="Target: ${esc(g.aturan)}">${f2(persenRespons(n, g.target))}%</small>` : `${n}`;
+}
+// Populasi tiba: isi sel target saja (formulir yang sedang diisi tidak digambar ulang); rincian Hasil yang terbuka digambar ulang.
+function isiTarget(){
+  document.querySelectorAll('[data-target]').forEach(td => { const s = SURVEI.find(x => x.id === +td.dataset.target);
+    if (s) td.innerHTML = htmlTarget(s, (JAWAB.get(s.id) || []).length); });
+  if (BUKA && $('rinci')) gambarHasil(SURVEI.find(s => s.id === BUKA));
+}
 
 function gambar(){
   $('isi').innerHTML = `<p class="ket">Kuesioner per kelompok pemangku. ${BUTIR_LAM_TEKNIK ? `Templat bawaan (2026-11-13) menjawab butir 2–3 (VMTS), 5
@@ -185,8 +199,7 @@ function gambar(){
         const [st, w] = status(s), n = (JAWAB.get(s.id) || []).length;
         return `<tr><td><b>${esc(s.judul)}</b><br><small class="ket">TS ${s.tahun_ts - 1}/${s.tahun_ts}${s.publik ? ' · publik' : ' · tidak publik'}${terbitInfo(s, n)}</small></td>
           <td>${esc(labelKelompok(s.kelompok))}</td><td>${tgl(s.mulai)} – ${tgl(s.selesai)}</td>
-          <td><span class="st" style="color:${w}">${st}</span></td><td>${(() => { const g = targetSurvei(s);
-            return g.target ? `${n} / ${g.target}<br><small class="ket" title="Target: ${esc(g.aturan)}">${f2(persenRespons(n, g.target))}%</small>` : n; })()}</td>
+          <td><span class="st" style="color:${w}">${st}</span></td><td data-target="${s.id}">${htmlTarget(s, n)}</td>
           <td><button class="b" data-salin="${s.id}">Salin tautan</button>${adaEn(s) ? `<button class="b" data-salin-en="${s.id}" title="Formulir langsung dalam bahasa Inggris">Salin tautan EN</button>` : ''}<a class="b" href="${esc(urlSurvei(s.token))}" target="_blank" rel="noopener">Buka</a>
             <button class="b" data-hasil="${s.id}">${BUKA === s.id ? 'Tutup hasil' : 'Hasil'}</button><button class="b" data-ubah="${s.id}">Ubah</button>
             <button class="b" data-cabut="${s.id}">${s.dicabut ? 'Buka kembali' : 'Cabut'}</button>
@@ -393,7 +406,7 @@ function gambarHasil(s){
         ${s.publik ? '' : ' Survei ini tidak publik: rekap terbit tidak tampil sampai "Rekap publik" dicentang (Ubah).'}</p>
       <p><button class="b" id="h_terbit"${rows.length ? '' : ' disabled'}>${s.rekap_terbit ? 'Terbitkan ulang' : 'Terbitkan rekap'} (${rows.length} responden)</button>
         ${s.rekap_terbit ? '<button class="b bahaya" id="h_tarik">Tarik dari publik</button>' : ''} <span class="msg" id="h_terbit_msg"></span></p></div>`;
-  box.innerHTML = `${terbit}${htmlRekap(rk, rows.length)}${htmlMutuSurvei(targetSurvei(s), ujiInstrumen(s.pertanyaan, rows, labelAspek))}${htmlKesenjangan(kesenjanganCPL(s.pertanyaan, ringkasLain(s.pertanyaan, rows).opsi))}${htmlLain(s.pertanyaan.filter(q => !q.cpl), ringkasLain(s.pertanyaan, rows), rows.length)}
+  box.innerHTML = `${terbit}${htmlRekap(rk, rows.length)}${htmlMutuSurvei(POP_SIAP ? targetSurvei(s) : { ...targetSurvei(s), target: null, catatan: 'data populasi masih dimuat' }, ujiInstrumen(s.pertanyaan, rows, labelAspek))}${htmlKesenjangan(kesenjanganCPL(s.pertanyaan, ringkasLain(s.pertanyaan, rows).opsi))}${htmlLain(s.pertanyaan.filter(q => !q.cpl), ringkasLain(s.pertanyaan, rows), rows.length)}
     <div class="kartu" style="margin:10px 0"><h2 style="font-size:15px">Tindak lanjut PPEPP</h2>
       <p class="ket">Aspek dengan % puas di bawah ${f2(s.ambang_puas ?? 75)} atau rerata di bawah ${f2(s.ambang_rerata ?? 3)}. "Jadikan tindak lanjut"
         membuat baris di Data prodi › Temuan AMI (peluang peningkatan) yang kemudian diberi PJ, tenggat, dan bukti, serta masuk Monitoring dan Pengingat.</p>
@@ -601,14 +614,16 @@ async function mulai(){
   if (!SAYA) return;
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   if (!bolehMutu(SAYA)) { $('isi').innerHTML = '<p class="kosong">Halaman ini khusus admin prodi dan GKM.</p>'; return; }
+  // Populasi (target responden) menyusul tanpa ditunggu; ref_cpl dan survei bersamaan (2026-12-03: halaman lambat dibuka).
+  const pop = muatPopulasi().then(() => { POP_SIAP = true; isiTarget(); }, () => { POP_SIAP = true; isiTarget(); });
   // CPL kurikulum terbaru (urutan kurikulum, lalu urutan CPL) untuk penilaian CPL (pemilik 2026-11-27); gagal = tanpa CPL.
-  const rc = await sb.from('ref_cpl').select('kurikulum,kode,rumusan,rumusan_en,urutan');
+  const [rc] = await Promise.all([sb.from('ref_cpl').select('kurikulum,kode,rumusan,rumusan_en,urutan'), muat()]);
   const kurs = [...new Set((rc.data || []).map(c => c.kurikulum))].sort();
   KUR_CPL = kurs.at(-1) || '';
   CPL = (rc.data || []).filter(c => c.kurikulum === KUR_CPL)
     .sort((a, b) => (a.urutan ?? 100) - (b.urutan ?? 100) || String(a.kode).localeCompare(String(b.kode)));
-  await Promise.all([muat(), muatPopulasi()]);
   gambar();
+  await pop;
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>

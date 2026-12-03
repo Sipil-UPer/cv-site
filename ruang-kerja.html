@@ -536,7 +536,7 @@ async function muatTugas(saya){
           .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
       if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
       if (buka.length) {
-        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=1d6af2a2');
+        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=b1f52851');
         const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
           sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
         surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));

@@ -61,14 +61,17 @@ export function targetResponden(kelompok, data = {}, { tahunTs, hari } = {}){
   return n ? { target: n, aturan, catatan: '' } : { target: null, aturan, catatan: KOSONG[kelompok] };
 }
 
-async function ambilSemua(buat){
-  const out = [];
-  for (let dari = 0; ; dari += 1000) {
-    const { data, error } = await buat().range(dari, dari + 999);
-    if (error) throw new Error(error.message);
-    out.push(...(data || []));
-    if (!data || data.length < 1000) return out;
+// Halaman 1000 baris; sesudah halaman pertama penuh, PARALEL_HAL halaman diminta sekaligus (pemilik 2026-12-03: Kelola survei
+// lambat; mahasiswa_semester ~4.400 baris = 5 permintaan berurutan, kini 2 gelombang). Urutan hasil tetap urutan halaman.
+const HAL = 1000, PARALEL_HAL = 4;
+export async function ambilSemua(buat){
+  const satu = async dari => { const { data, error } = await buat().range(dari, dari + HAL - 1); if (error) throw new Error(error.message); return data || []; };
+  const out = await satu(0);
+  for (let dari = HAL; out.length === dari; dari += HAL * PARALEL_HAL) {
+    const hs = await Promise.all(Array.from({ length: PARALEL_HAL }, (_, i) => satu(dari + i * HAL)));
+    for (const h of hs) { out.push(...h); if (h.length < HAL) return out; }
   }
+  return out;
 }
 /**
  * Data populasi untuk targetResponden (Kelola survei dan Tugas saya). null = tidak terbaca dengan hak akses ini:
