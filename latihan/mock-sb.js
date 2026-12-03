@@ -85,7 +85,8 @@ function yudSalinCoba(q){
         folder_id: 'coba', salinan_url: b.url, disalin: new Date().toISOString(), dibuang: null }); disalin++; }
   let dibuang = 0;
   for (const s of S) if (s.periode_id === y.id && !s.dibuang && !(DB.pengajuan_berkas || []).some(b => b.id === s.berkas_id && b.periksa === 'benar')) { s.dibuang = new Date().toISOString(); dibuang++; }
-  const rekap = typeof q.rekap === 'string' && q.rekap ? (y.rekap_coba ? 'diperbarui' : 'dibuat') : '';
+  const rekap = Array.isArray(q.rekap) && q.rekap.length > 1
+    ? { status: y.rekap_coba ? 'diperbarui' : 'dibuat', url: 'https://docs.google.com/spreadsheets/d/coba-rekap/edit' } : null;
   if (rekap) y.rekap_coba = q.rekap;
   simpan(); return { ok: true, disalin, dibuang, gagal: [], sisa: 0, rekap };
 }

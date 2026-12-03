@@ -107,6 +107,7 @@ const sb = createClient(window.SB_URL, window.SB_KEY);
 const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
 const waktu = iso => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const tulis = (id, kls, t) => { const el = $(id); if (el) { el.className = 'msg ' + kls; el.textContent = t; } };
+const REKAP_NAMA = '00_Rekap kelengkapan yudisium';   // sama dengan REKAP_YUD_NAMA di Apps Script
 const TANDA = { benar: '✓ benar', menunggu: 'menunggu', ditolak: '✗ ditolak', belum: 'belum ada' };
 
 let SAYA = null, YUD = BERKAS_YUDISIUM_BAWAAN, PERIODE = [], PILIH = null, ROWS = [], SALINAN = 0, saring = '';
@@ -134,7 +135,8 @@ function kerangka(){
       <p class="ket">Tempel tautan folder dari fakultas (dibagikan <b>Siapa saja yang memiliki link: Editor</b>), simpan, lalu tekan Salin.
         Tiap mahasiswa mendapat folder <b>NIM_Nama</b> berisi berkas yang sudah <b>benar</b>, dinamai <b>urut_label</b> (mis. 01_Form pendaftaran yudisium.pdf).
         Berkas yang sudah tersalin tidak disalin lagi; tekan Salin kapan saja untuk menambah berkas yang baru benar. Salinan berkas yang kemudian ditolak dibuang dari folder fakultas.
-        Tiap kali Salin, berkas <b>00_Rekap kelengkapan yudisium.csv</b> di folder fakultas (di luar folder mahasiswa) diperbarui: lengkap/belum lengkap dan status tiap berkas.</p>
+        Tiap kali Salin, Google Spreadsheet <b>${REKAP_NAMA}</b> di folder fakultas (di luar folder mahasiswa) diganti dengan rekap terbaru:
+        lengkap/belum lengkap, status tiap berkas (hijau benar, kuning menunggu, merah ditolak), dan tautan folder mahasiswa. Tautan spreadsheet tetap sama.</p>
       <div class="saring"><input type="url" id="fUrl" maxlength="400" placeholder="https://drive.google.com/drive/folders/…" aria-label="Tautan folder fakultas">
         <button class="b" id="bFolder">Simpan tautan</button><button class="b utama" id="bSalin">Salin berkas</button></div>
       <p class="msg" id="mSalin" role="status"></p></div>`;
@@ -268,19 +270,23 @@ async function salin(){
   if (!PILIH) return;
   if (!per()?.folder_tujuan) return tulis('mSalin', 'buruk', 'Simpan tautan folder fakultas dulu.');
   $('bSalin').disabled = true;
-  let disalin = 0, dibuang = 0, gagal = [], rekap = '';
+  let disalin = 0, dibuang = 0, gagal = [], rekap = null;
   try {
     await muat();   // rekap memakai status berkas terbaru
-    const csv = csvDari(lembarKelengkapan(ROWS, YUD));
+    const baris = lembarKelengkapan(ROWS, YUD);
     for (let i = 0; i < 20; i++) {
       tulis('mSalin', '', `Menyalin… ${disalin} berkas tersalin.`);
-      const x = await appsScript({ kind: 'yud_salin', token: await sesi(), periode: PILIH, rekap: csv });
-      disalin += x.disalin || 0; dibuang += x.dibuang || 0; gagal = x.gagal || []; rekap = x.rekap || '';
+      const x = await appsScript({ kind: 'yud_salin', token: await sesi(), periode: PILIH, rekap: baris, periode_nama: per()?.nama || '' });
+      disalin += x.disalin || 0; dibuang += x.dibuang || 0; gagal = x.gagal || []; rekap = x.rekap || null;
       if (!x.sisa) break;
     }
     tulis('mSalin', gagal.length ? 'buruk' : 'ok', `Selesai: ${disalin} berkas baru tersalin${dibuang ? `, ${dibuang} salinan usang dibuang` : ''}.${
       gagal.length ? ' Gagal: ' + gagal.join('; ') : disalin ? '' : ' Tidak ada berkas baru yang perlu disalin.'}${
-      rekap ? ` Rekap kelengkapan (00_Rekap kelengkapan yudisium.csv) ${rekap} di folder fakultas.` : ''}`);
+      rekap ? ` Rekap kelengkapan ${rekap.status} di folder fakultas: ` : ''}`);
+    if (rekap?.url && /^https:\/\//.test(rekap.url)) {
+      const a = document.createElement('a'); a.href = rekap.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = REKAP_NAMA; $('mSalin').appendChild(a);
+    }
   } catch (e) { tulis('mSalin', 'buruk', e.message); }
   $('bSalin').disabled = false; await muat();
 }
