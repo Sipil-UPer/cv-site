@@ -1671,7 +1671,20 @@ function pemicuKL(t, b, lama){
   return null;
 }
 const sesi = () => email() === 'tamu' ? null : { access_token: 'contoh', user: { email: email() } };
+// Ukur kecepatan (2026-12-03): localStorage.mockJeda = milidetik jeda tiap permintaan (meniru jaringan); tiap permintaan
+// dicatat di window.__MINTA ({t, apa}) untuk menghitung gelombang tunggu berurutan. Tanpa mockJeda = perilaku biasa.
 export function createClient(){
+  const k = klienAsli(), jeda = +(localStorage.mockJeda || 0);
+  if (!jeda) return k;
+  window.__MINTA ||= [];
+  const catat = apa => window.__MINTA.push({ t: performance.now(), apa });
+  const tunda = () => new Promise(r => setTimeout(r, jeda));
+  return { ...k,
+    from(t){ const b = k.from(t), asli = b.then;
+      b.then = (ok, no) => { catat('from:' + t); return tunda().then(() => asli.call(b, ok, no)); }; return b; },
+    rpc(nama, a){ catat('rpc:' + nama); return tunda().then(() => k.rpc(nama, a)); } };
+}
+function klienAsli(){
   return { from: q,
     rpc(nama, a){
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
@@ -2254,6 +2267,11 @@ export function createClient(){
         error: null });
       if (nama === 'id_dosen_login') { const e = String(email()).toLowerCase(); const d = (DB.dosen || []).find(x => [x.email, x.email_alternatif].some(v => String(v || '').toLowerCase() === e));
         return Promise.resolve({ data: d ? d.id : null, error: null }); }
+      // 246: baris dosen + jabatan koordinator sekaligus (jabatan hanya terbaca dosen aktif, sama dengan koordinator_baca).
+      if (nama === 'saya_masuk') { const e = String(email()).toLowerCase(); const d = (DB.dosen || []).find(x => [x.email, x.email_alternatif].some(v => String(v || '').toLowerCase() === e));
+        const koor = d && d.aktif !== false ? (DB.koordinator || []).filter(k => k.dosen_id === d.id)
+          .map(k => ({ jabatan: k.jabatan, laboratorium_id: k.laboratorium_id ?? null, mulai: k.mulai ?? null, selesai: k.selesai ?? null })) : [];
+        return Promise.resolve({ data: { dosen: d ? { ...d } : null, koordinator: koor }, error: null }); }
 
       // Tiruan fungsi survei (54-patch-survei-kepuasan.sql), hanya untuk uji sandbox.
       if (nama === 'survei_buka') { const s = (DB.survei || []).find(x => x.token === a.p_token && !x.dicabut); const h = new Date().toISOString().slice(0, 10);

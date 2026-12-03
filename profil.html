@@ -65,8 +65,8 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=c3aed385">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="cv-dosen.js?v=91119732">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -119,8 +119,8 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu } from './menu.js?v=c9db9a59';
-import { dosenLogin } from './dosen-login.js?v=de7bcf68';
+import { pasangMenu } from './menu.js?v=17f04b23';
+import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { unduhCV, htmlTombolCV, mkDiampu } from './cv-dosen.js?v=91119732';
 import { keBase64 } from './pustaka-dokumen.js?v=63580dd8';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
@@ -249,37 +249,41 @@ async function mulai(){
   }
   if (!saya) { $('hSub').textContent = 'Tidak terdaftar'; $('isi').innerHTML = '<p class="kosong">Email belum terdaftar. Hubungi admin prodi.</p>'; return; }
   SAYA = saya;
-  // Email alternatif untuk masuk (patch 69); kueri terpisah supaya isian lain tetap tampil sebelum patch.
-  const { data: alt, error: eAlt } = await sb.from('dosen').select('email_alternatif').eq('id', saya.id).maybeSingle();
+  // Kolom tambahan per patch (69, 146, 85, 111, 128) dan daftar acuan dibaca BERSAMAAN (pemilik 2026-12-03, percepat).
+  // Dengan 246 kolom tambahan diambil dari baris yang sudah dimuat (tanpa permintaan); galat = patch belum ada, kartunya tidak tampil.
+  const kol = k => dosenLogin(sb, session, k);
+  const [rAlt, rTl, rFp, rNg, rNn, rb, rt, rMk] = await Promise.all([kol('email_alternatif'), kol('tautan_lain'), kol('foto_url'),
+    kol('nama_gelar'), kol('nip,nuptk'),
+    // Daftar keahlian baku (patch 61): dibaca pengguna terdaftar; gagal = belum ada patch, pemilih tidak tampil.
+    sb.from('ref_bidang_keahlian').select('kode,nama,nama_en,urutan,aktif').order('urutan'),
+    sb.from('ref_topik_keahlian').select('kode,bidang,nama,nama_en,urutan,aktif').order('bidang').order('urutan'),
+    // MK yang ditugaskan admin di Data prodi › Kurikulum (pengampu = NIDN); gagal baca = blok tidak tampil.
+    sb.from('ref_mata_kuliah').select('kode,nama,sks,pengampu,aktif,unit_penyelenggara')]);
+  // Email alternatif untuk masuk (patch 69).
+  const { data: alt, error: eAlt } = rAlt;
   ADA_ALT = !eAlt;
   if (ADA_ALT) SAYA.email_alternatif = alt?.email_alternatif ?? null;
-  // Tautan lain (patch 146); kueri terpisah: gagal = belum ada patch, isian tidak tampil.
-  const { data: tl, error: eTl } = await sb.from('dosen').select('tautan_lain').eq('id', saya.id).maybeSingle();
+  // Tautan lain (patch 146): gagal = belum ada patch, isian tidak tampil.
+  const { data: tl, error: eTl } = rTl;
   ADA_TAUTAN = !eTl;
   // jsonb mengurutkan kunci (url sebelum label); diseragamkan supaya isian yang tidak diubah tidak terbaca berubah.
   if (ADA_TAUTAN) SAYA.tautan_lain = tl?.tautan_lain ? tl.tautan_lain.map(t => ({ label: t.label, url: t.url })) : null;
-  // Foto profil (patch 85); kueri terpisah: gagal = belum ada patch, kartu foto tidak tampil.
-  const { data: fp, error: eFp } = await sb.from('dosen').select('foto_url').eq('id', saya.id).maybeSingle();
+  // Foto profil (patch 85): gagal = belum ada patch, kartu foto tidak tampil.
+  const { data: fp, error: eFp } = rFp;
   ADA_FOTO = !eFp && !!String(window.UPLOAD_URL || '').trim();
   if (!eFp) SAYA.foto_url = fp?.foto_url ?? null;
-  // Nama dengan gelar (patch 111, RPS K26 dan dokumen resmi); kueri terpisah: gagal = belum ada patch.
-  const { data: ng, error: eNg } = await sb.from('dosen').select('nama_gelar').eq('id', saya.id).maybeSingle();
+  // Nama dengan gelar (patch 111, RPS K26 dan dokumen resmi): gagal = belum ada patch.
+  const { data: ng, error: eNg } = rNg;
   ADA_GELAR = !eNg;
   if (ADA_GELAR) SAYA.nama_gelar = ng?.nama_gelar ?? null;
-  // NIP dan NUPTK diisi dosen sendiri (patch 128); kueri terpisah: gagal = belum ada patch, kartu tidak tampil.
-  const { data: nn, error: eNn } = await sb.from('dosen').select('nip,nuptk').eq('id', saya.id).maybeSingle();
+  // NIP dan NUPTK diisi dosen sendiri (patch 128): gagal = belum ada patch, kartu tidak tampil.
+  const { data: nn, error: eNn } = rNn;
   ADA_NOMOR = !eNn;
   if (ADA_NOMOR) { SAYA.nip = nn?.nip ?? null; SAYA.nuptk = nn?.nuptk ?? null; }
-  // Daftar keahlian baku (patch 61): dibaca pengguna terdaftar; gagal = belum ada patch, pemilih tidak tampil.
-  const [rb, rt] = await Promise.all([
-    sb.from('ref_bidang_keahlian').select('kode,nama,nama_en,urutan,aktif').order('urutan'),
-    sb.from('ref_topik_keahlian').select('kode,bidang,nama,nama_en,urutan,aktif').order('bidang').order('urutan')]);
   if (!rb.error && !rt.error && (rt.data || []).length) {
     BAKU = { bidang: rb.data.filter(b => b.aktif), topik: rt.data.filter(t => t.aktif) };
     setelNamaTopik(rt.data);
   }
-  // MK yang ditugaskan admin di Data prodi › Kurikulum (pengampu = NIDN); gagal baca = blok tidak tampil.
-  const rMk = await sb.from('ref_mata_kuliah').select('kode,nama,sks,pengampu,aktif,unit_penyelenggara');
   MK_PRODI = rMk.error ? null : mkDiampu(saya, rMk.data);
   pasangMenu(sb);
   $('hSub').textContent = `Masuk sebagai ${saya.nama}`;

@@ -1,4 +1,4 @@
-import { dosenLogin } from './dosen-login.js?v=de7bcf68';
+import { dosenLogin, sayaMasuk } from './dosen-login.js?v=1dc5a934';
 import { aktifPada } from './koordinator.js?v=45474958';
 // Menu bersama ruang kerja (pemilik 2026-11-04).
 //
@@ -353,11 +353,13 @@ export function pengguna(sb, segar = false){
   if (!PENGGUNA || segar) PENGGUNA = (async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return null;
+    // 246: baris dosen dan jabatan dalam satu permintaan (dipakai bersama dosenLogin halaman); tanpa patch = cara lama.
+    const m = await sayaMasuk(sb, session, segar);
     // Semua kolom: kolom yang belum ada (patch belum dijalankan) tidak menggagalkan menu.
-    const { data } = await dosenLogin(sb, session, '*');
+    const { data } = m ? { data: m.dosen || null } : await dosenLogin(sb, session, '*');
     // Jabatan koordinator yang aktif hari ini (97); tabel belum ada = tanpa jabatan.
-    let koor = [];
-    if (data?.id) {
+    let koor = m && data?.id ? aktifPada(m.koordinator || []) : [];
+    if (!m && data?.id) {
       const r = await sb.from('koordinator').select('jabatan,laboratorium_id,mulai,selesai').eq('dosen_id', data.id);
       koor = r.error ? [] : aktifPada(r.data);
     }

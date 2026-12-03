@@ -78,13 +78,13 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
@@ -121,7 +121,7 @@ addEventListener('error', function (e) {
 // bisa (mingguan per semester dan tanggal tertentu, termasuk jadwal di luar prodi); pengatur jadwal (admin, Kaprodi,
 // koordinator TA/KP) melihat semua dan mencari slot kosong; dosen lain hanya jumlah per slot. Logika: jadwal-berhalangan.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c9db9a59';
+import { gerbang } from './menu.js?v=17f04b23';
 import { punya } from './koordinator.js?v=45474958';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { HARI, namaHari, JENIS_HALANGAN, namaJenis, labelSlot, cekSlot, perSel, cariSlotKosong, hariISO,
@@ -184,37 +184,45 @@ function periodeDaftar(){
 }
 
 async function muat(){
-  const s = await sb.from('jadwal_slot').select('*').order('urutan').order('mulai');
+  // Percepat (pemilik 2026-12-03): semua bacaan dikirim BERSAMAAN (dulu ±12 permintaan berurutan). MILIK (semester terpilih)
+  // disaring dari MILIK_SEMUA_MG. Tabel yang belum ada (patch belum dijalankan) tetap terbaca sebagai galat/kosong seperti dulu.
+  const p = PERIODE, dari = iso(new Date(Date.now() - 7 * 864e5)), atur = PENGATUR();
+  // Berhalaman: 18 dosen x puluhan slot x 2 semester bisa melewati batas 1000 baris per permintaan.
+  const bacaSemua = async buat => { const out = []; for (let a = 0; a < 50000; a += 1000) {
+    const r = await buat().range(a, a + 999); if (r.error) return { galat: true, out }; out.push(...(r.data || [])); if ((r.data || []).length < 1000) break; } return { galat: false, out }; };
+  const pers = [...periodeDaftar(), p].filter((q, i, xs) => xs.findIndex(y => y.ta === q.ta && y.sm === q.sm) === i);
+  const [s, hari, dsn, milikSemua, milikTgl, libur, r, kf, semuaKonf, mg, tg, rt, rekap] = await Promise.all([
+    sb.from('jadwal_slot').select('*').order('urutan').order('mulai'),
+    baca(sb.from('jadwal_hari').select('hari')),
+    baca(sb.from('dosen').select('id,nama,nama_gelar,aktif,peran,dtps').order('nama')),
+    baca(sb.from('dosen_berhalangan').select('*').eq('dosen_id', TARGET.id)),
+    baca(sb.from('dosen_berhalangan_tgl').select('*').eq('dosen_id', TARGET.id).gte('tanggal', dari).order('tanggal')),
+    baca(sb.from('hari_libur').select('tanggal,nama,jenis').gte('tanggal', dari)),
+    sb.from('dosen_berhalangan_rentang').select('*').eq('dosen_id', TARGET.id).gte('selesai', dari).order('mulai'),
+    sb.from('berhalangan_konfirmasi').select('*').eq('dosen_id', TARGET.id),
+    atur ? baca(sb.from('berhalangan_konfirmasi').select('*').eq('tahun_akademik', p.ta).eq('semester', p.sm)) : [],
+    atur ? Promise.all(pers.map(q => bacaSemua(() => sb.from('dosen_berhalangan').select('*').eq('tahun_akademik', q.ta).eq('semester', q.sm).order('id')))) : null,
+    atur ? bacaSemua(() => sb.from('dosen_berhalangan_tgl').select('*').gte('tanggal', dari).order('tanggal').order('id')) : null,
+    atur ? bacaSemua(() => sb.from('dosen_berhalangan_rentang').select('*').gte('selesai', dari).order('mulai').order('id')) : null,
+    atur ? null : sb.rpc('jadwal_berhalangan_rekap', { p_ta: p.ta, p_semester: p.sm, p_dari: null, p_sampai: null })]);
   ADA = !s.error;
   if (!ADA) return;
   SLOT = (s.data || []);
-  HARI_AKTIF = (await baca(sb.from('jadwal_hari').select('hari'))).map(h => h.hari).sort((a, b) => a - b);
-  DOSEN = (await baca(sb.from('dosen').select('id,nama,nama_gelar,aktif,peran,dtps').order('nama'))).filter(d => d.aktif !== false && d.peran !== 'asesor');
-  const p = PERIODE, dari = iso(new Date(Date.now() - 7 * 864e5));
-  MILIK = await baca(sb.from('dosen_berhalangan').select('*').eq('dosen_id', TARGET.id).eq('tahun_akademik', p.ta).eq('semester', p.sm));
-  MILIK_SEMUA_MG = await baca(sb.from('dosen_berhalangan').select('*').eq('dosen_id', TARGET.id));
-  MILIK_TGL = await baca(sb.from('dosen_berhalangan_tgl').select('*').eq('dosen_id', TARGET.id).gte('tanggal', dari).order('tanggal'));
-  LIBUR = petaLibur(await baca(sb.from('hari_libur').select('tanggal,nama,jenis').gte('tanggal', dari)));
-  const r = await sb.from('dosen_berhalangan_rentang').select('*').eq('dosen_id', TARGET.id).gte('selesai', dari).order('mulai');
+  HARI_AKTIF = hari.map(h => h.hari).sort((a, b) => a - b);
+  DOSEN = dsn.filter(d => d.aktif !== false && d.peran !== 'asesor');
+  MILIK_SEMUA_MG = milikSemua;
+  MILIK = milikSemua.filter(x => x.tahun_akademik === p.ta && x.semester === p.sm);
+  MILIK_TGL = milikTgl;
+  LIBUR = petaLibur(libur);
   ADA_RENTANG = !r.error; MILIK_RENTANG = r.error ? [] : r.data || [];
-  const kf = await sb.from('berhalangan_konfirmasi').select('*').eq('dosen_id', TARGET.id);
   ADA_KONF = !kf.error; KONF_SAYA = kf.error ? [] : kf.data || [];
-  SEMUA_KONF = ADA_KONF && PENGATUR() ? await baca(sb.from('berhalangan_konfirmasi').select('*').eq('tahun_akademik', p.ta).eq('semester', p.sm)) : [];
-  if (PENGATUR()) {
-    // Berhalaman: 18 dosen x puluhan slot x 2 semester bisa melewati batas 1000 baris per permintaan.
-    const bacaSemua = async buat => { const out = []; for (let a = 0; a < 50000; a += 1000) {
-      const r = await buat().range(a, a + 999); if (r.error) break; out.push(...(r.data || [])); if ((r.data || []).length < 1000) break; } return out; };
-    const pers = [...periodeDaftar(), p].filter((q, i, xs) => xs.findIndex(y => y.ta === q.ta && y.sm === q.sm) === i);
-    const [mg, tg, rt] = await Promise.all([
-      Promise.all(pers.map(q => bacaSemua(() => sb.from('dosen_berhalangan').select('*').eq('tahun_akademik', q.ta).eq('semester', q.sm).order('id')))),
-      bacaSemua(() => sb.from('dosen_berhalangan_tgl').select('*').gte('tanggal', dari).order('tanggal').order('id')),
-      ADA_RENTANG ? bacaSemua(() => sb.from('dosen_berhalangan_rentang').select('*').gte('selesai', dari).order('mulai').order('id')) : []]);
-    SEMUA_MG = mg.flat(); SEMUA_MG_PER = new Set(pers.map(q => `${q.ta}|${q.sm}`)); AWAL_MUAT = dari;
+  SEMUA_KONF = ADA_KONF ? semuaKonf : [];
+  if (atur) {
+    SEMUA_MG = mg.flatMap(x => x.out); SEMUA_MG_PER = new Set(pers.map(q => `${q.ta}|${q.sm}`)); AWAL_MUAT = dari;
     SEMUA = SEMUA_MG.filter(r => r.tahun_akademik === p.ta && r.semester === p.sm);
-    SEMUA_TGL = tg; SEMUA_RENTANG = rt;
+    SEMUA_TGL = tg.out; SEMUA_RENTANG = ADA_RENTANG ? rt.out : [];
   } else {
-    const { data } = await sb.rpc('jadwal_berhalangan_rekap', { p_ta: p.ta, p_semester: p.sm, p_dari: null, p_sampai: null });
-    REKAP = data || { mingguan: [] };
+    REKAP = rekap?.data || { mingguan: [] };
   }
 }
 

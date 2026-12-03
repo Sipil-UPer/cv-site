@@ -52,11 +52,11 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="kelas.js?v=a2004de5">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
@@ -94,7 +94,7 @@ addEventListener('error', function (e) {
 // beberapa kelas, team teaching = satu koordinator + anggota), manual atau impor CSV; ekspor CSV untuk optimasi jadwal di luar
 // situs; salin ke daftar kelas nilai CPL. Admin dan Kaprodi aktif menyusun; dosen lain membaca. Logika: kelas.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c9db9a59';
+import { gerbang } from './menu.js?v=17f04b23';
 import { punya } from './koordinator.js?v=45474958';
 import { semesterKini, tsDariTA } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { mkDitawarkan, usulanKelasAwal, tanpaDosenBoleh, csvKelas, bacaCsvKelas, rekapBeban, csvBeban, KELOMPOK_LUAR, golonganDosen, tandaGolongan,
@@ -122,16 +122,19 @@ function periodeDaftar(){
 }
 
 async function muat(){
-  const k = await sb.from('kelas_kuliah').select('*').eq('tahun_akademik', PERIODE.ta).eq('semester', PERIODE.sm).order('kode_mk').order('kelas');
+  // Percepat (pemilik 2026-12-03): dua gelombang (dulu lima): yang berdiri sendiri bersamaan, lalu yang perlu id kelas.
+  const [k, bb, kelasTa, manualTa] = await Promise.all([
+    sb.from('kelas_kuliah').select('*').eq('tahun_akademik', PERIODE.ta).eq('semester', PERIODE.sm).order('kode_mk').order('kelas'),
+    sb.rpc('beban_bimbingan', { p_ts: tsDariTA(PERIODE.ta) }),
+    baca(sb.from('kelas_kuliah').select('id,semester,kurikulum,kode_mk,kelas').eq('tahun_akademik', PERIODE.ta)),
+    baca(sb.from('dosen_ampu_ts').select('dosen_id,tahun_akademik').eq('tahun_akademik', PERIODE.ta))]);
   ADA = !k.error;
   KELAS = k.data || [];
-  KD = KELAS.length ? await baca(sb.from('kelas_dosen').select('*').in('kelas_id', KELAS.map(x => x.id))) : [];
-  const bb = await sb.rpc('beban_bimbingan', { p_ts: tsDariTA(PERIODE.ta) });
   ADA_BIMBINGAN = !bb.error; BIMBINGAN = bb.error ? [] : bb.data || [];
-  KELAS_TA = await baca(sb.from('kelas_kuliah').select('id,semester,kurikulum,kode_mk,kelas').eq('tahun_akademik', PERIODE.ta));
-  [KD_TA, MANUAL_TA] = await Promise.all([
-    KELAS_TA.length ? baca(sb.from('kelas_dosen').select('kelas_id,dosen_id,peran,pertemuan').in('kelas_id', KELAS_TA.map(x => x.id))) : [],
-    baca(sb.from('dosen_ampu_ts').select('dosen_id,tahun_akademik').eq('tahun_akademik', PERIODE.ta))]);
+  KELAS_TA = kelasTa; MANUAL_TA = manualTa;
+  [KD, KD_TA] = await Promise.all([
+    KELAS.length ? baca(sb.from('kelas_dosen').select('*').in('kelas_id', KELAS.map(x => x.id))) : [],
+    KELAS_TA.length ? baca(sb.from('kelas_dosen').select('kelas_id,dosen_id,peran,pertemuan').in('kelas_id', KELAS_TA.map(x => x.id))) : []]);
 }
 
 function mkTampil(){

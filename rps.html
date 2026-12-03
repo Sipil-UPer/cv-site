@@ -127,7 +127,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}.dua,.pustaka{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -142,7 +142,7 @@
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
 <link rel="modulepreload" href="rps-word.js?v=3547e461">
 <link rel="modulepreload" href="rps-docx.js?v=dabed53e">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
@@ -180,7 +180,7 @@ addEventListener('error', function (e) {
 // Penyusun = koordinator MK atau pengampu kelas MK semester terakhir (boleh_rps, 112); GKM dan admin hanya melihat.
 // Pengesahan (112): dosen mengajukan -> Kaprodi aktif mengesahkan atau mengembalikan; daftar revisi (bagian F) otomatis.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c9db9a59';
+import { gerbang } from './menu.js?v=17f04b23';
 import { bolehMutu, aktifPada, punya } from './koordinator.js?v=45474958';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
@@ -241,14 +241,22 @@ const URL_AWAL = new URLSearchParams(location.search);
 addEventListener('beforeunload', e => { if (KOTOR) { e.preventDefault(); e.returnValue = ''; } });
 
 async function muat(){
+  // Percepat (pemilik 2026-12-03): semua bacaan dikirim BERSAMAAN (dulu 7 gelombang berurutan); cadangan kolom tetap berurutan
+  // di dalam masing-masing pembacanya.
   const kolomDosen = 'id,nama,nidn,email,peran,aktif,nip,nama_gelar';
-  let dq = await sb.from('dosen').select(kolomDosen).order('nama');
-  if (dq.error) dq = await sb.from('dosen').select('id,nama,nidn,email,peran,aktif,nip').order('nama');   // sebelum patch 111
+  const bacaDosen = async () => {
+    const dq = await sb.from('dosen').select(kolomDosen).order('nama');
+    return dq.error ? sb.from('dosen').select('id,nama,nidn,email,peran,aktif,nip').order('nama') : dq;   // sebelum patch 111
+  };
   // Kolom pengesahan (112); sebelum patch itu dibaca tanpa kolom tersebut.
-  let rq = await sb.from('mk_rps').select(KOLOM_RPS_116);
-  if (rq.error) rq = await sb.from('mk_rps').select('kurikulum,kode_mk,data,status,oleh,diperbarui,revisi,sah,sah_pada,sah_oleh');
-  if (rq.error) rq = await sb.from('mk_rps').select('kurikulum,kode_mk,data,status,oleh,diperbarui');
-  const [mk, cpl, peta, str, boleh, koor, situs, log, kelas] = await Promise.all([
+  const bacaRps = async () => {
+    let rq = await sb.from('mk_rps').select(KOLOM_RPS_116);
+    if (rq.error) rq = await sb.from('mk_rps').select('kurikulum,kode_mk,data,status,oleh,diperbarui,revisi,sah,sah_pada,sah_oleh');
+    if (rq.error) rq = await sb.from('mk_rps').select('kurikulum,kode_mk,data,status,oleh,diperbarui');
+    return rq;
+  };
+  const [dq, rq, mk, cpl, peta, str, boleh, koor, situs, log, kelas, review, silabus, ttd, karya, penulis, atur] = await Promise.all([
+    bacaDosen(), bacaRps(),
     baca(sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks,sks_kuliah,sks_praktikum,semester,sifat,capstone,aktif,pengampu,rps_url')
       .order('kurikulum').order('semester').order('kode')),
     baca(sb.from('ref_cpl').select('kurikulum,kode,rumusan,indikator,urutan')),
@@ -258,13 +266,18 @@ async function muat(){
     bacaKoordinator(),
     fetch('data.json', {cache: 'no-cache'}).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
     baca(sb.from('mk_rps_pengesahan').select('*').order('waktu')),   // * : penyusun_sendiri (114) bila patch sudah dijalankan
-    baca(sb.from('cpl_kelas').select('tahun_akademik,semester,kode_mk,dosen_email'))]);
-  REVIEW_TBL = await baca(sb.from('mk_rps_review').select('kurikulum,kode_mk,reviewer_id,kirim_pada,kesimpulan'));   // 118 ([] sebelum patch)
-  SILABUS = new Map((await baca(sb.from('mk_silabus').select('kurikulum,kode_mk,data,status,sah'))).map(s => [kunci(s.kurikulum, s.kode_mk), s]));   // 129
-  TTD = await baca(sb.from('mk_rps_ttd').select('kurikulum,kode_mk,url,nama,revisi,oleh,waktu').order('waktu'));
-  [KARYA, PENULIS] = await Promise.all([
+    baca(sb.from('cpl_kelas').select('tahun_akademik,semester,kode_mk,dosen_email')),
+    baca(sb.from('mk_rps_review').select('kurikulum,kode_mk,reviewer_id,kirim_pada,kesimpulan')),   // 118 ([] sebelum patch)
+    baca(sb.from('mk_silabus').select('kurikulum,kode_mk,data,status,sah')),   // 129
+    baca(sb.from('mk_rps_ttd').select('kurikulum,kode_mk,url,nama,revisi,oleh,waktu').order('waktu')),
     baca(sb.from('karya').select('id,kategori,judul,tahun,status,mata_kuliah,induk_id,sub_jenis').in('kategori', ['penelitian', 'pkm', 'integrasi'])),
-    baca(sb.from('karya_penulis').select('karya_id,dosen_id,peran'))]);
+    baca(sb.from('karya_penulis').select('karya_id,dosen_id,peran')),
+    baca(sb.from('pengaturan').select('kunci,nilai').in('kunci', ['rps_tanggal_ganjil', 'rps_tanggal_genap',
+      'rps_tenggat_ganjil', 'rps_tenggat_genap', 'rps_review_hari']))]);   // 117, 120
+  REVIEW_TBL = review;
+  SILABUS = new Map(silabus.map(s => [kunci(s.kurikulum, s.kode_mk), s]));
+  TTD = ttd;
+  KARYA = karya; PENULIS = penulis;
   const rps = rq.error ? [] : rq.data || [];
   LOG = log; KELAS = kelas; SAYA_KAPRODI = punya(SAYA, 'kaprodi');
   MK = mk; REF_CPL = cpl; PETA = peta; SITUS = situs || {};
@@ -276,8 +289,7 @@ async function muat(){
   KAPRODI = aktifPada(koor.filter(k => k.jabatan === 'kaprodi'), new Date())[0]?.dosen || null;
   DEKAN = aktifPada(koor.filter(k => k.jabatan === 'dekan'), new Date())[0]?.dosen || null;   // 116: langkah Dekan aktif bila diisi
   SAYA_DEKAN = punya(SAYA, 'dekan');
-  { const t = await baca(sb.from('pengaturan').select('kunci,nilai').in('kunci', ['rps_tanggal_ganjil', 'rps_tanggal_genap',
-      'rps_tenggat_ganjil', 'rps_tenggat_genap', 'rps_review_hari']));   // 117, 120
+  { const t = atur;
     const iso = n => { const m = String(n ?? '').match(/^(\d{4})(\d{2})(\d{2})$/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
     const v = k => t.find(x => x.kunci === k)?.nilai;
     TGL_DOK = { Ganjil: iso(v('rps_tanggal_ganjil')), Genap: iso(v('rps_tanggal_genap')) };

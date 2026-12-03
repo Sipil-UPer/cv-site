@@ -48,10 +48,10 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
 <link rel="modulepreload" href="ekuivalensi.js?v=ce89ea78">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -89,7 +89,7 @@ addEventListener('error', function (e) {
 // admin dari CSV). Kaprodi aktif mengesahkan, Dekan aktif menetapkan (Pedoman Penyusunan K26 4.1.1 butir 4); versi yang
 // ditetapkan tampil di ekuivalensi-kurikulum.html. Logika: ekuivalensi.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c9db9a59';
+import { gerbang } from './menu.js?v=17f04b23';
 import { susunEkuivalensi, htmlEkuivalensi, csvEkuivalensi } from './ekuivalensi.js?v=ce89ea78';
 import { bacaCsvPadanan } from './tinjauan-rps.js?v=cd1785ab';
 const $ = id => document.getElementById(id);

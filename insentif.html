@@ -39,11 +39,11 @@
   input.judul{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);min-width:320px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c9db9a59">
+<link rel="modulepreload" href="menu.js?v=17f04b23">
 <link rel="modulepreload" href="insentif.js?v=2587dd25">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -82,7 +82,7 @@ addEventListener('error', function (e) {
 // umum; format fakultas menyusul), catat hasilnya (disetujui / ditolak / cair / tarik kembali). Semua perubahan lewat fungsi
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c9db9a59';
+import { gerbang } from './menu.js?v=17f04b23';
 import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas } from './insentif.js?v=2587dd25';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
