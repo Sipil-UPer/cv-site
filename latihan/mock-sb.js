@@ -1226,6 +1226,25 @@ function pmAppsScript(q){
   if (q.kind === 'mhs_buang') { DB.pengajuan_berkas = (DB.pengajuan_berkas || []).filter(b => b.id !== q.berkas); simpan(); return { ok: true }; }
   if (q.kind === 'mhs_buka' || q.kind === 'mhs_buka_prodi') return isi;
   if (q.kind === 'mhs_kabari') return { ok: true, terkirim: true };
+  // 251: tanda terima TA (sekali per pengiriman) dan email koordinasi jadwal (tiruan: tidak ada email; riwayat dicatat).
+  if (q.kind === 'mhs_terima') {
+    const p = pmToken(q.t);
+    if (!p || p.jenis !== 'ta' || !['pembimbing', 'admin'].includes(p.status)) return { ok: true, terkirim: false };
+    const kirim = (DB.pengajuan_riwayat || []).filter(r => r.pengajuan_id === p.id && r.oleh === 'mahasiswa' && ['pembimbing', 'admin'].includes(r.status))
+      .map(r => r.waktu).sort().at(-1);
+    if (!kirim || (p.tanda_terima && p.tanda_terima >= kirim)) return { ok: true, terkirim: false };
+    p.tanda_terima = new Date().toISOString(); simpan();
+    console.log('[coba] tanda terima dikirim ke ' + p.email);
+    return { ok: true, terkirim: true };
+  }
+  if (q.kind === 'ta_koordinasi') {
+    const p = PM().find(x => x.id === +q.pengajuan_id);
+    if (!p) return { ok: false, error: 'Pengajuan seminar/sidang TA tidak ditemukan.' };
+    const n = [p.pembimbing_id, p.data?.pembimbing_2].filter(Boolean).length + (p.ta_penguji || []).length;
+    pmRiwayat(p, p.status, 'Admin', `Email koordinasi jadwal dikirim ke mahasiswa (tembusan ke ${n} dosen).`); simpan();
+    console.log('[coba] email koordinasi: ' + q.isi);
+    return { ok: true, terkirim: true, tembusan: n };
+  }
   // 120: email undangan reviewer (Code.gs rpsReviewKabari_), tiruan tanpa email sungguhan.
   if (q.kind === 'rps_review_kabari') {
     const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
@@ -1245,7 +1264,7 @@ window.fetch = (u, o) => {
   if (!String(u).includes('script.google.com')) return asli(u, o);
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
-  const pm = String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka'
+  const pm = String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
     || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };

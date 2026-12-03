@@ -6,7 +6,8 @@ import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usula
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
 import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
-import { TAHAP_TA, daftarPenguji, labelPenguji } from './pengajuan-mhs.js?v=d9973fd3';
+import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript } from './pengajuan-mhs.js?v=d9973fd3';
+import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=feadabbf';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LUAR = '__luar';
@@ -25,6 +26,7 @@ export function isiTA(ctx){
   const pengujiOf = (p, j) => (p.ta_penguji?.length || p.ta_penguji_luar) ? { uji: p.ta_penguji || [], luar: p.ta_penguji_luar }
     : { uji: j?.penguji || [], luar: j?.penguji_luar || null };
   const tulis = (el, kelas, teks) => { const m = $(el); if (m) { m.className = 'msg ' + kelas; m.textContent = teks; } };
+  const tokenSaya = async () => (await ctx.sb.auth.getSession()).data.session?.access_token;
 
   // ---------- Penguji (Koordinator TA) ----------
   function htmlUsulan(p){
@@ -69,7 +71,11 @@ export function isiTA(ctx){
     const { error } = await ctx.sb.rpc('ta_tetapkan_penguji', { p_id: id, p_penguji_1: v1, p_penguji_2: v2 === LUAR ? null : v2,
       p_penguji_2_luar: v2 === LUAR ? luar : null });
     if (error) { b.disabled = false; return tulis('tpm_' + id, 'buruk', /ta_tetapkan_penguji/.test(error.message) ? 'Patch 249 belum dijalankan.' : error.message); }
-    await ctx.selesai(id, 'Penguji disimpan; admin prodi bisa mengisi jadwal.');
+    // 251: mahasiswa dikabari penguji yang ditetapkan (gagal kirim tidak membatalkan penyimpanan).
+    let kabar = ' Mahasiswa dikabari lewat email.';
+    try { await appsScript({ kind: 'mhs_kabari', token: await tokenSaya(), pengajuan_id: id, catatan: '', peristiwa: 'penguji' }); }
+    catch (e) { kabar = ' Email ke mahasiswa gagal (' + e.message + ').'; }
+    await ctx.selesai(id, 'Penguji disimpan; admin prodi bisa mengisi jadwal.' + kabar);
   }
 
   // ---------- Jadwal dan ruang (admin prodi; Koordinator TA juga boleh) ----------
@@ -86,6 +92,9 @@ export function isiTA(ctx){
         <button class="b" type="button" data-jd-cek="${id}">Periksa jadwal dosen</button>
         <span class="ket">pembimbing + penguji: berhalangan, mengajar, rapat, dan sidang TA lain; plus usulan jam kosong 14 hari</span></div>
       <div id="jcek_${id}"></div>
+      ${uji.length >= 2 ? `<div class="baris"><button class="b" type="button" data-jd-koor="${id}">Email koordinasi ke mahasiswa</button>
+        <span class="ket">waktu luang pembimbing dan penguji ${HARI_KOORDINASI} hari kerja ke depan; tembusan ke dosen</span></div>
+      <div id="jko_${id}"></div>` : ''}
       <div class="baris"><button class="b utama" type="button" data-jd-simpan="${id}">${j ? 'Simpan perubahan jadwal' : 'Jadwalkan'}</button>
         <span class="msg" id="jdm_${id}" role="status"></span></div>
       <p class="ket">Isi ruang, atau tautan daring bila daring. Saat disimpan, jadwal dosen pada tanggal dan jam itu diperiksa otomatis; bentrok
@@ -154,6 +163,75 @@ export function isiTA(ctx){
     b.disabled = false;
   }
 
+  // Dosen yang belum mengisi jadwal berhalangan semester tanggal itu (isian dosen lain hanya terbaca pengatur jadwal). -> [id]
+  async function belumBerhalangan(peserta, tanggal){
+    const sem = semesterKini(new Date(tanggal + 'T00:00:00'));
+    const [mg, tg, rt, kf] = await Promise.all([
+      ctx.sb.from('dosen_berhalangan').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm).limit(1000),
+      ctx.sb.from('dosen_berhalangan_tgl').select('dosen_id,tanggal').in('dosen_id', peserta).eq('tanggal', tanggal),
+      ctx.sb.from('dosen_berhalangan_rentang').select('dosen_id,mulai,selesai').in('dosen_id', peserta).lte('mulai', tanggal).gte('selesai', tanggal),
+      ctx.sb.from('berhalangan_konfirmasi').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm)]);
+    return { sem, belum: belumIsiBerhalangan({ peserta, tanggal, ta: sem.ta, sm: sem.sm, mingguan: mg.data || [], tanggalan: tg.data || [],
+      rentang: rt.data || [], konfirmasi: kf.error ? [] : kf.data || [] }) };
+  }
+
+  // ---------- Email koordinasi (251, pemilik 2026-12-03): Koordinator TA atau admin -> mahasiswa, tembusan ke dosen ----------
+  // Panel tersendiri untuk tombol di Daftar mahasiswa TA (pemilik 2026-12-03): tanpa isian jadwal; id elemen sama dengan htmlJadwal.
+  function htmlKoordinasi(p, { judul = null } = {}){
+    const id = p.id, t = p.data?.tahap_ta, pj = pengujiOf(p, ctx.jadwalDari(id));
+    const uji = daftarPenguji(t, pj.uji, pj.luar, nmNidn);
+    return `<div class="jadwal-form"><b>${esc(judul || 'Email koordinasi jadwal — ' + p.nama)}</b> <span class="ket">(Koordinator TA atau admin prodi)</span>
+      <div class="ket" style="margin:4px 0">${uji.map(x => `${esc(x.label)}: <b>${esc(x.nama)}</b>`).join(' · ')}</div>
+      <div class="baris"><label>Durasi <input type="number" id="jdur_${id}" value="90" min="30" max="300" step="15" style="width:70px"> menit</label>
+        <button class="b" type="button" data-jd-koor="${id}">Hitung ulang waktu luang</button>
+        <span class="ket">pembimbing dan penguji, ${HARI_KOORDINASI} hari kerja ke depan; email ke mahasiswa, tembusan ke dosen</span></div>
+      <div id="jko_${id}"></div></div>`;
+  }
+
+  async function siapkanKoordinasi(id, b){
+    const el = $('jko_' + id), p = ctx.cari(id), t = p.data?.tahap_ta, pj = pengujiOf(p, ctx.jadwalDari(id));
+    const durasi = Math.min(300, Math.max(30, +$('jdur_' + id).value || 90));
+    const dosen = [
+      ...[[p.pembimbing_id, 'Pembimbing 1'], [p.data?.pembimbing_2, 'Pembimbing 2']].filter(([x]) => x)
+        .map(([x, peran]) => ({ id: x, nama: DOSEN().find(d => d.id === x)?.nama || '?', peran })),
+      ...pj.uji.map((n, i) => ({ id: DOSEN().find(d => d.nidn === n)?.id, nama: nmNidn(n), peran: labelPenguji(t, i) })).filter(x => x.id)];
+    const luar = [...(p.data?.pembimbing_2_lain ? [`${p.data.pembimbing_2_lain} (Pembimbing 2)`] : []),
+      ...(pj.luar ? [`${pj.luar} (${labelPenguji(t, pj.uji.length)})`] : [])];
+    b.disabled = true; el.innerHTML = '<p class="ket">Menghitung waktu luang…</p>';
+    try {
+      const S = await siapkanSlot();
+      if (!S.slot.length) throw new Error('Slot jam kuliah belum diatur (Jadwal berhalangan, admin).');
+      const tanggal = hariKerjaBerikut(new Date().toISOString().slice(0, 10), HARI_KOORDINASI, S.hari);
+      const peserta = dosen.map(d => d.id);
+      const { data, error } = await ctx.sb.rpc('cari_waktu_rapat', { p_peserta: peserta, p_dari: tanggal[0], p_sampai: tanggal.at(-1) });
+      if (error) throw error;
+      if (!data.nama) throw new Error('Waktu luang per dosen hanya terlihat oleh pengatur jadwal (admin, Koordinator TA).');
+      const sid = sibukSidang({ jadwal: ctx.semuaJadwal() || [], slot: S.slot, dosen: DOSEN(), tanggal, kecuali: id, durasi });
+      const sibuk = gabungSibuk(data.sibuk || [], sid);
+      const bersama = usulanWaktu({ tanggal, slot: S.slot, sibuk, durasi, maks: 40 }).filter(u => !u.n);
+      const luang = new Map(dosen.map(d => [d.id, luangDosen({ tanggal, slot: S.slot, sibuk, dosenId: d.id })]));
+      const { belum } = await belumBerhalangan(peserta, tanggal[0]);
+      const susun = catatan => teksKoordinasi({ p: { nama: p.nama, tahap: namaTahap(t), judul: p.data?.judul }, dosen, luar, tanggal, bersama,
+        luang, durasi, belum: belum.map(x => dosen.find(d => d.id === x)?.nama || '?'), catatan });
+      el.innerHTML = `<div class="jadwal-form"><b>Pratinjau email ke ${esc(p.nama)}</b>
+        <span class="ket">(tembusan: ${esc(dosen.map(d => d.nama).join(', '))}${luar.length ? '; dosen luar prodi tidak ditembuskan' : ''})</span>
+        <pre id="jkp_${id}" style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:13px">${esc(susun(''))}</pre>
+        <label>Catatan tambahan <span class="ket">(opsional)</span><textarea id="jkc_${id}" rows="2" maxlength="1000" style="width:100%"></textarea></label>
+        <div class="baris"><button class="b utama" type="button" data-jk-kirim="${id}">Kirim email</button>
+          <button class="b" type="button" data-jk-batal="${id}">Batal</button><span class="msg" id="jkm_${id}" role="status"></span></div></div>`;
+      $('jkc_' + id).oninput = () => { $('jkp_' + id).textContent = susun($('jkc_' + id).value); };
+      el.querySelector('[data-jk-batal]').onclick = () => { el.innerHTML = ''; };
+      el.querySelector('[data-jk-kirim]').onclick = async e => {
+        const k = e.target; k.disabled = true; tulis('jkm_' + id, '', 'Mengirim…');
+        try {
+          const r = await appsScript({ kind: 'ta_koordinasi', token: await tokenSaya(), pengajuan_id: id, isi: susun($('jkc_' + id).value) });
+          tulis('jkm_' + id, 'ok', `Terkirim ke mahasiswa${r.tembusan ? `, tembusan ke ${r.tembusan} dosen` : ''}.`);
+        } catch (x) { k.disabled = false; tulis('jkm_' + id, 'buruk', /ta_koordinasi/.test(x.message) ? 'Patch 251 atau Apps Script belum diperbarui.' : x.message); }
+      };
+    } catch (e) { el.innerHTML = `<p class="pesan buruk">${esc(/cari_waktu_rapat/.test(e.message || '') ? 'Fungsi Cari waktu belum ada (patch 138).' : (e.message || String(e)))}</p>`; }
+    b.disabled = false;
+  }
+
   // Peringatan sebelum menyimpan (pemilik 2026-12-02): bentrok pada tanggal+jam dan dosen yang belum mengisi jadwal berhalangan.
   async function peringatanJadwal(id){
     const tanggal = ($('jt_' + id).value || '').trim(), peserta = pesertaDari(id), namaD = x => DOSEN().find(d => d.id === x)?.nama || '?';
@@ -172,14 +250,7 @@ export function isiTA(ctx){
         if (r.tanpaNama) out.push(`${r.tanpaNama} dosen berhalangan pada jam itu`);
       }
       if (data.nama) {   // isian dosen lain hanya terbaca pengatur jadwal
-        const sem = semesterKini(new Date(tanggal + 'T00:00:00'));
-        const [mg, tg, rt, kf] = await Promise.all([
-          ctx.sb.from('dosen_berhalangan').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm).limit(1000),
-          ctx.sb.from('dosen_berhalangan_tgl').select('dosen_id,tanggal').in('dosen_id', peserta).eq('tanggal', tanggal),
-          ctx.sb.from('dosen_berhalangan_rentang').select('dosen_id,mulai,selesai').in('dosen_id', peserta).lte('mulai', tanggal).gte('selesai', tanggal),
-          ctx.sb.from('berhalangan_konfirmasi').select('dosen_id,tahun_akademik,semester').in('dosen_id', peserta).eq('tahun_akademik', sem.ta).eq('semester', sem.sm)]);
-        const belum = belumIsiBerhalangan({ peserta, tanggal, ta: sem.ta, sm: sem.sm, mingguan: mg.data || [], tanggalan: tg.data || [],
-          rentang: rt.data || [], konfirmasi: kf.error ? [] : kf.data || [] });
+        const { sem, belum } = await belumBerhalangan(peserta, tanggal);
         if (belum.length) out.push(`Belum mengisi jadwal berhalangan ${sem.sm} ${sem.ta}: ${belum.map(namaD).join(', ')} (bentrok tidak bisa dipastikan)`);
       }
     } catch (e) { out.push('Jadwal dosen tidak bisa diperiksa: ' + (e.message || String(e))); }
@@ -229,7 +300,8 @@ export function isiTA(ctx){
     }; });
     root.querySelectorAll('[data-jd-cek]').forEach(b => { b.onclick = () => periksaJadwalDosen(+b.dataset.jdCek, b); });
     root.querySelectorAll('[data-jd-simpan]').forEach(b => { b.onclick = () => jadwalkan(+b.dataset.jdSimpan, b); });
+    root.querySelectorAll('[data-jd-koor]').forEach(b => { b.onclick = () => siapkanKoordinasi(+b.dataset.jdKoor, b); });
   }
 
-  return { htmlPenguji, htmlJadwal, pasang };
+  return { htmlPenguji, htmlJadwal, htmlKoordinasi, pasang };
 }

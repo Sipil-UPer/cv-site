@@ -158,7 +158,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=7ae6e10a')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=ece09335')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -1385,7 +1385,11 @@ async function kirim(){
       if (k.kurang.length) throw new Error(`Berkas wajib ${NAMA_TAHAP_BERKAS[P.data.tahap_ta]} belum lengkap: ${k.kurang.join(', ')}.`); }
     const { error } = await sb.rpc('mhs_kirim', { p_token: TOKEN });
     if (error) throw new Error(error.message);
+    // 251: tanda terima TA ke email kampus (sekali per pengiriman, diperiksa basis data); gagal kirim tidak menghalangi.
+    let terima = false;
+    if (P.jenis === 'ta') try { terima = !!(await appsScript({ kind: 'mhs_terima', t: TOKEN })).terkirim; } catch { /* abaikan */ }
     await muat(); halamanSaya();
+    if (terima && $('m_kirim')) tulis('m_kirim', 'ok', 'Terkirim. Tanda terima dikirim ke email kampus Anda.');
   } catch (e) { tulis('m_kirim', 'buruk', e.message); $('b_kirim').disabled = false; }
 }
 
