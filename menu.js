@@ -1,5 +1,5 @@
 import { dosenLogin, sayaMasuk } from './dosen-login.js?v=1dc5a934';
-import { aktifPada } from './koordinator.js?v=45474958';
+import { aktifPada } from './koordinator.js?v=462902c1';
 // Menu bersama ruang kerja (pemilik 2026-11-04).
 //
 // Situs dibagi dua:

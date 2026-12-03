@@ -43,8 +43,8 @@
   .msg{font-size:13px;margin-left:6px} .msg.ok{color:var(--hijau)} .msg.err{color:var(--merah)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="rekap-kp.js?v=0fbb4e97">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
@@ -88,8 +88,8 @@ addEventListener('error', function (e) {
 //   koordinator KP / admin : atur kuota (kp_atur_kuota), bakukan nama instansi, usulkan menjadi mitra atau tidak, bukti KP selesai + tautan asesor;
 //   asesor (akun)   : bukti KP selesai (laporan KP, surat selesai).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=802e89f2';
-import { punya } from './koordinator.js?v=45474958';
+import { gerbang } from './menu.js?v=2c6f0bd6';
+import { punya } from './koordinator.js?v=462902c1';
 import { appsScript, bukaIsi, bukaBerkas, waktuPengajuan } from './pengajuan-mhs.js?v=1a932465';
 import { rekapKP, buktiSelesai, dariRekap, rapiNama, barisKuota } from './rekap-kp.js?v=0fbb4e97';
 import { opsiPeriode, cocokPeriode, tsBerjalan } from './sdgs-unduh.js?v=c577e082';

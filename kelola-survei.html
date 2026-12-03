@@ -47,11 +47,11 @@
   .komentar li{margin:4px 0;white-space:pre-line}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="survei-agenda.js?v=9c90f44a">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="survei-mutu.js?v=40f105bc">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="survei-mutu.js?v=1d6af2a2">
 <link rel="modulepreload" href="survei-laporan.js?v=75d9abcd">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -98,11 +98,11 @@ addEventListener('error', function (e) {
 // membagikan tautan survei.html?t=<token>, menutup, dan membaca hasil.
 // Pertanyaan dikunci setelah ada responden supaya rekap tetap sah.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=802e89f2';
+import { gerbang } from './menu.js?v=2c6f0bd6';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { drafDariAgenda } from './survei-agenda.js?v=9c90f44a';
-import { bolehMutu } from './koordinator.js?v=45474958';
-import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=40f105bc';
+import { bolehMutu } from './koordinator.js?v=462902c1';
+import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=1d6af2a2';
 import { buatLaporanSurvei, namaBerkasLaporanSurvei } from './survei-laporan.js?v=75d9abcd';
 import { labelAspek } from './survei-kepuasan.js?v=59f4911c';
 import { KELOMPOK_SURVEI, labelKelompok, templatSurvei, cekPertanyaan, hitungDariJawaban, rekapSurvei,

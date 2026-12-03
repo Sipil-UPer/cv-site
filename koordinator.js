@@ -30,8 +30,10 @@ export const aktifPada = (rows, kini = new Date()) =>
 export const punya = (s, j) => (s?.koordinator || []).includes(j);
 // Modul mutu dan akreditasi (98): admin atau GKM aktif.
 export const bolehMutu = s => s?.peran === 'admin' || punya(s, 'gkm');
-// Sebutan peran (pemilik 2026-11-17): admin dosen = Koordinator prodi; admin bukan dosen = Admin prodi.
-export const labelPeran = s => s?.peran === 'admin' ? (s.dtps || s.kategori ? 'Koordinator prodi' : 'Admin prodi')
+// Sebutan peran (pemilik 2026-11-17, 2026-12-03): admin dosen = Pengelola prodi (tidak disebut bila ia Kaprodi: jabatannya
+// yang tampil); admin bukan dosen = Admin prodi.
+export const labelAdmin = s => s?.peran !== 'admin' ? '' : !(s.dtps || s.kategori) ? 'Admin prodi' : punya(s, 'kaprodi') ? '' : 'Pengelola prodi';
+export const labelPeran = s => s?.peran === 'admin' && labelAdmin(s) ? labelAdmin(s)
   : (s?.koordinator || []).map(labelJabatan).join(', ') || (s?.peran === 'pimpinan' ? 'Pimpinan' : s?.peran === 'asesor' ? 'Asesor' : 'Dosen');
 // Jabatan aktif seorang dosen (untuk halaman yang membaca dosen sendiri, tanpa pengguna() dari menu.js).
 export async function jabatanSaya(sb, dosenId){

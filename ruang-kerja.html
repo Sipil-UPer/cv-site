@@ -141,7 +141,7 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
@@ -151,8 +151,8 @@
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="tugas-saya.js?v=c691cc03">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="tugas-saya.js?v=4b99d947">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -241,7 +241,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=802e89f2';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=2c6f0bd6';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
@@ -251,8 +251,8 @@ import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
 import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=90d20de6';
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
-import { labelJabatan } from './koordinator.js?v=45474958';
-import { tugasSaya } from './tugas-saya.js?v=c691cc03';
+import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
+import { tugasSaya } from './tugas-saya.js?v=4b99d947';
 import { fiturAktif, halamanAktif } from './fitur.js?v=d9c1a9b6';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -291,9 +291,10 @@ async function mulai(){
   document.body.classList.add('masuk');
   const kini = new Date(), sem = semesterKini(kini);
   $('hProdi').textContent = `${sapaan(kini)}, ${u.saya.nama_gelar || u.saya.nama}`;
-  const peran = [u.saya.peran === 'admin' ? (u.saya.dtps || u.saya.kategori ? 'Koordinator prodi' : 'Admin prodi')
+  // Admin dosen = Pengelola prodi, tidak disebut bila ia Kaprodi (pemilik 2026-12-03).
+  const peran = [u.saya.peran === 'admin' ? labelAdmin(u.saya)
       : u.saya.peran === 'pimpinan' ? 'Pimpinan' : u.saya.peran === 'asesor' ? 'Asesor' : 'Dosen',
-    ...(u.saya.koordinator || []).map(labelJabatan)];
+    ...(u.saya.koordinator || []).map(labelJabatan)].filter(Boolean);
   $('hSub').innerHTML = `<span id="hProdiKecil">${esc(PRODI || 'Ruang kerja')}</span> &middot; ${esc(kini.toLocaleDateString('id-ID',
       { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} &middot; ${esc(sem.sm)} ${esc(sem.ta)}
     <div>${[...new Set(peran)].map(r => `<span class="chip-peran">${esc(r)}</span>`).join('')}</div>`;
@@ -535,7 +536,7 @@ async function muatTugas(saya){
           .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
       if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
       if (buka.length) {
-        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=40f105bc');
+        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=1d6af2a2');
         const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
           sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
         surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));

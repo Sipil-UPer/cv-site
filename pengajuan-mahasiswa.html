@@ -78,8 +78,8 @@
   .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
@@ -135,8 +135,8 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=802e89f2';
-import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=45474958';
+import { gerbang } from './menu.js?v=2c6f0bd6';
+import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=462902c1';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
@@ -709,7 +709,8 @@ function htmlTetapkan(p){
   const ts = tsKP(p), beban = BEBAN.get(ts);
   // 219: beban/kuota gagal dibaca: KP tanpa dosen tetap bisa ditetapkan (daftar dosen tanpa angka kuota), supaya bisa disahkan.
   if (!beban && !kpTanpaDosen(p)) return '';
-  const rows = beban || DOSEN.filter(d => d.aktif && d.peran !== 'asesor').map(d => ({ dosen_id: d.id, nama: d.nama, tanpaKuota: true }));
+  // 256: pembimbing KP hanya DTPS (sama dengan kp_beban).
+  const rows = beban || DOSEN.filter(d => d.aktif && d.peran !== 'asesor' && d.dtps).map(d => ({ dosen_id: d.id, nama: d.nama, tanpaKuota: true }));
   const kini = rows.find(r => r.dosen_id === p.pembimbing_id);
   return `<h3>Dosen pembimbing KP</h3>
     <div class="baris"><select id="pb_${p.id}" aria-label="Dosen pembimbing KP">${rows.map(r => `<option value="${r.dosen_id}"${r.dosen_id === p.pembimbing_id

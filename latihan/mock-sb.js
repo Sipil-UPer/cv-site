@@ -226,7 +226,7 @@ function pmRpc(nama, a){
   }
   if (nama === 'kp_beban') {
     const k = DB.kp_kuota || [], bawaan = k.find(x => x.ts === a.p_ts && !x.dosen_id)?.kuota ?? null;
-    return { data: pmRpc('pembimbing_pilihan').data.map(d => { const sendiri = k.find(x => x.ts === a.p_ts && x.dosen_id === d.id);
+    return { data: pmRpc('pembimbing_pilihan').data.filter(d => d.dtps).map(d => { const sendiri = k.find(x => x.ts === a.p_ts && x.dosen_id === d.id);   // 256: DTPS
       return { dosen_id: d.id, nama: d.nama, kuota: sendiri ? sendiri.kuota : bawaan, kuota_sendiri: !!sendiri,
         beban: PM().filter(p => p.jenis === 'kp' && p.pembimbing_id === d.id && !['draf', 'ditolak'].includes(p.status) && tsKP(p) === a.p_ts).length }; }), error: null };
   }

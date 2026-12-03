@@ -57,11 +57,11 @@
   .sehat .kapan{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
-<link rel="modulepreload" href="dasbor.js?v=975dd98c">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="dasbor.js?v=18ef79d0">
 <link rel="modulepreload" href="versi-apps-script.js?v=7209ecab">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -99,11 +99,11 @@ addEventListener('error', function (e) {
 // Dasbor operasional (pemilik 2026-11-17): koordinator prodi melihat per bidang siapa penanggung jawabnya dan antrean yang
 // menunggu/terlambat. Hanya membaca; tindakan dilakukan di halaman kerja masing-masing (tautan di tiap baris).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=802e89f2';
-import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan, namaPeramban, ringkasGalat } from './dasbor.js?v=975dd98c';
+import { gerbang } from './menu.js?v=2c6f0bd6';
+import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan, namaPeramban, ringkasGalat } from './dasbor.js?v=18ef79d0';
 import { VERSI_APPS_SCRIPT } from './versi-apps-script.js?v=7209ecab';   // 184: versi Code.gs di repo
 import { tsBerjalan } from './sdgs-unduh.js?v=c577e082';
-import { labelPeran } from './koordinator.js?v=45474958';
+import { labelPeran } from './koordinator.js?v=462902c1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -143,7 +143,7 @@ async function mulai(){
     <div class="grid">${B.map(b => {
       const masalah = b.item.some(i => i.lewat) || b.pj.peringatan.length;
       return `<section class="kartu ${masalah ? 'perhatian' : 'ok'}"><h2>${esc(b.bidang)}</h2>
-        ${b.jabatan ? `<div class="pj">Penanggung jawab: ${b.pj.nama.length ? esc(b.pj.nama.join(', ')) : '—'}</div>` : '<div class="pj">Koordinator prodi dan admin prodi</div>'}
+        ${b.jabatan ? `<div class="pj">Penanggung jawab: ${b.pj.nama.length ? esc(b.pj.nama.join(', ')) : '—'}</div>` : '<div class="pj">Pengelola prodi dan admin prodi</div>'}
         ${b.pj.peringatan.map(t => `<div class="peringatan">⚠ ${esc(t)}</div>`).join('')}
         ${b.item.map(i => `<div class="baris"><a href="${esc(i.href)}">${esc(i.label)}</a><span class="n">${i.n}</span>${
           i.lewat ? `<span class="lewat">${i.lewat} terlambat</span>` : ''}</div>`).join('')

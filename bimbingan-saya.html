@@ -36,11 +36,11 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=802e89f2">
+<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
 <link rel="modulepreload" href="bimbingan-saya.js?v=888324c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=45474958">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
@@ -76,7 +76,7 @@ addEventListener('error', function (e) {
 // Mahasiswa bimbingan saya (pemilik 2026-11-30): TA (pembimbing 1 atau 2) dan KP yang dibimbing dosen yang masuk,
 // dari bimbingan_saya() (222-patch-bimbingan-saya.sql). Hanya membaca; tindakan tetap di Bimbingan TA dan Pengajuan mahasiswa.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=802e89f2';
+import { gerbang } from './menu.js?v=2c6f0bd6';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan } from './bimbingan-saya.js?v=888324c1';
 import { labelProgram } from './pengajuan-mhs.js?v=1a932465';
 
