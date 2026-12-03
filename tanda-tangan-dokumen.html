@@ -58,7 +58,7 @@
 <link rel="modulepreload" href="menu.js?v=802e89f2">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
-<link rel="modulepreload" href="tanda-tangan.js?v=314d518c">
+<link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
@@ -101,7 +101,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=802e89f2';
 import { appsScript } from './pengajuan-mhs.js?v=1a932465';
 import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=314d518c';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=f7d4ac5c';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -145,7 +145,8 @@ function kerangka(){
       <div id="daftar"></div></div>
     ${ADMIN ? `<div class="kartu"><h2>Lama simpan berkas</h2>
       <p class="ket">Berkas yang sudah ditandatangani, dikembalikan, atau dibatalkan dihapus dari Drive prodi (ke Sampah) setelah sekian hari;
-        judul dan riwayatnya tetap tercatat. Unduh hasilnya sebelum tanggal itu.</p>
+        judul dan riwayatnya tetap tercatat. Unduh hasilnya sebelum tanggal itu. Tombol <b>Hapus berkas</b> di tiap dokumen
+        menghapusnya sekarang dengan cara yang sama. Google mengosongkan Sampah Drive sendiri setelah 30 hari.</p>
       <div class="saring"><label>Hari <input type="number" id="hari" min="7" max="365" value="${HARI}" style="width:90px"></label>
         <button class="b" type="button" id="hariSimpan">Simpan</button><span class="msg" id="hariMsg" role="status"></span></div></div>` : ''}`;
   $('isi').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + (tab || 'semua')); gambar(); }; });
@@ -204,7 +205,8 @@ function htmlItem(r){
       + (r.status === 'ditandatangani' ? ` (${r.jumlah_ttd || 0} tanda tangan, ${r.jumlah_paraf || 0} paraf)` : '')] : null,
     r.catatan_penanda ? ['Alasan dikembalikan', esc(r.catatan_penanda)] : null,
     r.status === 'ditandatangani' ? ['Diunduh admin', r.diunduh ? waktu(r.diunduh) : 'belum'] : null,
-    r.dihapus ? ['Berkas', `dihapus otomatis ${waktu(r.dihapus)}`] : hapus ? ['Dihapus otomatis', tgl(hapus)] : null].filter(Boolean);
+    r.dihapus ? ['Berkas', r.dihapus_oleh ? `dihapus ${waktu(r.dihapus)} oleh ${esc(nama(r.dihapus_oleh))}` : `dihapus otomatis ${waktu(r.dihapus)}`]
+      : hapus ? ['Dihapus otomatis', tgl(hapus)] : null].filter(Boolean);
   const tanda = PENANDA && r.status === 'menunggu';
   return `<div class="item ${esc(r.status)}" data-id="${esc(r.id)}"><div class="kepala">
       <span class="lencana ${esc(r.status)}">${esc(STATUS_TTD[r.status] || r.status)}</span><span>#${esc(r.id)}</span></div>
@@ -212,7 +214,8 @@ function htmlItem(r){
     <dl>${baris.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div>${tanda ? '<button class="b utama" type="button" data-aksi="tanda">Tanda tangani</button>' : ''}
       ${r.url ? `<button class="b${ADMIN && r.status === 'ditandatangani' ? ' utama' : ''}" type="button" data-aksi="unduh">${r.status === 'ditandatangani' ? 'Unduh PDF bertanda tangan' : 'Unduh PDF'}</button>` : ''}
-      ${ADMIN && r.status === 'menunggu' ? '<button class="b" type="button" data-aksi="batal">Batalkan ajuan</button>' : ''}</div>
+      ${ADMIN && r.status === 'menunggu' ? '<button class="b" type="button" data-aksi="batal">Batalkan ajuan</button>' : ''}
+      ${ADMIN && r.url ? '<button class="b" type="button" data-aksi="hapus">Hapus berkas</button>' : ''}</div>
     ${tanda ? `<div class="kembali"><textarea data-k="catatan" maxlength="2000" aria-label="Alasan dikembalikan"
         placeholder="Kembalikan tanpa menandatangani: tulis alasannya untuk admin (mis. lampiran kurang)"></textarea>
       <button class="b" type="button" data-aksi="kembali">Kembalikan</button></div>` : ''}
@@ -250,6 +253,12 @@ async function klik(ev){
       if (!confirm(`Batalkan ajuan "${r.judul}"? Berkasnya dihapus otomatis ${HARI} hari lagi.`)) return;
       const { error } = await sb.rpc('ttd_dokumen_batalkan', { p_id: r.id });
       if (error) throw new Error(error.message);
+      await muat();
+    } else if (t.dataset.aksi === 'hapus') {   // 255: sekarang, tanpa menunggu hapus otomatis
+      if (!confirm(`Hapus berkas "${r.nama_berkas}" dari Drive prodi sekarang?${r.status === 'menunggu' ? ' Ajuan ini ikut dibatalkan.' : ''}`
+        + `${r.status === 'ditandatangani' && !r.diunduh ? ' PDF bertanda tangan belum pernah diunduh.' : ''} Judul dan riwayatnya tetap tercatat.`)) return;
+      lapor('', 'Menghapus…');
+      await appsScript({ kind: 'ttd_hapus', token: await sesi(), id: r.id });
       await muat();
     } else if (t.dataset.aksi === 'kembali') {
       const catatan = el.querySelector('[data-k=catatan]').value.trim();

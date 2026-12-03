@@ -1400,7 +1400,7 @@ function ttdAppsScript(q){
     const judul = String(q.judul || '').trim(); if (judul.length < 3) return tolak('Tulis judul dokumen (paling sedikit 3 huruf).');
     const r = { id: baru(), judul, catatan: String(q.catatan || '').trim() || null, jabatan: 'kaprodi', nama_berkas: q.filename || 'dokumen.pdf',
       url: ttdUrl(), status: 'menunggu', diajukan_oleh: saya.id, diajukan: kini, diputuskan: null, diputuskan_oleh: null, catatan_penanda: null,
-      jumlah_ttd: null, jumlah_paraf: null, diunduh: null, diunduh_oleh: null, dihapus: null };
+      jumlah_ttd: null, jumlah_paraf: null, diunduh: null, diunduh_oleh: null, dihapus: null, dihapus_oleh: null };
     TTD().push(r); ISI['ttd:' + r.id] = q.data; simpan();
     emailTtd(ttdOrang(pj), 'Dokumen menunggu tanda tangan Anda: ' + judul);
     return { ok: true, id: r.id, kabar: true };
@@ -1409,8 +1409,16 @@ function ttdAppsScript(q){
   const baca = !!r && (admin || kaprodi || r.diputuskan_oleh === saya.id);
   if (q.kind === 'ttd_buka') {
     if (!baca) return tolak('Dokumen tidak ditemukan, atau Anda tidak berhak membukanya.');
-    if (!r.url) return tolak('Berkas ini sudah dihapus otomatis dari Drive prodi (lama simpan sudah lewat).');
+    if (!r.url) return tolak('Berkas ini sudah dihapus dari Drive prodi.');
     return ISI['ttd:' + r.id] ? { ok: true, name: r.nama_berkas, mime: 'application/pdf', data: ISI['ttd:' + r.id] } : tolak('Situs coba: isi PDF tidak tersimpan.');
+  }
+  if (q.kind === 'ttd_hapus') {   // 255: admin menghapus berkas sekarang; ajuan menunggu ikut dibatalkan
+    if (!admin) return tolak('Berkas dihapus admin prodi.');
+    if (!r) return tolak('Dokumen tidak ditemukan.');
+    if (!r.url) return tolak('Berkas ini sudah dihapus.');
+    Object.assign(r, { url: null, dihapus: kini, dihapus_oleh: saya.id, status: r.status === 'menunggu' ? 'dibatalkan' : r.status,
+      diputuskan: r.diputuskan || kini, diputuskan_oleh: r.diputuskan_oleh || saya.id });
+    delete ISI['ttd:' + r.id]; simpan(); return { ok: true };
   }
   if (q.kind === 'ttd_simpan' || q.kind === 'ttd_kembalikan') {
     if (!r || !baca) return tolak('Dokumen tidak ditemukan.');

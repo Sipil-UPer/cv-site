@@ -35,14 +35,16 @@ export function periksaSpesimen(berkas){
  * Tugas saya: penanda tangan aktif -> ajuan menunggu; admin -> hasil yang belum diunduh dan ajuan yang dikembalikan
  * (HARI_TTD_KEMBALI hari terakhir). Hasil [{ judul, rinci, href }].
  */
-export function tugasTtd(xs, { penanda = false, admin = false } = {}, kini = new Date()){
+// pengaju = id admin yang membuka Ruang kerja: tugas unduh/dikembalikan hanya untuk admin yang mengajukan (pemilik 2026-12-03, 255).
+export function tugasTtd(xs, { penanda = false, pengaju = null } = {}, kini = new Date()){
   const out = [];
   for (const r of xs || []) {
+    const milik = pengaju != null && r.diajukan_oleh === pengaju;
     if (penanda && r.status === 'menunggu')
       out.push({ judul: `Tanda tangani dokumen: ${r.judul}`, rinci: 'Diajukan admin prodi; bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
-    if (admin && r.status === 'ditandatangani' && r.url && !r.diunduh)
+    if (milik && r.status === 'ditandatangani' && r.url && !r.diunduh)
       out.push({ judul: `Unduh dokumen bertanda tangan: ${r.judul}`, rinci: 'Sudah ditandatangani; unduh untuk langkah berikutnya.', href: 'tanda-tangan-dokumen.html#ditandatangani' });
-    if (admin && r.status === 'dikembalikan' && Date.parse(r.diputuskan || '') >= kini - HARI_TTD_KEMBALI * 864e5)
+    if (milik && r.status === 'dikembalikan' && Date.parse(r.diputuskan || '') >= kini - HARI_TTD_KEMBALI * 864e5)
       out.push({ judul: `Dokumen dikembalikan: ${r.judul}`, rinci: r.catatan_penanda ? `Catatan: ${r.catatan_penanda}` : 'Dikembalikan penanda tangan.', href: 'tanda-tangan-dokumen.html#dikembalikan' });
   }
   return out;
