@@ -277,6 +277,9 @@ export const MODUL = [
     // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): admin mengajukan, Kaprodi aktif menandatangani dengan spesimennya.
     { href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan dokumen', boleh: s => admin(s) || kaprodi(s),
       ket: 'Admin mengajukan PDF; Kaprodi membubuhkan tanda tangan dan paraf dari spesimennya; admin mengunduh hasilnya; berkas dihapus otomatis.' },
+    // Berkas yudisium per berkas (257, pemilik 2026-12-03): periode, periksa benar/tolak, daftar untuk fakultas, salin ke Drive fakultas.
+    { sub: 'Bimbingan', href: 'yudisium.html', judul: 'Berkas yudisium', boleh: admin,
+      ket: 'Periode yudisium, periksa berkas mahasiswa satu per satu (benar/tolak), unduh kelengkapan untuk fakultas, salin berkas ke folder Drive fakultas.' },
     { href: 'kelengkapan-situs.html', judul: 'Kelengkapan situs publik', boleh: admin,
       ket: 'Bagian situs publik yang masih kosong atau sebagian (profil, akreditasi, laboratorium, kerja sama, kabar, foto dosen) dan tempat mengisinya.' },
     // Pemakaian ruang kerja (133-patch-pemakaian-halaman.sql, pemilik 2026-11-20): dasar memutuskan fitur yang dipertahankan/dibuang.
@@ -331,7 +334,7 @@ const jab = j => s => (s.koordinator || []).includes(j);
 export const PINTASAN = [
   // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
   { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'mahasiswa-ta.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html',
-    'koordinator.html', 'jadwal-berhalangan.html', 'jadwal-kuliah.html', 'kalender.html', 'tanda-tangan-dokumen.html'] },
+    'koordinator.html', 'jadwal-berhalangan.html', 'jadwal-kuliah.html', 'kalender.html', 'tanda-tangan-dokumen.html', 'yudisium.html'] },
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['dasbor.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html', 'rps-kurikulum.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'tanda-tangan-dokumen.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },

@@ -57,6 +57,38 @@ const FK_ANAK = { hibah_tim: 'ajuan_id', pengajuan_berkas: 'pengajuan_id', penga
 // Pengajuan mahasiswa (90-patch-pengajuan-mahasiswa.sql), tiruan ringkas: token disimpan apa adanya,
 // tautan "email" dicetak ke konsol. Aturan lengkap diuji di tests/test_pengajuan_mahasiswa.py.
 const PM = () => (DB.pengajuan_mahasiswa ||= []);
+// 257: yudisium per berkas (tiruan). Wajib = daftar bawaan patch 122 (14 berkas).
+const YUD_WAJIB = ['yud_form_pendaftaran', 'yud_laporan_ta', 'yud_transkrip', 'yud_pem', 'yud_toefl', 'yud_bebas_pustaka', 'yud_repository',
+  'yud_bebas_alat_lab', 'yud_foto_warna', 'yud_foto_bw', 'yud_bebas_fasilitas', 'yud_bebas_plagiasi', 'yud_form_fpi', 'yud_artikel'];
+const yudLengkap = p => YUD_WAJIB.every(k => (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === k && b.periksa === 'benar' && b.url));
+function yudTolakUnggah(p, jenis){
+  if (p.jenis !== 'yudisium') return '';
+  if (p.status === 'disetujui') return 'Berkas yudisium Anda sudah lengkap dan benar; tidak ada yang perlu diunggah lagi.';
+  if (jenis !== 'yud_bukti_tambahan' && (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === jenis && b.periksa === 'benar'))
+    return 'Berkas itu sudah diperiksa benar; tidak perlu diunggah lagi.';
+  return '';
+}
+function yudSesudahUnggah(p, jenis, bid){
+  if (p.jenis !== 'yudisium') return;
+  if (jenis !== 'yud_bukti_tambahan')
+    DB.pengajuan_berkas = DB.pengajuan_berkas.filter(b => !(b.pengajuan_id === p.id && b.jenis === jenis && b.id !== bid && b.periksa !== 'benar'));
+  if (['draf', 'dikembalikan'].includes(p.status)) { p.status = 'admin'; pmRiwayat(p, 'admin', 'mahasiswa', 'Berkas mulai diunggah; tiap berkas diperiksa admin prodi.'); }
+  p.diperbarui = new Date().toISOString();
+}
+function yudSalinCoba(q){
+  const y = (DB.yudisium_periode || []).find(x => x.id === q.periode);
+  if (!y?.folder_tujuan) return { ok: false, error: 'Isi tautan folder Google Drive fakultas untuk periode ini dulu.' };
+  const S = (DB.yudisium_salinan ||= []); let disalin = 0;
+  for (const p of PM().filter(x => x.jenis === 'yudisium' && String(x.data?.periode_id) === String(y.id)))
+    for (const b of (DB.pengajuan_berkas || []).filter(b => b.pengajuan_id === p.id && b.periksa === 'benar' && b.url))
+      if (!S.some(s => s.berkas_id === b.id)) { S.push({ id: baru(), periode_id: y.id, pengajuan_id: p.id, berkas_id: b.id, jenis: b.jenis,
+        folder_id: 'coba', salinan_url: b.url, disalin: new Date().toISOString(), dibuang: null }); disalin++; }
+  let dibuang = 0;
+  for (const s of S) if (s.periode_id === y.id && !s.dibuang && !(DB.pengajuan_berkas || []).some(b => b.id === s.berkas_id && b.periksa === 'benar')) { s.dibuang = new Date().toISOString(); dibuang++; }
+  const rekap = typeof q.rekap === 'string' && q.rekap ? (y.rekap_coba ? 'diperbarui' : 'dibuat') : '';
+  if (rekap) y.rekap_coba = q.rekap;
+  simpan(); return { ok: true, disalin, dibuang, gagal: [], sisa: 0, rekap };
+}
 const pmToken = t => PM().find(p => p.token === t);
 // 250: lomba/luaran: NIM pengaju dan anggota dicocokkan dengan data mahasiswa (tiruan pengajuan_tandai_sipil dan
 // pengajuan_lkps_hanya_sipil; mock tidak membuat baris LKPS, jadi hanya tanda dan catatan riwayat).
@@ -877,6 +909,29 @@ function pmRpc(nama, a){
       konfirmasi_oleh: saya.nama, konfirmasi_pada: new Date().toISOString() });
     simpan(); return { data: xs.length, error: null };
   }
+  // 257: yudisium per berkas, tiruan (sama dengan 257-patch-yudisium-periksa-berkas.sql).
+  if (nama === 'yudisium_periode_buka') { const hari = new Date().toISOString().slice(0, 10);
+    return { data: (DB.yudisium_periode || []).filter(y => y.aktif !== false && y.tutup >= hari).map(({ id, nama: n, tutup }) => ({ id, nama: n, tutup })), error: null }; }
+  if (nama === 'yudisium_periksa') {
+    if (!sayaAdmin()) return pmGagal('Berkas yudisium diperiksa admin prodi.');
+    const b = (DB.pengajuan_berkas || []).find(x => x.id === a.p_berkas), py = b && PM().find(x => x.id === b.pengajuan_id);
+    if (!py || py.jenis !== 'yudisium') return pmGagal('Berkas tidak ditemukan.');
+    if (!['admin', 'disetujui'].includes(py.status)) return pmGagal('Pengajuan yudisium ini tidak sedang diperiksa.');
+    const cat = String(a.p_catatan || '').trim();
+    if (!a.p_benar && cat.length < 5) return pmGagal('Tulis alasan berkas ditolak untuk mahasiswa (paling sedikit 5 huruf).');
+    Object.assign(b, { periksa: a.p_benar ? 'benar' : 'ditolak', periksa_catatan: a.p_benar ? null : cat, diperiksa: new Date().toISOString() });
+    const lengkap = yudLengkap(py);
+    if (lengkap && py.status === 'admin') { py.status = 'disetujui'; pmRiwayat(py, 'disetujui', 'Admin', 'Semua berkas wajib sudah diperiksa benar (lengkap).'); }
+    else if (!lengkap && py.status === 'disetujui') { py.status = 'admin'; pmRiwayat(py, 'admin', 'Admin', 'Berkas ditolak sesudah lengkap: ' + cat); }
+    simpan(); return { data: { lengkap, status: py.status }, error: null };
+  }
+  if (nama === 'yudisium_pindah_periode') {
+    if (!sayaAdmin()) return pmGagal('Periode yudisium diatur admin prodi.');
+    const py = PM().find(x => x.id === a.p_id && x.jenis === 'yudisium'), y = (DB.yudisium_periode || []).find(x => x.id === a.p_periode);
+    if (!py || !y) return pmGagal('Pengajuan atau periode tidak ditemukan.');
+    py.data = { ...py.data, periode_id: y.id }; pmRiwayat(py, py.status, 'Admin', 'Dipindah ke periode ' + y.nama); simpan();
+    return { data: 'dipindah', error: null };
+  }
   if (!nama.startsWith('mhs_')) return null;
   const p = pmToken(a.p_token);
   if (!p) return pmGagal('Tautan tidak berlaku. Minta tautan baru di halaman pengajuan.');
@@ -953,7 +1008,9 @@ function pmRpc(nama, a){
       pembimbing_2: nmD(tetapTA.data.pembimbing_2) } : null,
     pembimbing_2: (DB.dosen || []).find(d => d.id === p.data?.pembimbing_2)?.nama || null,
     jadwal: jd ? { ...jd, penguji: (jd.penguji || []).map(n => (DB.dosen || []).find(d => d.nidn === n)?.nama || n) } : null,
-    boleh_ubah: ['draf', 'dikembalikan'].includes(p.status) || (p.jenis === 'kp' && tahap === 'pengajuan' && p.status === 'disetujui'), jendela_selesai: jendela,
+    boleh_ubah: ['draf', 'dikembalikan'].includes(p.status) || (p.jenis === 'kp' && tahap === 'pengajuan' && p.status === 'disetujui')
+      || (p.jenis === 'yudisium' && p.status === 'admin'), jendela_selesai: jendela,   // 257
+    periode: p.jenis === 'yudisium' ? (DB.yudisium_periode || []).find(y => String(y.id) === String(p.data?.periode_id)) || null : undefined,
     lain: PM().filter(o => o.nim === p.nim && o.id !== p.id).map(o => ({ id: o.id, jenis: o.jenis, status: o.status, tahap: o.tahap || 'pengajuan',
       judul: o.data?.instansi || o.data?.nama_kegiatan || o.data?.judul || '' })), pembimbing: (DB.dosen || []).find(d => d.id === p.pembimbing_id)?.nama,
     berkas: (DB.pengajuan_berkas || []).filter(b => b.pengajuan_id === p.id).map(b => ({ ...b, oleh: b.oleh === 'mahasiswa' ? 'mahasiswa' : 'prodi' })),
@@ -1129,11 +1186,13 @@ function pmRpc(nama, a){
   // 122: tautan Google Drive untuk berkas yudisium yang terlalu besar.
   if (nama === 'mhs_tautan_berkas') {
     if (p.jenis !== 'yudisium') return pmGagal('Tautan berkas hanya untuk berkas yudisium.');
+    const tolak = yudTolakUnggah(p, a.p_jenis); if (tolak) return pmGagal(tolak);
     if (!/^https:\/\/(drive|docs)\.google\.com\/\S+$/.test(a.p_url || '')) return pmGagal('Tempelkan tautan Google Drive (diawali https://drive.google.com/ atau https://docs.google.com/).');
     const b = { id: baru(), pengajuan_id: p.id, jenis: a.p_jenis, nama: a.p_nama || 'Tautan Google Drive', url: a.p_url, tautan: true, oleh: 'mahasiswa', dibuat: new Date().toISOString() };
-    (DB.pengajuan_berkas ||= []).push(b); simpan(); return { data: b.id, error: null };
+    (DB.pengajuan_berkas ||= []).push(b); yudSesudahUnggah(p, a.p_jenis, b.id); simpan(); return { data: b.id, error: null };
   }
   if (nama === 'mhs_kirim') {
+    if (p.jenis === 'yudisium') return pmGagal('Berkas yudisium tidak perlu dikirim: tiap berkas yang diunggah langsung diperiksa admin prodi.');   // 257
     // 231: cuti (dokumen pendukung + dosen wali dari perwalian terakhir) dan undur diri (langsung Kaprodi); pesan sama dengan SQL.
     if (['cuti', 'undur_diri'].includes(p.jenis)) {
       const d = p.data || {}, cuti = p.jenis === 'cuti';
@@ -1267,11 +1326,13 @@ function pmAppsScript(q){
       if (pmFormulir(p)) return { ok: false, error: 'Formulir bertanda tangan sudah diunggah. Buang yang lama dulu bila ingin menggantinya.' };
       if (String(q.data || '').length > 2.8e6) return { ok: false, error: 'Situs coba: PDF formulir paling besar 2 MB.' };
     }
+    if (q.kind === 'mhs_unggah') { const tolak = yudTolakUnggah(p, q.jenis_berkas); if (tolak) return { ok: false, error: tolak }; }   // 257
     const bid = baru();
     (DB.pengajuan_berkas ||= []).push({ id: bid, pengajuan_id: p.id, jenis: q.jenis_berkas, nama: q.filename,
       url: `https://drive.google.com/file/d/contohberkas${baru()}abcdefghij/view`, oleh: q.kind === 'mhs_unggah' ? 'mahasiswa' : email(), dibuat: new Date().toISOString() });
     if (q.jenis_berkas === 'formulir_ttd') { (DB.berkas_isi ||= {})[bid] = q.data; pmTanpaQR(p); }
     if (q.kind === 'mhs_unggah_prodi') pmRiwayat(p, p.status, 'Admin', 'Mengunggah surat pengantar');
+    if (q.kind === 'mhs_unggah') yudSesudahUnggah(p, q.jenis_berkas, bid);   // 257
     simpan(); return { ok: true };
   }
   if (q.kind === 'mhs_buang') {
@@ -1446,7 +1507,7 @@ window.fetch = (u, o) => {
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
   const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
-    || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
+    || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
   return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(out))), 500));

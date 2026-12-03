@@ -78,15 +78,15 @@
   .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="menu.js?v=62802044">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rekap-kp.js?v=0fbb4e97">
+<link rel="modulepreload" href="rekap-kp.js?v=b550310c">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=955cb394">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=3920b725">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
@@ -135,20 +135,20 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2c6f0bd6';
+import { gerbang } from './menu.js?v=62802044';
 import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=462902c1';
 import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
          labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
-         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=1a932465';
+         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=abae59f6';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=0fbb4e97';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=b550310c';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=955cb394';
+import { isiTA } from './ta-jadwal-isi.js?v=3920b725';
 import { bubuhkanQR } from './stempel-pdf.js?v=a9124252';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
@@ -420,7 +420,7 @@ function kartu(p){
           terkirim lewat email dan tampil di halaman mahasiswa)</label>
         <textarea id="c_${p.id}" maxlength="2000"></textarea>
         ${perluCekKemiripan(p) ? htmlKemiripan(p) : ''}
-        <div class="baris">${p.jenis === 'ta' && p.status === 'admin' && !penetapanTA(p) ? '' : `<button class="b utama" data-aksi="setujui" data-p="${p.id}"${kpTanpaDosen(p) ? ' disabled title="Tetapkan dosen pembimbing KP dulu"' : seminarBelum(p) ? ' disabled title="Lengkapi seminar KP dulu (lihat Seminar KP di atas)"'
+        <div class="baris">${p.jenis === 'ta' && p.status === 'admin' && !penetapanTA(p) || p.jenis === 'yudisium' ? '' : `<button class="b utama" data-aksi="setujui" data-p="${p.id}"${kpTanpaDosen(p) ? ' disabled title="Tetapkan dosen pembimbing KP dulu"' : seminarBelum(p) ? ' disabled title="Lengkapi seminar KP dulu (lihat Seminar KP di atas)"'
             : layanan(p) && !bolehSetujuiLayanan(p) ? ` disabled title="${p.status === 'pembimbing' ? 'Hanya dosen wali mahasiswa ini' : 'Hanya Kaprodi yang sedang menjabat'}"` : ''}>${layanan(p)
             ? (pindai(p) && !qrSaya(p) ? (p.status === 'pembimbing' ? 'Tanda tangani formulir (QR) dan setujui'
                 : p.jenis === 'cuti' ? 'Tanda tangani formulir (QR) dan setujui' : 'Tanda tangani formulir (QR): mengetahui')
@@ -450,8 +450,8 @@ function kartu(p){
           : `Sahkan = tercatat di Data prodi › ${p.data?.kategori === 'luaran' ? 'Luaran mahasiswa (6.e.3)' : 'Publikasi mahasiswa (6.e.1)'} beserta buktinya.`}</p>` : ''}
         ${p.status === 'admin' && p.jenis === 'surat' ? '<p class="ket">Unggah surat yang sudah ditandatangani Kaprodi dulu, lalu Sahkan; mahasiswa mengunduhnya lewat tautannya.</p>' : ''}
         ${p.status === 'admin' && p.tahap === 'selesai' ? '<p class="ket">Sahkan = KP mahasiswa ini dinyatakan selesai.</p>' : ''}
-        ${p.status === 'admin' && p.jenis === 'yudisium' ? `<p class="ket">Periksa tiap berkas (berkas tautan dibuka di Google Drive mahasiswa);
-          Sahkan = berkas yudisium lengkap. Ada yang kurang atau salah? Kembalikan dengan catatan berkas mana yang diperbaiki.</p>` : ''}
+        ${p.jenis === 'yudisium' ? `<p class="ket">Berkas yudisium diperiksa satu per satu di <a href="yudisium.html">Berkas yudisium</a>
+          (Benar / Tolak dengan alasan); lengkap otomatis bila semua berkas wajib benar.</p>` : ''}
         ${penetapanTA(p) && p.status === 'admin' ? `<p class="ket">Periksa kelompok keahlian, pembimbing, dan kuotanya di atas; Sahkan = pembimbing
           TA mahasiswa ini ditetapkan. Seminar/sidang mahasiswa ini kemudian memakai pembimbing tersebut.</p>` : ''}
         ${p.status === 'admin' && p.jenis === 'kp' && (p.tahap || 'pengajuan') === 'pengajuan' ? `<p class="ket">Periksa dulu dosen pembimbing

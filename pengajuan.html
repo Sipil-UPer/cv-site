@@ -101,6 +101,8 @@
   .daftar.yud li.ada .tanda-yud{background:var(--hijau-m3,#e6f4ea);color:var(--hijau,#1e7b34);border-color:transparent}
   .daftar.yud li.kurang .tanda-yud{background:var(--merah-m3);color:var(--merah);border-color:transparent}
   .daftar.yud .meta .b{margin-left:6px}
+  .daftar.yud li.tunggu .tanda-yud{background:var(--kuning-m3,#fff4d6);color:var(--kuning,#8a5a00);border-color:transparent}
+  .ok-yud{color:var(--hijau,#1e7b34)} .tolak-yud{color:var(--merah)}
   .b.kecil{padding:2px 8px;font-size:12.5px}
   .unggah input[type=url],.unggah input:not([type]){font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;min-width:0;flex:1 1 200px}
   .tautan-yud{margin-top:10px}
@@ -114,8 +116,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=20103705">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
-<link rel="modulepreload" href="rekap-kp.js?v=0fbb4e97">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
+<link rel="modulepreload" href="rekap-kp.js?v=b550310c">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -158,7 +160,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=1d677a97')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=49dea115')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -186,8 +188,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=1a932465';
-import { saranInstansi } from './rekap-kp.js?v=0fbb4e97';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=abae59f6';
+import { saranInstansi } from './rekap-kp.js?v=b550310c';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -225,6 +227,8 @@ let DOSEN_TA = null, KK = [];
 let MKP = [];   // 196: MK pilihan K26 dari data.json
 // Berkas yudisium (122): daftar dari yudisium_berkas_daftar(); tanpa patch 122 (situs coba, contoh) daftar bawaan.
 let YUD = BERKAS_YUDISIUM_BAWAAN;
+// Periode yudisium yang dibuka admin (257): null = tanpa patch 257 (situs coba lama, contoh), isian tanpa periode.
+let PERIODE_YUD = null;
 // Berkas seminar/sidang TA per tahap (174): daftar dari ta_berkas_daftar(); tanpa patch 174 daftar bawaan.
 let TAB = BERKAS_TA_BAWAAN;
 let BATAS = BATAS_KEMIRIPAN;   // 185: batas persen kemiripan sidang akhir (ta_kemiripan_batas)
@@ -273,7 +277,12 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
       <select id="f_pb"><option value="">(tidak ada)</option>${DOSEN.map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
       <small>Diverifikasi dosen ini, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu). Tanpa dosen pendamping:
         pembina kemahasiswaan atau admin prodi.</small></div>`;
-  if (jenis === 'yudisium') return `${nm}
+  if (jenis === 'yudisium') return `${nm}${PERIODE_YUD ? `
+    <div class="fld"><label for="f_periode">Periode yudisium</label>${PERIODE_YUD.length
+      ? `<select id="f_periode"><option value="">(pilih periode)</option>${PERIODE_YUD.map(x => `<option value="${x.id}"${String(x.id) === String(d.periode_id)
+        ? ' selected' : ''}>${esc(x.nama)} (berkas ditutup ${esc(tglIndo(x.tutup))})</option>`).join('')}</select>`
+      : '<input type="hidden" id="f_periode" value=""><p class="ket">Belum ada periode yudisium yang dibuka. Hubungi admin prodi.</p>'}
+      <small>Setelah berkas pertama diunggah, periode hanya bisa diubah admin prodi.</small></div>` : ''}
     <div class="fld"><label for="f_judul">Judul Tugas Akhir <span>(opsional)</span></label><textarea id="f_judul" maxlength="400" style="min-height:60px">${esc(d.judul)}</textarea></div>
     <div class="fld"><label for="f_cat">Catatan untuk admin prodi <span>(opsional, maks. 600 huruf)</span></label>
       <textarea id="f_cat" maxlength="600" placeholder="mis. berkas TOEFL menyusul minggu depan">${esc(d.catatan)}</textarea></div>`;
@@ -468,7 +477,8 @@ function bacaIsian(jenis){
       kurikulum_ta: v('f_kur'), ...(v('f_kur') === 'K26' ? { mk_pilihan_ta: [v('f_mkp1'), v('f_mkp2')].filter(Boolean) } : {}) } : {}),   // 196
     ...(v('f_tahap') === 'sidang_akhir' ? { kemiripan_persen: v('f_kemiripan') } : {}),   // 185
     ...(v('f_tahap') === 'seminar_proposal' && $('f_metopen')?.checked ? { metopen: true } : {}) } };
-  if (jenis === 'yudisium') return { nama: v('f_nama'), pembimbing: '', data: { judul: v('f_judul'), catatan: v('f_cat') } };
+  if (jenis === 'yudisium') return { nama: v('f_nama'), pembimbing: '', data: { judul: v('f_judul'), catatan: v('f_cat'),
+    ...($('f_periode') ? { periode_id: v('f_periode') } : {}) } };   // 257
   // Kabar (144): dosen pendamping kosong dikirim null (basis data: opsional).
   if (jenis === 'kabar') return { nama: v('f_nama'), pembimbing: v('f_pb') || null, data: { judul: v('f_judul'), tanggal: v('f_tgl'),
     jenis_kegiatan: v('f_jk'), tempat: v('f_tempat'), ringkasan: v('f_ring'), tautan: v('f_taut') } };
@@ -550,7 +560,7 @@ function halamanBaru(){
     surat: 'Surat ditandatangani Kaprodi dan diunduh lewat tautan pribadi Anda.',
     cuti: 'Lewat tautan pribadi Anda: unduh formulir (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF bersama dokumen pendukung. Dosen wali lalu Kaprodi membubuhkan QR tanda tangan elektronik pada PDF itu.',
     undur_diri: 'Lewat tautan pribadi Anda: unduh surat pernyataan (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF. Kaprodi membubuhkan QR tanda tangan elektronik (mengetahui) pada PDF itu.',
-    yudisium: `Diperiksa admin prodi. Lewat tautan pribadi Anda mengunggah ${YUD.filter(x => x.wajib).length} berkas wajib (formulir pendaftaran, laporan TA, transkrip, surat bebas pinjam, foto, dan lainnya); berkas yang terlalu besar boleh berupa tautan Google Drive.` };
+    yudisium: `Diperiksa admin prodi per berkas (benar atau ditolak dengan alasan). Lewat tautan pribadi Anda mengunggah ${YUD.filter(x => x.wajib).length} berkas wajib (formulir pendaftaran, laporan TA, transkrip, surat bebas pinjam, foto, dan lainnya); berkas yang terlalu besar boleh berupa tautan Google Drive.` };
   // Dua jalur KP (pemilik 2026-11-24): formulir ini untuk KP yang diajukan sejak layanan dipakai (alur lengkap); KP yang
   // sudah selesai sebelumnya cukup dilaporkan lewat ?lapor=kp (106). Penunjuk tampil selama jenis KP dipilih.
   const gambar = () => { $('infoJenis').textContent = INFO_JENIS[jenis()] || '';
@@ -577,7 +587,8 @@ function halamanBaru(){
       const out = await appsScript({ kind: 'mhs_ajukan', jenis: j, nim, nama: x.nama, pembimbing_id: x.pembimbing, data: x.data,
                                      jebakan: $('f_situs').value });
       $('frm').innerHTML = `<p><b>Pengajuan dibuat sebagai draf.</b> Tautan pribadi sudah dikirim ke <b>${esc(out.email || 'email kampus Anda')}</b>.
-        Buka email itu (periksa juga folder Spam/Junk) untuk mengunggah berkas dan menekan <b>Kirim untuk diperiksa</b>.</p>`;
+        Buka email itu (periksa juga folder Spam/Junk) untuk mengunggah berkas${j === 'yudisium' && PERIODE_YUD
+          ? ' satu per satu; tiap berkas langsung diperiksa admin prodi (tidak perlu dikirim)' : ' dan menekan <b>Kirim untuk diperiksa</b>'}.</p>`;   // 257
     } catch (err) { tulis('m_ajukan', 'buruk', err.message); $('b_ajukan').disabled = false; }
   };
   $('frmAlt').onsubmit = async e => {
@@ -1063,7 +1074,7 @@ function halamanSaya(){
   const baru = `pengajuan.html?jenis=kp&nim=${encodeURIComponent(p.nim)}${p.pembimbing_id ? '&pembimbing=' + encodeURIComponent(p.pembimbing_id) : ''}`;
   // Berkas bertanda "[ditolak …]" (106) adalah catatan surat ke instansi yang menolak: tidak bisa dibuang mahasiswa.
   const bisaBuang = b => ubah && b.oleh !== 'prodi' && !(p.status === 'disetujui' && b.jenis === 'surat_permohonan')
-    && !String(b.nama || '').startsWith('[ditolak ');
+    && !String(b.nama || '').startsWith('[ditolak ') && b.periksa !== 'benar';   // 257: berkas yudisium benar tetap
   const ringkas = p.jenis === 'luaran' ? ringkasLuaran(d)
     : p.jenis === 'ta'
     ? penetapanTA(p)
@@ -1076,7 +1087,7 @@ function halamanSaya(){
          ['Pembimbing', namaPembimbing(p)], ['Nama di jadwal publik', d.tampil_nama ? 'boleh ditampilkan' : 'tidak'],
          ...(d.tahap_ta === 'sidang_akhir' ? [['Cek kemiripan', teksKemiripan(d, BATAS)]] : []),   // 185
          ...(d.tahap_ta === 'seminar_proposal' && d.metopen ? [['Metodologi Penelitian', 'bagian dari MK Metopen semester ini']] : [])]
-    : p.jenis === 'yudisium' ? [['Judul Tugas Akhir', d.judul], ['Catatan untuk admin', d.catatan]]
+    : p.jenis === 'yudisium' ? [['Periode', p.periode?.nama], ['Judul Tugas Akhir', d.judul], ['Catatan untuk admin', d.catatan]]
     : p.jenis === 'kabar' ? [['Judul', d.judul], ['Tanggal', d.tanggal], ['Jenis kegiatan', lbl(JENIS_KEGIATAN, d.jenis_kegiatan)],
        ['Tempat', d.tempat], ['Ringkasan', d.ringkasan], ['Tautan', d.tautan], ['Dosen pendamping', p.pembimbing]]
     : p.jenis === 'surat'
@@ -1184,7 +1195,9 @@ function halamanSaya(){
     <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
     ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
-      ${sus === 'selesai' ? '<p class="ket">Isian ini ikut tersimpan saat Anda menekan <b>Kirim laporan selesai</b> di atas.</p>' : `<div class="kotak"><b>Sudah lengkap?</b> Setelah dikirim, isian dan berkas terkunci sampai pemeriksaan selesai atau dikembalikan.
+      ${sus === 'selesai' ? '<p class="ket">Isian ini ikut tersimpan saat Anda menekan <b>Kirim laporan selesai</b> di atas.</p>'
+        : p.jenis === 'yudisium' && PERIODE_YUD ? '<p class="ket">Berkas yudisium <b>tidak perlu dikirim</b>: begitu berkas diunggah, admin prodi langsung memeriksanya satu per satu. Isian terkunci setelah berkas pertama diunggah.</p>'
+        : `<div class="kotak"><b>Sudah lengkap?</b> Setelah dikirim, isian dan berkas terkunci sampai pemeriksaan selesai atau dikembalikan.
         <p><button class="b utama" id="b_kirim">Kirim untuk diperiksa</button><span class="msg" id="m_kirim" role="status"></span></p></div>`}${kotakFormulir}`
       : `<dl class="kotak ringkas">${ringkas.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
     ${bolehBatalMhs(p) ? `<details class="kotak batal"><summary>Salah jalur atau tidak jadi? Batalkan pengajuan ini</summary>
@@ -1262,17 +1275,31 @@ async function gambarNilai(){
 // 174: dipakai juga untuk berkas seminar/sidang TA per tahap (o = { daftar, judul, ket, tautan: false }).
 function htmlYudisium(p, ubah, bisaBuang, o = {}){
   const daftar = o.daftar || YUD, tautan = o.tautan !== false;
-  const k = kelengkapanYudisium(daftar, p.berkas), kurang1 = k.butir.find(b => b.wajib && !b.berkas.length)?.kode;
-  const pilihan = id => `<select id="${id}" aria-label="Jenis berkas">${k.butir.map(b => `<option value="${esc(b.kode)}"${b.kode === kurang1 ? ' selected' : ''}>${
-    b.berkas.length ? '✓ ' : ''}${esc(b.label)}${b.wajib ? '' : ' (opsional)'}</option>`).join('')}</select>`;
-  const berkas = f => `<div class="meta">${f.tautan ? 'Tautan: ' : ''}${esc(f.nama)} · ${esc(tglWaktu(f.dibuat))}
+  // 257: yudisium diperiksa per berkas (benar = centang hijau, ditolak + alasan); berkas TA (o.daftar) tetap seperti 174.
+  const periksa = !o.daftar && (!!PERIODE_YUD || p.berkas.some(f => 'periksa' in f));
+  const k = kelengkapanYudisium(daftar, p.berkas);
+  const kurang1 = (periksa ? k.butir.find(b => b.wajib && ['belum', 'ditolak'].includes(b.status)) : k.butir.find(b => b.wajib && !b.berkas.length))?.kode;
+  const tutup = b => periksa && b.status === 'benar' && b.kode !== 'yud_bukti_tambahan';
+  const pilihan = id => `<select id="${id}" aria-label="Jenis berkas">${k.butir.map(b => `<option value="${esc(b.kode)}"${b.kode === kurang1 ? ' selected' : ''}${
+    tutup(b) ? ' disabled' : ''}>${(periksa ? b.status === 'benar' : b.berkas.length) ? '✓ ' : periksa && b.status === 'ditolak' ? '✗ ' : ''}${esc(b.label)}${
+    b.wajib ? '' : ' (opsional)'}</option>`).join('')}</select>`;
+  const TANDA = { benar: '✓ benar', menunggu: 'diperiksa', ditolak: '✗ ditolak' };
+  const tanda = b => periksa ? (TANDA[b.status] || (b.wajib ? 'belum' : 'opsional')) : b.berkas.length ? '✓ ada' : b.wajib ? 'belum' : 'opsional';
+  const kelas = b => periksa ? ({ benar: 'ada', ditolak: 'kurang', menunggu: 'tunggu' }[b.status] || (b.wajib ? 'kurang' : ''))
+    : b.berkas.length ? 'ada' : b.wajib ? 'kurang' : '';
+  const hasil = f => !periksa ? '' : f.periksa === 'benar' ? ' · <b class="ok-yud">✓ benar</b>'
+    : f.periksa === 'ditolak' ? ` · <b class="tolak-yud">ditolak: ${esc(f.periksa_catatan || '')}</b>` : ' · menunggu diperiksa';
+  const berkas = f => `<div class="meta">${f.tautan ? 'Tautan: ' : ''}${esc(f.nama)} · ${esc(tglWaktu(f.dibuat))}${hasil(f)}
     ${f.tautan && f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Buka tautan</a>` : `<button class="b kecil" data-buka="${f.id}">Buka</button>`}${
     bisaBuang(f) ? `<button class="b kecil" data-buang="${f.id}" aria-label="Buang berkas">×</button>` : ''}</div>`;
   return `<h2>${esc(o.judul || 'Berkas yudisium')}</h2>
-    <p class="ket">Berkas wajib: <b>${k.ada} dari ${k.wajib}</b> sudah ada${k.kurang.length ? '' : ' (lengkap)'}. ${o.ket || `Tiap butir boleh lebih dari satu berkas;
-      maks. 40 berkas. Berkas lain di luar daftar masuk <b>Bukti tambahan</b>.`}</p>
-    <ul class="daftar yud">${k.butir.map(b => `<li class="${b.berkas.length ? 'ada' : b.wajib ? 'kurang' : ''}"><div class="isi">
-      <span class="tanda-yud">${b.berkas.length ? '✓ ada' : b.wajib ? 'belum' : 'opsional'}</span> ${esc(b.label)}
+    ${periksa ? `<p class="ket">Berkas wajib yang sudah <b>benar: ${k.benar} dari ${k.wajib}</b>${k.benar === k.wajib ? ' (lengkap)' : ''}${
+      k.menunggu ? ` · ${k.menunggu} berkas menunggu diperiksa` : ''}. Unggah satu per satu; tiap berkas langsung diperiksa admin prodi.
+      Berkas yang ditolak: unggah penggantinya pada butir yang sama, berkas lama otomatis dihapus. Email ringkasan dikirim paling sering sejam sekali.</p>`
+    : `<p class="ket">Berkas wajib: <b>${k.ada} dari ${k.wajib}</b> sudah ada${k.kurang.length ? '' : ' (lengkap)'}. ${o.ket || `Tiap butir boleh lebih dari satu berkas;
+      maks. 40 berkas. Berkas lain di luar daftar masuk <b>Bukti tambahan</b>.`}</p>`}
+    <ul class="daftar yud">${k.butir.map(b => `<li class="${kelas(b)}"><div class="isi">
+      <span class="tanda-yud">${tanda(b)}</span> ${esc(b.label)}
       ${b.keterangan ? `<div class="meta">${esc(b.keterangan)}</div>` : ''}${b.berkas.map(berkas).join('')}</div></li>`).join('')}</ul>
     ${ubah ? `<div class="unggah">${pilihan('u_jenis')}
       <input type="file" id="u_berkas" multiple accept=".pdf,.jpg,.jpeg,.png">
@@ -1477,6 +1504,8 @@ async function mulai(){
   DOSEN_TA = ta.error ? null : (ta.data || []);
   const yd = await sb.rpc('yudisium_berkas_daftar');
   if (!yd.error && Array.isArray(yd.data) && yd.data.length) YUD = yd.data;
+  const yp = await sb.rpc('yudisium_periode_buka');   // 257
+  if (!yp.error && Array.isArray(yp.data)) PERIODE_YUD = yp.data;
   const tb = await sb.rpc('ta_berkas_daftar');
   if (!tb.error && Array.isArray(tb.data) && tb.data.length) TAB = tb.data;
   const bk = await sb.rpc('ta_kemiripan_batas');

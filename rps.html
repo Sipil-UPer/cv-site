@@ -127,13 +127,13 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}.dua,.pustaka{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="menu.js?v=62802044">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="rps-prompt.js?v=f1a4b38e">
@@ -180,7 +180,7 @@ addEventListener('error', function (e) {
 // Penyusun = koordinator MK atau pengampu kelas MK semester terakhir (boleh_rps, 112); GKM dan admin hanya melihat.
 // Pengesahan (112): dosen mengajukan -> Kaprodi aktif mengesahkan atau mengembalikan; daftar revisi (bagian F) otomatis.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2c6f0bd6';
+import { gerbang } from './menu.js?v=62802044';
 import { bolehMutu, aktifPada, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
@@ -188,7 +188,7 @@ import { JENIS_ASESMEN, JENIS_MK, DIREKTORI, jenisAsesmen, bloom, hots, rapikanR
   namaBerkasRps, penyusunMK, revisiDariLog, tanggalLokal, waktuLokal, evaluasiDariData, BENTUK, SCL, rekapRps, BENTUK_INTEGRASI,
   bedaRps, salinRps, rpsDariSilabus, ASESMEN_TES, BUTIR_REVIEW, SKALA_REVIEW, KESIMPULAN_REVIEW, rerataReview, butirKosongReview, faktaReview, STATUS_TANGGAPAN, butirTanggapan, sudahDitanggapi, PEMANDU_REVIEW, JAWAB_PEMANDU, kunciTanya, jawabanPemandu, ringkasPemandu, saranSkor, saranKesimpulan, periksaKirimReview, rubrikKosong, kriteriaKosong, rentangPekan, susunanMK, jenisMK, bagiParitas, saringMK, ringkasSemester, htmlRingkasSemester, htmlSaringan, ubahSaringan, esignRps, paritas } from './rps.js?v=3424e5c9';
 import { JENIS_PETA, relasiPeta, petaSvg, usulPeta } from './rps-peta.js?v=ee0d0f80';
-import { keB64 } from './pengajuan-mhs.js?v=1a932465';
+import { keB64 } from './pengajuan-mhs.js?v=abae59f6';
 import { bacaTinjauan, bahanTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 import { promptRps } from './rps-prompt.js?v=f1a4b38e';

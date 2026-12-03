@@ -60,12 +60,12 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto} .komp{grid-template-columns:1fr} .ubah-komp .atas,.ubah-komp .ur{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="menu.js?v=62802044">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="penilaian-ta.js?v=4ef4c52f">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -109,14 +109,14 @@ addEventListener('error', function (e) {
 //   * form penilaian diubah koordinator TA/admin; tiap simpan = versi baru, jadwal yang sudah dinilai tetap memakai versinya.
 // Hitungan di layar dari penilaian-ta.js; yang berlaku saat menetapkan dihitung ulang di Supabase (ta_nilai_hitung).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2c6f0bd6';
+import { gerbang } from './menu.js?v=62802044';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { punya } from './koordinator.js?v=462902c1';
 import { TAHAP_NILAI, labelTahap, PERAN_NILAI, HASIL_LABEL, TINGKAT_AWAL, angka, bulat, bobotBagian, cekNilai, totalNilai, rekapNilai,
          cekRubrik, tingkatDari, labelTingkat, htmlBA, lembarSiup, lembarKomponenSiup, lembarSiupPeran, csvSiup,
          capaianCPL, capaianHtml, TAHAP_CPL } from './penilaian-ta.js?v=4ef4c52f';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { appsScript } from './pengajuan-mhs.js?v=1a932465';   // 251: kabar hasil ke mahasiswa
+import { appsScript } from './pengajuan-mhs.js?v=abae59f6';   // 251: kabar hasil ke mahasiswa
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

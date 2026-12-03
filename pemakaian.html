@@ -40,8 +40,8 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
-<link rel="modulepreload" href="waktu-layanan.js?v=c2990f35">
+<link rel="modulepreload" href="menu.js?v=62802044">
+<link rel="modulepreload" href="waktu-layanan.js?v=840724fc">
 <link rel="modulepreload" href="pemakaian.js?v=e19768fa">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -51,7 +51,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -81,8 +81,8 @@ addEventListener('error', function (e) {
 // Pemakaian ruang kerja (133-patch-pemakaian-halaman.sql, pemilik 2026-11-20): rekap tanpa data per orang; halaman menu yang
 // tidak pernah dibuka tampil paling atas sebagai calon dibuang. Logika: pemakaian.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang, MODUL } from './menu.js?v=2c6f0bd6';
-import { episodeTerbuka, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=c2990f35';
+import { gerbang, MODUL } from './menu.js?v=62802044';
+import { episodeTerbuka, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=840724fc';
 import { gabungPemakaian, STATUS_PAKAI, keterlibatanDosen } from './pemakaian.js?v=e19768fa';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

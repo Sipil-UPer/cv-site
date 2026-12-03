@@ -141,7 +141,7 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2c6f0bd6">
+<link rel="modulepreload" href="menu.js?v=62802044">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
@@ -152,7 +152,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=4b99d947">
+<link rel="modulepreload" href="tugas-saya.js?v=2d7d3a26">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -181,7 +181,7 @@
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <link rel="modulepreload" href="lab.js?v=6cee8ebd">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="laporan-semester.js?v=128483cd">
+<link rel="modulepreload" href="laporan-semester.js?v=fa660231">
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
 <link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
@@ -194,7 +194,7 @@
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="portofolio.js?v=ca66d12e">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
@@ -241,7 +241,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=2c6f0bd6';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=62802044';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
@@ -252,7 +252,7 @@ import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHI
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=4b99d947';
+import { tugasSaya } from './tugas-saya.js?v=2d7d3a26';
 import { fiturAktif, halamanAktif } from './fitur.js?v=d9c1a9b6';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -420,7 +420,8 @@ async function muatTugas(saya){
       return m || baca(sb.from('ref_mata_kuliah').select(KOLOM_MK));
     })(),
     tim: kelasMengajarSaya(sb, saya),   // 137: termasuk anggota team teaching (Penyusunan kelas)
-    pengajuanMhs: baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui')
+    // 257: berkas (status periksa) untuk tugas "Periksa berkas yudisium".
+    pengajuanMhs: baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui,pengajuan_berkas(periksa,url,dibuat)')
       .in('status', ['pembimbing', 'admin']).limit(500)),
     revisiTa: baca(sb.from('jadwal_ta').select('id,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
       .eq('hasil', 'lulus_revisi').is('revisi_selesai', null).limit(500)),

@@ -54,14 +54,29 @@ export const BERKAS_YUDISIUM_BAWAAN = [
   ['yud_bebas_fasilitas', 'Bebas pinjam fasilitas universitas'], ['yud_bebas_plagiasi', 'Bebas plagiasi'],
   ['yud_form_fpi', 'Form FPI pengumpulan draft publikasi'], ['yud_artikel', 'Artikel ilmiah'],
 ].map(([kode, label]) => ({ kode, label, keterangan: '', wajib: true })).concat([{ kode: 'yud_bukti_tambahan', label: 'Bukti tambahan', keterangan: '', wajib: false }]);
-export const NAMA_TAHAP_YUDISIUM = ['Unggah berkas yudisium', 'Dikirim ke admin prodi', 'Diperiksa admin prodi', 'Berkas lengkap (disahkan)'];
+// 257: tanpa tombol Kirim; berkas pertama masuk antrean admin, tiap berkas diperiksa, lengkap otomatis.
+export const NAMA_TAHAP_YUDISIUM = ['Unggah berkas yudisium', 'Berkas masuk antrean admin prodi', 'Diperiksa admin prodi per berkas',
+  'Semua berkas wajib benar (lengkap)'];
 
-/** Kelengkapan berkas yudisium: tiap butir daftar dengan berkasnya; kurang = label butir wajib yang belum ada. */
+/** Status periksa satu butir (257): benar bila ada berkas benar; menunggu bila ada berkas belum diperiksa; ditolak bila
+ *  semua berkasnya ditolak; belum bila kosong. */
+export function statusButirYudisium(berkas = []){
+  if (berkas.some(f => f.periksa === 'benar')) return 'benar';
+  if (berkas.some(f => !f.periksa)) return 'menunggu';
+  return berkas.length ? 'ditolak' : 'belum';
+}
+
+/** Kelengkapan berkas yudisium: tiap butir daftar dengan berkasnya; kurang = label butir wajib yang belum ada.
+ *  257: status tiap butir (statusButirYudisium), benar = butir wajib yang sudah benar, menunggu = berkas belum diperiksa,
+ *  ditolak = label butir yang berkasnya ditolak semua. */
 export function kelengkapanYudisium(daftar = BERKAS_YUDISIUM_BAWAAN, berkas = []){
-  const butir = daftar.map(d => ({ ...d, berkas: berkas.filter(b => b.jenis === d.kode) }));
+  const butir = daftar.map(d => { const bs = berkas.filter(b => b.jenis === d.kode); return { ...d, berkas: bs, status: statusButirYudisium(bs) }; });
   const wajib = butir.filter(b => b.wajib);
   return { butir, wajib: wajib.length, ada: wajib.filter(b => b.berkas.length).length,
-           kurang: wajib.filter(b => !b.berkas.length).map(b => b.label) };
+           kurang: wajib.filter(b => !b.berkas.length).map(b => b.label),
+           benar: wajib.filter(b => b.status === 'benar').length,
+           menunggu: berkas.filter(f => !f.periksa && daftar.some(d => d.kode === f.jenis)).length,
+           ditolak: butir.filter(b => b.status === 'ditolak').map(b => b.label) };
 }
 /** Label jenis berkas; kode yud_ dan ta_ dari daftar yudisium atau berkas TA. */
 export const labelBerkas = (kode, daftar = BERKAS_YUDISIUM_BAWAAN) => LABEL_BERKAS[kode] || daftar.find(d => d.kode === kode)?.label || kode;

@@ -19,7 +19,7 @@ import { tugasSurat } from './surat.js?v=9b30a9e5';
 import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
 import { tugasLab } from './lab.js?v=6cee8ebd';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=128483cd';
+import { tugasLaporan } from './laporan-semester.js?v=fa660231';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
@@ -45,7 +45,7 @@ const kpTanpaDosen = p => p.jenis === 'kp' && p.status === 'admin' && !p.pembimb
  *   hibah: hibah_ajuan dengan hibah_tim [{dosen_id, peran}], temuan: ami_temuan,
  *   kelasCpl: cpl_kelas milik sendiri, berkasCpl: cpl_berkas [{kelas_id}],
  *   target: baris target-kinerja.js barisDosen tahun berjalan, tahunTarget,
- *   pengajuanMhs: pengajuan_mahasiswa yang terbaca [{nama, jenis, status, pembimbing_id, diperbarui}],
+ *   pengajuanMhs: pengajuan_mahasiswa yang terbaca [{nama, jenis, status, pembimbing_id, diperbarui, pengajuan_berkas?}],
  *   revisiTa: jadwal_ta lulus_revisi belum selesai [{nama_mahasiswa, judul, pembimbing, hasil, batas_revisi, revisi_selesai}],
  *   nilaiTa: ta_nilai_tugas() [{jadwal_id, tahap, nama_mahasiswa, tanggal, tugas: 'nilai'|'tetapkan'|'siup'|'arsip'}] (173, 177, 178),
  *   bimbinganTa: ta_bimbingan_menunggu() [{nim, nama, n, tertua}] catatan bimbingan menunggu konfirmasi saya (175),
@@ -158,13 +158,23 @@ export function tugasSaya(d, kini = new Date()){
     kurang.map(b => `${b.label} ${b.sah} dari ${String(+b.target).replace('.', ',')}${b.menunggu ? ` (+${b.menunggu} menunggu verifikasi)` : ''}`).join('; '),
     'target.html');
 
+  // 257: yudisium (berkasnya ikut dimuat) diperiksa per berkas, tidak masuk tugas "Periksa pengajuan".
+  const yudPerBerkas = p => p.jenis === 'yudisium' && Array.isArray(p.pengajuan_berkas);
   // Pengajuan mahasiswa semua jenis (90-patch-pengajuan-mahasiswa.sql): tahap pembimbing untuk pembimbingnya, tahap admin untuk admin.
   // Umur dihitung sejak pengajuan terakhir berubah; lebih dari 7 hari = lewat (tidak ada tenggat resmi).
   // 144: kabar kegiatan tanpa dosen pendamping menunggu pembina kemahasiswaan/admin sejak tahap pertama.
   const mhs = (d.pengajuanMhs || []).filter(p => (p.status === 'pembimbing' && p.pembimbing_id === s.id)
     || (p.status === 'pembimbing' && p.jenis === 'kabar' && !p.pembimbing_id && bolehPengajuan(s, p.jenis))
     || (p.status === 'admin' && bolehPengajuan(s, p.jenis)))   // koordinator bidangnya (97)
-    .filter(p => !kpTanpaDosen(p));
+    .filter(p => !kpTanpaDosen(p) && !yudPerBerkas(p));
+  // 257: yudisium diperiksa per berkas (yudisium.html); tugas hanya bila ada berkas yang belum diperiksa.
+  const yudTunggu = (d.pengajuanMhs || []).filter(p => yudPerBerkas(p) && p.status === 'admin' && bolehPengajuan(s, 'yudisium'))
+    .map(p => ({ nama: p.nama, bs: p.pengajuan_berkas.filter(b => b.url && !b.periksa) })).filter(x => x.bs.length);
+  if (yudTunggu.length) {
+    const n = yudTunggu.reduce((a, x) => a + x.bs.length, 0), tertua = Math.min(...yudTunggu.flatMap(x => x.bs.map(b => +new Date(b.dibuat))));
+    tambah('yudisium_periksa', `Periksa ${n} berkas yudisium`, yudTunggu.slice(0, 3).map(x => `${x.nama} (${x.bs.length})`).join(', ')
+      + (yudTunggu.length > 3 ? ', …' : ''), 'yudisium.html#menunggu', 7 - Math.floor((+kini - tertua) / 864e5));
+  }
   // 218: KP dengan pembimbing di luar daftar (217) belum bisa disahkan sebelum koordinator KP menetapkan dosennya.
   const kpLain = (d.pengajuanMhs || []).filter(p => kpTanpaDosen(p) && bolehPengajuan(s, 'kp'));
   if (kpLain.length) tambah('kp_tetapkan_pembimbing', `Tetapkan dosen pembimbing ${kpLain.length} KP`,
