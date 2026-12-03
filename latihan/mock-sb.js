@@ -1434,7 +1434,8 @@ async function taNilaiRpc(nama, a){
 // Aturan dan pesan sama dengan supabase/202-patch-karier-asisten.sql, 204-patch-pinjam-alat-daring.sql, 103-patch-portofolio-mk.sql;
 // batas laju (30/60 kiriman per jam) tidak ditiru. Penjaga (trigger) tabelnya untuk tulis langsung lewat from(): pemicuKL di q().
 const KARIER_LAB = new Set(['lowongan_publik', 'usul_lowongan', 'asisten_rekrutmen_publik', 'lamar_asisten', 'lacak_lamaran', 'asisten_ipk_sistem',
-  'lab_alat_pinjam_publik', 'ajukan_pinjam_alat', 'lacak_pinjam', 'ami_portofolio', 'ami_portofolio_url']);
+  'lab_alat_pinjam_publik', 'ajukan_pinjam_alat', 'lacak_pinjam', 'ami_portofolio', 'ami_portofolio_url',
+  'lab_layanan_publik', 'ajukan_permintaan_uji', 'lacak_permintaan_uji']);   // 244: permintaan pengujian dari publik
 const hariWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const tglWIB = ts => ts ? new Date(new Date(ts).getTime() + 7 * 3600e3).toISOString().slice(0, 10) : null;
 const RE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, rapi = s => String(s ?? '').trim(), atauNull = s => rapi(s) || null;
@@ -1567,6 +1568,42 @@ function karierLabRpc(nama, a){
     const p = P.find(x => x.kode === rapi(a.p_kode).toUpperCase()), x = p && (DB.lab_alat || []).find(y => y.id === p.alat_id), l = x && lab(x.laboratorium_id);
     return ok(l ? { alat: x.nama, laboratorium: l.nama, jumlah: p.jumlah, status: p.status, tanggal_pinjam: p.tanggal_pinjam, rencana_kembali: p.rencana_kembali ?? null,
       catatan: p.status === 'ditolak' ? p.catatan ?? null : null } : null);
+  }
+  // Permintaan pengujian (244): aturan dan pesan sama dengan supabase/244-patch-lab-permintaan.sql; batas 60/jam tidak ditiru.
+  const layananTampil = id => (DB.lab_layanan || []).filter(s => s.laboratorium_id === id && s.tampil !== false)
+    .sort((x, y) => (x.urutan ?? 100) - (y.urutan ?? 100) || x.nama.localeCompare(y.nama));
+  if (nama === 'lab_layanan_publik') {
+    return ok((DB.laboratorium || []).filter(l => l.tampil !== false && layananTampil(l.id).length)
+      .sort((x, y) => (x.urutan ?? 100) - (y.urutan ?? 100) || x.nama.localeCompare(y.nama))
+      .map(l => ({ id: l.id, nama: l.nama, layanan: layananTampil(l.id).map(s => ({ id: s.id, nama: s.nama, satuan: s.satuan ?? null, tarif: s.tarif ?? null })) })));
+  }
+  if (nama === 'ajukan_permintaan_uji') {
+    if (rapi(a.p_jebakan)) return ok(kodeLacak());
+    const l = lab(a.p_lab), em = rapi(a.p_email).toLowerCase(), tel = atauNull(a.p_telepon), rinci = rapi(a.p_rincian);
+    if (!l || l.tampil === false || !layananTampil(l.id).length) return gagal('Laboratorium ini tidak sedang menerima permintaan pengujian.');
+    const s = a.p_layanan == null ? null : layananTampil(l.id).find(x => x.id === a.p_layanan);
+    if (a.p_layanan != null && !s) return gagal('Layanan tidak ditemukan di laboratorium ini.');
+    if (rapi(a.p_nama).length < 2) return gagal('Tulis nama lengkap.');
+    if (!RE_EMAIL.test(em) || em.length > 200) return gagal('Alamat email tidak sah.');
+    if (tel && !/^[0-9+() .-]{6,30}$/.test(tel)) return gagal('Nomor telepon tidak sah.');
+    if (a.p_jumlah != null && (a.p_jumlah < 1 || a.p_jumlah > 100000)) return gagal('Jumlah contoh tidak sah.');
+    if (rinci.length < 10) return gagal('Jelaskan kebutuhan pengujian (minimal 10 huruf).');
+    if (rinci.length > 2000) return gagal('Rincian paling banyak 2000 huruf.');
+    if (a.p_tanggal && a.p_tanggal < h) return gagal('Rencana tanggal tidak boleh sebelum hari ini.');
+    const PM = DB.lab_permintaan = DB.lab_permintaan || [];
+    if (PM.filter(p => p.email.toLowerCase() === em && p.status === 'baru').length >= 3)
+      return gagal('Email ini sudah punya 3 permintaan yang belum ditanggapi. Tunggu tanggapan laboratorium dulu.');
+    const kode = kodeLacak();
+    PM.push({ id: baru(), laboratorium_id: l.id, layanan_id: s?.id ?? null, layanan_nama: s?.nama ?? 'Pengujian lain (lihat rincian)',
+      nama: rapi(a.p_nama).slice(0, 120), instansi: atauNull(a.p_instansi), email: em, telepon: tel, jumlah_contoh: a.p_jumlah ?? null,
+      rincian: rinci, rencana_tanggal: a.p_tanggal || null, status: 'baru', catatan: null, kode, diajukan_pada: kini, diubah_pada: null,
+      selesai_pada: null, dikabari_pada: null, oleh: 'formulir publik' });
+    return tulis(kode);
+  }
+  if (nama === 'lacak_permintaan_uji') {
+    const p = (DB.lab_permintaan || []).find(x => x.kode === rapi(a.p_kode).toUpperCase()), l = p && lab(p.laboratorium_id);
+    return ok(l ? { laboratorium: l.nama, layanan: p.layanan_nama, status: p.status, catatan: p.catatan ?? null,
+      diajukan_pada: p.diajukan_pada, diubah_pada: p.diubah_pada ?? null } : null);
   }
   if (nama === 'ami_portofolio_url') {
     const b = (DB.portofolio_berkas || []).find(x => x.id === a.p_id);

@@ -45,9 +45,9 @@
   footer a{margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=129cee20">
-<link rel="modulepreload" href="lab.js?v=654fa466">
-<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="kerangka.js?v=8695eb08">
+<link rel="modulepreload" href="lab.js?v=6cee8ebd">
+<link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -77,7 +77,7 @@ addEventListener('error', function (e) {
 // Peminjaman alat laboratorium (204, pemilik 2026-11-28: cukup persetujuan kepala lab): lab_alat_pinjam_publik() (alat yang
 // boleh dipinjam, tanpa data peminjam), ajukan_pinjam_alat (syarat induksi K3 lab itu dan unit tersedia; kode lacak), lacak_pinjam.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=129cee20';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=8695eb08';
 pasangKerangka({ aktif: 'mahasiswa' });
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -89,7 +89,7 @@ if (D.prodi) document.title = document.title.split(' — ')[0] + ' — ' + ['Pro
 $('hProdi').textContent = [D.prodi && 'Program Studi ' + D.prodi, D.institusi].filter(Boolean).join(' · ');
 const pesanGalat = e => String(e?.message || e || '') || 'Gagal mengirim.';
 const tgl = iso => (iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-import { STATUS_PINJAM } from './lab.js?v=654fa466';
+import { STATUS_PINJAM } from './lab.js?v=6cee8ebd';
 const { data, error } = await sb.rpc('lab_alat_pinjam_publik');
 const A = error ? null : (data || []);
 const besok = (() => { const d = new Date(Date.now() + 7 * 3600e3); return d.toISOString().slice(0, 10); })();

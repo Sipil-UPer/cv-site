@@ -2,7 +2,7 @@
 // lamaran asisten (202), peminjaman alat lab (204). Ketiga kode dibuat masukan_kode (10 huruf/angka) di tabel masing-masing;
 // kode dicari di ketiganya sekaligus, fungsi yang gagal (patch belum ada) dilewati. Dipakai layanan-mahasiswa.html.
 import { STATUS_LAMARAN } from './karier.js?v=35750f43';
-import { STATUS_PINJAM } from './lab.js?v=654fa466';
+import { STATUS_PINJAM } from './lab.js?v=6cee8ebd';
 
 export const POLA_KODE = /^[A-Z0-9]{10}$/;
 const LABEL_STATUS = { baru: 'Diterima, belum ditinjau', ditindaklanjuti: 'Sedang ditindaklanjuti', selesai: 'Selesai' };

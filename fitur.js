@@ -34,6 +34,7 @@ const HALAMAN = {
   'ruang-ta.html': 'kemahasiswaan',   // pintu halaman TA (pemilik 2026-11-25; tugas-akhir.html = arsip publik)
   'jadwal-kuliah.html': 'jadwal', 'jadwal-berhalangan.html': 'jadwal', 'kabar-kegiatan.html': 'kabar',
   'kelola-profil.html': 'profil_prodi', 'kelola-laboratorium.html': 'profil_prodi',
+  'permintaan-uji.html': 'profil_prodi', 'kelola-permintaan-uji.html': 'profil_prodi',   // 244: permintaan pengujian lab
   // Situs publik. Tetap hidup walau situs publik mati: survei.html (kuesioner akreditasi), lkd.html (bukti privat untuk
   // asesor), verifikasi-rps.html (QR RPS), hasil-survei.html (ruang kerja), privasi.html, ruang-kerja.html.
   'index.html': 'publik', 'daftar.html': 'publik', 'dosen.html': 'publik', 'kinerja.html': 'publik', 'kurikulum.html': 'publik',

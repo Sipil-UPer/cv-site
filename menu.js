@@ -49,7 +49,7 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=d6f5813f';
+import { halamanAktif } from './fitur.js?v=50565e7f';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
@@ -261,7 +261,10 @@ export const MODUL = [
       ket: 'Sambutan, sejarah, dan pengelola program studi untuk halaman publik Profil.' },
     // Laboratorium (82-patch-laboratorium.sql, pemilik 2026-11-16): profil lab untuk situs publik; kepala lab miliknya.
     { href: 'kelola-laboratorium.html', judul: 'Kelola laboratorium', boleh: kalab,
-      ket: 'Profil laboratorium untuk situs publik: ringkasan, koordinator, praktikum, layanan pengujian, foto.' },
+      ket: 'Profil laboratorium untuk situs publik: ringkasan, koordinator, praktikum, layanan pengujian dan tarif, foto.' },
+    // Permintaan pengujian dari publik (244, pemilik 2026-12-02): kepala lab labnya dan admin yang dosen menanggapi; admin lain melihat.
+    { href: 'kelola-permintaan-uji.html', judul: 'Kelola permintaan pengujian', boleh: kalab,
+      ket: 'Permintaan pengujian dari pihak luar lewat situs: data pemohon, layanan, status (baru, diproses, selesai), rekap CSV.' },
     // Inventaris, perawatan, peminjaman alat, dan induksi K3 (199, pemilik 2026-11-27): dosen membaca inventaris.
     { href: 'lab-inventaris.html', judul: 'Inventaris dan K3 laboratorium', boleh: s => s.peran !== 'asesor', tampil: s => kalab(s) || pengelola(s) || mutu(s),
       ket: 'Alat per laboratorium (kondisi, kalibrasi), riwayat perawatan, peminjaman, dan induksi K3 mahasiswa; rekap butir 38–39.' },
@@ -330,7 +333,7 @@ export const PINTASAN = [
     'kelola-layanan-mahasiswa.html'] },
   { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },
   { label: 'Pembina kemahasiswaan', cocok: jab('pembina_kemahasiswaan'), href: ['pengajuan-mahasiswa.html', 'kelola-layanan-mahasiswa.html', 'data-prodi.html'] },
-  { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'lab-inventaris.html', 'kelola-karier.html'] },
+  { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'kelola-permintaan-uji.html', 'lab-inventaris.html', 'kelola-karier.html'] },
   { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
   { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html'] },
 ];
@@ -548,7 +551,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=fbda8176').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=036e6133').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

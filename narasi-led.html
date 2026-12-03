@@ -77,15 +77,15 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=c3aed385">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=87d0febf">
+<link rel="modulepreload" href="menu.js?v=c9db9a59">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="dosen-login.js?v=de7bcf68">
 <link rel="modulepreload" href="data-lkps.js?v=8ac546cb">
-<link rel="modulepreload" href="kelengkapan.js?v=414cbd68">
-<link rel="modulepreload" href="led-isi.js?v=0ecc8c0e">
+<link rel="modulepreload" href="kelengkapan.js?v=29cee43c">
+<link rel="modulepreload" href="led-isi.js?v=6dcca57d">
 <link rel="modulepreload" href="led-saran.js?v=17b7192d">
-<link rel="modulepreload" href="led-narasi.js?v=e7b52a1a">
-<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="led-narasi.js?v=cc244c2f">
+<link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -102,7 +102,7 @@
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
-<link rel="modulepreload" href="led-modul.js?v=1c3e08cd">
+<link rel="modulepreload" href="led-modul.js?v=cbce57c1">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
@@ -114,7 +114,7 @@
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="ujian.js?v=f1b4b201">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="lab.js?v=654fa466">
+<link rel="modulepreload" href="lab.js?v=6cee8ebd">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <!-- /muat-awal -->
@@ -145,14 +145,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu, bolehBuka } from './menu.js?v=87d0febf';
+import { pasangMenu, bolehBuka } from './menu.js?v=c9db9a59';
 import { jabatanSaya } from './koordinator.js?v=45474958';
 import { dosenLogin } from './dosen-login.js?v=de7bcf68';
 import { ambilDaftarLKPS } from './data-lkps.js?v=8ac546cb';
-import { konteksNarasi } from './kelengkapan.js?v=414cbd68';
-import { namaTim, anggotaTim } from './led-isi.js?v=0ecc8c0e';
+import { konteksNarasi } from './kelengkapan.js?v=29cee43c';
+import { namaTim, anggotaTim } from './led-isi.js?v=6dcca57d';
 import { saranIsian, masihKerangka } from './led-saran.js?v=17b7192d';
-import { bagianNarasi, pisahKalimat, ambilNarasi, kunciTambahan, judulCocok, bagianSaya, pilihanAwal, bentrok, ambilPenugasan, penulisNarasi, calonTim, AWAL_ANGGOTA_TIM, geserTim } from './led-narasi.js?v=e7b52a1a';
+import { bagianNarasi, pisahKalimat, ambilNarasi, kunciTambahan, judulCocok, bagianSaya, pilihanAwal, bentrok, ambilPenugasan, penulisNarasi, calonTim, AWAL_ANGGOTA_TIM, geserTim } from './led-narasi.js?v=cc244c2f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

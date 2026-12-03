@@ -14,7 +14,7 @@ import { infoJenis, JENIS_DOKUMEN, kelompokDokumen, buktiButir, saranDokumen } f
 import { teksPendidikan, nidnNuptk } from './profil-dosen.js?v=797d11e8';
 import { karya4i } from './sitasi.js?v=a90be426';
 import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=882cfc5f';
-import { tabelModul } from './led-modul.js?v=1c3e08cd';
+import { tabelModul } from './led-modul.js?v=cbce57c1';
 
 export const tokenTautan = (url, label) => `⟦${url}|${String(label).replace(/[⟦⟧|]/g, ' ')}⟧`;
 const isi = t => `[isi: ${t}]`;

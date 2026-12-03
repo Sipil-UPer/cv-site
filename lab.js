@@ -62,7 +62,7 @@ export function rekapLab({ lab = [], alat = [], perawatan = [], induksi = [], pi
 
 /** Tugas kepala lab/pengelola: kalibrasi lewat atau segera, alat rusak/perlu perbaikan, pinjaman lewat rencana kembali.
  *  labSaya = id lab yang dikelola (null = semua). Hasil [{judul, rinci, hari}]. */
-export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null } = {}, kini = new Date()){
+export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null, permintaan = [] } = {}, kini = new Date()){
   const milik = a => !labSaya || labSaya.includes(a.laboratorium_id);
   const nmLab = id => lab.find(l => l.id === id)?.nama || 'lab';
   const out = [], t = hariIni(kini);
@@ -84,6 +84,11 @@ export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null } = 
   if (ajuan.length) out.push({ judul: `Pengajuan pinjam alat menunggu: ${ajuan.length}`,
     rinci: ajuan.map(p => `${alat.find(a => a.id === p.alat_id)?.nama || 'alat'} oleh ${p.peminjam} (${p.tanggal_pinjam})`).join('; ') + '. Setujui atau tolak.',
     hari: Math.min(...ajuan.map(p => selisih(p.tanggal_pinjam, t))) });
+  // Permintaan pengujian dari publik (244) yang belum ditanggapi; halaman sendiri (href).
+  const minta = permintaan.filter(p => (!labSaya || labSaya.includes(p.laboratorium_id)) && p.status === 'baru');
+  if (minta.length) out.push({ judul: `Permintaan pengujian baru: ${minta.length}`,
+    rinci: minta.map(p => `${p.layanan_nama} (${nmLab(p.laboratorium_id)}) dari ${p.nama}${p.instansi ? `, ${p.instansi}` : ''}`).join('; ')
+      + '. Tanggapi pemohon, lalu ubah statusnya.', hari: null, href: 'kelola-permintaan-uji.html' });
   return out;
 }
 
@@ -127,3 +132,37 @@ export function periksaLayanan(x = {}){
  *  adminDosen dihitung halaman dari menu.js adminNonDosen; labSaya = SAYA.koordinatorLab. */
 export const bolehLayanan = ({ adminDosen = false, labSaya = [] } = {}, labId) =>
   labId != null && (!!adminDosen || labSaya.map(Number).includes(Number(labId)));
+
+// Permintaan pengujian dari publik (244-patch-lab-permintaan.sql, pemilik 2026-12-02).
+export const STATUS_PERMINTAAN = { baru: 'Baru', diproses: 'Diproses', selesai: 'Selesai', ditolak: 'Ditolak', batal: 'Batal' };
+/** Isian formulir publik -> pesan galat pertama, atau '' (sama dengan pemeriksaan ajukan_permintaan_uji). hariIni: YYYY-MM-DD. */
+export function periksaPermintaan(x = {}, hariIni = ''){
+  const t = k => String(x[k] ?? '').trim();
+  if (!x.lab) return 'Pilih laboratorium.';
+  if (t('nama').length < 2) return 'Tulis nama lengkap.';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t('email')) || t('email').length > 200) return 'Alamat email tidak sah.';
+  if (t('telepon') && !/^[0-9+() .-]{6,30}$/.test(t('telepon'))) return 'Nomor telepon tidak sah.';
+  if (t('jumlah') && !(Number.isInteger(+t('jumlah')) && +t('jumlah') >= 1 && +t('jumlah') <= 100000)) return 'Jumlah contoh tidak sah.';
+  if (t('rincian').length < 10) return 'Jelaskan kebutuhan pengujian (minimal 10 huruf).';
+  if (t('rincian').length > 2000) return 'Rincian paling banyak 2000 huruf.';
+  if (t('tanggal') && hariIni && t('tanggal') < hariIni) return 'Rencana tanggal tidak boleh sebelum hari ini.';
+  return '';
+}
+/** Perubahan status oleh kepala lab -> pesan galat, atau '' (ditolak wajib alasan >= 5 huruf, sama dengan check tabel). */
+export function periksaTanggapan(status, catatan = ''){
+  if (!STATUS_PERMINTAAN[status]) return 'Status tidak dikenal.';
+  if (status === 'ditolak' && String(catatan).trim().length < 5) return 'Tulis alasan penolakan (minimal 5 huruf); pemohon membacanya.';
+  if (String(catatan).trim().length > 1000) return 'Catatan paling banyak 1000 huruf.';
+  return '';
+}
+/** CSV rekap permintaan (pemisah titik koma, BOM) untuk bukti kerja sama/PkM; lab = [{id, nama}]. */
+export function csvPermintaan(rows = [], lab = []){
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const nm = id => lab.find(l => l.id === id)?.nama || '';
+  const kepala = ['Kode', 'Diajukan', 'Laboratorium', 'Layanan', 'Pemohon', 'Instansi', 'Email', 'Telepon', 'Jumlah contoh',
+    'Rencana tanggal', 'Status', 'Catatan', 'Selesai'];
+  const baris = rows.map(r => [r.kode, String(r.diajukan_pada || '').slice(0, 10), nm(r.laboratorium_id), r.layanan_nama, r.nama, r.instansi,
+    r.email, r.telepon, r.jumlah_contoh, r.rencana_tanggal, STATUS_PERMINTAAN[r.status] || r.status, r.catatan,
+    String(r.selesai_pada || '').slice(0, 10)].map(q).join(';'));
+  return '\ufeff' + [kepala.map(q).join(';'), ...baris].join('\r\n');
+}

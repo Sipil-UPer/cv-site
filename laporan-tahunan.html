@@ -41,9 +41,9 @@
   .catatan{margin-top:30px;color:var(--muted);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=129cee20">
-<link rel="modulepreload" href="laporan-tahunan.js?v=c95be9d0">
-<link rel="modulepreload" href="fitur.js?v=d6f5813f">
+<link rel="modulepreload" href="kerangka.js?v=8695eb08">
+<link rel="modulepreload" href="laporan-tahunan.js?v=fcd69166">
+<link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="iku-otomatis.js?v=0c5f02bb">
@@ -51,7 +51,7 @@
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
-<link rel="modulepreload" href="lab.js?v=654fa466">
+<link rel="modulepreload" href="lab.js?v=6cee8ebd">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
@@ -89,10 +89,10 @@ addEventListener('error', function (e) {
 <script src="config.js?v=698ad8ac"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=129cee20';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=8695eb08';
 pasangKerangka({ aktif: 'kinerja' });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=c95be9d0';
+import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=fcd69166';
 
 const $ = id => document.getElementById(id);
 let D = null, SURVEI = [], TS = null, KAL = false;

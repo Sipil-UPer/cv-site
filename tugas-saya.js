@@ -11,13 +11,13 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=2587dd25';
 import { tugasMK } from './tugas-mk.js?v=a76aab29';
 import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
-import { halamanAktif } from './fitur.js?v=d6f5813f';
+import { halamanAktif } from './fitur.js?v=50565e7f';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=35750f43';
 import { tugasSurat } from './surat.js?v=9b30a9e5';
 import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
-import { tugasLab } from './lab.js?v=654fa466';
+import { tugasLab } from './lab.js?v=6cee8ebd';
 import { tugasSdm } from './sdm.js?v=db513edb';
 import { tugasLaporan } from './laporan-semester.js?v=74840b74';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
@@ -242,7 +242,7 @@ export function tugasSaya(d, kini = new Date()){
   const sdm = tugasSdm(d.sdmRencana || [], s.id, kini);
   if (sdm) tambah('sdm', sdm.judul, sdm.rinci, 'rencana-pengembangan.html', sdm.hari);
   // Laboratorium (199): kepala lab untuk labnya; admin/Kaprodi semua lab.
-  if (d.lab) for (const a of tugasLab(d.lab, kini)) tambah('lab', a.judul, a.rinci, 'lab-inventaris.html', a.hari);
+  if (d.lab) for (const a of tugasLab(d.lab, kini)) tambah('lab', a.judul, a.rinci, a.href || 'lab-inventaris.html', a.hari);
   // Forum pemangku (200): PJ tindak lanjut; pengelola masukan baru yang belum dikaji.
   for (const a of tugasPemangku(d.masukanPemangku || [], s.id, s.peran === 'admin' || ['kaprodi', 'gkm'].some(j => (s.koordinator || []).includes(j)), kini))
     tambah('pemangku', a.judul, a.rinci, 'forum-pemangku.html#masukan', a.hari);
