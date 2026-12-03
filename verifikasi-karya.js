@@ -4,11 +4,11 @@
 
 import { buangSemua } from './hapus-berkas.js?v=cfa10ebe';
 import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
-import { labelKolom } from './form-karya.js?v=ae41863d';
+import { labelKolom } from './form-karya.js?v=d65dabca';
 import { esc, rapi, barisKarya, muatBuktiKarya, daftarBuktiKarya, berkasMilikKarya,
-  htmlDaftarBukti } from './karya-tampil.js?v=d62bb6b1';
+  htmlDaftarBukti } from './karya-tampil.js?v=8cb0e969';
 
-const PILIH = '*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim), karya_mitra(institusi)';
+const PILIH = '*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)';
 
 // wadah: elemen tempat kelima panel; dosen: [{id, nama}] untuk nama pengaju.
 export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
@@ -299,6 +299,7 @@ export function tabelBeda(a, lihat){
   const kosong = '<span class="kosong">—</span>';
   const nilai = (c, v) => {
     if(v == null || v === '') return kosong;
+    if(Array.isArray(v)) return v.length ? v.map(x => esc(String(x))).join('<br>') : kosong;   // 247: penulis_luar
     if(c === 'skema_kode') return esc(namaSkema(v) || v);
     if(c === 'induk_id') return esc(karya.get(v)?.judul || v);
     if(c === 'kerjasama_id') return esc(namaKS[v] || 'kerja sama #' + v);

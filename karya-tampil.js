@@ -46,15 +46,17 @@ export const daftarPenulis = kp => (kp || []).map(p => {
 
 // namaSkema: kode skema dana -> nama (dari ref_skema_dana halaman pemanggil).
 export function barisKarya(k, aksi = '', ekstra = '', namaSkema = () => ''){
-  const nama = daftarPenulis(k.karya_penulis);
+  // 247: penulis dari luar prodi (diketik) menyusul penulis dosen prodi.
+  const nama = [...daftarPenulis(k.karya_penulis), ...(k.penulis_luar || []).map(n => `${n} (luar prodi)`)];
   const nMhs = (k.karya_mahasiswa || []).length;
+  const nBukan = (k.karya_mahasiswa || []).filter(m => m.sipil === false).length;   // 247
   // Negara selain Indonesia ikut ditulis (pemilik 2026-11-17: ejaan negara mudah diperiksa, mis. Japan vs Jepang).
   const mitra = (k.karya_mitra || []).filter(m => m.institusi).map(m =>
     m.institusi + (m.negara && m.negara.trim().toLowerCase() !== 'indonesia' ? ` (${m.negara.trim()})` : ''));
   const meta = [k.tahun, rapi(k.kategori), rapi(k.tingkat),
                 k.nama_terbitan, namaSkema(k.skema_kode),
                 mitra.length ? 'mitra: ' + mitra.join(', ') : null,
-                nMhs ? `${nMhs} mahasiswa` : null].filter(Boolean);
+                nMhs ? `${nMhs} mahasiswa` + (nBukan ? ` (${nBukan} bukan mahasiswa Sipil, tidak dihitung di LKPS)` : '') : null].filter(Boolean);
   return `<div class="rec" data-s="${k.status}">
     <div class="spine"></div>
     <div class="rec-b">

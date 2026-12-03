@@ -14,7 +14,7 @@
                  baris tabel lkps_* apa adanya
      karya       karya terverifikasi: id, kategori, tahun, bulan, judul,
                  relevan_visi, kerjasama_id, karya_mitra(institusi,tingkat),
-                 karya_mahasiswa(peran)
+                 karya_mahasiswa(peran,sipil)
      dana        baris DANA skor.html (penelitian/PkM terverifikasi)
      dosen       nama, peran, dtps, aktif, pendidikan, jabatan
      bukti       baris lkps_bukti (tabel, baris_id, judul, url, dokumen(url));
@@ -138,7 +138,7 @@ const DEF = {
   // pertama, + semua baris lkps_publikasi_mahasiswa; jendela TS-2..TS.
   '46': (P, TS, D) => {
     const dosen = (P.karya || []).filter(k => k.kategori === 'publikasi' && k.relevan_visi !== false
-        && (k.karya_mahasiswa || []).some(m => m.peran === 'penulis_pertama'))
+        && (k.karya_mahasiswa || []).some(m => m.peran === 'penulis_pertama' && m.sipil !== false))   // 247: mahasiswa Sipil
       .map(k => ({ tahun: k.tahun, _ts: tsBaris(k.tahun, k.bulan), judul: k.judul, _asal: 'Publikasi dosen (Input karya)',
         _karya: { kategori: 'publikasi', tahun: k.tahun, judul: k.judul } }));
     const mandiri = (P.pubMhs || []).map(r => ({ ...r, _ts: tsBaris(r.tahun, r.bulan), _asal: 'Publikasi mahasiswa (Data prodi)' }))
@@ -371,8 +371,8 @@ async function ambilKarya(sb){
   const q = kol => sb.from('karya').select(kol).eq('status', 'terverifikasi').limit(5000);
   // jenis..karya_penulis: butir 35 (karya utama).
   const UTAMA = ',jenis,tingkat,indeksasi,sub_jenis,karya_penulis(peran,korespondensi,dosen(nama))';
-  for (const kol of ['id,kategori,tahun,bulan,judul,relevan_visi,kerjasama_id,karya_mitra(institusi,tingkat),karya_mahasiswa(peran)' + UTAMA,
-                     'id,kategori,tahun,bulan,judul,karya_mitra(institusi,tingkat),karya_mahasiswa(peran)' + UTAMA]){
+  for (const kol of ['id,kategori,tahun,bulan,judul,relevan_visi,kerjasama_id,karya_mitra(institusi,tingkat),karya_mahasiswa(peran,sipil)' + UTAMA,
+                     'id,kategori,tahun,bulan,judul,karya_mitra(institusi,tingkat),karya_mahasiswa(peran,sipil)' + UTAMA]){
     const { data, error } = await q(kol);
     if (!error) return data || [];
     console.warn('karya', error.message);

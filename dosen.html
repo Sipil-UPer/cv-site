@@ -172,6 +172,7 @@ function tandaPeran(a){
 function barisPenulis(daftar, slugAktif){
   return daftar.map(a => a.slug === slugAktif
     ? `<strong>${esc(a.nama)}</strong>`
+    : !a.slug ? esc(a.nama)   // 247: penulis dari luar prodi, tanpa halaman dosen
     : `<a href="dosen.html?d=${encodeURIComponent(a.slug)}">${esc(a.nama)}</a>`
   ).join(' · ');
 }

@@ -49,7 +49,9 @@ export async function ambilDaftarLKPS(sb){
   // tanpa patch: kolom lama.
   const KARYA_DASAR = 'id,kategori,judul,tahun,bulan,sub_jenis,jenis,tingkat,indeksasi,nama_terbitan,doi,url,bukti_url,' +
     'mata_kuliah,induk_id,status,' +
-    'karya_penulis(peran,korespondensi,dosen(nama)),karya_mitra(institusi,tingkat),karya_mahasiswa(nama)';
+    'karya_penulis(peran,korespondensi,dosen(nama)),karya_mitra(institusi,tingkat),karya_mahasiswa(nama,sipil)';
+  // 247: hanya mahasiswa Teknik Sipil (NIM ada di data mahasiswa) yang dihitung di tabel LKPS.
+  const saringMhs = xs => (xs || []).map(k => ({ ...k, karya_mahasiswa: (k.karya_mahasiswa || []).filter(m => m.sipil !== false) }));
   // Kolom isian tambahan (25-patch-isian-karya.sql): 4.f.3, 4.i, 3.a.3, 6.h.1, 6.i.
   const KARYA_25 = ',tkt,nomor_tkt,jumlah_sitasi,tema_id,keterlibatan_mhs,bukti_integrasi,sesuai_rps';
   // Isian 2.a dari dosen (32-patch-isian-kerjasama.sql).
@@ -64,9 +66,9 @@ export async function ambilDaftarLKPS(sb){
                        KARYA_DASAR + ',kerjasama_id' + KARYA_25 + KARYA_32,
                        KARYA_DASAR + ',kerjasama_id' + KARYA_25, KARYA_DASAR + ',kerjasama_id']) {
       const { data, error } = await q(kol);
-      if (!error) return data || [];
+      if (!error) return saringMhs(data);
     }
-    return ambil(q(KARYA_DASAR));
+    return saringMhs(await ambil(q(KARYA_DASAR)));
   };
   const KS_DASAR = 'mitra,jenis,tingkat,kegiatan,tahun_mulai,tahun_selesai';
   const ambilKS = async () => {

@@ -332,7 +332,7 @@
 <link rel="modulepreload" href="potret-skor.js?v=d4431358">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
-<link rel="modulepreload" href="data-lkps.js?v=8ac546cb">
+<link rel="modulepreload" href="data-lkps.js?v=8e90dd9a">
 <link rel="modulepreload" href="led-narasi.js?v=cc244c2f">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
@@ -344,7 +344,7 @@
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="impor-karya.js?v=88cbd881">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
-<link rel="modulepreload" href="data-butir.js?v=09c66e6c">
+<link rel="modulepreload" href="data-butir.js?v=67337b8a">
 <link rel="modulepreload" href="kelengkapan.js?v=29cee43c">
 <link rel="modulepreload" href="syarat-unggul.js?v=8b19c321">
 <link rel="modulepreload" href="simulasi-skor.js?v=75b7327a">
@@ -477,7 +477,7 @@ import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=882cfc5f';
 import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=d4431358';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=f4b9c436';
-import { ambilDaftarLKPS } from './data-lkps.js?v=8ac546cb';
+import { ambilDaftarLKPS } from './data-lkps.js?v=8e90dd9a';
 import { ambilNarasi } from './led-narasi.js?v=cc244c2f';
 import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf';
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
@@ -489,7 +489,7 @@ import { bukaLKD } from './bkd.js?v=fa7712aa';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { ambilBanyakDoi, rencanaSitasi, teksBatas, topikDari, rapiDoi } from './impor-karya.js?v=88cbd881';
 import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';
-import { dataButir, pendukungButir, ambilDataButir, htmlTabelData } from './data-butir.js?v=09c66e6c';
+import { dataButir, pendukungButir, ambilDataButir, htmlTabelData } from './data-butir.js?v=67337b8a';
 import { TAB_DATA } from './kelengkapan.js?v=29cee43c';
 import { statusSyarat, syaratButir, SYARAT_UNGGUL, SYARAT_RERATA, SASARAN,
          statusRerata, gabungSyarat, statusRentang, TEKS_BATAS, SUMBER_STATUS,
@@ -518,7 +518,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-03-3fd84a';
+const VERSI = '2026-12-03-9af999';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -784,7 +784,7 @@ async function unduhLaporan(kalender = false){
   const asli = a.textContent;
   a.textContent = 'Menyusun laporan…';
   try {
-    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=fcd69166');
+    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=683247fb');
     const { muatTambahan, denganTambahan } = await import('./iku-otomatis.js?v=0c5f02bb');
     const ts = CTX_LED.tsData;
     // Rekap survei terbit (publik) dan Temuan AMI (khusus admin/GKM; gagal = bagian tindak lanjut tanpa tabel), 2026-11-27.

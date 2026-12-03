@@ -393,7 +393,7 @@
    "doi": "10.25139/jprs.v9i2.12683",
    "url": "https://ejournal.unitomo.ac.id/index.php/gestram/article/view/12683/5843",
    "mitra": [],
-   "mahasiswa": 1,
+   "mahasiswa": 0,
    "sdgs": [
     11
    ],
@@ -1252,7 +1252,7 @@
    "doi": "https://doi.org/10.31961/gradasi.v8i1.2338",
    "url": "https://ejurnal.poliban.ac.id/index.php/Teknik_Sipil/article/view/2338",
    "mitra": [],
-   "mahasiswa": 1,
+   "mahasiswa": 0,
    "sdgs": [],
    "topik": [
     {
@@ -2679,7 +2679,7 @@
    "skema": "UPERAISAL — Pengabdian Masyarakat",
    "kelompok": "Hibah internal perguruan tinggi",
    "mitra": [],
-   "mahasiswa": 4,
+   "mahasiswa": 3,
    "penulis": [
     {
      "nama": "Gati Annisa Hayu",
@@ -3201,7 +3201,7 @@
    "skema": "Innovillage (pendanaan Telkom)",
    "kelompok": "Kerja sama industri / swasta",
    "mitra": [],
-   "mahasiswa": 3,
+   "mahasiswa": 1,
    "penulis": [
     {
      "nama": "Adita Utami",
@@ -3285,7 +3285,7 @@
    "skema": "Kolaborasi pendanaan bersama UPER-MMU / UPER-UTP / UPER-UNITEN",
    "kelompok": "Pendanaan luar negeri",
    "mitra": [],
-   "mahasiswa": 3,
+   "mahasiswa": 1,
    "penulis": [
     {
      "nama": "Adita Utami",
@@ -8865,8 +8865,8 @@
    "tahun": 2026,
    "tahun_ts": 2026,
    "kategori": "pkm",
-   "keterlibatan": 4,
-   "mahasiswa_unik": 4
+   "keterlibatan": 3,
+   "mahasiswa_unik": 3
   },
   {
    "tahun": 2026,
@@ -8876,46 +8876,39 @@
    "mahasiswa_unik": 4
   },
   {
-   "tahun": 2026,
-   "tahun_ts": 2027,
+   "tahun": 2025,
+   "tahun_ts": 2025,
+   "kategori": "penelitian",
+   "keterlibatan": 4,
+   "mahasiswa_unik": 4
+  },
+  {
+   "tahun": 2025,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "keterlibatan": 3,
+   "mahasiswa_unik": 3
+  },
+  {
+   "tahun": 2025,
+   "tahun_ts": 2025,
    "kategori": "publikasi",
+   "keterlibatan": 4,
+   "mahasiswa_unik": 4
+  },
+  {
+   "tahun": 2024,
+   "tahun_ts": 2024,
+   "kategori": "pkm",
    "keterlibatan": 1,
    "mahasiswa_unik": 1
   },
   {
-   "tahun": 2025,
-   "tahun_ts": 2025,
-   "kategori": "penelitian",
-   "keterlibatan": 4,
-   "mahasiswa_unik": 4
-  },
-  {
-   "tahun": 2025,
-   "tahun_ts": 2025,
-   "kategori": "pkm",
-   "keterlibatan": 3,
-   "mahasiswa_unik": 3
-  },
-  {
-   "tahun": 2025,
-   "tahun_ts": 2025,
-   "kategori": "publikasi",
-   "keterlibatan": 4,
-   "mahasiswa_unik": 4
-  },
-  {
-   "tahun": 2024,
-   "tahun_ts": 2024,
-   "kategori": "pkm",
-   "keterlibatan": 3,
-   "mahasiswa_unik": 3
-  },
-  {
    "tahun": 2024,
    "tahun_ts": 2024,
    "kategori": "publikasi",
-   "keterlibatan": 7,
-   "mahasiswa_unik": 6
+   "keterlibatan": 6,
+   "mahasiswa_unik": 5
   },
   {
    "tahun": 2023,
@@ -8928,8 +8921,8 @@
    "tahun": 2023,
    "tahun_ts": 2023,
    "kategori": "pkm",
-   "keterlibatan": 3,
-   "mahasiswa_unik": 3
+   "keterlibatan": 1,
+   "mahasiswa_unik": 1
   },
   {
    "tahun": 2023,
@@ -9832,7 +9825,7 @@
    {
     "tahun": 2024,
     "na1": 0,
-    "na2": 7,
+    "na2": 6,
     "na3": 0,
     "na4": 0,
     "nb1": 0,

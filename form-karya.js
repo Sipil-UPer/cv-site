@@ -231,7 +231,8 @@ export const WARNA_SDG = ['#E5243B','#DDA63A','#4C9F38','#C5192D','#FF3A21','#26
   '#DD1367','#FD9D24','#BF8B2E','#3F7E44','#0A97D9','#56C02B','#00689D','#19486A'];
 
 export function labelKolom(c){
-  const khusus = { kategori: 'Jenis kegiatan', skema_kode: 'Skema', judul: 'Judul' };
+  const khusus = { kategori: 'Jenis kegiatan', skema_kode: 'Skema', judul: 'Judul',
+                   penulis_luar: 'Penulis dari luar prodi' };   // 247
   if(khusus[c]) return khusus[c];
   for(const F of Object.values(FORM)){
     const f = F.f.find(x => x.n === c);

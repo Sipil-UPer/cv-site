@@ -42,12 +42,12 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=8695eb08">
-<link rel="modulepreload" href="laporan-tahunan.js?v=fcd69166">
+<link rel="modulepreload" href="laporan-tahunan.js?v=683247fb">
 <link rel="modulepreload" href="fitur.js?v=50565e7f">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="iku-otomatis.js?v=0c5f02bb">
-<link rel="modulepreload" href="form-karya.js?v=ae41863d">
+<link rel="modulepreload" href="form-karya.js?v=d65dabca">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
@@ -92,7 +92,7 @@ addEventListener('error', function (e) {
 import { pasangKerangka, isiKerangka } from './kerangka.js?v=8695eb08';
 pasangKerangka({ aktif: 'kinerja' });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=fcd69166';
+import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=683247fb';
 
 const $ = id => document.getElementById(id);
 let D = null, SURVEI = [], TS = null, KAL = false;
