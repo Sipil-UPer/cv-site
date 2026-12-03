@@ -1269,6 +1269,10 @@ function q(t){
         if (t === 'surat') { if (r.status !== 'arsip') { r.status = 'draf'; r.nomor = null; r.tanggal = null; }
           r.dosen_ids ??= []; r.dibuat_oleh = (DB.dosen || []).find(d => String(d.email || '').toLowerCase() === String(email()).toLowerCase())?.id || null; }
         if (t === 'soal_validasi') { r.status ??= 'diajukan'; r.cek ??= {}; r.riwayat ??= []; }
+        // 245: isian berhalangan yang disimpan orang lain (admin) mencatat penyimpannya; diisi sendiri = kosong.
+        if (['dosen_berhalangan', 'dosen_berhalangan_tgl', 'dosen_berhalangan_rentang'].includes(t)) {
+          const me = (DB.dosen || []).find(d => String(d.email || '').toLowerCase() === String(email()).toLowerCase())?.id || null;
+          r.diisi_oleh = me && me !== r.dosen_id ? me : null; r.diperbarui = new Date().toISOString(); }
         return r;
       };
       // 202/204 (mode coba 2026-11-29): penjaga lowongan, asisten, lab_pinjam (pemicuKL); galat = tidak ada yang ditulis.
