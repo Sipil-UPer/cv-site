@@ -157,7 +157,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="verifikasi-karya.js?v=91e583ff">
+<link rel="modulepreload" href="verifikasi-karya.js?v=6614be81">
 <link rel="modulepreload" href="verifikasi-profil.js?v=4b383193">
 <link rel="modulepreload" href="bkd.js?v=fa7712aa">
 <link rel="modulepreload" href="prestasi.js?v=d55cc6f1">
@@ -227,7 +227,7 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { pasangMenu } from './menu.js?v=a4874ff4';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=91e583ff';
+import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=6614be81';
 import { pasangVerifikasiProfil } from './verifikasi-profil.js?v=4b383193';
 import { pasangVerifikasiBkd } from './bkd.js?v=fa7712aa';
 import { pasangVerifikasiPrestasi } from './prestasi.js?v=d55cc6f1';
@@ -296,21 +296,23 @@ async function mulai(){
     return;
   }
   $('hSub').textContent = `Masuk sebagai ${saya.nama} (admin). Karya dosen, profil dosen, BKD, dan prestasi mahasiswa yang menunggu keputusan.`;
+  const nAwal = hitungVerifikasi(sb);   // kecepatan tahap 2 (2026-12-03): bersamaan dengan daftar dosen
   // Sama dengan daftar dosen di karya.html (nama pengaju, NIDN BKD, pembimbing prestasi).
   const { data: ds } = await sb.from('dosen').select('id,nama,nidn,dtps').eq('aktif', true)
     .or('dtps.eq.true,peran.in.(dosen,pimpinan)').order('nama');
   dosenList = ds || [];
   pasangHapusBuktiAdmin(sb, () => saya?.peran === 'admin');
-  await layarUtama();
+  await layarUtama(nAwal);
 }
 
-async function layarUtama(){
+let MEMUAT_TAB = false;   // isi tab yang sedang dimuat bukan keputusan: angka tidak dihitung ulang
+async function layarUtama(nAwal){
   app.innerHTML = `<p class="info-v">Angka pada tab = jumlah yang menunggu keputusan. Entri baru
     hanya dihitung di skor dan LKPS setelah diverifikasi di sini.</p>
     <nav class="tabs" role="tablist">${TAB_VERIFIKASI.map(t =>
       `<button role="tab" data-t="${t}" aria-selected="false">${TAB[t][0]}<span class="n" data-n="${t}">…</span></button>`).join('')}
     </nav><div id="isi"></div>`;
-  const n = await perbaruiAngka();
+  const n = await perbaruiAngka(nAwal);
   const awal = location.hash.slice(1);
   bukaTab(TAB[awal] ? awal : TAB_VERIFIKASI.find(t => n[t]) || 'karya');
   app.querySelectorAll('nav.tabs button').forEach(b => {
@@ -320,12 +322,12 @@ async function layarUtama(){
   addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TAB[t]) bukaTab(t); });
   // Angka tab dihitung ulang setiap isi panel berubah (setelah Setujui/Tolak).
   let tunda = null;
-  new MutationObserver(() => { clearTimeout(tunda); tunda = setTimeout(perbaruiAngka, 600); })
+  new MutationObserver(() => { if (MEMUAT_TAB) return; clearTimeout(tunda); tunda = setTimeout(perbaruiAngka, 600); })
     .observe($('isi'), { childList: true, subtree: true });
 }
 
-async function perbaruiAngka(){
-  const n = await hitungVerifikasi(sb);
+async function perbaruiAngka(janji){
+  const n = await (janji || hitungVerifikasi(sb));
   TAB_VERIFIKASI.forEach(t => {
     const e = app.querySelector(`[data-n="${t}"]`);
     if (!e) return;
@@ -339,9 +341,10 @@ function bukaTab(t){
   app.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
   const isi = $('isi');
   isi.innerHTML = '<p class="kosong">Memuat…</p>';
+  MEMUAT_TAB = true;
   Promise.resolve(TAB[t][1](isi)).catch(e => {
     isi.innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message || e)}</p>`;
-  });
+  }).finally(() => { setTimeout(() => { MEMUAT_TAB = false; }, 0); });
 }
 
 function layarMasuk(){

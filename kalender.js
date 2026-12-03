@@ -132,11 +132,13 @@ export function kumpulkanAcara(d, saya){
     tambah({ uid: p.uid, sumber: 'kuliah', judul: p.judul, mulai: p.tanggal, jamMulai: p.mulai, jamSelesai: p.selesai,
       tempat: p.ruang || '', ket: p.ket || '', href: 'jadwal-kuliah.html' });
 
+  // 252: rapat prodi (jadwal) punya draf di Rapat dan notulen (rapat_id); tautan ke notulen, rapatnya tidak ditampilkan dua kali.
+  const dariKegiatan = new Set((d.kegiatan || []).map(k => k.rapat_id).filter(Boolean));
   for (const k of d.kegiatan || [])
     tambah({ uid: `kegiatan-${k.id}`, sumber: 'kegiatan', judul: k.judul, mulai: iso(k.mulai), selesai: iso(k.selesai),
       jamMulai: jam(k.jam_mulai), jamSelesai: jam(k.jam_selesai), tempat: k.tempat || '',
       ket: [JENIS_KEGIATAN[k.jenis], k.ditugaskan?.length ? 'Ditugaskan: ' + k.ditugaskan.join(', ') : '', k.keterangan, k.tautan]
-        .filter(Boolean).join('\n'), href: k.tautan || '', jenis: k.jenis });
+        .filter(Boolean).join('\n'), href: k.tautan || (k.rapat_id ? `rapat.html?id=${k.rapat_id}` : ''), jenis: k.jenis });
 
   // Ujian saya (195, Kalender saya): sudah berbentuk acara (ujianSaya di ujian.js).
   for (const u of d.ujian || [])
@@ -148,7 +150,7 @@ export function kumpulkanAcara(d, saya){
   // Seminar/sidang TA saya (pemilik 2026-12-02): sudah berbentuk acara (acaraSidangTa).
   for (const x of d.sidangTa || []) tambah({ ...x, sumber: 'sidang_ta', href: 'ruang-ta.html' });
 
-  for (const r of d.rapat || [])
+  for (const r of d.rapat || []) if (!dariKegiatan.has(r.id))
     tambah({ uid: `rapat-${r.id}`, sumber: 'rapat', judul: r.judul, mulai: iso(r.tanggal),
       jamMulai: jam(r.mulai), jamSelesai: jam(r.selesai), tempat: r.tempat || '', ket: r.agenda || '', href: `rapat.html?id=${r.id}` });
 

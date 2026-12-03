@@ -458,12 +458,14 @@ async function mulai(){
   TAB = pasangTab($('isi'));
   $('fPeriode').onchange = e => { PERIODE = e.target.value; gambar(); };
   gambar();
-  if ($('peringatan')) { await muatPeringatan(); gambarPeringatan(); }
-  if ($('kuota')) { await muatKuota(); gambarKuota(); }
-  if ($('kecuali')) { await muatKecuali(); gambarKecuali(); }
-  if ($('berkasTA')) { await muatBerkasTA(); gambarBerkasTA(); await gambarBatasKemiripan(); }
-  if ($('metopenIsi')) { await muatMetopen(); gambarMetopen(); }
-  if ($('luarIsi')) { await muatLuar(); gambarLuar(); }
+  // Kecepatan (2026-12-03, tahap 2): tiap bagian punya wadahnya sendiri, jadi dimuat bersamaan (dulu berurutan).
+  await Promise.all([
+    $('peringatan') && muatPeringatan().then(gambarPeringatan),
+    $('kuota') && muatKuota().then(gambarKuota),
+    $('kecuali') && muatKecuali().then(gambarKecuali),
+    $('berkasTA') && muatBerkasTA().then(() => { gambarBerkasTA(); return gambarBatasKemiripan(); }),
+    $('metopenIsi') && muatMetopen().then(gambarMetopen),
+    $('luarIsi') && muatLuar().then(gambarLuar)]);
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>

@@ -648,11 +648,12 @@ async function mulai(){
   if (!SAYA) return;
   KOOR = SAYA.peran === 'admin' || punya(SAYA, 'koordinator_ta');
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}${KOOR ? ' · koordinator TA/admin' : ''}`;
-  const D = await fetch('data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  INFO = { prodi: D.prodi, institusi: D.institusi };
-  await muatRubrik();
-  await muatCpl();
-  await muatDaftar();
+  // Kecepatan (2026-12-03, tahap 2): data.json, rubrik, CPL, daftar, dan nama dosen (SIUP) dimuat bersamaan (dulu berurutan).
+  INFO = {};
+  const pDosen = sb.from('dosen').select('nidn,nama');
+  const [D] = await Promise.all([fetch('data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    muatRubrik(), muatCpl(), muatDaftar()]);
+  Object.assign(INFO, { prodi: D.prodi, institusi: D.institusi });
   BOLEH_SIUP = KOOR || JADWAL.some(j => SAYA.nidn && (j.pembimbing || []).includes(SAYA.nidn));   // 179
   $('isi').innerHTML = `
     <p class="ket">Pembimbing dan penguji mengisi nilai seminar proposal, seminar kemajuan, dan sidang akhir menurut form penilaian tahapnya.
@@ -673,7 +674,7 @@ async function mulai(){
   gambarDaftar();
   gambarForm();
   if (BOLEH_SIUP) {   // 177, 179: koordinator TA/admin atau pembimbing
-    const dq = await sb.from('dosen').select('nidn,nama');
+    const dq = await pDosen;
     DOSEN_NIDN = Object.fromEntries((dq.data || []).filter(d => d.nidn).map(d => [d.nidn, d.nama]));
     gambarSiup();
   }

@@ -1304,6 +1304,44 @@ function lengkapi(t, r, rel){
 }
 const ambilKolom = (r, c) => c.includes('.') ? null : r[c];
 
+// 252 (pemilik 2026-12-03), tiruan supabase/252-patch-kegiatan-rapat-draf.sql: rapat prodi (jadwal) -> draf Rapat dan notulen.
+function rapatDrafKosong(id){
+  const r = (DB.rapat || []).find(x => x.id === id);
+  return !!r && r.status === 'draf' && !String(r.pembahasan || '').trim() && !(DB.rapat_tindak || []).some(t => t.rapat_id === id)
+    && !(DB.rapat_peserta || []).some(p => p.rapat_id === id && p.cara === 'daring');
+}
+function hapusRapat(id){
+  DB.rapat = (DB.rapat || []).filter(r => r.id !== id);
+  DB.rapat_peserta = (DB.rapat_peserta || []).filter(p => p.rapat_id !== id);
+}
+function kegiatanRapatSinkron({ p_id, p_ket_lama = null }){
+  const me = (DB.dosen || []).find(d => String(d.email || '').toLowerCase() === String(email()).toLowerCase());
+  if (me?.peran !== 'admin') return { data: null, error: { message: 'Hanya admin prodi yang mengatur kegiatan.' } };
+  const k = (DB.kegiatan || []).find(x => x.id === +p_id);
+  if (!k) return { data: null, error: { message: 'Kegiatan tidak ditemukan.' } };
+  const r = k.rapat_id ? (DB.rapat || []).find(x => x.id === k.rapat_id) : null;
+  if (k.jenis !== 'rapat_prodi') { if (r && rapatDrafKosong(r.id)) hapusRapat(r.id); k.rapat_id = null; simpan(); return { data: null, error: null }; }
+  let id;
+  if (!r) {
+    id = baru();
+    (DB.rapat ||= []).push({ id, judul: k.judul, jenis: 'rapat_prodi', tanggal: k.mulai, mulai: k.jam_mulai || null, selesai: k.jam_selesai || null,
+      tempat: k.tempat || null, agenda: k.keterangan || null, pembahasan: null, status: 'draf', terbatas: false, dibuat_oleh: me.id, oleh: k.oleh,
+      dibuat: new Date().toISOString(), diperbarui: new Date().toISOString() });
+    k.rapat_id = id;
+  } else if (r.status === 'draf') {
+    id = r.id;
+    Object.assign(r, { judul: k.judul, tanggal: k.mulai, mulai: k.jam_mulai || null, selesai: k.jam_selesai || null, tempat: k.tempat || null,
+      agenda: !String(r.agenda || '').trim() || (r.agenda ?? null) === p_ket_lama ? k.keterangan || null : r.agenda, diperbarui: new Date().toISOString() });
+  } else return { data: r.id, error: null };
+  const tugas = (DB.kegiatan_dosen || []).filter(x => x.kegiatan_id === k.id).map(x => x.dosen_id);
+  DB.rapat_peserta = (DB.rapat_peserta || []).filter(p => !(p.rapat_id === id && p.cara === 'dicatat' && p.dosen_id));
+  for (const d of DB.dosen || [])
+    if ((tugas.length ? tugas.includes(d.id) : d.dtps && d.aktif !== false) && !DB.rapat_peserta.some(p => p.rapat_id === id && p.dosen_id === d.id))
+      DB.rapat_peserta.push({ id: baru(), rapat_id: id, dosen_id: d.id, nama: d.nama, peran: 'peserta', hadir: true, cara: 'dicatat', waktu: new Date().toISOString() });
+  simpan();
+  return { data: id, error: null };
+}
+
 function q(t){
   const saring = [], anak = [], urut = []; let op = 'baca', isi = null, satu = false, rel = [], batas = null, mulai = 0, opsi = {}, kepala = false, adaHitung = false;
   const f = {
@@ -1371,7 +1409,9 @@ function q(t){
           if (r.kurikulum === s.kurikulum && r.kode_mk === s.kode_mk && r.status === 'disahkan'
               && JSON.stringify(r.sah?.struktur ?? null) !== JSON.stringify(s.data ?? null)) r.status = 'draf';
       }
-      if (op === 'hapus') { data = DB[t].filter(cocok); DB[t] = DB[t].filter(r => !cocok(r)); }
+      if (op === 'hapus') { data = DB[t].filter(cocok); DB[t] = DB[t].filter(r => !cocok(r));
+        if (t === 'kegiatan') data.forEach(k => { if (k.rapat_id && rapatDrafKosong(k.rapat_id)) hapusRapat(k.rapat_id); });   // 252 trigger
+      }
       if (op !== 'baca') simpan();
       return Promise.resolve({ data: satu ? (data?.[0] ?? null) : data, error: null, count: adaHitung ? count : null }).then(ok, no);
     },
@@ -1762,6 +1802,7 @@ export function createClient(){
 function klienAsli(){
   return { from: q,
     rpc(nama, a){
+      if (nama === 'kegiatan_rapat_sinkron') return Promise.resolve(kegiatanRapatSinkron(a || {}));   // 252
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);

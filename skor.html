@@ -332,7 +332,7 @@
 <link rel="modulepreload" href="potret-skor.js?v=d4431358">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
-<link rel="modulepreload" href="data-lkps.js?v=8e90dd9a">
+<link rel="modulepreload" href="data-lkps.js?v=db983dd4">
 <link rel="modulepreload" href="led-narasi.js?v=cc244c2f">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
@@ -477,7 +477,7 @@ import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=882cfc5f';
 import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=d4431358';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=f4b9c436';
-import { ambilDaftarLKPS } from './data-lkps.js?v=8e90dd9a';
+import { ambilDaftarLKPS } from './data-lkps.js?v=db983dd4';
 import { ambilNarasi } from './led-narasi.js?v=cc244c2f';
 import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf';
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
@@ -518,7 +518,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-03-baa02f';
+const VERSI = '2026-12-03-477a52';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================

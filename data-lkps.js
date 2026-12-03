@@ -8,7 +8,9 @@ import { integrasiDisahkan, kunciIntegrasi } from './rps-integrasi.js?v=43fe65d2
 import { bacaAmpu } from './dosen-hitung.js?v=882cfc5f';
 async function ambilModul(sb){
   const r = q => q.then(x => (x.error ? null : x.data), () => null);
-  const [masukanRekap, nilaiRekap, kelas, ujian, validasi, sdm, lab, alat, perawatan, induksi, pinjam, pemangku, masukan] = await Promise.all([
+  // Kecepatan (2026-12-03, tahap 2): satu kelompok (dulu dua kelompok berurutan).
+  const [masukanRekap, nilaiRekap, kelas, ujian, validasi, sdm, lab, alat, perawatan, induksi, pinjam, pemangku, masukan,
+         lowongan, rekrutmen, surat, suratJenis] = await Promise.all([
     r(sb.rpc('rekap_masukan_publik')), r(sb.rpc('rekap_nilai_layanan_publik')),
     r(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk')),
     r(sb.from('ujian_jadwal').select('kelas_id,jenis,ujian_pengawas(dosen_id)')),
@@ -18,9 +20,8 @@ async function ambilModul(sb){
     r(sb.from('lab_perawatan').select('alat_id,tanggal,jenis')), r(sb.from('lab_induksi_k3').select('laboratorium_id,tanggal,peserta_nim,jumlah_lain')),
     r(sb.from('lab_pinjam').select('alat_id,tanggal_pinjam')),
     r(sb.from('pemangku').select('id,kategori,anggota_forum,aktif')),
-    r(sb.from('pemangku_masukan').select('tanggal,pemangku_id,sumber_kategori,topik,isi,status,tindak_lanjut'))]);
-  // Karier dan asisten (202), surat dan SK (201): pemilik 2026-11-28 ("kerjakan nomor 5"); tanpa patch = null.
-  const [lowongan, rekrutmen, surat, suratJenis] = await Promise.all([
+    r(sb.from('pemangku_masukan').select('tanggal,pemangku_id,sumber_kategori,topik,isi,status,tindak_lanjut')),
+    // Karier dan asisten (202), surat dan SK (201): pemilik 2026-11-28 ("kerjakan nomor 5"); tanpa patch = null.
     r(sb.from('lowongan').select('jenis,sumber,status,tayang_pada')),
     r(sb.from('asisten_rekrutmen').select('jenis,tahun_akademik,semester,kuota,status,sk_surat_id,laboratorium_id,lamaran:asisten_lamaran(status)')),
     r(sb.from('surat').select('jenis,status,tanggal,kode_verifikasi')), r(sb.from('surat_jenis').select('kode,nama'))]);
@@ -76,6 +77,26 @@ export async function ambilDaftarLKPS(sb){
       .select('id,' + KS_DASAR + ',tautan_bukti,manfaat,tanggal_mulai,tanggal_selesai,jenis_bukti');
     return error ? ambil(sb.from('lkps_kerjasama').select(KS_DASAR)) : (data || []);
   };
+  // Kecepatan (2026-12-03, tahap 2): RPS terintegrasi, mengampu, CPL/sarana, dan modul dimulai bersamaan dengan kelompok besar
+  // (dulu empat gelombang sesudahnya). Isi dan pengolahan hasil sama.
+  // Integrasi penelitian/PkM di RPS yang disahkan (pemilik 2026-11-19): kolom "Sudah tercantum di RPS" LKPS 3.a.3 otomatis.
+  // Hanya bagian sah.rps.integrasi yang dibaca (bukan seluruh RPS). Tanpa patch RPS = kosong.
+  const pRps = ambil(sb.from('mk_rps').select('kurikulum,kode_mk,integ:sah->rps->integrasi,ref_mata_kuliah(nama)').not('sah', 'is', null));
+  // Mengampu MK per TS (154, pemilik 2026-11-22): siapa yang masuk 4.a/4.c pada TS laporan.
+  const pAmpu = bacaAmpu(sb);
+  // CPL dan peta MK-CPL per kurikulum (71-patch-cpl-kurikulum.sql) untuk LKPS LAMDEPILAR E.4.1-E.4.2 (2026-11-24).
+  // Sarana menurut standar (165-patch) untuk LKPS LAMDEPILAR L.1, pembimbing utama TA (167-patch) untuk P.1.2;
+  // keuangan A.5 (169-patch), mahasiswa per angkatan E.1 (171-patch); tabel belum ada = kosong.
+  const pLain = Promise.all([
+    ambil(sb.from('ref_cpl').select('kurikulum,kode,rumusan,indikator,urutan')),
+    ambil(sb.from('ref_mk_cpl').select('kurikulum,kode_mk,cpl,bobot')),
+    ambil(sb.from('lkps_sarana_standar').select('*')),
+    ambil(sb.from('lkps_bimbingan_utama').select('*')),
+    ambil(sb.from('lkps_keuangan').select('*')),
+    ambil(sb.from('lkps_mahasiswa_angkatan').select('*')),
+  ]);
+  // Bukti modul operasional 193-200 untuk draf LED (led-modul.js, pemilik 2026-11-27). Bagian yang gagal dibaca = null.
+  const pModul = ambilModul(sb);
   const [dosen, karya, kerjasama, bkd, prestasi, luaranMhs, mk, tema, mhs, tracer,
          vmts, prodiUpps, dana, tendik, buktiVmts, prasarana, dokK3l, fasK3l, dokumen, ppepp, buktiBaris, buktiKarya, target, tim,
          standar, capaianStandar, revisiStandar, temuan, rekapEval] = await Promise.all([
@@ -128,25 +149,8 @@ export async function ambilDaftarLKPS(sb){
     ambil(sb.from('ami_temuan').select('tahun_ts,kategori,status')),
     ambil(sb.rpc('rekap_evaluasi')),
   ]);
-  // Integrasi penelitian/PkM di RPS yang disahkan (pemilik 2026-11-19): kolom "Sudah tercantum di RPS" LKPS 3.a.3 otomatis.
-  // Hanya bagian sah.rps.integrasi yang dibaca (bukan seluruh RPS). Tanpa patch RPS = kosong.
-  const rpsInt = await ambil(sb.from('mk_rps').select('kurikulum,kode_mk,integ:sah->rps->integrasi,ref_mata_kuliah(nama)').not('sah', 'is', null));
+  const [rpsInt, ampu, [cpl, mkCpl, saranaStd, bimbinganUtama, keuangan, angkatan], modul] = await Promise.all([pRps, pAmpu, pLain, pModul]);
   const integrasiRps = integrasiDisahkan(rpsInt, mk).map(x => kunciIntegrasi(x.induk, x.nama_mk));
-  // Mengampu MK per TS (154, pemilik 2026-11-22): siapa yang masuk 4.a/4.c pada TS laporan.
-  const ampu = await bacaAmpu(sb);
-  // CPL dan peta MK-CPL per kurikulum (71-patch-cpl-kurikulum.sql) untuk LKPS LAMDEPILAR E.4.1-E.4.2 (2026-11-24).
-  // Sarana menurut standar (165-patch) untuk LKPS LAMDEPILAR L.1, pembimbing utama TA (167-patch) untuk P.1.2;
-  // keuangan A.5 (169-patch), mahasiswa per angkatan E.1 (171-patch); tabel belum ada = kosong.
-  const [cpl, mkCpl, saranaStd, bimbinganUtama, keuangan, angkatan] = await Promise.all([
-    ambil(sb.from('ref_cpl').select('kurikulum,kode,rumusan,indikator,urutan')),
-    ambil(sb.from('ref_mk_cpl').select('kurikulum,kode_mk,cpl,bobot')),
-    ambil(sb.from('lkps_sarana_standar').select('*')),
-    ambil(sb.from('lkps_bimbingan_utama').select('*')),
-    ambil(sb.from('lkps_keuangan').select('*')),
-    ambil(sb.from('lkps_mahasiswa_angkatan').select('*')),
-  ]);
-  // Bukti modul operasional 193-200 untuk draf LED (led-modul.js, pemilik 2026-11-27). Bagian yang gagal dibaca = null.
-  const modul = await ambilModul(sb);
   return { modul, dosen, karya, kerjasama, bkd, prestasi, luaranMhs, mk, tema, mhs, tracer,
            vmts, prodiUpps, dana, tendik, buktiVmts, prasarana, dokK3l, fasK3l, dokumen, ppepp, buktiBaris, buktiKarya, target, tim,
            standar, capaianStandar, revisiStandar, temuan, rekapEval, integrasiRps, ampu, cpl, mkCpl, saranaStd, bimbinganUtama, keuangan, angkatan };

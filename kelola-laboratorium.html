@@ -382,31 +382,32 @@ function htmlItem(r){
 }
 
 async function muatPilihan(){
-  const [d, m, k, p] = await Promise.all([
+  // Kecepatan (2026-12-03, tahap 2): pemeriksaan patch dan data.json ikut dimuat bersamaan (dulu berurutan sesudahnya).
+  const [d, m, k, p, b147, l243, bidang] = await Promise.all([
     sb.from('dosen').select('nidn,nama,peran,dtps').order('nama'),
     sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks_praktikum').order('kurikulum', { ascending: false }).order('kode'),
     sb.from('karya').select('id,judul,tahun,kategori').in('kategori', ['penelitian', 'pkm']).eq('status', 'terverifikasi')
       .order('tahun', { ascending: false }).order('judul'),
-    sb.from('lkps_prasarana').select('prasarana,alat').order('prasarana')]);
+    sb.from('lkps_prasarana').select('prasarana,alat').order('prasarana'),
+    sb.from('laboratorium').select('bidang').limit(1),
+    sb.from('lab_layanan').select('id').limit(1),
+    fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(D => (D.situs?.kelompok_keahlian || []).filter(b => b.kode && b.nama)).catch(() => [])]);
   // Sama dengan Data prodi: tanpa admin/asesor yang bukan DTPS (staf/tendik bukan dosen).
   DOSEN = (d.data || []).filter(x => x.nidn && (x.dtps || ['dosen', 'pimpinan'].includes(x.peran)));
   MK = m.data || [];
   KARYA = k.data || [];
   ALAT = (p.data || []).map(x => ({ prasarana: (x.prasarana || '').trim(), alat: (x.alat || '').trim() }));
   RUANG = [...new Set(ALAT.map(x => x.prasarana).filter(Boolean))];
-  ADA147 = !(await sb.from('laboratorium').select('bidang').limit(1)).error;
-  ADA243 = !(await sb.from('lab_layanan').select('id').limit(1)).error;
-  try {
-    const D = await (await fetch('data.json', {cache: 'no-cache'})).json();
-    BIDANG = (D.situs?.kelompok_keahlian || []).filter(b => b.kode && b.nama);
-  } catch { BIDANG = []; }
+  ADA147 = !b147.error;
+  ADA243 = !l243.error;
+  BIDANG = bidang;
 }
 
 async function muat(){
-  const { data, error } = await sb.from('laboratorium').select('*').order('urutan').order('nama');
+  const [{ data, error }] = await Promise.all([sb.from('laboratorium').select('*').order('urutan').order('nama'),
+    ADA243 && muatLayanan()]);   // bersamaan (tahap 2 kecepatan)
   if (error) throw new Error(/laboratorium/.test(error.message) ? 'Tabel laboratorium belum ada: jalankan supabase/82-patch-laboratorium.sql.' : error.message);
   DATA = (data || []).filter(r => !KEPALA || KEPALA.includes(r.id));
-  if (ADA243) await muatLayanan();
   gambarDaftar();
 }
 function gambarDaftar(){

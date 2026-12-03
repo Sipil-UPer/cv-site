@@ -114,21 +114,22 @@ async function mulai(){
   const saya = await gerbang(sb);
   if (!saya) return;
   $('hSub').textContent = `Masuk sebagai ${saya.nama} (${labelPeran(saya)})`;
-  const [koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar] = await Promise.all([
+  // Kecepatan (2026-12-03, tahap 2): satu kelompok (dulu empat kelompok berurutan).
+  const [koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval, rps, tinjauan, rpsSemua] = await Promise.all([
     baca(sb.from('koordinator').select('jabatan,mulai,selesai,nomor_sk,dokumen_id,dosen(nama)')),
     baca(sb.from('pengajuan_mahasiswa').select('jenis,status,tahap,dibuat,diperbarui,tahap_ta:data->>tahap_ta').in('status', ['pembimbing', 'admin', 'disetujui']).limit(3000)),
     baca(sb.from('jadwal_ta').select('tanggal,status,hasil,batas_revisi,revisi_selesai').limit(3000)),
     baca(sb.from('ami_temuan').select('status,tenggat')),
     baca(sb.from('rapat_tindak').select('status,tenggat')),
     baca(sb.from('karya').select('status').eq('status', 'diajukan').limit(2000)),
-    baca(sb.from('kabar_kegiatan').select('status').eq('status', 'diajukan'))]);
-  // OBE O1 (101-patch-evaluasi-cpl-gkm.sql); tanpa patch = kosong.
-  const [perluTL, tanpaBaris, tindakEval] = await Promise.all([baca(sb.rpc('evaluasi_perlu_tl')), baca(sb.rpc('cpl_belum_tanpa_evaluasi')),
-    baca(sb.from('evaluasi_tindak').select('status,tenggat'))]);
-  // RPS K26 (112): RPS yang menunggu pengesahan Kaprodi.
-  const rps = await baca(sb.from('mk_rps').select('status').eq('status', 'diajukan'));
-  // Tinjauan RPS (115): menunggu persetujuan dan tindak lanjut revisi; tanpa patch = kosong.
-  const [tinjauan, rpsSemua] = await Promise.all([baca(sb.from('mk_rps_tinjauan').select('status,keputusan,rps_dasar,data')),
+    baca(sb.from('kabar_kegiatan').select('status').eq('status', 'diajukan')),
+    // OBE O1 (101-patch-evaluasi-cpl-gkm.sql); tanpa patch = kosong.
+    baca(sb.rpc('evaluasi_perlu_tl')), baca(sb.rpc('cpl_belum_tanpa_evaluasi')),
+    baca(sb.from('evaluasi_tindak').select('status,tenggat')),
+    // RPS K26 (112): RPS yang menunggu pengesahan Kaprodi.
+    baca(sb.from('mk_rps').select('status').eq('status', 'diajukan')),
+    // Tinjauan RPS (115): menunggu persetujuan dan tindak lanjut revisi; tanpa patch = kosong.
+    baca(sb.from('mk_rps_tinjauan').select('status,keputusan,rps_dasar,data')),
     baca(sb.from('mk_rps').select('kurikulum,kode_mk,status,revisi'))]);
   const B = ringkasDasbor({ koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval, rps, tinjauan, rpsSemua });
   const semua = B.flatMap(b => b.item), lewat = semua.reduce((a, i) => a + i.lewat, 0);

@@ -42,7 +42,9 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
   const kotak = id => wadah.querySelector('#' + id);
 
   // Nama skema dana untuk baris karya (semua skema, termasuk yang tidak aktif).
-  const { data: sk } = await sb.from('ref_skema_dana').select('kode,nama');
+  // Kecepatan (2026-12-03, tahap 2): dimuat bersamaan dengan daftar; ditunggu (SKJ) tepat sebelum baris digambar.
+  let sk = [];
+  const SKJ = sb.from('ref_skema_dana').select('kode,nama').then(r => { sk = r.data || []; }, () => {});
   const namaSkema = kode => (sk || []).find(s => s.kode === kode)?.nama || '';
   const baris = (k, aksi, ekstra) => barisKarya(k, aksi, ekstra, namaSkema);
   const namaDosen = id => (dosen.find(d => d.id === id) || {}).nama || 'dosen';
@@ -61,6 +63,7 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
     if(!data?.length){ box.className = 'kosong'; box.textContent = 'Tidak ada entri yang menunggu.'; return; }
     // Semua bukti: isian awal, karya_bukti, dan bukti penelitian/PkM induk.
     const st = await muatBuktiKarya(sb, data);
+    await SKJ;
     box.className = '';
     box.innerHTML = data.map(k => baris(k,
       `<label class="cek" style="margin-right:6px" title="Karya mendukung visi keilmuan prodi. Hilangkan centang bila di luar bidang — karya tetap tampil di profil dosen, hanya tidak dihitung pada butir akreditasi prodi.">
@@ -108,6 +111,7 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
     const { data: ks } = await sb.from('karya').select(PILIH).in('id', aj.map(a => a.karya_id));
     const perId = new Map((ks || []).map(k => [k.id, k]));
     const st = await muatBuktiKarya(sb, ks || []);
+    await SKJ;
     box.className = '';
     box.innerHTML = aj.filter(a => perId.has(a.karya_id)).map(a => {
       const k = perId.get(a.karya_id);
@@ -180,6 +184,7 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
       const { data: tt } = await sb.from('ref_tema_peta_jalan').select('id,nama').in('id', idTema);
       (tt || []).forEach(x => { namaTema[x.id] = x.nama; });
     }
+    await SKJ;
     const lihat = { nama, karya, namaKS, namaTema, namaSkema };
     box.className = '';
     box.innerHTML = aj.map(a => {

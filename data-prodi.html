@@ -1243,9 +1243,29 @@ async function mulai(){
   if (!saya) { $('hSub').textContent = 'Tidak terdaftar'; $('isi').innerHTML = '<p class="kosong">Email belum terdaftar.</p>'; return; }
   SAYA = saya;
   pasangMenu(sb);
+  // Kecepatan (2026-12-03, tahap 2): pemeriksaan patch, pilihan dosen/lab/bidang, dan jabatan koordinator dimuat bersamaan
+  // (dulu 15 permintaan berurutan). Hasil dan urutan pengisian variabel sama.
+  const ada = q => q.then(r => !r.error, () => false);
+  const [rKoor, { data: ds }, a29, a30, a43, a45, a46, a70, a145, a164, rLab, a149, a187, a48, rBidang] = await Promise.all([
+    saya.peran !== 'admin' ? sb.from('koordinator').select('jabatan,mulai,selesai').eq('dosen_id', saya.id) : null,
+    sb.from('dosen').select('nidn,nama,peran,dtps,tugas_belajar,tugas_belajar_mulai,tugas_belajar_selesai').order('nama'),
+    ada(sb.from('lkps_bukti').select('dokumen_id').limit(1)),
+    ada(sb.from('dokumen').select('nomor,tanggal').limit(1)),   // 30-patch-spmi.sql
+    ada(sb.from('lkps_bukti').select('unsur').limit(1)),
+    ada(sb.from('ref_mata_kuliah').select('rps_9_komponen').limit(1)),
+    ada(sb.from('ref_mata_kuliah').select('sifat').limit(1)),
+    ada(sb.from('ref_mata_kuliah').select('kurikulum').limit(1)),
+    ada(sb.from('ref_mata_kuliah').select('peminatan').limit(1)),
+    ada(sb.from('lkps_tendik').select('status_kerja').limit(1)),
+    sb.from('laboratorium').select('id,nama').order('nama'),
+    ada(sb.from('jadwal_ta').select('bidang').limit(1)),
+    ada(sb.from('jadwal_ta').select('riwayat,pembimbing_luar').limit(1)),
+    ada(sb.from('lkps_target_kinerja').select('sumber').limit(1)),
+    // Pilihan bidang untuk tab Topik keahlian (61-patch-keahlian-baku.sql); kosong bila patch belum ada.
+    sb.from('ref_bidang_keahlian').select('kode,nama').order('urutan')]);
   // Koordinator (97-patch-koordinator.sql): tab bidangnya saja (koordinator TA: Jadwal TA; pembina: prestasi, publikasi, luaran).
   if (saya.peran !== 'admin') {
-    const r = await sb.from('koordinator').select('jabatan,mulai,selesai').eq('dosen_id', saya.id);
+    const r = rKoor;
     saya.koordinator = r.error ? [] : aktifPada(r.data).map(k => k.jabatan);
     const izin = tabBoleh(saya);
     if (!izin.size) {
@@ -1259,27 +1279,17 @@ async function mulai(){
   } else $('hSub').textContent = `Masuk sebagai ${saya.nama} (${labelPeran(saya)})`;
   // Pilihan dosen (BKD, pembimbing): tanpa admin/asesor yang bukan DTPS
   // (admin staf/tendik bukan dosen).
-  const { data: ds } = await sb.from('dosen').select('nidn,nama,peran,dtps,tugas_belajar,tugas_belajar_mulai,tugas_belajar_selesai').order('nama');
   DOSEN_SEMUA = (ds || []).filter(d => d.nidn);   // nama untuk nilai lama yang tidak lagi ada di pilihan
   DOSEN = DOSEN_SEMUA.filter(d => d.dtps || d.peran === 'dosen');   // pimpinan non-DTPS tidak (pemilik 2026-11-26)
-  ADA29 = !(await sb.from('lkps_bukti').select('dokumen_id').limit(1)).error;
-  ADA30 = !(await sb.from('dokumen').select('nomor,tanggal').limit(1)).error;   // 30-patch-spmi.sql
-  ADA43 = !(await sb.from('lkps_bukti').select('unsur').limit(1)).error;
-  ADA45 = !(await sb.from('ref_mata_kuliah').select('rps_9_komponen').limit(1)).error;
-  ADA46 = !(await sb.from('ref_mata_kuliah').select('sifat').limit(1)).error;
-  ADA70 = !(await sb.from('ref_mata_kuliah').select('kurikulum').limit(1)).error;
-  ADA145 = !(await sb.from('ref_mata_kuliah').select('peminatan').limit(1)).error;
-  ADA164 = !(await sb.from('lkps_tendik').select('status_kerja').limit(1)).error;
-  LAB_OPSI = ((await sb.from('laboratorium').select('id,nama').order('nama')).data || []).map(l => [String(l.id), l.nama]);
-  ADA149 = !(await sb.from('jadwal_ta').select('bidang').limit(1)).error;
-  ADA187 = !(await sb.from('jadwal_ta').select('riwayat,pembimbing_luar').limit(1)).error;
-  if (ADA145 || ADA149) PEMINATAN = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    .then(d => [...(d.situs?.kelompok_keahlian || []), ...(d.situs?.peminatan_lain || [])].map(x => [x.kode, x.nama]));
-  ADA48 = !(await sb.from('lkps_target_kinerja').select('sumber').limit(1)).error;
-  await muatDaftarSPMI();
-  // Pilihan bidang untuk tab Topik keahlian (61-patch-keahlian-baku.sql); kosong bila patch belum ada.
-  BIDANG_KH = (await sb.from('ref_bidang_keahlian').select('kode,nama').order('urutan')).data || [];
-  await muatPustaka();
+  [ADA29, ADA30, ADA43, ADA45, ADA46, ADA70, ADA145, ADA164] = [a29, a30, a43, a45, a46, a70, a145, a164];
+  LAB_OPSI = (rLab.data || []).map(l => [String(l.id), l.nama]);
+  [ADA149, ADA187, ADA48] = [a149, a187, a48];
+  BIDANG_KH = rBidang.data || [];
+  await Promise.all([
+    (ADA145 || ADA149) && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+      .then(d => { PEMINATAN = [...(d.situs?.kelompok_keahlian || []), ...(d.situs?.peminatan_lain || [])].map(x => [x.kode, x.nama]); }),
+    muatDaftarSPMI(),
+    muatPustaka()]);
   const awal = new URLSearchParams(location.search).get('tab');
   AKTIF = TABEL.find(t => t.id === awal) || TABEL[0];
   $('isi').innerHTML = `

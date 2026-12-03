@@ -51,7 +51,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
-<link rel="modulepreload" href="data-lkps.js?v=8e90dd9a">
+<link rel="modulepreload" href="data-lkps.js?v=db983dd4">
 <link rel="modulepreload" href="led-narasi.js?v=cc244c2f">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="kelengkapan.js?v=29cee43c">
@@ -119,7 +119,7 @@ addEventListener('error', function (e) {
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang, bolehBuka } from './menu.js?v=a4874ff4';
-import { ambilDaftarLKPS } from './data-lkps.js?v=8e90dd9a';
+import { ambilDaftarLKPS } from './data-lkps.js?v=db983dd4';
 import { bagianNarasi, ambilNarasi, ambilPenugasan } from './led-narasi.js?v=cc244c2f';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=29cee43c';
@@ -152,18 +152,22 @@ async function mulai(){
   if (!saya) return;
   $('hSub').textContent = `Masuk sebagai ${saya.nama} · dihitung saat halaman dibuka`;
   const baca = async t => (await sb.from(t).select('*')).data || [];
-  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah] = await Promise.all([
+  // Kecepatan (2026-12-03, tahap 2): tambahan IKU, rekap evaluasi, dan tinjauan RPS ikut kelompok ini (dulu tiga gelombang sesudahnya).
+  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah, tambahan, rekapEvaluasi, tinjau] = await Promise.all([
     fetch('data.json', {cache: 'no-cache'}), ambilDaftarLKPS(sb), ambilNarasi(sb), ambilPenugasan(sb), baca('dosen'), baca('butir_bukti'),
     baca('pengaturan'), baca('karya_bukti'), (async () => (await sb.from('karya').select('id,status,bukti_url').limit(5000)).data || [])(),
-    Promise.all(TAB_AKTIF.map(async ([, t]) => [t, await jumlahBaris(t)])).then(Object.fromEntries)]);
+    Promise.all(TAB_AKTIF.map(async ([, t]) => [t, await jumlahBaris(t)])).then(Object.fromEntries),
+    muatTambahan(sb),
+    // null = fungsi belum ada (patch 68 belum dijalankan): baris evaluasi tidak tampil.
+    sb.rpc('rekap_evaluasi').then(x => x.error ? null : (x.data || []), () => null),
+    bacaTinjauan(sb)]);
   const D = await r.json();
-  const DT = denganTambahan(D, await muatTambahan(sb));   // kurikulum + rekap EDOM (sumber otomatis)
+  const DT = denganTambahan(D, tambahan);   // kurikulum + rekap EDOM (sumber otomatis)
   const C = konteksNarasi(D, daftar);
   const hasil = rekapKelengkapan({ kelompok: bagianNarasi(C), narasi, tugas, tim: daftar.tim, dosen, jumlah,
     dokumen: daftar.dokumen, butirBukti, pengaturan, karya, karyaBukti, ts: C.ts,
     targetIKU: (daftar.target || []).map(x => denganOtomatis(x, DT)),
-    // null = fungsi belum ada (patch 68 belum dijalankan): baris evaluasi tidak tampil.
-    rekapEvaluasi: await sb.rpc('rekap_evaluasi').then(x => x.error ? null : (x.data || []), () => null) });
+    rekapEvaluasi });
   $('isi').innerHTML = `<div class="ringkas"><b>${hasil.selesai} dari ${hasil.total} selesai</b>
       <div class="bar"><i style="width:${hasil.selesai / hasil.total * 100}%"></i></div>
       <label><input type="checkbox" id="hanya"> Tampilkan yang belum selesai saja</label></div>
@@ -174,7 +178,7 @@ async function mulai(){
       ${g.butir.map(b => htmlItem(b, saya)).join('')}</section>`).join('')}</div>`;
   $('hanya').onchange = e => $('daftar').classList.toggle('hanya-belum', e.target.checked);
   // Tugas per pihak: unsur penilaian yang belum berbukti, per penanggung jawab.
-  const tugasPihak = tugasPerPihak(butirBukti, unsurDariTinjauan(await bacaTinjauan(sb)).unsur.map(n => `15|${n}`));
+  const tugasPihak = tugasPerPihak(butirBukti, unsurDariTinjauan(tinjau).unsur.map(n => `15|${n}`));
   let pihak = Object.keys(PIHAK).find(k => tugasPihak[k].length) || 'P';
   const gambarTugas = () => {
     const xs = tugasPihak[pihak];

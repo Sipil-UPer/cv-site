@@ -23,6 +23,7 @@
   .kartu h2{font-size:17px;margin:0 0 8px;color:var(--biru)}
   /* Ditugaskan ke (162, pemilik 2026-11-24) */
   details.tugas{margin:10px 0} details.tugas summary{cursor:pointer}
+  details.lain{margin-top:6px;font-size:13.5px}
   .dosen-pilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;margin-top:6px;font-size:13.5px}
   .b{font:12.5px/1.4 var(--sans);padding:4px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 4px 4px 0}
   .b:hover{border-color:var(--biru);color:var(--biru)}
@@ -75,10 +76,10 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
-<link rel="modulepreload" href="kalender.js?v=50ec2375">
+<link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="kalender-saya.js?v=4d141549">
+<link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
@@ -128,10 +129,10 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=a4874ff4';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
-import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=50ec2375';
+import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=1c41b246';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
 import { hariISO } from './jadwal-berhalangan.js?v=97a94331';
-import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=4d141549';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=c90cedfe';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -225,6 +226,15 @@ function gambarKalender(){
   $('kal').querySelectorAll('td[data-t]').forEach(td => td.onclick = () => { pilihTanggal(td.dataset.t); gambarKalender(); });
 }
 
+// Pilihan "Ditugaskan ke" (pemilik 2026-12-03): DTPS saja; dosen/staf lain di lipatan "Tambah di luar DTPS" (terbuka bila ada yang dicentang).
+function htmlPilihDosen(pilih){
+  const cek = d => `<label><input type="checkbox" data-kd="${esc(d.id)}"${pilih.has(d.id) ? ' checked' : ''}> ${esc(d.nama)}</label>`;
+  const dtps = DOSEN.filter(d => d.dtps), lain = DOSEN.filter(d => !d.dtps);
+  return `<div class="dosen-pilih">${dtps.map(cek).join('') || '<span class="ket">Belum ada DTPS aktif.</span>'}</div>
+    ${lain.length ? `<details class="lain"${lain.some(d => pilih.has(d.id)) ? ' open' : ''}><summary>Tambah di luar DTPS (${lain.length})</summary>
+      <div class="dosen-pilih">${lain.map(cek).join('')}</div></details>` : ''}`;
+}
+
 function htmlAdmin(){
   if (!ADMIN) return '';
   if (!ADA_TABEL) return `<section class="kartu"><h2>Kegiatan prodi</h2><p class="kosong">Tabel kegiatan belum ada: jalankan supabase/64-patch-kegiatan.sql.</p></section>`;
@@ -232,7 +242,7 @@ function htmlAdmin(){
   const daftar = [...KEGIATAN].sort((a, b) => String(b.mulai).localeCompare(String(a.mulai)));
   return `<section class="kartu" id="kAdmin"><h2>${UBAH ? 'Ubah kegiatan' : 'Tambah kegiatan prodi'}</h2>
     <p class="ket">Kegiatan yang tidak tercatat di halaman lain: jadwal AMI, UTS/UAS, yudisium, wisuda, seminar. Rapat prodi dicatat di
-      <a href="rapat.html">Rapat dan notulen</a>; panggilan hibah di <a href="hibah.html">Pengajuan hibah</a>. Semua pengguna terdaftar melihatnya.</p>
+      <a href="rapat.html">Rapat dan notulen</a> (jenis Rapat prodi (jadwal) otomatis dibuatkan draf notulennya di sana); panggilan hibah di <a href="hibah.html">Pengajuan hibah</a>. Semua pengguna terdaftar melihatnya.</p>
     <div class="grid">
       <label class="lebar">Judul <input type="text" id="f_judul" maxlength="300" value="${esc(k.judul || '')}"></label>
       <label>Jenis <select id="f_jenis">${Object.entries(JENIS_KEGIATAN).map(([v, l]) => `<option value="${v}"${(k.jenis || 'lain') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -246,7 +256,7 @@ function htmlAdmin(){
     </div>
     ${ADA162 ? `<details class="tugas"${(TUGAS.get(k.id) || new Set()).size ? ' open' : ''}><summary><b>Ditugaskan ke</b>
       <span class="ket">(kosong = kegiatan untuk semua dosen; dicentang = agenda dosen terpilih, muncul di Kalender saya mereka)</span></summary>
-      <div class="dosen-pilih">${DOSEN.map(d => `<label><input type="checkbox" data-kd="${esc(d.id)}"${(TUGAS.get(k.id) || new Set()).has(d.id) ? ' checked' : ''}> ${esc(d.nama)}</label>`).join('')}</div>
+      ${htmlPilihDosen(TUGAS.get(k.id) || new Set())}
     </details>` : ''}
     <p><button class="b utama" id="f_simpan">${UBAH ? 'Simpan perubahan' : 'Tambah'}</button>
       ${UBAH ? '<button class="b" id="f_batal">Batal</button>' : ''}<span class="msg" id="f_msg"></span></p>
@@ -254,7 +264,8 @@ function htmlAdmin(){
     ${daftar.length ? `<div style="overflow-x:auto"><table class="ds"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th></th></tr></thead><tbody>
       ${daftar.map(x => `<tr><td>${esc(tglID(String(x.mulai).slice(0, 10)))}${x.selesai ? '–' + esc(tglID(String(x.selesai).slice(0, 10))) : ''}</td>
         <td>${esc(x.judul)}${x.tempat ? `<div class="ket">${esc(x.tempat)}</div>` : ''}${x.ditugaskan?.length
-          ? `<div class="ket">Ditugaskan: ${esc(x.ditugaskan.join(', '))}</div>` : ''}</td><td>${esc(JENIS_KEGIATAN[x.jenis] || x.jenis)}</td>
+          ? `<div class="ket">Ditugaskan: ${esc(x.ditugaskan.join(', '))}</div>` : ''}${x.rapat_id
+          ? `<div class="ket"><a href="rapat.html?id=${x.rapat_id}">Draf notulen di Rapat dan notulen</a></div>` : ''}</td><td>${esc(JENIS_KEGIATAN[x.jenis] || x.jenis)}</td>
         <td style="white-space:nowrap"><button class="b" data-ubah="${x.id}">Ubah</button><button class="b bahaya" data-hapus="${x.id}">Hapus</button></td></tr>`).join('')}
       </tbody></table></div>` : '<p class="kosong">Belum ada kegiatan manual.</p>'}</section>`;
 }
@@ -362,7 +373,14 @@ function pasangAdmin(){
     }
     $('f_simpan').disabled = false;
     if (error) { m.className = 'msg buruk'; m.textContent = error.message; return; }
-    UBAH = null; await muat(); $('f_msg').className = 'msg ok'; $('f_msg').textContent = 'Tersimpan.';
+    // 252 (pemilik 2026-12-03): rapat prodi (jadwal) -> draf di Rapat dan notulen, ikut berubah selama masih draf.
+    let pesan = 'Tersimpan.';
+    if (isi.jenis === 'rapat_prodi' || UBAH?.rapat_id) {
+      const s = await sb.rpc('kegiatan_rapat_sinkron', { p_id: simpanan.id, p_ket_lama: UBAH ? UBAH.keterangan ?? null : null });
+      pesan = s.error ? `Tersimpan; draf notulen gagal dibuat (${/kegiatan_rapat_sinkron/.test(s.error.message) ? 'jalankan supabase/252-patch-kegiatan-rapat-draf.sql' : s.error.message}).`
+        : s.data ? 'Tersimpan; draf notulen ada di Rapat dan notulen.' : 'Tersimpan.';
+    }
+    UBAH = null; await muat(); $('f_msg').className = 'msg ok'; $('f_msg').textContent = pesan;
   };
   if ($('f_batal')) $('f_batal').onclick = () => { UBAH = null; gambar(); };
   document.querySelectorAll('[data-ubah]').forEach(b => b.onclick = () => {
@@ -447,7 +465,7 @@ async function muat(){
   LIBUR = lb.data; PETA_LIBUR = petaLibur(LIBUR);
   // 162: dosen yang ditugasi per kegiatan (tanpa patch: semua kegiatan untuk semua) dan nama dosen untuk keterangan.
   const [kd, ds] = await Promise.all([baca(sb.from('kegiatan_dosen').select('kegiatan_id,dosen_id')),
-    baca(sb.from('dosen').select('id,nama,aktif,peran').order('nama'))]);
+    baca(sb.from('dosen').select('id,nama,aktif,peran,dtps').order('nama'))]);
   ADA162 = !(kd.error && /does not exist|schema cache/i.test(kd.error.message || ''));
   DOSEN = ds.data.filter(d => d.aktif !== false && d.peran !== 'asesor');
   TUGAS = new Map();

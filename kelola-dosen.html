@@ -249,15 +249,25 @@ async function mulai(){
   $('tambah').onclick = () => bukaPanel(null);
   $('tutupPanel').onclick = tutupPanel;
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('panel').hidden) tutupPanel(); });
+  const nVer = hitungVerifikasi(sb);   // tahap 2 kecepatan: tidak menunggu daftar dosen
   await muat();
-  hitungVerifikasi(sb).then(n => { if (n.profil) $('nProfil').textContent = ` (${n.profil} menunggu)`; });
+  nVer.then(n => { if (n.profil) $('nProfil').textContent = ` (${n.profil} menunggu)`; });
 }
 
 // Ajuan perubahan profil diputuskan di verifikasi.html (verifikasi-profil.js,
 // pemilik 2026-11-08).
 
 async function muat(){
-  let { data, error } = await sb.from('dosen').select(KOLOM + ',' + KOLOM_PROFIL).order('nama');
+  // Kecepatan (2026-12-03, tahap 2): daftar, kolom-kolom opsional, daftar KK, dan mengampu dibaca bersamaan (dulu berurutan).
+  const kol = k => sb.from('dosen').select('id,' + k);
+  const [utama, alt, kq, tq, nq, uq, gq, tp, bm] = await Promise.all([
+    sb.from('dosen').select(KOLOM + ',' + KOLOM_PROFIL).order('nama'),
+    kol('email_alternatif'), kol('kelompok_keahlian'), kol('tugas_belajar'), kol('nip'), kol('nuptk'), kol('nama_gelar'),
+    kol('tugas_belajar_mulai,tugas_belajar_selesai'), kol('boleh_masuk'),
+    KK === null && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => [])
+      .then(x => { KK = x; }),
+    muatAmpu()]);
+  let { data, error } = utama;
   if (error && /kategori|riwayat|column/i.test(error.message)) {   // patch 22 belum dijalankan
     ADA_LKPS = false;
     ({ data, error } = await sb.from('dosen').select(KOLOM).order('nama'));
@@ -271,40 +281,30 @@ async function muat(){
   }
   DOSEN = data || [];
   // Email alternatif untuk masuk (patch 69); kueri terpisah supaya daftar tetap tampil sebelum patch.
-  const alt = await sb.from('dosen').select('id,email_alternatif');
   ADA_ALT = !alt.error;
   if (ADA_ALT) { const m = new Map((alt.data || []).map(x => [x.id, x.email_alternatif])); DOSEN.forEach(d => { d.email_alternatif = m.get(d.id) ?? null; }); }
   // Kelompok keahlian (patch 86, pemilik 2026-11-17): kolom dibaca terpisah; daftar KK dari data.json
   // (config.yaml public_site.expertise_groups), supaya daftarnya hanya ada di satu tempat.
-  const kq = await sb.from('dosen').select('id,kelompok_keahlian');
   ADA_KK = !kq.error;
   if (ADA_KK) { const m = new Map((kq.data || []).map(x => [x.id, x.kelompok_keahlian])); DOSEN.forEach(d => { d.kelompok_keahlian = m.get(d.id) ?? null; }); }
   // Tugas belajar (patch 87, pemilik 2026-11-17): tampil di situs, tidak dihitung DTPS; kolom dibaca terpisah.
-  const tq = await sb.from('dosen').select('id,tugas_belajar');
   ADA_TB = !tq.error;
   if (ADA_TB) { const m = new Map((tq.data || []).map(x => [x.id, x.tugas_belajar])); DOSEN.forEach(d => { d.tugas_belajar = m.get(d.id) ?? null; }); }
   // NIP (patch 89, pemilik 2026-11-17): tampil di situs untuk mahasiswa; kolom dibaca terpisah.
-  const nq = await sb.from('dosen').select('id,nip');
   ADA_NIP = !nq.error;
   if (ADA_NIP) { const m = new Map((nq.data || []).map(x => [x.id, x.nip])); DOSEN.forEach(d => { d.nip = m.get(d.id) ?? null; }); }
   // NUPTK (patch 128, pemilik 2026-11-20): diisi dosen di Profil atau admin di sini; tidak tampil di situs publik.
-  const uq = await sb.from('dosen').select('id,nuptk');
   ADA_NUPTK = !uq.error;
   if (ADA_NUPTK) { const m = new Map((uq.data || []).map(x => [x.id, x.nuptk])); DOSEN.forEach(d => { d.nuptk = m.get(d.id) ?? null; }); }
   // Nama dengan gelar (patch 111): lembar pengesahan RPS; kolom dibaca terpisah.
-  const gq = await sb.from('dosen').select('id,nama_gelar');
   ADA_GELAR = !gq.error;
   if (ADA_GELAR) { const m = new Map((gq.data || []).map(x => [x.id, x.nama_gelar])); DOSEN.forEach(d => { d.nama_gelar = m.get(d.id) ?? null; }); }
   // Boleh masuk (patch 155, pemilik 2026-11-22): DT/DTT bisa ada di daftar tanpa bisa masuk; kolom dibaca terpisah.
   // Periode tugas belajar (patch 156): kolom opsional.
-  const tp = await sb.from('dosen').select('id,tugas_belajar_mulai,tugas_belajar_selesai');
   ADA_156 = !tp.error;
   if (ADA_156) { const m = new Map((tp.data || []).map(x => [x.id, x])); DOSEN.forEach(d => Object.assign(d, m.get(d.id) || {})); }
-  const bm = await sb.from('dosen').select('id,boleh_masuk');
   ADA_155 = !bm.error;
   if (ADA_155) { const m = new Map((bm.data || []).map(x => [x.id, x.boleh_masuk])); DOSEN.forEach(d => { d.boleh_masuk = m.get(d.id) ?? true; }); }
-  if (KK === null) KK = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => []);
-  await muatAmpu();
   gambarDaftar();
   if (!$('panel').hidden) isiForm(SUNTING ? DOSEN.find(d => d.id === SUNTING) : null);
 }
