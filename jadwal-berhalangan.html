@@ -166,7 +166,8 @@ function keteranganDiisi(){
 }
 function htmlWakil(){
   if (!ADMIN()) { const k = keteranganDiisi(); return k ? `<div class="kartu">${k}</div>` : ''; }
-  const lain = DOSEN.filter(d => d.id !== SAYA.id);
+  // Hanya dosen DTPS (pemilik 2026-12-03).
+  const lain = DOSEN.filter(d => d.id !== SAYA.id && d.dtps === true);
   return `<div class="kartu"><div class="alat" style="margin:0"><label>Isi untuk dosen <select id="fTarget">
       <option value="">Saya sendiri (${esc(SAYA.nama)})</option>
       ${lain.map(d => `<option value="${esc(d.id)}"${TARGET?.id === d.id ? ' selected' : ''}>${esc(d.nama_gelar || d.nama)}</option>`).join('')}</select></label></div>
@@ -188,7 +189,7 @@ async function muat(){
   if (!ADA) return;
   SLOT = (s.data || []);
   HARI_AKTIF = (await baca(sb.from('jadwal_hari').select('hari'))).map(h => h.hari).sort((a, b) => a - b);
-  DOSEN = (await baca(sb.from('dosen').select('id,nama,nama_gelar,aktif,peran').order('nama'))).filter(d => d.aktif !== false && d.peran !== 'asesor');
+  DOSEN = (await baca(sb.from('dosen').select('id,nama,nama_gelar,aktif,peran,dtps').order('nama'))).filter(d => d.aktif !== false && d.peran !== 'asesor');
   const p = PERIODE, dari = iso(new Date(Date.now() - 7 * 864e5));
   MILIK = await baca(sb.from('dosen_berhalangan').select('*').eq('dosen_id', TARGET.id).eq('tahun_akademik', p.ta).eq('semester', p.sm));
   MILIK_SEMUA_MG = await baca(sb.from('dosen_berhalangan').select('*').eq('dosen_id', TARGET.id));
