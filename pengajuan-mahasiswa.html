@@ -80,13 +80,14 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=d9973fd3">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rekap-kp.js?v=3a1b4228">
+<link rel="modulepreload" href="rekap-kp.js?v=0fbb4e97">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=ab3c4f10">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=955cb394">
+<link rel="modulepreload" href="stempel-pdf.js?v=dd6a4256">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
@@ -140,14 +141,15 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulP
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, pengujiLengkap, daftarPenguji,
-         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=d9973fd3';
+         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
+         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=1a932465';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=3a1b4228';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=0fbb4e97';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=ab3c4f10';
+import { isiTA } from './ta-jadwal-isi.js?v=955cb394';
+import { bubuhkanQR } from './stempel-pdf.js?v=dd6a4256';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
@@ -190,6 +192,9 @@ const boleh = p => bolehPengajuan(SAYA, p.jenis);
 // 231: cuti/undur diri disetujui hanya dosen wali itu (tahap pembimbing) dan Kaprodi aktif (tahap admin); tidak atas nama.
 const layanan = p => LAYANAN_AKADEMIK.includes(p.jenis);
 const bolehSetujuiLayanan = p => p.status === 'pembimbing' ? p.pembimbing_id === SAYA.id : p.status === 'admin' && punya(SAYA, 'kaprodi');
+// 253: formulir bertanda tangan (PDF pindaian) ada -> menyetujui = membubuhkan QR penyetuju pada PDF itu lebih dulu.
+const pindai = p => layanan(p) && !!formulirTtd(p)?.url;
+const qrSaya = p => (p.status === 'pembimbing' ? 'stempel_wali' : 'stempel_kaprodi') in (p.data || {});
 // 238 (pemilik 2026-12-02): tahap pembimbing TA/KP hanya dosen pembimbing; Koordinator TA/KP menggantikan setelah 7 hari; peran admin tidak.
 const tahapPb = p => p.status === 'pembimbing' && ['ta', 'kp'].includes(p.jenis);
 const jabPb = jenis => jenis === 'ta' ? 'Koordinator TA' : 'Koordinator KP';
@@ -374,7 +379,7 @@ function kartu(p){
     <div class="badan">
       <div><h3>Isian</h3><dl>${ringkas(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         ${layanan(p) && p.status === 'disetujui' && p.data?.kode_verifikasi ? `<p style="margin:8px 0 0"><a class="b" href="formulir-mahasiswa.html?k=${encodeURIComponent(p.data.kode_verifikasi)}"
-          target="_blank" rel="noopener">Lihat formulir ber-QR</a></p>` : ''}
+          target="_blank" rel="noopener">${pindai(p) ? 'Halaman verifikasi QR' : 'Lihat formulir ber-QR'}</a></p>` : ''}
         ${boleh(p) ? `<p style="margin:8px 0 0"><a class="b" href="pengajuan.html?pratinjau=${p.id}" target="_blank" rel="noopener"
           title="Halaman pengajuan ini persis seperti dilihat mahasiswa (hanya-baca), dan apakah tombol Kirim akan berhasil">Lihat seperti mahasiswa</a>
           ${bolehBatalProdi(p) ? `<button type="button" class="b" data-batal-prodi="${p.id}"
@@ -417,12 +422,18 @@ function kartu(p){
         ${perluCekKemiripan(p) ? htmlKemiripan(p) : ''}
         <div class="baris">${p.jenis === 'ta' && p.status === 'admin' && !penetapanTA(p) ? '' : `<button class="b utama" data-aksi="setujui" data-p="${p.id}"${kpTanpaDosen(p) ? ' disabled title="Tetapkan dosen pembimbing KP dulu"' : seminarBelum(p) ? ' disabled title="Lengkapi seminar KP dulu (lihat Seminar KP di atas)"'
             : layanan(p) && !bolehSetujuiLayanan(p) ? ` disabled title="${p.status === 'pembimbing' ? 'Hanya dosen wali mahasiswa ini' : 'Hanya Kaprodi yang sedang menjabat'}"` : ''}>${layanan(p)
-            ? (p.status === 'pembimbing' ? 'Setujui sebagai dosen wali' : p.jenis === 'cuti' ? 'Setujui sebagai Kaprodi' : 'Mengetahui sebagai Kaprodi')
+            ? (pindai(p) && !qrSaya(p) ? (p.status === 'pembimbing' ? 'Tanda tangani formulir (QR) dan setujui'
+                : p.jenis === 'cuti' ? 'Tanda tangani formulir (QR) dan setujui' : 'Tanda tangani formulir (QR): mengetahui')
+              : p.status === 'pembimbing' ? 'Setujui sebagai dosen wali' : p.jenis === 'cuti' ? 'Setujui sebagai Kaprodi' : 'Mengetahui sebagai Kaprodi')
             : p.status === 'pembimbing' && !['lomba', 'kabar'].includes(p.jenis) ? 'Setujui, teruskan ke admin' : 'Sahkan'}</button>`}
           <button class="b" data-aksi="kembalikan" data-p="${p.id}">Kembalikan untuk diperbaiki</button>
           ${bolehTolak ? `<button class="b awas" data-aksi="tolak" data-p="${p.id}">Tolak</button>` : ''}
           <span class="msg" id="m_${p.id}" role="status"></span></div>
-        ${layanan(p) ? `<p class="ket">${p.status === 'pembimbing' ? 'Setujui = tanda tangan elektronik Anda sebagai dosen wali; diteruskan ke Kaprodi.'
+        ${pindai(p) ? `<p class="ket">${qrSaya(p) ? 'QR Anda sudah dibubuhkan pada formulir; tekan tombol di atas untuk menyelesaikan persetujuan.'
+          : 'Formulir bertanda tangan mahasiswa akan terbuka: klik tempat tanda tangan Anda (di atas nama Anda), QR dibubuhkan pada PDF itu'}${
+          qrSaya(p) ? '' : p.status === 'pembimbing' ? ', lalu diteruskan ke Kaprodi.' : ', lalu mahasiswa dikabari dan mengunduh formulir ber-QR untuk diserahkan ke Direktorat Akademik.'}
+          ${bolehSetujuiLayanan(p) ? '' : ' Anda hanya dapat mengembalikan atau menolak (persetujuan tidak bisa atas nama).'}</p>`
+        : layanan(p) ? `<p class="ket">${p.status === 'pembimbing' ? 'Setujui = tanda tangan elektronik Anda sebagai dosen wali; diteruskan ke Kaprodi.'
           : p.jenis === 'cuti' ? 'Setujui = tanda tangan elektronik Kaprodi; mahasiswa lalu mencetak formulir ber-QR dan menyerahkannya ke Direktorat Akademik.'
           : 'Mengetahui = tanda tangan elektronik Kaprodi; mahasiswa lalu mencetak surat pernyataan ber-QR dan menyerahkannya ke Direktorat Akademik.'}
           ${bolehSetujuiLayanan(p) ? '' : ' Anda hanya dapat mengembalikan atau menolak (persetujuan tidak bisa atas nama).'}</p>`
@@ -989,6 +1000,8 @@ async function putuskan(id, aksi, b){
   const catatan = $('c_' + id).value.trim();
   if (aksi !== 'setujui' && !catatan) return pesan(id, 'buruk', 'Tulis catatan untuk mahasiswa dulu.');
   if (aksi === 'setujui') try { await catatKemiripan(id); } catch (e) { return pesan(id, 'buruk', e.message); }
+  if (aksi === 'setujui') try { if (!(await stempelDulu(id))) return pesan(id, '', 'Dibatalkan: QR belum dibubuhkan.'); }
+    catch (e) { return pesan(id, 'buruk', e.message); }
   if (aksi === 'tolak' && !confirm('Tolak pengajuan ini? Mahasiswa tidak bisa mengirim ulang pengajuan yang ditolak.')) return;
   document.querySelectorAll(`[data-p="${id}"]`).forEach(x => { x.disabled = true; });
   try {
@@ -1009,6 +1022,24 @@ async function putuskan(id, aksi, b){
     pesan(id, 'buruk', e.message);
     document.querySelectorAll(`[data-p="${id}"]`).forEach(x => { x.disabled = false; });
   }
+}
+
+// 253: dosen wali/Kaprodi membubuhkan QR pada formulir bertanda tangan mahasiswa (klik tempatnya pada PDF) sebelum menyetujui.
+// formulir_stempel_siap memeriksa hak dan memberi kode QR; PDF hasilnya menggantikan pindaian (Apps Script mhs_stempel).
+async function stempelDulu(id){
+  const p = DATA.find(x => x.id === id);
+  if (!p || !pindai(p) || !bolehSetujuiLayanan(p)) return true;
+  const { data: s, error } = await sb.rpc('formulir_stempel_siap', { p_id: id });
+  if (error) throw new Error(error.message);
+  if (s.sudah) return true;
+  const sebagai = s.peran === 'wali' ? 'dosen wali' : 'Kaprodi';
+  return bubuhkanQR({
+    judul: `Tanda tangani formulir ${p.jenis === 'cuti' ? 'cuti akademik' : 'pengunduran diri'} sebagai ${sebagai}`,
+    ket: `${p.nama} (${p.nim}).`,
+    isiQR: new URL('formulir-mahasiswa.html?k=' + encodeURIComponent(s.kode), location.href).href,
+    ambil: async () => appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: s.berkas }),
+    simpan: async data => { await appsScript({ kind: 'mhs_stempel', token: await sesi(), berkas: s.berkas, data }); },
+  });
 }
 
 async function pengantar(id, b, jenis = 'surat_pengantar', input = 'sp_' + id){

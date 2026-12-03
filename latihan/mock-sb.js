@@ -75,6 +75,13 @@ const pmKetSipil = p => {
 const pmRiwayat = (p, status, oleh, catatan = null) => (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status, oleh, catatan,
   tahap: p.tahap || 'pengajuan', waktu: new Date().toISOString() });
 const pmGagal = message => ({ data: null, error: { message } });
+// 253: formulir bertanda tangan (PDF pindaian) cuti/undur diri; isinya disimpan di peramban (DB.berkas_isi) supaya bisa
+// ditampilkan dan dibubuhi QR di situs coba. Peran pembubuh QR sama dengan formulir_peran (SQL).
+const pmFormulir = p => (DB.pengajuan_berkas || []).find(b => b.pengajuan_id === p.id && b.jenis === 'formulir_ttd') || null;
+const pmPeranQR = (p, saya) => !saya ? null : p.jenis === 'cuti' && p.status === 'pembimbing' && p.pembimbing_id === saya.id ? 'wali'
+  : ['cuti', 'undur_diri'].includes(p.jenis) && p.status === 'admin' && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai) ? 'kaprodi' : null;
+const PM_ISIAN = ['semester_cuti', 'ta_cuti', 'alasan', 'angkatan', 'semester_mulai', 'ta_mulai'];
+const pmTanpaQR = p => { if (p?.data) { delete p.data.stempel_wali; delete p.data.stempel_kaprodi; } };
 // 175: pembimbing TA (penetapan disetujui, atau pengajuan TA terakhir yang dikirim), sah = dikonfirmasi atau 14 hari, syarat per tahap.
 function pmPembimbingNim(nim){
   const xs = PM().filter(o => o.nim === nim && o.jenis === 'ta' && o.pembimbing_id && !['draf', 'ditolak', 'dibatalkan'].includes(o.status));
@@ -606,11 +613,15 @@ function pmRpc(nama, a){
       if (a.p_aksi !== 'setujui' && !a.p_catatan) return pmGagal('Tulis catatan untuk mahasiswa.');
       const ttd = { nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, waktu: new Date().toISOString() };
       if (a.p_aksi === 'setujui') {
+        // 253: QR penyetuju dibubuhkan dulu pada formulir bertanda tangan (bila ada).
+        const qrBelum = pmFormulir(p) && !p.data?.[p.status === 'pembimbing' ? 'stempel_wali' : 'stempel_kaprodi'];
         if (p.status === 'pembimbing') {
           if (p.pembimbing_id !== saya.id) return pmGagal('Cuti akademik disetujui dosen wali mahasiswa sendiri (tidak bisa atas nama).');
+          if (qrBelum) return pmGagal('Bubuhkan QR Anda pada formulir bertanda tangan dulu (tombol Tanda tangani formulir dan setujui).');
           p.data = { ...p.data, sah_wali: ttd }; p.status = 'admin';
         } else {
           if (!kap) return pmGagal(`${p.jenis === 'cuti' ? 'Cuti akademik' : 'Pengunduran diri'} disetujui Kaprodi yang sedang menjabat (tidak bisa atas nama).`);
+          if (qrBelum) return pmGagal('Bubuhkan QR Kaprodi pada formulir bertanda tangan dulu (tombol Tanda tangani formulir dan setujui).');
           p.data = { ...p.data, sah_kaprodi: ttd, kode_verifikasi: p.data?.kode_verifikasi || crypto.randomUUID() }; p.status = 'disetujui';
         }
       } else p.status = a.p_aksi === 'tolak' ? 'ditolak' : 'dikembalikan';
@@ -730,10 +741,24 @@ function pmRpc(nama, a){
   // 228: verifikasi publik dispensasi (isi QR), tanpa masuk akun.
   // 231: verifikasi publik formulir cuti/undur diri (isi QR), tanpa masuk akun.
   if (nama === 'formulir_mhs_verifikasi') {
-    const o = PM().find(x => ['cuti', 'undur_diri'].includes(x.jenis) && x.status === 'disetujui' && x.data?.kode_verifikasi === a.p_kode);
+    // 253: juga formulir yang sedang diproses (QR sudah dibubuhkan); pindai = formulir berupa PDF pindaian.
+    const o = PM().find(x => ['cuti', 'undur_diri'].includes(x.jenis) && x.data?.kode_verifikasi === a.p_kode && (x.status === 'disetujui'
+      || (['pembimbing', 'admin'].includes(x.status) && (x.data?.stempel_wali || x.data?.stempel_kaprodi))));
     if (!o) return { data: null, error: null };
     const w = (DB.dosen || []).find(d => d.id === o.pembimbing_id), { kode_verifikasi, ...data } = o.data || {};
-    return { data: { jenis: o.jenis, nama: o.nama, nim: o.nim, data, wali: w ? (w.nama_gelar || w.nama) : null, wali_nip: w?.nip || null, diajukan: o.dibuat }, error: null };
+    return { data: { jenis: o.jenis, nama: o.nama, nim: o.nim, data, wali: w ? (w.nama_gelar || w.nama) : null, wali_nip: w?.nip || null, diajukan: o.dibuat,
+      status: o.status, pindai: !!pmFormulir(o) }, error: null };
+  }
+  // 253: kode QR dan berkas formulir untuk dosen wali (tahap dosen wali) atau Kaprodi aktif (tahap Kaprodi).
+  if (nama === 'formulir_stempel_siap') {
+    const p = PM().find(x => x.id === a.p_id && ['cuti', 'undur_diri'].includes(x.jenis)), saya = (DB.dosen || []).find(d => d.email === email());
+    if (!p) return pmGagal('Pengajuan tidak ditemukan.');
+    const peran = pmPeranQR(p, saya);
+    if (!peran) return pmGagal('QR pada formulir dibubuhkan dosen wali mahasiswa ini (tahap dosen wali) atau Kaprodi yang sedang menjabat (tahap Kaprodi).');
+    const b = pmFormulir(p);
+    if (!b?.url) return pmGagal('Mahasiswa belum mengunggah formulir bertanda tangan.');
+    p.data = { ...p.data, kode_verifikasi: p.data?.kode_verifikasi || crypto.randomUUID() }; simpan();
+    return { data: { kode: p.data.kode_verifikasi, peran, berkas: b.id, sudah: !!p.data['stempel_' + peran] }, error: null };
   }
   if (nama === 'dispensasi_kp_verifikasi') {
     const x = (DB.kp_dispensasi || []).find(y => y.kode_verifikasi === a.p_kode && y.status === 'disetujui');
@@ -912,6 +937,17 @@ function pmRpc(nama, a){
     const o = PM().find(x => x.id === a.p_id && x.nim === p.nim);
     return o ? { data: o.token, error: null } : pmGagal('Pengajuan tidak ditemukan.');
   }
+  // 253: formulir untuk dicetak mahasiswa (dosen wali dari perwalian terakhir, Kaprodi aktif).
+  if (nama === 'mhs_formulir_draf') {
+    if (!['cuti', 'undur_diri'].includes(p.jenis)) return pmGagal('Formulir cetak hanya untuk cuti akademik dan pengunduran diri.');
+    const ms = (DB.mahasiswa_semester || []).filter(x => x.nim === p.nim).sort((x, y) => (y.ts - x.ts) || String(y.semester).localeCompare(String(x.semester)));
+    const w = p.jenis === 'cuti' ? (DB.dosen || []).find(d => d.id === (p.pembimbing_id || ms[0]?.wali_id)) : null;
+    const kid = (DB.koordinator || []).filter(k => k.jabatan === 'kaprodi' && !k.selesai).sort((x, y) => String(y.mulai).localeCompare(String(x.mulai)))[0]?.dosen_id;
+    const kp = (DB.dosen || []).find(d => d.id === kid);
+    const { kode_verifikasi, sah_wali, sah_kaprodi, stempel_wali, stempel_kaprodi, ...data } = p.data || {};
+    return { data: { jenis: p.jenis, nama: p.nama, nim: p.nim, diajukan: p.dibuat, status: p.status, data,
+      wali: w ? (w.nama_gelar || w.nama) : null, wali_nip: w?.nip || null, kaprodi: kp ? (kp.nama_gelar || kp.nama) : null, kaprodi_nip: kp?.nip || null }, error: null };
+  }
   if (nama === 'mhs_lihat') return { data: { ...p, token: undefined, tahap, data_selesai: p.data_selesai || {},
     penetapan_ta: tetapTA ? { id: tetapTA.id, kk_ta: tetapTA.data.kk_ta, judul: tetapTA.data.judul, pembimbing: nmD(tetapTA.pembimbing_id),
       pembimbing_2: nmD(tetapTA.data.pembimbing_2) } : null,
@@ -1082,6 +1118,12 @@ function pmRpc(nama, a){
       return pmGagal('Dosen pembimbing KP sudah ditetapkan koordinator KP; hubungi koordinator KP bila perlu diganti.');
     if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
     delete d.bukan_sipil;
+    // 253: isian tercetak di formulir bertanda tangan: terkunci selama formulir ada; QR dan kodenya tetap.
+    if (['cuti', 'undur_diri'].includes(p.jenis) && pmFormulir(p)) {
+      if (a.p_nama !== p.nama || PM_ISIAN.some(k => String(d[k] ?? '').trim() !== String(p.data?.[k] ?? '').trim()))
+        return pmGagal('Isian sudah tercetak di formulir bertanda tangan yang Anda unggah. Buang formulir itu dulu, ubah isian, lalu unduh, cetak, dan unggah ulang.');
+      for (const k of ['stempel_wali', 'stempel_kaprodi', 'kode_verifikasi']) if (p.data?.[k]) d[k] = p.data[k];
+    }
     Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); pmTandaiSipil(p); simpan(); return { data: 'ok', error: null };
   }
   // 122: tautan Google Drive untuk berkas yudisium yang terlalu besar.
@@ -1105,6 +1147,7 @@ function pmRpc(nama, a){
         wali = ms[0]?.wali_id || null;
         if (!wali) return pmGagal('Dosen wali Anda belum tercatat di situs prodi; hubungi admin prodi.');
       }
+      if (!pmFormulir(p)) return pmGagal('Unggah formulir bertanda tangan dulu: unduh formulir, cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF.');
       p.status = cuti ? 'pembimbing' : 'admin'; p.pembimbing_id = wali; p.diperbarui = new Date().toISOString();
       pmRiwayat(p, p.status, 'mahasiswa'); simpan(); return { data: p.status, error: null };
     }
@@ -1218,13 +1261,42 @@ function pmAppsScript(q){
     if (q.kind === 'mhs_unggah' && !/\.(pdf|jpe?g|png)$/i.test(q.filename || '')) return { ok: false, error: 'Mahasiswa hanya bisa mengunggah PDF, JPG, atau PNG. Simpan berkas Word/Excel sebagai PDF dulu.' };
     const p = q.kind === 'mhs_unggah' ? pmToken(q.t) : PM().find(x => x.id === q.pengajuan_id);
     if (!p) return { ok: false, error: 'Tautan tidak berlaku.' };
-    (DB.pengajuan_berkas ||= []).push({ id: baru(), pengajuan_id: p.id, jenis: q.jenis_berkas, nama: q.filename,
+    // 253: formulir bertanda tangan: PDF, satu per pengajuan; isinya disimpan (maks. 2 MB di situs coba) untuk dibubuhi QR.
+    if (q.jenis_berkas === 'formulir_ttd') {
+      if (!/\.pdf$/i.test(q.filename || '')) return { ok: false, error: 'Formulir bertanda tangan diunggah sebagai PDF (hasil pindai/scan disimpan sebagai PDF).' };
+      if (pmFormulir(p)) return { ok: false, error: 'Formulir bertanda tangan sudah diunggah. Buang yang lama dulu bila ingin menggantinya.' };
+      if (String(q.data || '').length > 2.8e6) return { ok: false, error: 'Situs coba: PDF formulir paling besar 2 MB.' };
+    }
+    const bid = baru();
+    (DB.pengajuan_berkas ||= []).push({ id: bid, pengajuan_id: p.id, jenis: q.jenis_berkas, nama: q.filename,
       url: `https://drive.google.com/file/d/contohberkas${baru()}abcdefghij/view`, oleh: q.kind === 'mhs_unggah' ? 'mahasiswa' : email(), dibuat: new Date().toISOString() });
+    if (q.jenis_berkas === 'formulir_ttd') { (DB.berkas_isi ||= {})[bid] = q.data; pmTanpaQR(p); }
     if (q.kind === 'mhs_unggah_prodi') pmRiwayat(p, p.status, 'Admin', 'Mengunggah surat pengantar');
     simpan(); return { ok: true };
   }
-  if (q.kind === 'mhs_buang') { DB.pengajuan_berkas = (DB.pengajuan_berkas || []).filter(b => b.id !== q.berkas); simpan(); return { ok: true }; }
-  if (q.kind === 'mhs_buka' || q.kind === 'mhs_buka_prodi') return isi;
+  if (q.kind === 'mhs_buang') {
+    const b = (DB.pengajuan_berkas || []).find(x => x.id === q.berkas);
+    if (b?.jenis === 'formulir_ttd') { pmTanpaQR(PM().find(x => x.id === b.pengajuan_id)); delete DB.berkas_isi?.[b.id]; }
+    DB.pengajuan_berkas = (DB.pengajuan_berkas || []).filter(b => b.id !== q.berkas); simpan(); return { ok: true };
+  }
+  if (q.kind === 'mhs_buka' || q.kind === 'mhs_buka_prodi') {
+    const b = (DB.pengajuan_berkas || []).find(x => x.id === q.berkas), data = DB.berkas_isi?.[q.berkas];
+    return data ? { ok: true, name: b?.nama || 'formulir.pdf', mime: 'application/pdf', data } : isi;
+  }
+  // 253: PDF yang sudah dibubuhi QR menggantikan pindaian (sama dengan mhsStempel_ + formulir_stempel_catat).
+  if (q.kind === 'mhs_stempel') {
+    const b = (DB.pengajuan_berkas || []).find(x => x.id === q.berkas && x.jenis === 'formulir_ttd');
+    const p = b && PM().find(x => x.id === b.pengajuan_id), saya = (DB.dosen || []).find(d => d.email === email());
+    if (!p) return { ok: false, error: 'Formulir bertanda tangan tidak ditemukan.' };
+    const peran = pmPeranQR(p, saya);
+    if (!peran) return { ok: false, error: 'QR pada formulir dibubuhkan dosen wali mahasiswa ini (tahap dosen wali) atau Kaprodi yang sedang menjabat (tahap Kaprodi).' };
+    if (p.data?.['stempel_' + peran]) return { ok: false, error: 'QR Anda sudah dibubuhkan pada formulir ini.' };
+    if (!String(q.data || '').startsWith('JVBER')) return { ok: false, error: 'Hasil pembubuhan bukan PDF.' };
+    (DB.berkas_isi ||= {})[b.id] = q.data;
+    b.url = `https://drive.google.com/file/d/contohberkas${baru()}abcdefghij/view`;
+    p.data = { ...p.data, ['stempel_' + peran]: { nama: saya.nama_gelar || saya.nama, waktu: new Date().toISOString() } };
+    p.diperbarui = new Date().toISOString(); simpan(); return { ok: true, name: b.nama };
+  }
   if (q.kind === 'mhs_kabari') return { ok: true, terkirim: true };
   // 251: tanda terima TA (sekali per pengiriman) dan email koordinasi jadwal (tiruan: tidak ada email; riwayat dicatat).
   if (q.kind === 'mhs_terima') {

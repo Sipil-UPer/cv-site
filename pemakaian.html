@@ -41,7 +41,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
-<link rel="modulepreload" href="waktu-layanan.js?v=268b3bbc">
+<link rel="modulepreload" href="waktu-layanan.js?v=c2990f35">
 <link rel="modulepreload" href="pemakaian.js?v=e19768fa">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
@@ -51,7 +51,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=d9973fd3">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -82,7 +82,7 @@ addEventListener('error', function (e) {
 // tidak pernah dibuka tampil paling atas sebagai calon dibuang. Logika: pemakaian.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang, MODUL } from './menu.js?v=a4874ff4';
-import { episodeTerbuka, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=268b3bbc';
+import { episodeTerbuka, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=c2990f35';
 import { gabungPemakaian, STATUS_PAKAI, keterlibatanDosen } from './pemakaian.js?v=e19768fa';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -21,18 +21,23 @@ export const JENIS = {
   kabar: { label: 'Kabar kegiatan', singkat: 'Kabar', wajib: 'foto', pembimbingOpsional: true, berkas: ['foto', 'lainnya'] },
   // Cuti akademik dan pengunduran diri (231, pemilik 2026-12-01): dicatat lewat situs; dosen wali ditentukan sistem saat dikirim
   // (data perwalian). Cuti: dosen wali lalu Kaprodi menyetujui; undur diri: Kaprodi mengetahui. Formulir cetak ber-QR.
-  cuti: { label: 'Cuti akademik', singkat: 'Cuti', wajib: 'dokumen_pendukung', tanpaPembimbing: true, berkas: ['dokumen_pendukung', 'lainnya'] },
-  undur_diri: { label: 'Pengunduran diri', singkat: 'Undur diri', wajib: null, tanpaPembimbing: true, berkas: ['lainnya'] },
+  // 253: formulir dicetak dari situs, ditandatangani basah + materai, diunggah sebagai PDF (formulir_ttd, wajib); dosen wali
+  // dan Kaprodi membubuhkan QR pada PDF itu (stempel-pdf.js).
+  cuti: { label: 'Cuti akademik', singkat: 'Cuti', wajib: 'dokumen_pendukung', tanpaPembimbing: true, berkas: ['formulir_ttd', 'dokumen_pendukung', 'lainnya'] },
+  undur_diri: { label: 'Pengunduran diri', singkat: 'Undur diri', wajib: null, tanpaPembimbing: true, berkas: ['formulir_ttd', 'lainnya'] },
 };
 export const LAYANAN_AKADEMIK = ['cuti', 'undur_diri'];
+/** 253: berkas formulir bertanda tangan (PDF pindaian) sebuah pengajuan cuti/undur diri, atau null. */
+export const formulirTtd = p => (p?.berkas || p?.pengajuan_berkas || []).find(b => b.jenis === 'formulir_ttd') || null;
 export const SEMESTER_GG = [['Ganjil', 'Ganjil'], ['Genap', 'Genap']];
 /** Pilihan tahun akademik 'YYYY/YYYY' (sama dengan pola mhs_rapikan 231): tahun lalu, kini, dan dua berikutnya. */
 export function opsiTahunAkademik(kini = new Date()){
   const y = kini.getUTCFullYear(), m = kini.getUTCMonth() + 1, a = m >= 8 ? y : y - 1;   // TA baru mulai Agustus
   return [a - 1, a, a + 1, a + 2].map(t => [`${t}/${t + 1}`, `${t}/${t + 1}`]);
 }
-export const NAMA_TAHAP_CUTI = ['Isi permohonan dan unggah dokumen pendukung', 'Disetujui dosen wali', 'Disetujui Kaprodi', 'Disetujui; formulir siap dicetak'];
-export const NAMA_TAHAP_UNDUR = ['Isi pernyataan', 'Dikirim ke prodi', 'Diketahui Kaprodi', 'Diketahui; formulir siap dicetak'];
+// 253: formulir bertanda tangan diunggah sebelum dikirim; QR dibubuhkan prodi pada PDF itu.
+export const NAMA_TAHAP_CUTI = ['Isi permohonan, unggah formulir bertanda tangan dan dokumen pendukung', 'Disetujui dosen wali', 'Disetujui Kaprodi', 'Disetujui; formulir ber-QR siap'];
+export const NAMA_TAHAP_UNDUR = ['Isi pernyataan dan unggah surat bertanda tangan', 'Dikirim ke prodi', 'Diketahui Kaprodi', 'Diketahui; surat ber-QR siap'];
 
 // Jenis kegiatan kabar = kabar_kegiatan_jenis_check (patch 81), tanpa 'penelitian' (khusus kabar dosen, patch 92).
 export const JENIS_KEGIATAN = [['kuliah_tamu', 'Kuliah tamu'], ['kunjungan_lapangan', 'Kunjungan lapangan'], ['seminar', 'Seminar'],
@@ -175,6 +180,7 @@ export const LABEL_BERKAS = {
   ta_kemiripan: 'Laporan cek kemiripan',   // 185
   bukti_luaran: 'Bukti publikasi/luaran (naskah, LoA, sertifikat HKI, halaman ISBN)',
   dokumen_pendukung: 'Dokumen pendukung alasan cuti',   // 231
+  formulir_ttd: 'Formulir bertanda tangan (PDF)',   // 253
 };
 
 export const LABEL_STATUS = {
@@ -213,8 +219,8 @@ export const labelProgram = v => (PROGRAM_KP.find(x => x[0] === (v || 'kp')) || 
 // Status untuk dibaca manusia, dengan tahap KP.
 export function labelStatus(p){
   if (p.jenis === 'cuti') return { pembimbing: 'Menunggu persetujuan dosen wali', admin: 'Menunggu persetujuan Kaprodi',
-    disetujui: 'Disetujui; formulir siap dicetak' }[p.status] || LABEL_STATUS[p.status] || p.status;
-  if (p.jenis === 'undur_diri') return { admin: 'Menunggu Kaprodi', disetujui: 'Diketahui Kaprodi; formulir siap dicetak' }[p.status]
+    disetujui: 'Disetujui; formulir ber-QR siap' }[p.status] || LABEL_STATUS[p.status] || p.status;
+  if (p.jenis === 'undur_diri') return { admin: 'Menunggu Kaprodi', disetujui: 'Diketahui Kaprodi; surat ber-QR siap' }[p.status]
     || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'surat') return { admin: 'Diproses admin prodi', disetujui: 'Surat terbit' }[p.status] || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'yudisium') return { admin: 'Diperiksa admin prodi', disetujui: 'Berkas lengkap; disahkan admin prodi' }[p.status]

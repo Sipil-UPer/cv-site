@@ -114,8 +114,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=20103705">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=d9973fd3">
-<link rel="modulepreload" href="rekap-kp.js?v=3a1b4228">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=1a932465">
+<link rel="modulepreload" href="rekap-kp.js?v=0fbb4e97">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -158,7 +158,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=d703745a')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=94f161c3')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -186,8 +186,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=d9973fd3';
-import { saranInstansi } from './rekap-kp.js?v=3a1b4228';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=1a932465';
+import { saranInstansi } from './rekap-kp.js?v=0fbb4e97';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -548,8 +548,8 @@ function halamanBaru(){
     luaran: 'Karya Anda (juga yang mandiri) tercatat untuk akreditasi program studi.',
     kabar: 'Diverifikasi dosen pendamping, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu), lalu tampil di halaman Kabar kegiatan dan beranda situs prodi. Lewat tautan pribadi Anda mengunggah 1–6 foto kegiatan.',
     surat: 'Surat ditandatangani Kaprodi dan diunduh lewat tautan pribadi Anda.',
-    cuti: 'Disetujui dosen wali, lalu Kaprodi, di situs ini (tanda tangan elektronik ber-QR). Lewat tautan pribadi Anda mengunggah dokumen pendukung, lalu mencetak formulirnya setelah disetujui.',
-    undur_diri: 'Diketahui Kaprodi di situs ini (tanda tangan elektronik ber-QR). Setelah itu cetak surat pernyataannya lewat tautan pribadi Anda.',
+    cuti: 'Lewat tautan pribadi Anda: unduh formulir (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF bersama dokumen pendukung. Dosen wali lalu Kaprodi membubuhkan QR tanda tangan elektronik pada PDF itu.',
+    undur_diri: 'Lewat tautan pribadi Anda: unduh surat pernyataan (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF. Kaprodi membubuhkan QR tanda tangan elektronik (mengetahui) pada PDF itu.',
     yudisium: `Diperiksa admin prodi. Lewat tautan pribadi Anda mengunggah ${YUD.filter(x => x.wajib).length} berkas wajib (formulir pendaftaran, laporan TA, transkrip, surat bebas pinjam, foto, dan lainnya); berkas yang terlalu besar boleh berupa tautan Google Drive.` };
   // Dua jalur KP (pemilik 2026-11-24): formulir ini untuk KP yang diajukan sejak layanan dipakai (alur lengkap); KP yang
   // sudah selesai sebelumnya cukup dilaporkan lewat ?lapor=kp (106). Penunjuk tampil selama jenis KP dipilih.
@@ -1038,7 +1038,19 @@ function halamanSaya(){
   const jenisUnggah = ubahPengajuan ? J.berkas : BERKAS_SELESAI;
   // Lapor selesai KP (106): langsung ke laporan selesai. Nilai lama 'berjalan' = pengajuan KP biasa (107).
   const sus = p.jenis === 'kp' && d.susulan === 'selesai' ? 'selesai' : '';
-  const wajibAwal = sus === 'selesai' || penetapanTA(p) ? null : J.wajib;   // pengajuan pembimbing TA (110): naskah tidak wajib
+  const wajibAwal = sus === 'selesai' || penetapanTA(p) || LAYANAN_AKADEMIK.includes(p.jenis) ? null : J.wajib;   // pengajuan pembimbing TA (110): naskah tidak wajib
+  // 253: cuti/undur diri: formulir dicetak dari situs, ditandatangani basah, diunggah PDF; QR dibubuhkan dosen wali/Kaprodi.
+  const ftd = formulirTtd(p), layananAk = LAYANAN_AKADEMIK.includes(p.jenis);
+  const kotakFormulir = layananAk && ubahPengajuan ? `<div class="kotak"><b>${p.jenis === 'cuti' ? 'Formulir cuti akademik' : 'Surat pernyataan pengunduran diri'} bertanda tangan</b>
+      <ol style="margin:6px 0 0;padding-left:20px">
+        <li>Isi dan simpan isian di atas.</li>
+        <li><button type="button" class="b" id="b_formulir">Unduh ${p.jenis === 'cuti' ? 'formulir' : 'surat pernyataan'}</button>
+          terisi otomatis dari isian (pilih <b>Simpan sebagai PDF</b> atau cetak langsung).</li>
+        <li>Cetak, lalu tanda tangani di atas materai bersama orang tua/wali.</li>
+        <li>Pindai (scan) menjadi PDF, lalu unggah di <b>Berkas</b> di bawah dengan jenis <b>${esc(LABEL_BERKAS.formulir_ttd)}</b>.</li>
+      </ol>
+      <p class="ket" style="margin:6px 0 0">${ftd ? '<b>✓ Sudah diunggah.</b> Isian terkunci selama formulir itu ada; untuk mengubah isian, buang formulirnya dulu lalu unduh, cetak, dan unggah ulang.'
+        : 'Belum diunggah (wajib sebelum dikirim).'} ${p.jenis === 'cuti' ? 'Dosen wali, lalu Kaprodi,' : 'Kaprodi'} membubuhkan QR tanda tangan elektronik pada PDF Anda.</p></div>` : '';
   // Jawaban instansi atas surat pengantar (107): diterima (surat balasan + tanggal mulai) atau ditolak (pengajuan ditutup).
   const tahapAju = p.jenis === 'kp' && (p.tahap || 'pengajuan') === 'pengajuan';
   const bisaJawab = tahapAju && p.status === 'disetujui' && !d.jawaban_instansi;
@@ -1138,15 +1150,18 @@ function halamanSaya(){
     ${bukaSelesai ? `<div class="kotak"><b>Pelaporan selesai KP.</b> Setelah KP selesai, isi laporan selesai di bawah, unggah <b>laporan KP</b> dan
       <b>surat keterangan selesai</b> (wajib), serta logbook dan foto bila ada, lalu tekan <b>Kirim laporan selesai</b>.
       Diperiksa dosen pembimbing, lalu koordinator KP atau admin prodi.</div>` : ''}
-    ${LAYANAN_AKADEMIK.includes(p.jenis) && p.status === 'disetujui' && d.kode_verifikasi ? `<div class="kotak"><b>${p.jenis === 'cuti'
+    ${layananAk && p.status === 'disetujui' && d.kode_verifikasi ? `<div class="kotak"><b>${p.jenis === 'cuti'
       ? 'Cuti akademik Anda disetujui dosen wali dan Kaprodi.' : 'Pengunduran diri Anda sudah diketahui Kaprodi.'}</b>
-      Cetak formulirnya, tanda tangani di atas materai bersama orang tua/wali, lalu serahkan ke Direktorat Akademik.
-      <p style="margin:8px 0 0"><a class="b utama" href="formulir-mahasiswa.html?k=${encodeURIComponent(d.kode_verifikasi)}" target="_blank" rel="noopener">Cetak formulir</a></p></div>` : ''}
+      ${ftd ? `Formulir Anda sudah dibubuhi QR tanda tangan elektronik. Unduh, lalu serahkan ke Direktorat Akademik sesuai ketentuan
+      (cetak bila diminta). <p style="margin:8px 0 0"><button class="b utama" data-buka="${ftd.id}">Unduh formulir ber-QR</button></p>`
+      : `Cetak formulirnya, tanda tangani di atas materai bersama orang tua/wali, lalu serahkan ke Direktorat Akademik.
+      <p style="margin:8px 0 0"><a class="b utama" href="formulir-mahasiswa.html?k=${encodeURIComponent(d.kode_verifikasi)}" target="_blank" rel="noopener">Cetak formulir</a></p>`}</div>` : ''}
     ${p.jenis === 'yudisium' ? htmlYudisium(p, ubah, bisaBuang)
       : berkasTA(p) ? htmlYudisium(p, ubah, bisaBuang, { daftar: berkasTA(p), judul: `Berkas ${NAMA_TAHAP_BERKAS[d.tahap_ta]}`, tautan: false,
           ket: 'Tiap butir boleh lebih dari satu berkas; maks. 20 berkas. Berkas lain di luar daftar masuk <b>Lainnya</b>.' })
       : `<h2>Berkas</h2>
-    <p class="ket">${ubahPengajuan && wajibAwal ? `Wajib sebelum dikirim: <b>${esc(LABEL_BERKAS[wajibAwal])}</b>${p.jenis === 'kp'
+    <p class="ket">${ubahPengajuan && layananAk ? `Wajib sebelum dikirim: <b>${esc(LABEL_BERKAS.formulir_ttd)}</b>${p.jenis === 'cuti'
+      ? ` dan <b>${esc(LABEL_BERKAS.dokumen_pendukung)}</b>` : ''}. ` : ''}${ubahPengajuan && wajibAwal ? `Wajib sebelum dikirim: <b>${esc(LABEL_BERKAS[wajibAwal])}</b>${p.jenis === 'kp'
       ? ' (atau <b>surat balasan instansi</b> bila Anda sudah diterima)' : ''}. ` : ''}${p.jenis === 'kabar'
       ? 'Unggah 1–6 foto kegiatan (JPG/PNG); paling banyak 6 foto pertama yang tampil di situs. Jangan unggah foto yang memperlihatkan wajah orang yang tidak setuju dipublikasikan. ' : ''}${p.jenis === 'surat' ? 'Lampiran pendukung (mis. proposal) boleh diunggah, tidak wajib. ' : ''}${bukaSelesai
       ? 'Wajib untuk laporan selesai: <b>Laporan KP</b> dan <b>Surat keterangan selesai</b>. ' : ''}Boleh lebih dari satu berkas per jenis; maks. 20 berkas.</p>
@@ -1170,7 +1185,7 @@ function halamanSaya(){
     ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
       ${sus === 'selesai' ? '<p class="ket">Isian ini ikut tersimpan saat Anda menekan <b>Kirim laporan selesai</b> di atas.</p>' : `<div class="kotak"><b>Sudah lengkap?</b> Setelah dikirim, isian dan berkas terkunci sampai pemeriksaan selesai atau dikembalikan.
-        <p><button class="b utama" id="b_kirim">Kirim untuk diperiksa</button><span class="msg" id="m_kirim" role="status"></span></p></div>`}`
+        <p><button class="b utama" id="b_kirim">Kirim untuk diperiksa</button><span class="msg" id="m_kirim" role="status"></span></p></div>`}${kotakFormulir}`
       : `<dl class="kotak ringkas">${ringkas.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
     ${bolehBatalMhs(p) ? `<details class="kotak batal"><summary>Salah jalur atau tidak jadi? Batalkan pengajuan ini</summary>
       <p class="ket">Pengajuan ditutup dan tidak bisa dibuka lagi; berkas yang Anda unggah dipindah ke Sampah. Sesudah itu Anda bisa
@@ -1195,6 +1210,12 @@ function halamanSaya(){
     pasangSurat(); pasangLuaran(); pasangTA(); pasangLain(); isiSaran();
     $('frmUbah').onsubmit = async e => { e.preventDefault(); await simpan(); };
     if ($('b_kirim')) $('b_kirim').onclick = kirim;
+    // 253: isian disimpan dulu supaya formulir memuat isian terbaru; tab dibuka sebelum menunggu (tidak diblokir peramban).
+    if ($('b_formulir')) $('b_formulir').onclick = async () => {
+      const w = window.open('', '_blank'), url = 'formulir-mahasiswa.html#t=' + encodeURIComponent(TOKEN);
+      await simpanDiam();
+      if (w) w.location.href = url; else location.href = url;
+    };
     if ($('b_batal')) $('b_batal').onclick = batalkan;
   }
   if (bisaJawab) { $('b_tolak').onclick = tolakInstansi; $('b_terima').onclick = terimaInstansi; }
@@ -1345,6 +1366,8 @@ async function buang(id, tombol){
 async function unggah(){
   const fs = [...$('u_berkas').files], jenis = $('u_jenis').value;
   if (!fs.length) return tulis('m_berkas', 'buruk', 'Pilih berkas dulu.');
+  if (jenis === 'formulir_ttd' && (fs.length > 1 || !/\.pdf$/i.test(fs[0].name)))   // 253: satu PDF
+    return tulis('m_berkas', 'buruk', 'Formulir bertanda tangan diunggah sebagai satu berkas PDF (hasil pindai/scan disimpan sebagai PDF).');
   $('b_unggah').disabled = true;
   try {
     for (let i = 0; i < fs.length; i++) {
