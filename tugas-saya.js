@@ -23,6 +23,7 @@ import { tugasLaporan } from './laporan-semester.js?v=128483cd';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
+import { tugasTtd } from './tanda-tangan.js?v=314d518c';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=797d11e8';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
@@ -249,6 +250,9 @@ export function tugasSaya(d, kini = new Date()){
   // Surat dan SK (201): penanda tangan aktif (Kaprodi/Dekan) untuk yang diajukan; penyusun (admin/Kaprodi) untuk yang dikembalikan.
   for (const a of tugasSurat(d.surat || [], { tanda: { kaprodi: (s.koordinator || []).includes('kaprodi'), dekan: (s.koordinator || []).includes('dekan') },
     kelola: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi') })) tambah('surat', a.judul, a.rinci, a.href);
+  // Tanda tangan dokumen (254): Kaprodi aktif menandatangani; admin mengunduh hasil dan menindaklanjuti yang dikembalikan.
+  for (const a of tugasTtd(d.ttdDokumen || [], { penanda: (s.koordinator || []).includes('kaprodi'), admin: s.peran === 'admin' }, kini))
+    tambah('ttd', a.judul, a.rinci, a.href);
   // Karier dan asisten (202): usulan lowongan untuk pengelola; lamaran yang belum diputuskan; SK asisten untuk admin/Kaprodi.
   for (const a of tugasKarier({ lowongan: d.lowonganUsulan || [], rekrutmen: d.rekrutmenAsisten || [],
     surat: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi') })) tambah('karier', a.judul, a.rinci, a.href, a.hari);

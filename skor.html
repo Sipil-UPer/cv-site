@@ -338,7 +338,7 @@
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="kesiapan-butir.js?v=200aab39">
 <link rel="modulepreload" href="panel-bukti.js?v=58e896fa">
-<link rel="modulepreload" href="menu.js?v=a4874ff4">
+<link rel="modulepreload" href="menu.js?v=802e89f2">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="bkd.js?v=fa7712aa">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -483,7 +483,7 @@ import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
 import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=200aab39';
 import { htmlPanel, pasangPanel } from './panel-bukti.js?v=58e896fa';
-import { pasangMenu } from './menu.js?v=a4874ff4';
+import { pasangMenu } from './menu.js?v=802e89f2';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { bukaLKD } from './bkd.js?v=fa7712aa';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
@@ -518,7 +518,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-03-9067c1';
+const VERSI = '2026-12-03-f725ef';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================

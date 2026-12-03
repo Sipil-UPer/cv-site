@@ -54,7 +54,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=a4874ff4">
+<link rel="modulepreload" href="menu.js?v=802e89f2">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
@@ -110,7 +110,7 @@ addEventListener('error', function (e) {
 // Siklus PPEPP per butir standar SPMI (pemilik 2026-11-12; 67-patch-standar-spmi.sql, standar-spmi.js).
 // Semua pengguna terdaftar membaca; admin mengisi capaian, status, bukti, analisis, dan rencana per TS.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=a4874ff4';
+import { gerbang } from './menu.js?v=802e89f2';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 // Rujukan butir/tabel LAM Teknik di penjelasan hanya untuk instrumen itu (2026-11-25).
 if (!BUTIR_LAM_TEKNIK) { document.querySelectorAll('.hanya-lam').forEach(e => e.remove()); document.querySelectorAll('.bukan-lam').forEach(e => { e.hidden = false; }); }

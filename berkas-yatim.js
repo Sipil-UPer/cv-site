@@ -57,7 +57,13 @@ export const TABEL_RUJUKAN = ['karya', 'karya_bukti', 'butir_bukti', 'dokumen', 
   // Lowongan (202-patch-karier-asisten.sql, 2026-11-28): tautan lamaran/poster bisa berupa berkas Drive.
   'lowongan',
   // Seminar KP (227-patch-seminar-kp.sql, 2026-12-01): final_url laporan KP final (tautan Drive mahasiswa).
-  'kp_seminar'];
+  'kp_seminar',
+  // Tanda tangan dokumen (254-patch-tanda-tangan-dokumen.sql, 2026-12-03): PDF ajuan/bertanda tangan (admin membaca semua).
+  'ttd_dokumen'];
+// Folder yang selalu dianggap dirujuk: spesimen tanda tangan/paraf (254) hanya terbaca pemiliknya (RLS ttd_spesimen), jadi
+// admin tidak melihat rujukannya; spesimen lama sudah dibuang Apps Script saat diganti.
+export const JALUR_DILINDUNGI = ['berkas-privat/tanda-tangan/spesimen/'];
+export const jalurDilindungi = jalur => JALUR_DILINDUNGI.some(j => String(jalur || '').startsWith(j));
 // Kolom urut tiap tabel (sama dengan supabase.tables di config.yaml); bawaan 'id'.
 const URUT = { pengaturan: ['kunci'], spmi_capaian: ['standar_id', 'tahun_ts'], ta_arsip: ['nim'], kp_seminar: ['pengajuan_id'] };
 const BARU_MS = 24 * 3600 * 1000;
@@ -124,7 +130,7 @@ export function pasangYatim(sb, wadah){
     try {
       const [rujukan, berkas] = await Promise.all([kumpulkanRujukan(sb), daftarDrive(sb)]);
       const kini = Date.now();
-      const dirujuk = f => rujukan.has(f.id) || (f.induk || []).some(i => rujukan.has(i));
+      const dirujuk = f => rujukan.has(f.id) || (f.induk || []).some(i => rujukan.has(i)) || jalurDilindungi(f.jalur);
       const baru = berkas.filter(f => !dirujuk(f) && kini - Date.parse(f.dibuat) < BARU_MS);
       const yatim = berkas.filter(f => !dirujuk(f) && kini - Date.parse(f.dibuat) >= BARU_MS)
         .sort((a, b) => (a.jalur + a.nama).localeCompare(b.jalur + b.nama));

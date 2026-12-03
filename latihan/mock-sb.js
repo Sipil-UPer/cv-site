@@ -1330,13 +1330,114 @@ function pmAppsScript(q){
   return null;
 }
 
+// 254: tanda tangan dokumen (tiruan supabase/254 + Code.gs ttd*_): admin mengajukan PDF, Kaprodi aktif menandatangani dengan
+// spesimen miliknya; isi PDF dan spesimen disimpan di peramban (DB.berkas_isi, maks. 2 MB di situs coba); email = emailTtd.
+const TTD = () => (DB.ttd_dokumen ||= []);
+const ttdSaya = () => (DB.dosen || []).find(d => d.email === email());
+const ttdKaprodi = () => (DB.koordinator || []).find(k => k.jabatan === 'kaprodi' && !k.selesai && (!k.mulai || k.mulai <= hariWIB()))?.dosen_id ?? null;
+const ttdOrang = id => { const d = (DB.dosen || []).find(x => x.id === id); return d ? { nama: d.nama_gelar || d.nama, email: d.email } : null; };
+const ttdHari = () => +((DB.pengaturan || []).find(x => x.kunci === 'ttd_dokumen_simpan_hari')?.nilai ?? 30);
+const ttdUrl = () => `https://drive.google.com/file/d/contohttd${baru()}abcdefghij/view`;
+function emailTtd(ke, subjek){
+  console.log(`[coba] email ke ${ke?.email}: ${subjek}`);
+  if (typeof document === 'undefined') return;
+  document.getElementById('emailCoba')?.remove();
+  const d = document.createElement('div'); d.id = 'emailCoba'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;right:12px;bottom:130px;z-index:99999;max-width:360px;background:#fff;color:#1a1a1a;border:2px solid #7a4a00;'
+    + 'border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:14px/1.45 system-ui,sans-serif';
+  d.textContent = `EMAIL TIRUAN ke ${ke?.email || '-'}: ${subjek}`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+}
+function ttdRpc(nama, a){
+  const saya = ttdSaya(), admin = saya?.peran === 'admin', r = TTD().find(x => x.id === +a.p_id);
+  const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
+  if (nama === 'ttd_simpan_hari') return { data: ttdHari(), error: null };
+  if (nama === 'ttd_atur_simpan') {
+    if (!admin) return gagal('Lama simpan diatur admin.');
+    if (!(+a.p_hari >= 7 && +a.p_hari <= 365)) return gagal('Lama simpan: 7 sampai 365 hari.');
+    const P = (DB.pengaturan ||= []), x = P.find(y => y.kunci === 'ttd_dokumen_simpan_hari');
+    if (x) x.nilai = +a.p_hari; else P.push({ kunci: 'ttd_dokumen_simpan_hari', nilai: +a.p_hari, keterangan: '254' });
+    return ok(+a.p_hari);
+  }
+  if (nama === 'ttd_dokumen_batalkan') {
+    if (!admin) return gagal('Ajuan dibatalkan admin prodi.');
+    if (r?.status !== 'menunggu') return gagal('Hanya ajuan yang masih menunggu yang bisa dibatalkan.');
+    Object.assign(r, { status: 'dibatalkan', diputuskan: new Date().toISOString(), diputuskan_oleh: saya.id }); return ok('dibatalkan');
+  }
+  if (nama === 'ttd_dokumen_diunduh') {
+    if (!admin) return ok('bukan admin');
+    if (r?.status !== 'ditandatangani' || r.diunduh) return ok('tidak');
+    Object.assign(r, { diunduh: new Date().toISOString(), diunduh_oleh: saya.id }); return ok('dicatat');
+  }
+  return gagal('mock-sb: RPC ' + nama + ' tidak ditiru.');
+}
+function ttdAppsScript(q){
+  const saya = ttdSaya(), admin = saya?.peran === 'admin', kaprodi = !!saya && ttdKaprodi() === saya.id, ISI = (DB.berkas_isi ||= {});
+  const tolak = error => ({ ok: false, error }), kini = new Date().toISOString();
+  if (!saya) return tolak('Belum masuk. Muat ulang halaman lalu masuk lagi.');
+  const S = (DB.ttd_spesimen ||= []);
+  if (q.kind === 'ttd_spesimen_unggah') {
+    const jenis = q.jenis === 'paraf' ? 'paraf' : 'ttd';
+    if (q.buang && jenis === 'ttd') return tolak('Spesimen tanda tangan diganti, tidak dibuang.');
+    if (!q.buang && !/^(iVBOR|\/9j\/)/.test(String(q.data || ''))) return tolak('Spesimen harus gambar PNG (disarankan, latar transparan) atau JPG.');
+    if (String(q.data || '').length > 2.8e6) return tolak('Gambar spesimen terlalu besar (> 2 MB).');
+    let x = S.find(y => y.dosen_id === saya.id); if (!x) S.push(x = { dosen_id: saya.id, ttd_url: null, paraf_url: null });
+    x[jenis + '_url'] = q.buang ? null : ttdUrl(); x.diperbarui = kini;
+    if (q.buang) delete ISI[`spes:${saya.id}:${jenis}`]; else ISI[`spes:${saya.id}:${jenis}`] = q.data;
+    simpan(); return { ok: true };
+  }
+  if (q.kind === 'ttd_spesimen_buka') {
+    const jenis = q.jenis === 'paraf' ? 'paraf' : 'ttd', data = ISI[`spes:${saya.id}:${jenis}`];
+    if (!data) return tolak(jenis === 'paraf' ? 'Spesimen paraf belum diunggah.' : 'Spesimen tanda tangan belum diunggah.');
+    return { ok: true, name: jenis + '.png', mime: data.startsWith('/9j/') ? 'image/jpeg' : 'image/png', data };
+  }
+  const pdf = d => String(d || '').startsWith('JVBER');
+  if (q.kind === 'ttd_ajukan') {
+    if (!pdf(q.data)) return tolak('Berkas bukan PDF.');
+    if (String(q.data).length > 2.8e6) return tolak('Situs coba: PDF paling besar 2 MB.');
+    if (!admin) return tolak('Dokumen diajukan admin prodi.');
+    const pj = ttdKaprodi(); if (!pj) return tolak('Belum ada Kaprodi aktif (Penugasan koordinator).');
+    const judul = String(q.judul || '').trim(); if (judul.length < 3) return tolak('Tulis judul dokumen (paling sedikit 3 huruf).');
+    const r = { id: baru(), judul, catatan: String(q.catatan || '').trim() || null, jabatan: 'kaprodi', nama_berkas: q.filename || 'dokumen.pdf',
+      url: ttdUrl(), status: 'menunggu', diajukan_oleh: saya.id, diajukan: kini, diputuskan: null, diputuskan_oleh: null, catatan_penanda: null,
+      jumlah_ttd: null, jumlah_paraf: null, diunduh: null, diunduh_oleh: null, dihapus: null };
+    TTD().push(r); ISI['ttd:' + r.id] = q.data; simpan();
+    emailTtd(ttdOrang(pj), 'Dokumen menunggu tanda tangan Anda: ' + judul);
+    return { ok: true, id: r.id, kabar: true };
+  }
+  const r = TTD().find(x => x.id === +q.id);
+  const baca = !!r && (admin || kaprodi || r.diputuskan_oleh === saya.id);
+  if (q.kind === 'ttd_buka') {
+    if (!baca) return tolak('Dokumen tidak ditemukan, atau Anda tidak berhak membukanya.');
+    if (!r.url) return tolak('Berkas ini sudah dihapus otomatis dari Drive prodi (lama simpan sudah lewat).');
+    return ISI['ttd:' + r.id] ? { ok: true, name: r.nama_berkas, mime: 'application/pdf', data: ISI['ttd:' + r.id] } : tolak('Situs coba: isi PDF tidak tersimpan.');
+  }
+  if (q.kind === 'ttd_simpan' || q.kind === 'ttd_kembalikan') {
+    if (!r || !baca) return tolak('Dokumen tidak ditemukan.');
+    if (!kaprodi) return tolak('Dokumen ini ditandatangani Kaprodi yang sedang menjabat.');
+    if (r.status !== 'menunggu') return tolak('Dokumen ini tidak sedang menunggu tanda tangan.');
+    if (q.kind === 'ttd_kembalikan') {
+      const c = String(q.catatan || '').trim(); if (c.length < 5) return tolak('Tulis alasan dikembalikan untuk admin (paling sedikit 5 huruf).');
+      Object.assign(r, { status: 'dikembalikan', diputuskan: kini, diputuskan_oleh: saya.id, catatan_penanda: c }); simpan();
+      emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen dikembalikan: ' + r.judul); return { ok: true, kabar: true };
+    }
+    if (!pdf(q.data)) return tolak('Berkas bukan PDF.');
+    if (+q.ttd + +q.paraf < 1) return tolak('Bubuhkan paling sedikit satu tanda tangan atau paraf.');
+    ISI['ttd:' + r.id] = q.data;
+    Object.assign(r, { url: ttdUrl(), status: 'ditandatangani', diputuskan: kini, diputuskan_oleh: saya.id, jumlah_ttd: +q.ttd, jumlah_paraf: +q.paraf });
+    simpan(); emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen sudah ditandatangani: ' + r.judul);
+    return { ok: true, name: r.nama_berkas, kabar: true };
+  }
+  return null;
+}
+
 // Apps Script tiruan: unggah selalu berhasil, berkas tidak ke mana-mana.
 const asli = window.fetch.bind(window);
 window.fetch = (u, o) => {
   if (!String(u).includes('script.google.com')) return asli(u, o);
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
-  const pm = String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
+  const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
     || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
@@ -1876,6 +1977,7 @@ function klienAsli(){
     rpc(nama, a){
       if (nama === 'kegiatan_rapat_sinkron') return Promise.resolve(kegiatanRapatSinkron(a || {}));   // 252
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
+      if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);
       if (KARIER_LAB.has(nama)) return Promise.resolve(karierLabRpc(nama, a || {}));   // 202, 204, 103 (mode coba 2026-11-29)

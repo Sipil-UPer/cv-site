@@ -56,7 +56,7 @@
   .pilih-mk label[hidden]{display:none}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=a4874ff4">
+<link rel="modulepreload" href="menu.js?v=802e89f2">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
@@ -95,7 +95,7 @@ addEventListener('error', function (e) {
 // Dosen dan admin mengajukan kabar beserta foto; admin menerbitkan. Kabar terbit tampil di
 // beranda dan kabar.html (dibangun bangun.py tiap jam, foto disalin dari Drive).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=a4874ff4';
+import { gerbang } from './menu.js?v=802e89f2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
