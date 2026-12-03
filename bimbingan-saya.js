@@ -4,7 +4,7 @@
 
 export const NAMA_TAHAP_TA = { penetapan_pembimbing: 'Pengajuan pembimbing', seminar_proposal: 'Seminar proposal',
   seminar_kemajuan: 'Seminar kemajuan', sidang_akhir: 'Sidang akhir' };
-const STATUS_TA = { pembimbing: 'diperiksa pembimbing 1', admin: 'diperiksa koordinator TA/admin', dikembalikan: 'dikembalikan ke mahasiswa' };
+const STATUS_TA = { pembimbing: 'diperiksa pembimbing 1', admin: 'layak maju; menunggu penguji dan jadwal prodi', dikembalikan: 'dikembalikan ke mahasiswa' };
 
 /** TA selesai = lulus sidang akhir. */
 export const selesaiTA = x => x?.lulus === 'sidang_akhir';

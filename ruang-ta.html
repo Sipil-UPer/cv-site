@@ -37,10 +37,10 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=17f04b23">
+<link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=50565e7f">
+<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -75,7 +75,7 @@ addEventListener('error', function (e) {
 // Tugas Akhir (pemilik 2026-11-25: susunan situs dirapikan): satu pintu ke halaman TA menurut alur, pekerjaan yang menunggu
 // (ta_nilai_tugas 173/177/178, ta_bimbingan_menunggu 175), dan tautan untuk mahasiswa. Hanya membaca.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=17f04b23';
+import { gerbang } from './menu.js?v=a4874ff4';
 import { punya } from './koordinator.js?v=45474958';
 
 const $ = id => document.getElementById(id);
@@ -84,7 +84,7 @@ const sb = createClient(window.SB_URL, window.SB_KEY);
 const baca = p => p.then(r => (r.error ? [] : (r.data || [])), () => []);
 
 const ALUR = [['Pengajuan pembimbing', 'mahasiswa mengajukan; koordinator menetapkan'], ['Bimbingan', 'dicatat mahasiswa, dikonfirmasi pembimbing'],
-  ['Seminar proposal', 'daftar, jadwal, nilai, berita acara'], ['Seminar kemajuan', 'setelah proposal lulus dan revisi selesai'],
+  ['Seminar proposal', 'pembimbing: layak maju; koordinator: penguji; admin: jadwal dan ruang; nilai, berita acara'], ['Seminar kemajuan', 'setelah proposal lulus dan revisi selesai'],
   ['Sidang akhir', 'nilai sidang, proses bimbingan, capaian CPL'], ['Nilai SIUP dan arsip', 'pembimbing mengunggah; arsip ke Drive']];
 
 const kartu = xs => `<div class="kartu">${xs.map(([href, judul, ket]) => `<a href="${href}"><b>${esc(judul)}</b><span>${esc(ket)}</span></a>`).join('')}</div>`;
@@ -116,7 +116,8 @@ async function mulai(){
       ['rekap-ta.html#revisi', 'Jadwal, revisi, peringatan dini', 'Jadwal mendatang, tandai revisi mahasiswa bimbingan selesai, peringatan dini, daftar Metopen.']])}
 
     ${koor ? `<h2>Sebagai koordinator TA</h2>
-    ${kartu([['pengajuan-mahasiswa.html', 'Pengajuan mahasiswa', 'Tetapkan atau ganti pembimbing; jadwalkan seminar/sidang dan penguji.'],
+    ${kartu([['mahasiswa-ta.html', 'Daftar mahasiswa TA', 'Mahasiswa terdaftar TA per semester dan tahapannya; tetapkan penguji (Koordinator TA), isi jadwal dan ruang (admin).'],
+      ['pengajuan-mahasiswa.html', 'Pengajuan mahasiswa', 'Tetapkan atau ganti pembimbing; tetapkan penguji seminar/sidang (penguji 1 = ketua sidang akhir).'],
       ['rekap-ta.html', 'Rekap TA', 'Jadwal mendatang, revisi berjalan, beban dosen, kuota per semester, berkas per tahap.'],
       ['penilaian-ta.html#form-penilaian', 'Form penilaian dan CPL', 'Komponen, bobot, rubrik, dan tanda CPL tiap tahap.'],
       ['bimbingan-ta.html#arsip-ta', 'Arsip TA dan minimal bimbingan', 'Simpan arsip mahasiswa lulus; atur minimal bimbingan per tahap.'],

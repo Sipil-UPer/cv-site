@@ -39,16 +39,16 @@
   button.b.kecil{font-size:12.5px;padding:3px 8px;margin:0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=17f04b23">
+<link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="rekap-ta.js?v=a613691c">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
-<link rel="modulepreload" href="rekap-kp.js?v=823365f7">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=20fbe629">
+<link rel="modulepreload" href="rekap-kp.js?v=d2753886">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=d056d160">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=50565e7f">
+<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -84,13 +84,13 @@ addEventListener('error', function (e) {
 // dan beban membimbing/menguji per dosen pada periode terpilih (TS, 3 TS, tahun). Sumber: jadwal_ta (semua pengguna login
 // membaca). Unduh Excel khusus admin (memuat NIM).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=17f04b23';
+import { gerbang } from './menu.js?v=a4874ff4';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { punya } from './koordinator.js?v=45474958';
 import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan, pembimbingLuar } from './rekap-ta.js?v=a613691c';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya, tsBerjalan } from './sdgs-unduh.js?v=c577e082';
-import { barisKuota } from './rekap-kp.js?v=823365f7';
-import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=20fbe629';
+import { barisKuota } from './rekap-kp.js?v=d2753886';
+import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=d056d160';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

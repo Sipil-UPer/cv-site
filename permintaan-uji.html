@@ -42,9 +42,9 @@
   code{font-family:var(--mono);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=8695eb08">
+<link rel="modulepreload" href="kerangka.js?v=20103705">
 <link rel="modulepreload" href="lab.js?v=6cee8ebd">
-<link rel="modulepreload" href="fitur.js?v=50565e7f">
+<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -75,7 +75,7 @@ addEventListener('error', function (e) {
 // tampil), ajukan_permintaan_uji (kode lacak; email kabar ke kepala lab dikirim Apps Script pada jam kerja), lacak_permintaan_uji.
 // Tautan dari laboratorium.html: permintaan-uji.html?lab=<id>&layanan=<id> mengisi pilihan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=8695eb08';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=20103705';
 import { rupiah, periksaPermintaan, STATUS_PERMINTAAN } from './lab.js?v=6cee8ebd';
 pasangKerangka({ aktif: 'profil' });
 const $ = id => document.getElementById(id);

@@ -88,7 +88,19 @@ export const JENIS_LUARAN = [['paten', 'Paten'], ['paten_sederhana', 'Paten sede
   ['buku_isbn', 'Buku ber-ISBN'], ['book_chapter', 'Book chapter']];
 
 export const TAHAP_TA = [['seminar_proposal', 'Seminar proposal'], ['seminar_kemajuan', 'Seminar kemajuan'], ['sidang_akhir', 'Sidang akhir']];
-export const NAMA_TAHAP_TA = ['Isi dan unggah naskah', 'Diperiksa pembimbing 1', 'Dijadwalkan Koordinator TA', 'Terjadwal'];   // 2026-11-26: penjadwal = Koordinator TA
+// 249 (pemilik 2026-12-03): pembimbing menyatakan layak maju; Koordinator TA menetapkan penguji, admin prodi mengisi jadwal dan ruang.
+export const NAMA_TAHAP_TA = ['Isi dan unggah naskah', 'Diperiksa pembimbing 1 (layak maju)', 'Penguji (Koordinator TA) dan jadwal (admin prodi)', 'Terjadwal'];
+// Penguji seminar/sidang (249): ta_penguji = NIDN berurutan, ta_penguji_luar = penguji 2 dari luar prodi. Dua penguji wajib.
+// Penguji 1 = ketua sidang, hanya pada sidang akhir (pemilik 2026-12-03). p.penguji_siap: dari mhs_lihat (halaman mahasiswa).
+export const pengujiLengkap = p => p?.penguji_siap === true || (p?.ta_penguji || []).length >= 2
+  || ((p?.ta_penguji || []).length === 1 && !!String(p?.ta_penguji_luar || '').trim());
+export const labelPenguji = (tahap, i) => i === 0 ? (tahap === 'sidang_akhir' ? 'Penguji 1 (ketua sidang)' : 'Penguji 1') : `Penguji ${i + 1}`;
+/** [{label, nama}] berurutan: NIDN (nama lewat `nama`) lalu nama luar prodi. */
+export function daftarPenguji(tahap, penguji = [], luar = null, nama = x => x){
+  const xs = [...(penguji || []).map(nama), ...(String(luar || '').trim() ? [String(luar).trim()] : [])].filter(Boolean);
+  return xs.map((n, i) => ({ label: labelPenguji(tahap, i), nama: n }));
+}
+export const teksPenguji = (tahap, penguji, luar, nama) => daftarPenguji(tahap, penguji, luar, nama).map(x => `${x.label}: ${x.nama}`).join('; ');
 // Pengajuan pembimbing TA (110, pemilik 2026-11-18): sekali di awal; koordinator TA menetapkan pembimbing menurut
 // kelompok keahlian (KK) dan kuota. Pembimbing 1 harus KK sama atau berdekatan; seminar/sidang memakai penetapan ini.
 export const TAHAP_PEMBIMBING_TA = 'penetapan_pembimbing';
@@ -209,7 +221,8 @@ export function labelStatus(p){
     || LABEL_STATUS[p.status] || p.status;
   if (penetapanTA(p)) return { pembimbing: 'Diperiksa koordinator TA', admin: 'Diperiksa koordinator TA',
     disetujui: 'Pembimbing TA ditetapkan' }[p.status] || LABEL_STATUS[p.status] || p.status;
-  if (p.jenis === 'ta') return { pembimbing: 'Diperiksa pembimbing 1', admin: 'Menunggu jadwal dari Koordinator TA', disetujui: 'Terjadwal' }[p.status]
+  if (p.jenis === 'ta') return { pembimbing: 'Diperiksa pembimbing 1',
+    admin: pengujiLengkap(p) ? 'Layak maju; menunggu jadwal dari admin prodi' : 'Layak maju; menunggu penguji dari Koordinator TA', disetujui: 'Terjadwal' }[p.status]
     || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'lomba') return { pembimbing: 'Diperiksa dosen pembimbing atau pembina kemahasiswaan', admin: 'Diperiksa pembina kemahasiswaan/admin',
     disetujui: 'Disahkan; tercatat sebagai prestasi' }[p.status] || LABEL_STATUS[p.status] || p.status;

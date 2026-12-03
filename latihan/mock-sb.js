@@ -24,6 +24,7 @@ if (!DB.ta_kk_dekat) DB.ta_kk_dekat = [{ kk_a: 'GEO', kk_b: 'STR' }, { kk_a: 'MR
 
 // Bilah MODE COBA: berganti peran dan mengembalikan data contoh.
 const PERAN_COBA = [['admin@contoh.ac.id', 'Admin'], ['pimpinan@contoh.ac.id', 'Pimpinan'], ['adi@contoh.ac.id', 'Dosen (Adi)'],
+  ['budi@contoh.ac.id', 'Koordinator TA (Budi)'],   // 249: penguji seminar/sidang
   ['asesor@contoh.ac.id', 'Asesor'], ['tamu', 'Tamu']];
 function pasangBilah(){
   if (document.getElementById('bilah-coba')) return;
@@ -458,18 +459,56 @@ function pmRpc(nama, a){
           nilai_akhir: j?.nilai_akhir ?? null, ba_ditetapkan: j?.ba_ditetapkan || null };
       }), error: null };
   }
-  // Jadwalkan seminar/sidang TA (94), tiruan ringkas.
+  // Seminar/sidang TA (249, tiruan ringkas): Koordinator TA menetapkan penguji, admin (atau Koordinator TA) mengisi jadwal.
+  const koorTaAktif = saya => (DB.koordinator || []).some(k => k.dosen_id === saya?.id && k.jabatan === 'koordinator_ta'
+    && k.mulai <= new Date().toISOString().slice(0, 10) && (!k.selesai || k.selesai >= new Date().toISOString().slice(0, 10)));
+  const tahapUji = p => ['seminar_proposal', 'seminar_kemajuan', 'sidang_akhir'].includes(p?.data?.tahap_ta);
+  if (nama === 'ta_tetapkan_penguji') {
+    const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
+    if (!koorTaAktif(saya)) return pmGagal('Penguji ditetapkan Koordinator TA yang sedang menjabat.');
+    if (!p || p.jenis !== 'ta' || !tahapUji(p)) return pmGagal('Pengajuan seminar/sidang TA tidak ditemukan.');
+    const j = (DB.jadwal_ta || []).find(x => x.pengajuan_id === p.id);
+    if (!(p.status === 'admin' || (p.status === 'disetujui' && j && ['terjadwal', 'ditunda'].includes(j.status))))
+      return pmGagal('Penguji ditetapkan setelah pembimbing menyatakan layak maju dan sebelum seminar/sidang selesai.');
+    const luar = String(a.p_penguji_2_luar || '').replace(/\s+/g, ' ').trim() || null;
+    if (!a.p_penguji_1) return pmGagal('Pilih penguji 1.');
+    if (!a.p_penguji_2 && !luar) return pmGagal('Pilih penguji 2 dari daftar DTPS, atau ketik nama penguji 2 dari luar prodi.');
+    if (a.p_penguji_1 === a.p_penguji_2) return pmGagal('Penguji 1 dan penguji 2 harus berbeda.');
+    const nidn = id => (DB.dosen || []).find(d => d.id === id)?.nidn, pb = [nidn(p.pembimbing_id), nidn(p.data?.pembimbing_2)].filter(Boolean);
+    for (const x of [a.p_penguji_1, a.p_penguji_2].filter(Boolean)) {
+      if (!(DB.dosen || []).some(d => d.nidn === x && d.aktif !== false && d.dtps === true)) return pmGagal(`Penguji dari prodi harus dosen DTPS aktif (NIDN ${x}).`);
+      if (pb.includes(x)) return pmGagal('Pembimbing tidak bisa menjadi penguji mahasiswanya sendiri.');
+    }
+    const ubah = (p.ta_penguji || []).length || p.ta_penguji_luar, uji = [a.p_penguji_1, a.p_penguji_2].filter(Boolean);
+    Object.assign(p, { ta_penguji: uji, ta_penguji_luar: luar, ta_penguji_oleh: saya.nama, ta_penguji_waktu: new Date().toISOString(), diperbarui: new Date().toISOString() });
+    if (j) Object.assign(j, { penguji: uji, penguji_luar: luar });
+    const nm = n => (DB.dosen || []).find(d => d.nidn === n)?.nama;
+    pmRiwayat(p, p.status, saya.nama, `${ubah ? 'Penguji diubah' : 'Penguji ditetapkan'}: ${nm(uji[0])} (penguji 1${p.data.tahap_ta === 'sidang_akhir' ? ', ketua sidang' : ''}), ${nm(uji[1]) || luar} (penguji 2)`);
+    simpan();
+    return { data: uji, error: null };
+  }
   if (nama === 'pengajuan_jadwalkan') {
     const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
-    if (!saya || saya.peran !== 'admin') return pmGagal('Menjadwalkan khusus admin.');
-    if (!p || p.status !== 'admin') return pmGagal('Pengajuan belum disetujui pembimbing atau sudah dijadwalkan.');
-    if (belumCekKm(p)) return pmGagal('Periksa laporan cek kemiripan dulu (isi persennya menurut laporan, lalu centang sudah diperiksa).');
-    if (!(a.p_penguji || []).length && !a.p_penguji_luar) return pmGagal('Tetapkan minimal satu penguji.');
+    if (!saya || !(saya.peran === 'admin' || koorTaAktif(saya))) return pmGagal('Jadwal seminar/sidang diisi admin prodi atau Koordinator TA.');
+    if (!p || p.jenis !== 'ta' || !tahapUji(p)) return pmGagal('Pengajuan seminar/sidang TA tidak ditemukan.');
+    const j = (DB.jadwal_ta || []).find(x => x.pengajuan_id === p.id);
+    const pertama = p.status === 'admin';
+    if (!pertama && !(p.status === 'disetujui' && j && ['terjadwal', 'ditunda'].includes(j.status)))
+      return pmGagal('Pengajuan belum dinyatakan layak maju oleh pembimbing, atau seminar/sidangnya sudah selesai.');
+    const lengkap = (p.ta_penguji || []).length >= 2 || ((p.ta_penguji || []).length === 1 && p.ta_penguji_luar);
+    if (pertama && !lengkap) return pmGagal('Penguji belum ditetapkan Koordinator TA (penguji 1 dan penguji 2).');
+    if (pertama && belumCekKm(p)) return pmGagal('Periksa laporan cek kemiripan dulu (isi persennya menurut laporan, lalu centang sudah diperiksa).');
+    if (!a.p_tanggal) return pmGagal('Isi tanggal.');
+    if (!a.p_ruang && !a.p_tautan) return pmGagal('Isi ruang, atau tautan daring bila seminar/sidang daring.');
     const nidn = id => (DB.dosen || []).find(d => d.id === id)?.nidn;
-    (DB.jadwal_ta ||= []).push({ id: baru(), pengajuan_id: p.id, tahap: p.data?.tahap_ta, nama_mahasiswa: p.nama, nim: p.nim, judul: p.data?.judul,
-      pembimbing: [nidn(p.pembimbing_id), nidn(p.data?.pembimbing_2)].filter(Boolean), penguji: a.p_penguji || [], penguji_luar: a.p_penguji_luar,
-      tanggal: a.p_tanggal, jam: a.p_jam, ruang: a.p_ruang, tautan_daring: a.p_tautan, status: 'terjadwal', tampil_nama: !!p.data?.tampil_nama });
-    p.status = 'disetujui'; p.diperbarui = new Date().toISOString(); pmRiwayat(p, 'disetujui', saya.nama, 'Dijadwalkan ' + String(a.p_tanggal).split('-').reverse().join('-')); simpan();
+    const isi = { tanggal: a.p_tanggal, jam: a.p_jam || null, ruang: a.p_ruang || null, tautan_daring: a.p_tautan || null, status: 'terjadwal' };
+    if (j) Object.assign(j, isi, pertama ? { penguji: p.ta_penguji, penguji_luar: p.ta_penguji_luar } : {});
+    else (DB.jadwal_ta ||= []).push({ id: baru(), pengajuan_id: p.id, tahap: p.data?.tahap_ta, nama_mahasiswa: p.nama, nim: p.nim, judul: p.data?.judul,
+      pembimbing: [nidn(p.pembimbing_id), nidn(p.data?.pembimbing_2)].filter(Boolean), penguji: p.ta_penguji || [], penguji_luar: p.ta_penguji_luar || null,
+      ...isi, tampil_nama: !!p.data?.tampil_nama });
+    const ket = String(a.p_tanggal).split('-').reverse().join('-') + (a.p_jam ? ' ' + a.p_jam : '') + (a.p_ruang ? ', ' + a.p_ruang : '');
+    p.status = 'disetujui'; p.diperbarui = new Date().toISOString();
+    pmRiwayat(p, 'disetujui', saya.nama, (pertama ? 'Dijadwalkan ' : 'Jadwal diubah: ') + ket); simpan();
     return { data: 1, error: null };
   }
   // 163: insentif publikasi, tiruan ringkas (aturan sama dengan 163-patch-insentif-publikasi.sql).

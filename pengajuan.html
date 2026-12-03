@@ -113,13 +113,13 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=8695eb08">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=20fbe629">
-<link rel="modulepreload" href="rekap-kp.js?v=823365f7">
+<link rel="modulepreload" href="kerangka.js?v=20103705">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=d056d160">
+<link rel="modulepreload" href="rekap-kp.js?v=d2753886">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
-<link rel="modulepreload" href="fitur.js?v=50565e7f">
+<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -148,7 +148,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=8695eb08';
+import { pasangKerangka } from './kerangka.js?v=20103705';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -158,7 +158,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=ee10201a')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=82e5795b')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -186,8 +186,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK } from './pengajuan-mhs.js?v=20fbe629';
-import { saranInstansi } from './rekap-kp.js?v=823365f7';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, daftarPenguji } from './pengajuan-mhs.js?v=d056d160';
+import { saranInstansi } from './rekap-kp.js?v=d2753886';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -329,7 +329,7 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
         <input id="f_pb2_inst" maxlength="120" aria-label="Instansi pembimbing 2 lain" placeholder="Instansi, mis. Teknik Geologi UP, PT Contoh" value="${esc(d.pembimbing_2_instansi)}"></span>
       <small>Daftar berisi dosen tetap prodi (DTPS); pembimbing 2 di luar daftar: pilih "Pembimbing lain" dan tulis namanya.
         Belum punya pembimbing? <a href="layanan-mahasiswa.html#pembimbing" target="_blank" rel="noopener">Cari calon pembimbing TA</a>
-        menurut judul. Pembimbing 1 memeriksa kesiapan Anda, lalu admin prodi menetapkan jadwal dan penguji.</small></div>
+        menurut judul. Pembimbing 1 memeriksa kesiapan Anda (layak maju), lalu Koordinator TA menetapkan penguji dan admin prodi menetapkan jadwal serta ruang.</small></div>
     <div class="fld"><label for="f_judul">Judul TA</label><textarea id="f_judul" maxlength="400" style="min-height:60px">${esc(d.judul)}</textarea></div>
     <div class="fld" data-tahap="sidang_akhir"><label for="f_kemiripan">Persen kemiripan laporan akhir <span>(dari laporan cek kemiripan; maksimal ${esc(BATAS)} %)</span></label>
       <input id="f_kemiripan" inputmode="decimal" maxlength="6" value="${esc(d.kemiripan_persen)}" placeholder="mis. 12,5">
@@ -539,7 +539,7 @@ function halamanBaru(){
   const jenis = () => document.querySelector('[name=jenis]:checked').value;
   const INFO_JENIS = {
     kp: 'Diperiksa koordinator KP, yang juga menetapkan dosen pembimbing. Sudah diterima instansi tanpa surat pengantar? Ajukan juga, lalu unggah surat balasannya. Pelaporan selesai KP menyusul lewat tautan yang sama.',
-    ta: 'Diperiksa dosen pembimbing, lalu admin prodi. Jadwal dan penguji ditetapkan prodi, lalu Anda input ke SIUP.',
+    ta: 'Diperiksa dosen pembimbing (layak maju), lalu Koordinator TA menetapkan penguji dan admin prodi menetapkan jadwal; lalu Anda input ke SIUP.',
     lomba: 'Disahkan dosen pembimbing atau pembina kemahasiswaan (siapa pun lebih dulu), lalu tercatat sebagai prestasi mahasiswa.',
     luaran: 'Karya Anda (juga yang mandiri) tercatat untuk akreditasi program studi.',
     kabar: 'Diverifikasi dosen pendamping, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu), lalu tampil di halaman Kabar kegiatan dan beranda situs prodi. Lewat tautan pribadi Anda mengunggah 1–6 foto kegiatan.',
@@ -1105,7 +1105,8 @@ function halamanSaya(){
       Anda${p.jadwal.status === 'ditunda' ? ' (DITUNDA)' : p.jadwal.status === 'batal' ? ' (DIBATALKAN)' : ''}</b>
       <dl class="ringkas">${[['Tanggal', p.jadwal.tanggal ? new Date(p.jadwal.tanggal + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''],
         ['Jam', p.jadwal.jam], ['Ruang', p.jadwal.ruang], ['Tautan daring', p.jadwal.tautan_daring],
-        ['Penguji', [...(p.jadwal.penguji || []), p.jadwal.penguji_luar].filter(Boolean).join(', ')]]
+        // 249: penguji berurutan; penguji 1 = ketua sidang pada sidang akhir.
+        ...daftarPenguji(d.tahap_ta, p.jadwal.penguji, p.jadwal.penguji_luar).map(x => [x.label, x.nama])]
         .filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${p.jadwal.hasil ? `<p><b>Hasil: ${esc({ lulus: 'Lulus', lulus_revisi: 'Lulus dengan revisi', mengulang: 'Mengulang' }[p.jadwal.hasil] || p.jadwal.hasil)}</b>${
         p.jadwal.hasil === 'lulus_revisi' ? (p.jadwal.revisi_selesai ? ` · revisi selesai ${esc(tglIndo(p.jadwal.revisi_selesai))}`

@@ -11,7 +11,7 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=2587dd25';
 import { tugasMK } from './tugas-mk.js?v=a76aab29';
 import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
-import { halamanAktif } from './fitur.js?v=50565e7f';
+import { halamanAktif } from './fitur.js?v=d9c1a9b6';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=35750f43';
@@ -19,7 +19,7 @@ import { tugasSurat } from './surat.js?v=9b30a9e5';
 import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
 import { tugasLab } from './lab.js?v=6cee8ebd';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=74840b74';
+import { tugasLaporan } from './laporan-semester.js?v=79134327';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
 import { tugasUjian } from './ujian.js?v=f1b4b201';

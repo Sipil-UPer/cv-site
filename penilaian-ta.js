@@ -453,6 +453,8 @@ export function htmlBA(x, info = {}){
   const sem = urutkan(nilai.filter(n => (n.bagian || 'seminar') === 'seminar')), bim = urutkan(nilai.filter(n => n.bagian === 'bimbingan'));
   const penandatangan = [...(x.panel || []).map(p => ({ nama: p.nama, peran: p.peran })),
     ...(String(j.penguji_luar || '').trim() ? sem.filter(n => !n.nidn).map(n => ({ nama: n.nama, peran: 'penguji' })) : [])];
+  // 249 (pemilik 2026-12-03): penguji 1 = ketua sidang pada sidang akhir; panel berurutan pembimbing lalu penguji 1, 2.
+  const ketua = j.tahap === 'sidang_akhir' ? penandatangan.findIndex(p => p.peran === 'penguji') : -1;
   const baris = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`;
   const catatan = nilai.filter(n => n.catatan);
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
@@ -497,7 +499,7 @@ ${capaianHtml(j.tahap === TAHAP_CPL ? capaianCPL({ rubrik: r, panel: x.panel || 
 ${catatan.length ? `<h2>Catatan penilai</h2>${catatan.map(n => `<p><b>${esc(n.nama)}</b>${n.bagian === 'bimbingan' ? ' (proses bimbingan)' : ''}: ${esc(n.catatan).replace(/\n/g, '<br>')}</p>`).join('')}` : ''}
 <p class="ket">Form penilaian ${esc(labelTahap(j.tahap).toLowerCase())} versi ${esc(r.versi ?? '–')}. Nilai resmi diisikan ke SIUP.
 ${j.ba_ditetapkan ? ` Ditetapkan ${esc(tglWaktu(j.ba_ditetapkan))}${j.ba_oleh ? ' oleh ' + esc(j.ba_oleh) : ''}.` : ''}</p>
-<div class="ttd">${penandatangan.map(p => `<div><span>${esc(PERAN_NILAI[p.peran] || p.peran)},</span><span><b>${esc(p.nama)}</b></span></div>`).join('')}
+<div class="ttd">${penandatangan.map((p, i) => `<div><span>${esc(i === ketua ? 'Ketua sidang (penguji 1)' : PERAN_NILAI[p.peran] || p.peran)},</span><span><b>${esc(p.nama)}</b></span></div>`).join('')}
 <div><span>Mengetahui, Koordinator TA,</span><span>(..............................................)</span></div></div>
 </body></html>`;
 }

@@ -32,6 +32,7 @@ const HALAMAN = {
   'perwalian.html': 'kemahasiswaan',   // 186: perwalian dosen wali (pemilik 2026-11-26)
   'daftar-mahasiswa.html': 'kemahasiswaan',   // daftar mahasiswa aktif + lulusan (pemilik 2026-11-26)
   'ruang-ta.html': 'kemahasiswaan',   // pintu halaman TA (pemilik 2026-11-25; tugas-akhir.html = arsip publik)
+  'mahasiswa-ta.html': 'kemahasiswaan',   // daftar mahasiswa TA per semester (pemilik 2026-12-03)
   'jadwal-kuliah.html': 'jadwal', 'jadwal-berhalangan.html': 'jadwal', 'kabar-kegiatan.html': 'kabar',
   'kelola-profil.html': 'profil_prodi', 'kelola-laboratorium.html': 'profil_prodi',
   'permintaan-uji.html': 'profil_prodi', 'kelola-permintaan-uji.html': 'profil_prodi',   // 244: permintaan pengujian lab

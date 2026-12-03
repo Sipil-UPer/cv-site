@@ -49,7 +49,7 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=50565e7f';
+import { halamanAktif } from './fitur.js?v=d9c1a9b6';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
@@ -170,6 +170,9 @@ export const MODUL = [
     // Daftar mahasiswa (pemilik 2026-11-26): aktif + lulusan, IPK/SKS, email, wali, TA; akses = RLS mahasiswa (186).
     { sub: 'Bimbingan', href: 'daftar-mahasiswa.html', judul: 'Daftar mahasiswa', boleh: s => s.peran !== 'asesor',
       ket: 'Mahasiswa aktif dan lulusan: cari, saring per angkatan/status/tahun lulus, IPK dan SKS terakhir, wali, TA; unduh Excel (sasaran tracer).' },
+    // Daftar mahasiswa TA (249, pemilik 2026-12-03): terdaftar TA per semester; Koordinator TA menetapkan penguji, admin mengisi jadwal.
+    { sub: 'Koordinasi', href: 'mahasiswa-ta.html', judul: 'Daftar mahasiswa TA', boleh: s => s.peran !== 'asesor', tampil: s => admin(s) || punyaJ(s, 'koordinator_ta'),
+      ket: 'Mahasiswa terdaftar TA per semester ganjil/genap dan tahapannya; tetapkan penguji (Koordinator TA), isi jadwal dan ruang seminar/sidang (admin).' },
     // Rekap seminar/sidang TA dan beban dosen (94-patch-jadwal-ta.sql, pemilik 2026-11-17).
     { sub: 'Koordinasi', href: 'rekap-ta.html', judul: 'Rekap seminar/sidang TA', boleh: s => s.peran !== 'asesor', tampil: koorTA,
       ket: 'Jadwal mendatang, revisi berjalan, beban dosen, kuota pembimbing per semester, berkas per tahap.' },
@@ -324,14 +327,14 @@ export function bolehBuka(saya, href){
 const jab = j => s => (s.koordinator || []).includes(j);
 export const PINTASAN = [
   // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
-  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html',
+  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'mahasiswa-ta.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html',
     'koordinator.html', 'jadwal-berhalangan.html', 'jadwal-kuliah.html', 'kalender.html'] },
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['dasbor.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html', 'rps-kurikulum.html', 'monitoring.html', 'pjp.html', 'pemakaian.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
   { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'bimbingan-saya.html', 'rekap-kp.html', 'jadwal-berhalangan.html',
     'kelola-layanan-mahasiswa.html'] },
-  { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },
+  { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'mahasiswa-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },
   { label: 'Pembina kemahasiswaan', cocok: jab('pembina_kemahasiswaan'), href: ['pengajuan-mahasiswa.html', 'kelola-layanan-mahasiswa.html', 'data-prodi.html'] },
   { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'kelola-permintaan-uji.html', 'lab-inventaris.html', 'kelola-karier.html'] },
   { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
@@ -553,7 +556,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=036e6133').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=16543afa').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

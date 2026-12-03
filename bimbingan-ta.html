@@ -38,16 +38,16 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=17f04b23">
+<link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
-<link rel="modulepreload" href="penilaian-ta.js?v=ff27c5f7">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=20fbe629">
+<link rel="modulepreload" href="penilaian-ta.js?v=4ef4c52f">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=d056d160">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=50565e7f">
+<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -86,14 +86,14 @@ addEventListener('error', function (e) {
 // per tahap (syarat mendaftar seminar/sidang). 238 (pemilik 2026-12-02): konfirmasi hanya dosen pembimbing; Koordinator TA
 // menggantikan bila catatan sudah 7 hari menunggu; peran admin tidak mengonfirmasi.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=17f04b23';
+import { gerbang } from './menu.js?v=a4874ff4';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
 import { punya } from './koordinator.js?v=45474958';
 import { skKategori, htmlDaftarSk, pasangSalinSk } from './surat.js?v=9b30a9e5';
 import { HARI_LAMA, NAMA_TAHAP, labelCara, statusBimbingan, hariSejak } from './bimbingan-ta.js?v=9845e320';
-import { htmlArsipTA } from './penilaian-ta.js?v=ff27c5f7';
-import { appsScript, bukaIsi, bukaBerkas } from './pengajuan-mhs.js?v=20fbe629';
+import { htmlArsipTA } from './penilaian-ta.js?v=4ef4c52f';
+import { appsScript, bukaIsi, bukaBerkas } from './pengajuan-mhs.js?v=d056d160';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
