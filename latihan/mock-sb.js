@@ -58,6 +58,20 @@ const FK_ANAK = { hibah_tim: 'ajuan_id', pengajuan_berkas: 'pengajuan_id', penga
 // tautan "email" dicetak ke konsol. Aturan lengkap diuji di tests/test_pengajuan_mahasiswa.py.
 const PM = () => (DB.pengajuan_mahasiswa ||= []);
 const pmToken = t => PM().find(p => p.token === t);
+// 250: lomba/luaran: NIM pengaju dan anggota dicocokkan dengan data mahasiswa (tiruan pengajuan_tandai_sipil dan
+// pengajuan_lkps_hanya_sipil; mock tidak membuat baris LKPS, jadi hanya tanda dan catatan riwayat).
+const nimB = s => String(s ?? '').replace(/\D/g, '');
+const pmOrang = p => [{ nim: p.nim || '', nama: p.nama || '' }, ...(Array.isArray(p.data?.anggota) ? p.data.anggota : [])
+  .filter(x => !nimB(x.nim) || nimB(x.nim) !== nimB(p.nim)).map(x => ({ nim: x.nim || '', nama: x.nama || '' }))];
+const pmSipil = n => !!nimB(n) && (DB.mahasiswa || []).some(m => m.nim === nimB(n));
+const pmTandaiSipil = p => { if (['lomba', 'luaran'].includes(p.jenis)) p.data = { ...(p.data || {}), bukan_sipil: pmOrang(p).filter(x => !pmSipil(x.nim)) }; };
+const pmKetSipil = p => {
+  if (!(p.jenis === 'lomba' || (p.jenis === 'luaran' && !p.data?.bersama_dosen))) return null;
+  const o = pmOrang(p), luar = o.filter(x => !pmSipil(x.nim));
+  if (!luar.length) return null;
+  if (luar.length === o.length) return 'Tidak ada mahasiswa Teknik Sipil (NIM tidak ada di data mahasiswa); baris LKPS tetap dibuat apa adanya, periksa di Data prodi.';
+  return 'Tidak dimasukkan ke tabel LKPS (bukan mahasiswa Teknik Sipil): ' + luar.map(x => x.nama + (x.nim ? ` (${x.nim})` : ' (tanpa NIM)')).join(', ') + '.';
+};
 const pmRiwayat = (p, status, oleh, catatan = null) => (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status, oleh, catatan,
   tahap: p.tahap || 'pengajuan', waktu: new Date().toISOString() });
 const pmGagal = message => ({ data: null, error: { message } });
@@ -427,6 +441,7 @@ function pmRpc(nama, a){
   const batasKm = () => +((DB.pengaturan || []).find(x => x.kunci === 'ta_batas_kemiripan')?.nilai ?? 25);
   const belumCekKm = p => p.jenis === 'ta' && p.data?.tahap_ta === 'sidang_akhir' && !p.data?.kemiripan_cek;
   if (nama === 'ta_kemiripan_batas') return { data: batasKm(), error: null };
+  if (nama === 'cek_nim_sipil') return { data: [...new Set((a.p_nim || []).slice(0, 50).map(nimB).filter(pmSipil))], error: null };   // 247
   if (nama === 'ta_kemiripan_atur') {
     if (!sayaAdmin()) return pmGagal('Batas kemiripan diatur koordinator TA atau admin.');
     if (!(a.p_batas >= 1 && a.p_batas <= 100)) return pmGagal('Batas kemiripan: 1 sampai 100 persen.');
@@ -615,7 +630,8 @@ function pmRpc(nama, a){
     // 108: lomba satu persetujuan.
     p.status = a.p_aksi === 'kembalikan' ? 'dikembalikan' : a.p_aksi === 'tolak' ? 'ditolak' : p.status === 'pembimbing' && p.jenis !== 'lomba' ? 'admin' : 'disetujui';
     p.diperbarui = new Date().toISOString();
-    pmRiwayat(p, p.status, saya.nama, a.p_catatan); simpan();
+    const ket = p.status === 'disetujui' ? pmKetSipil(p) : null;   // 250
+    pmRiwayat(p, p.status, saya.nama, ket ? [a.p_catatan, ket].filter(Boolean).join(' ') : a.p_catatan); simpan();
     return { data: p.status, error: null };
   }
   // 160: "Lihat seperti mahasiswa", tiruan: sama dengan patch (fungsi asli dijalankan dengan token sementara, lalu dibatalkan):
@@ -1065,7 +1081,8 @@ function pmRpc(nama, a){
       .some(r => r.pengajuan_id === p.id && String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:')))
       return pmGagal('Dosen pembimbing KP sudah ditetapkan koordinator KP; hubungi koordinator KP bila perlu diganti.');
     if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
-    Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); simpan(); return { data: 'ok', error: null };
+    delete d.bukan_sipil;
+    Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); pmTandaiSipil(p); simpan(); return { data: 'ok', error: null };
   }
   // 122: tautan Google Drive untuk berkas yudisium yang terlalu besar.
   if (nama === 'mhs_tautan_berkas') {
@@ -1168,7 +1185,7 @@ function pmAppsScript(q){
       return { ok: false, error: 'NIM ini masih punya KP yang dalam proses; satu mahasiswa hanya satu KP aktif. Bila surat pengantar ditolak instansi, buka tautan pengajuan itu dan laporkan di "Jawaban instansi" (ditolak); sesudah itu pengajuan baru bisa dibuat. Tautan hilang? Minta tautan baru.' };
     const t = 'tokencoba' + baru() + 'x'.repeat(30), p = { id: baru(), jenis: q.jenis, nim: q.nim, nama: q.nama, email: q.nim + '@student.contoh.ac.id',
       pembimbing_id: q.pembimbing_id, data: q.data, status: 'draf', token: t, dibuat: new Date().toISOString(), diperbarui: new Date().toISOString() };
-    PM().push(p); pmRiwayat(p, 'draf', 'mahasiswa'); simpan();
+    pmTandaiSipil(p); PM().push(p); pmRiwayat(p, 'draf', 'mahasiswa'); simpan();
     console.log('[coba] tautan pengajuan: ' + new URL('pengajuan.html#t=' + t, location.href).href);
     emailCoba(p.email, [[`${p.jenis.toUpperCase()}: ${p.data?.instansi || p.data?.nama_kegiatan || p.data?.judul || 'pengajuan baru'}`, t]]);
     return { ok: true, email: p.email };

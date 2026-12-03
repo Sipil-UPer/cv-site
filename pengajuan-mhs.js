@@ -289,6 +289,34 @@ export function bacaAnggota(teks){
 }
 export const teksAnggota = xs => (xs || []).map(a => a.nim ? `${a.nim} - ${a.nama}` : a.nama).join('\n');
 
+// 250 (pemilik 2026-12-03): lomba dan luaran: hanya mahasiswa Teknik Sipil (NIM ada di data mahasiswa prodi) yang dicatat di
+// tabel LKPS saat disetujui. Tidak diblokir; hanya ditandai. data.bukan_sipil = [{nim, nama}] dihitung server saat disimpan.
+export const SIPIL_DICEK = ['lomba', 'luaran'];
+export const nimBaku = s => String(s ?? '').replace(/\D/g, '');
+/** Pengaju lalu anggota (anggota dengan NIM sama dengan pengaju dilewati), seperti urutan baris LKPS. [{nim, nama}] */
+export function orangPengajuan(p){
+  const nb = nimBaku(p?.nim), xs = Array.isArray(p?.data?.anggota) ? p.data.anggota : [];
+  return [{ nim: p?.nim || '', nama: p?.nama || '' },
+    ...xs.filter(a => !nimBaku(a.nim) || nimBaku(a.nim) !== nb).map(a => ({ nim: a.nim || '', nama: a.nama || '' }))];
+}
+/** Yang bukan mahasiswa Sipil. kenal = Set NIM baku yang dikenal (pencocokan terkini, cek_nim_sipil); null = tanda tersimpan. */
+export function bukanSipil(p, kenal = null){
+  if (!SIPIL_DICEK.includes(p?.jenis)) return [];
+  if (!kenal) return Array.isArray(p?.data?.bukan_sipil) ? p.data.bukan_sipil : [];
+  return orangPengajuan(p).filter(a => !nimBaku(a.nim) || !kenal.has(nimBaku(a.nim)));
+}
+export const teksBukanSipil = xs => (xs || []).map(a => `${a.nama}${a.nim ? ` (${a.nim})` : ' (tanpa NIM)'}`).join(', ');
+/** Keterangan untuk pemeriksa dan mahasiswa; '' bila semua mahasiswa Sipil. */
+export function catatanSipil(p, kenal = null){
+  const bs = bukanSipil(p, kenal);
+  if (!bs.length) return '';
+  const t = teksBukanSipil(bs);
+  if (p.jenis === 'luaran' && p.data?.bersama_dosen) return `${t}: tidak terdaftar sebagai mahasiswa Teknik Sipil.`;
+  return bs.length >= orangPengajuan(p).length
+    ? `${t}: tidak ada yang terdaftar sebagai mahasiswa Teknik Sipil. Bila disetujui tetap dicatat apa adanya di data prodi; periksa NIM-nya.`
+    : `${t}: tidak terdaftar sebagai mahasiswa Teknik Sipil, sehingga tidak dicatat di data prodi (LKPS) saat disetujui.`;
+}
+
 // 217 (pemilik 2026-11-29): pembimbing KP dan TA dipilih dari daftar DTPS (kolom dtps dari pembimbing_pilihan); dosen yang
 // sudah tersimpan pada pengajuan (mis. ditetapkan koordinator) tetap tampil. Tanpa kolom dtps (patch 217 belum jalan): semua.
 // PB_LAIN = pilihan "Pembimbing lain" (nama diketik: data.pembimbing_lain untuk KP, data.pembimbing_2_lain untuk TA).

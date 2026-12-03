@@ -80,13 +80,13 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a4874ff4">
 <link rel="modulepreload" href="koordinator.js?v=45474958">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=d056d160">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=d9973fd3">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rekap-kp.js?v=d2753886">
+<link rel="modulepreload" href="rekap-kp.js?v=3a1b4228">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=1fb66f75">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=1895dd03">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
@@ -139,13 +139,14 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulP
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
-         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, pengujiLengkap, daftarPenguji } from './pengajuan-mhs.js?v=d056d160';
+         labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, pengujiLengkap, daftarPenguji,
+         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=d9973fd3';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=d2753886';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=3a1b4228';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=1fb66f75';
+import { isiTA } from './ta-jadwal-isi.js?v=1895dd03';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
@@ -159,6 +160,7 @@ const sb = createClient(window.SB_URL, window.SB_KEY);
 const tgl = s => s ? new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 const KABARI = new Set(['dikembalikan', 'ditolak', 'disetujui']);   // status yang dikabarkan ke email mahasiswa
 let SAYA = null, ADMIN = false, UNDUH = false, DATA = [], TAB = 'tunggu', BUKA = new Set();
+let SIPIL = null;   // 250: { kenal: Set NIM baku mahasiswa Sipil, ids: Set id pengajuan yang dicocokkan terkini }
 let YUD = BERKAS_YUDISIUM_BAWAAN;
 let BERKAS_TA = BERKAS_TA_BAWAAN;
 let BATAS = BATAS_KEMIRIPAN;   // 185: batas persen kemiripan sidang akhir (ta_kemiripan_batas)   // 174: berkas seminar/sidang TA per tahap (bukan TAB: itu tab penyaring)
@@ -212,6 +214,19 @@ async function batalProdi(id, tombol){
   await muat(); gambar(); gambarRekap();
 }
 
+// 250: pengajuan lomba/luaran yang belum selesai dicocokkan dengan data mahasiswa saat ini (cek_nim_sipil, maks. 50 NIM per
+// panggilan); yang sudah selesai memakai tanda tersimpan. Gagal (mis. patch 247 belum jalan): tanda tersimpan saja.
+async function cocokSipil(xs){
+  const aktif = xs.filter(p => SIPIL_DICEK.includes(p.jenis) && !['disetujui', 'ditolak', 'dibatalkan'].includes(p.status));
+  const nims = [...new Set(aktif.flatMap(p => orangPengajuan(p).map(a => nimBaku(a.nim)).filter(Boolean)))];
+  if (!aktif.length) return null;
+  const potong = [];
+  for (let i = 0; i < nims.length; i += 50) potong.push(nims.slice(i, i + 50));
+  const rs = await Promise.all(potong.map(x => sb.rpc('cek_nim_sipil', { p_nim: x })));
+  if (rs.some(r => r.error)) return null;
+  return { kenal: new Set(rs.flatMap(r => r.data || [])), ids: new Set(aktif.map(p => p.id)) };
+}
+
 async function muat(){
   // tahap/data_selesai: 91-patch-laporan-selesai-kp.sql; sebelum patch itu dibaca tanpa kolom tersebut.
   const baca = (kp, kr) => sb.from('pengajuan_mahasiswa')
@@ -234,6 +249,7 @@ async function muat(){
     muatBimbinganKP(), muatSeminarKP(), muatDispensasiKP()]);   // 226, 227, 228
   if (error) throw new Error(/pengajuan_mahasiswa/.test(error.message) ? 'Tabel belum ada: jalankan supabase/90-patch-pengajuan-mahasiswa.sql.' : error.message);
   DATA = data || [];
+  SIPIL = await cocokSipil(DATA);
   MODEL = model;
   // Daftar berkas yudisium (122); sebelum patch 122: daftar bawaan.
   YUD = !yd.error && Array.isArray(yd.data) && yd.data.length ? yd.data : BERKAS_YUDISIUM_BAWAAN;
@@ -331,7 +347,7 @@ function ringkas(p){
     ['Bagian/proyek', s.divisi], ['Ringkasan kegiatan', s.ringkasan]] : [];
   return [['Mahasiswa', `${p.nama} (${p.nim})`], ['Email', p.email], p.jenis === 'kabar' ? ['Dosen pendamping', p.dosen?.nama || 'tidak ada']
     : ['Pembimbing', JENIS[p.jenis]?.tanpaPembimbing ? '' : p.dosen?.nama || '—'],
-    ...xs, ...selesai].filter(([, v]) => v);
+    ...xs, ['Mahasiswa Sipil', catatanSipil(p, SIPIL?.ids.has(p.id) ? SIPIL.kenal : null)], ...selesai].filter(([, v]) => v);
 }
 
 // Nilai pembimbing lapangan (99-patch-kp-magang.sql, pemilik 2026-11-17): diunggah dosen pembimbing pengajuan itu,
