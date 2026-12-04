@@ -44,10 +44,11 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
-<link rel="modulepreload" href="insentif.js?v=d4ec7a41">
+<link rel="modulepreload" href="insentif.js?v=77fcae45">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="insentif-formulir.js?v=6453d074">
+<link rel="modulepreload" href="insentif-formulir.js?v=dc3aae95">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -57,7 +58,6 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
-<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -90,10 +90,11 @@ addEventListener('error', function (e) {
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas } from './insentif.js?v=d4ec7a41';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas } from './insentif.js?v=77fcae45';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir } from './insentif-formulir.js?v=6453d074';
+import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, susunLampiran, namaZipLampiran } from './insentif-formulir.js?v=dc3aae95';
+import { JSZIP } from './docx-dasar.js?v=d9254d42';
 import { KOP_BAWAAN } from './form-yudisium.js?v=93a1fe35';
 
 const $ = id => document.getElementById(id);
@@ -152,7 +153,7 @@ function gambar(){
     <p class="ket">Klaim dibuat di <a href="karya.html">Karya saya</a> pada publikasi terbit tahun ini (centang <b>Klaim insentif</b> saat menyimpan, atau
       tombol di bawah publikasinya). Satu klaim per publikasi. Berkas wajib diunggah sebagai bukti karya: ${BERKAS_INSENTIF.map(b => b[1]).join(', ')}.
       Admin prodi atau Kaprodi memeriksa, lalu mengajukan ke fakultas.
-      ${ADA264 ? 'Tiap klaim punya <b>Formulir Pengajuan Insentif Publikasi Dosen</b> (Word) sebagai lampiran memo Kaprodi ke Dekan; memonya dibuat di sistem surat universitas (Andin). Pengklaim melengkapi isian formulir, lalu tanda tangan formulir dibubuhkan sendiri.' : ''}</p>
+      ${ADA264 ? 'Tiap klaim punya <b>Formulir Pengajuan Insentif Publikasi Dosen</b> (Word) sebagai lampiran memo Kaprodi ke Dekan; memonya dibuat di sistem surat universitas (Andin). Pengklaim melengkapi isian formulir, lalu tanda tangan formulir dibubuhkan sendiri.' : ''}${ADA264 && PENGELOLA ? ' <b>Unduh lampiran memo</b> memberi satu zip per klaim: formulir dan berkas wajib dari Drive prodi; tautan di luar Drive prodi dicatat di Catatan_lampiran.txt.' : ''}</p>
     ${PESAN ? `<p class="msg ok">${esc(PESAN)}</p>` : ''}
     <h2>Klaim saya</h2>
     ${milik.length ? `<div class="gulir"><table class="t"><thead><tr><th>Publikasi</th><th>Status</th><th>Langkah berikut</th><th>Formulir pengajuan</th></tr></thead><tbody>
@@ -189,6 +190,7 @@ function gambar(){
   document.querySelectorAll('[data-form]').forEach(b => { b.onclick = () => { BUKA_FORM = +b.dataset.form; PESAN = ''; gambar();
     $('formulir')?.scrollIntoView({ block: 'center' }); }; });
   document.querySelectorAll('[data-unduh-form]').forEach(b => { b.onclick = () => unduhFormulir(KLAIM.find(k => k.id === +b.dataset.unduhForm)); });
+  document.querySelectorAll('[data-lampiran]').forEach(b => { b.onclick = () => unduhLampiran(KLAIM.find(k => k.id === +b.dataset.lampiran), b); });
   pasangEditor();
   if ($('ajukan')) $('ajukan').onclick = async () => {
     const ids = [...document.querySelectorAll('[data-pilih]:checked')].map(c => +c.dataset.pilih), judul = $('judulAju').value.trim();
@@ -208,7 +210,8 @@ function tandaFormulir(k){
   return kurang.length ? `<div class="ket kurang">formulir kurang: ${esc(kurang.join(', '))}</div>` : '<div class="ket">formulir lengkap</div>';
 }
 const tombolFormulir = k => !ADA264 ? '' : (bolehUbahForm(k) ? `<button class="b" data-form="${k.id}">Formulir</button>` : '')
-  + `<button class="b" data-unduh-form="${k.id}">Unduh formulir</button>`;
+  + `<button class="b" data-unduh-form="${k.id}">Unduh formulir</button>`
+  + (ADA264 && PENGELOLA ? `<button class="b" data-lampiran="${k.id}">Unduh lampiran memo</button>` : '');
 
 function editorFormulir(k){
   if (!k) return '';
@@ -275,14 +278,41 @@ function pasangEditor(){
   $('fTutup').onclick = () => { BUKA_FORM = null; gambar(); };
 }
 
-async function unduhFormulir(k){
-  if (!k) return;
+const simpanBlob = (blob, nama) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+function blobFormulir(k){
   const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
   const kor = (p.karya_penulis || []).some(x => x.dosen_id === k.pengklaim_id && x.korespondensi);
-  const blob = await buatFormulir({ dosen: { nama: d.nama, nip: d.nip }, prodi: PRODI.prodi, institusi: PRODI.institusi, kota: KOP_BAWAAN.kota,
+  return buatFormulir({ dosen: { nama: d.nama, nip: d.nip }, prodi: PRODI.prodi, institusi: PRODI.institusi, kota: KOP_BAWAAN.kota,
     tanggal: tanggalFormulir(), karya: p, korespondensi: kor, mahasiswa: MHS.get(k.karya_id) || [], f: k.formulir || {} });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = namaBerkasFormulir(d.nama, p.judul);
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function unduhFormulir(k){
+  if (!k) return;
+  simpanBlob(await blobFormulir(k), namaBerkasFormulir(DOSEN.get(k.pengklaim_id)?.nama, KARYA.get(k.karya_id)?.judul));
+}
+
+// 265: zip lampiran memo = formulir + berkas wajib dari Drive prodi (Apps Script insentif_lampiran; izin diperiksa basis data).
+async function unduhLampiran(k, tombol){
+  if (!k) return;
+  const teks = tombol.textContent; tombol.disabled = true; tombol.textContent = 'Menyiapkan…';
+  try {
+    if (!window.UPLOAD_URL) throw new Error('Apps Script belum diatur (UPLOAD_URL di config.js).');
+    const token = (await sb.auth.getSession()).data.session?.access_token;
+    const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'insentif_lampiran', token, id: k.id }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(/insentif_lampiran_url|schema cache/.test(out.error || '') ? 'Patch 265 belum dijalankan di Supabase.'
+      : /tidak dikenal|unknown/i.test(out.error || '') ? 'Apps Script belum di-deploy ulang untuk lampiran memo.' : out.error || 'Gagal mengambil berkas.');
+    const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
+    const { entri, catatan } = susunLampiran(out.berkas || [], berkasKurang(BUKTI.get(k.karya_id) || []));
+    const { default: JSZip } = await import(JSZIP);
+    const zip = new JSZip();
+    zip.file('1_' + namaBerkasFormulir(d.nama, p.judul), await blobFormulir(k));
+    for (const e of entri) zip.file(e.nama, e.data, { base64: true });
+    if (catatan) zip.file('Catatan_lampiran.txt', catatan);
+    simpanBlob(await zip.generateAsync({ type: 'blob' }), namaZipLampiran(d.nama, p.judul));
+  } catch (e) { alert(ramah(e.message)); }
+  finally { tombol.disabled = false; tombol.textContent = teks; }
 }
 
 async function unduh(pid){

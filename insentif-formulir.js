@@ -123,3 +123,28 @@ export const buatFormulir = d => buatDocx(isiFormulir(d));
 /** Nama berkas: Formulir_Insentif_<Nama dosen>_<judul singkat>.docx */
 export const namaBerkasFormulir = (dosen, judul) => `Formulir_Insentif_${[dosen, String(judul || '').slice(0, 40)].map(x => String(x || '')
   .normalize('NFD').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '')).filter(Boolean).join('_')}.docx`;
+
+// ---------- 265: lampiran memo sekaligus (zip per klaim) ----------
+const LABEL_LAMPIRAN = { naskah: 'Artikel', indeksasi: 'Bukti_indeksasi', loa: 'LoA_bukti_terbit', pernyataan: 'Surat_pernyataan' };
+const LABEL_TEKS = { naskah: 'Artikel', indeksasi: 'Bukti indeksasi', loa: 'LoA / bukti terbit', pernyataan: 'Surat pernyataan' };
+const amanNama = s => String(s || 'berkas').normalize('NFD').replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') || 'berkas';
+
+/** Nama zip: Lampiran_Memo_Insentif_<Nama dosen>_<judul singkat>.zip */
+export const namaZipLampiran = (dosen, judul) => namaBerkasFormulir(dosen, judul).replace(/^Formulir_Insentif/, 'Lampiran_Memo_Insentif').replace(/\.docx$/, '.zip');
+
+/**
+ * Susunan zip lampiran. berkas = hasil Apps Script insentif_lampiran ([{jenis, judul, url, name?, data?, alasan?}]);
+ * kurang = jenis wajib yang belum diunggah (berkasKurang). Hasil { entri: [{nama, data}], catatan } dengan nomor urut
+ * mulai 2 (1 = formulir); catatan = isi Catatan_lampiran.txt, '' bila semua berkas ikut.
+ */
+export function susunLampiran(berkas = [], kurang = []){
+  const entri = [], luar = [];
+  for (const b of berkas) {
+    if (!b.data) { luar.push(`- ${LABEL_TEKS[b.jenis] || b.jenis}${b.judul ? ` (${b.judul})` : ''}: ${b.url}${b.alasan ? ` [${b.alasan}]` : ''}`); continue; }
+    entri.push({ nama: `${entri.length + 2}_${LABEL_LAMPIRAN[b.jenis] || amanNama(b.jenis)}_${amanNama(b.name)}`, data: b.data });
+  }
+  const baris = [];
+  if (luar.length) baris.push('Berkas yang tidak ikut dalam zip (buka atau unduh dari tautannya):', ...luar);
+  if (kurang.length) baris.push(...(baris.length ? [''] : []), `Belum diunggah di bukti karya: ${kurang.map(j => LABEL_TEKS[j] || j).join(', ')}.`);
+  return { entri, catatan: baris.join('\r\n') };
+}

@@ -5,7 +5,7 @@
 //   * status: diklaim -> (dikembalikan -> diklaim) -> siap -> diajukan -> disetujui | ditolak; disetujui -> cair.
 
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
-import { kurangFormulir } from './insentif-formulir.js?v=6453d074';
+import { kurangFormulir } from './insentif-formulir.js?v=dc3aae95';
 
 export const BERKAS_INSENTIF = [['naskah', 'Artikel (PDF)'], ['indeksasi', 'Bukti indeksasi'], ['loa', 'LoA / bukti terbit'],
   ['pernyataan', 'Surat pernyataan']];

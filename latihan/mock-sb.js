@@ -1583,6 +1583,20 @@ function pmAppsScript(q){
     p.diperbarui = new Date().toISOString(); simpan(); return { ok: true, name: b.nama };
   }
   if (q.kind === 'mhs_kabari') return { ok: true, terkirim: false, antre: true };   // 263: email diantre 4 jam
+  // 265: lampiran memo insentif (sama dengan insentif_lampiran_url + insentifLampiran_): tautan Drive diisi berkas contoh.
+  if (q.kind === 'insentif_lampiran') {
+    const saya = (DB.dosen || []).find(d => d.email === email());
+    if (!(saya?.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya?.id && k.jabatan === 'kaprodi' && !k.selesai)))
+      return { ok: false, error: 'Lampiran memo diunduh admin prodi atau Kaprodi aktif.' };
+    const k = (DB.insentif_publikasi || []).find(x => x.id === +q.id);
+    if (!k) return { ok: false, error: 'Klaim insentif tidak ditemukan.' };
+    const urut = ['naskah', 'indeksasi', 'loa', 'pernyataan'];
+    return { ok: true, berkas: (DB.karya_bukti || []).filter(b => b.karya_id === k.karya_id && urut.includes(b.jenis))
+      .sort((a, b) => urut.indexOf(a.jenis) - urut.indexOf(b.jenis) || a.id - b.id)
+      .map(b => /^https:\/\/(drive|docs)\.google\.com\/|lkd\.html\?f=/.test(b.url)
+        ? { jenis: b.jenis, judul: b.judul || '', url: b.url, name: `${b.jenis}.txt`, mime: 'text/plain', data: btoa(`Berkas contoh ${b.jenis} (situs coba)`) }
+        : { jenis: b.jenis, judul: b.judul || '', url: b.url, alasan: 'bukan berkas Drive prodi' }) };
+  }
   // 251: tanda terima TA (sekali per pengiriman) dan email koordinasi jadwal (tiruan: tidak ada email; riwayat dicatat).
   if (q.kind === 'mhs_terima') {
     const p = pmToken(q.t);
@@ -1734,7 +1748,7 @@ window.fetch = (u, o) => {
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
   const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
-    || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
+    || q.kind === 'rps_review_kabari' || q.kind === 'insentif_lampiran' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
   return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(out))), 500));
