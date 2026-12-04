@@ -122,8 +122,8 @@ const nama = id => ORANG.get(id) || '—';
 function kerangka(){
   $('isi').innerHTML = `
     ${ADMIN ? `<div class="kartu"><h2>Ajukan dokumen untuk ditandatangani</h2>
-      <p class="ket">PDF diunggah ke Drive prodi (privat) dan ${KAPRODI ? `<b>${esc(KAPRODI)}</b> (Kaprodi aktif)` : 'Kaprodi aktif'} menerima email.
-        Setelah ditandatangani Anda menerima email dan mengunduh PDF-nya di sini. Berkas dihapus otomatis ${HARI} hari setelah ditandatangani,
+      <p class="ket">PDF diunggah ke Drive prodi (privat) dan ${KAPRODI ? `<b>${esc(KAPRODI)}</b> (Kaprodi aktif)` : 'Kaprodi aktif'} melihatnya di Tugas saya.
+        Setelah ditandatangani, unduh PDF-nya di sini. Email kabar dikirim hanya bila penerima belum membuka ruang kerja dalam 4 jam (jam kerja). Berkas dihapus otomatis ${HARI} hari setelah ditandatangani,
         dikembalikan, atau dibatalkan.</p>
       <div class="isian">
         <label for="aJudul">Judul</label><input type="text" id="aJudul" maxlength="200" placeholder="mis. Surat tugas penelitian Dr. X">
@@ -295,7 +295,8 @@ async function ajukan(){
     const x = await appsScript({ kind: 'ttd_ajukan', token: await sesi(), judul, catatan, filename: berkas.name, data: await keB64(berkas) });
     $('aJudul').value = ''; $('aCatatan').value = ''; $('aBerkas').value = '';
     tab = 'menunggu'; await muat();
-    lapor('ok', x.kabar ? 'Diajukan; email terkirim ke Kaprodi.' : 'Diajukan; email ke Kaprodi tidak terkirim (kuota habis atau alamat kosong), kabari langsung.');
+    // 261 (hemat kuota email): email ke Kaprodi ditunda 4 jam dan dilewati bila Kaprodi sudah membuka ruang kerja.
+    lapor('ok', 'Diajukan. Dokumen tampil di Tugas saya Kaprodi; email dikirim bila dalam 4 jam (jam kerja) Kaprodi belum membuka ruang kerja.');
   } catch (e) { lapor('buruk', e.message || String(e)); }
   finally { $('aKirim').disabled = false; }
 }
