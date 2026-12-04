@@ -38,7 +38,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
 <link rel="modulepreload" href="bimbingan-saya.js?v=888324c1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -78,7 +78,7 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan } from './bimbingan-saya.js?v=888324c1';
-import { labelProgram } from './pengajuan-mhs.js?v=ec58f0d1';
+import { labelProgram } from './pengajuan-mhs.js?v=f691960e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

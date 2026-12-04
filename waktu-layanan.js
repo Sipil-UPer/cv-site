@@ -5,7 +5,7 @@
 // ditolak). Seminar/sidang TA "disetujui" = dijadwalkan. Dibatalkan (atas permintaan mahasiswa) tidak dihitung. Tahap lapor selesai
 // KP = episode sendiri (kolom tahap riwayat, patch 91). Hari kerja: Senin-Jumat WIB, bukan hari libur (hari_libur, patch 139);
 // diputuskan pada hari yang sama = 0. Fungsi murni.
-import { JENIS } from './pengajuan-mhs.js?v=ec58f0d1';
+import { JENIS } from './pengajuan-mhs.js?v=f691960e';
 
 export const TARGET_BAWAAN = 3;   // hari kerja; usulan sementara pemilik 2026-12-01, bisa ditimpa pengaturan layanan_target_hari
 const ANTRE = new Set(['pembimbing', 'admin']);

@@ -56,7 +56,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
 <link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -99,7 +99,7 @@ addEventListener('error', function (e) {
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
-import { appsScript } from './pengajuan-mhs.js?v=ec58f0d1';
+import { appsScript } from './pengajuan-mhs.js?v=f691960e';
 import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
 import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=f7d4ac5c';
 
@@ -145,7 +145,7 @@ function kerangka(){
       <div id="daftar"></div></div>
     ${ADMIN ? `<div class="kartu"><h2>Lama simpan berkas</h2>
       <p class="ket">Berkas yang sudah ditandatangani, dikembalikan, atau dibatalkan dihapus dari Drive prodi (ke Sampah) setelah sekian hari;
-        judul dan riwayatnya tetap tercatat. Unduh hasilnya sebelum tanggal itu. Tombol <b>Hapus berkas</b> di tiap dokumen
+        judul dan riwayatnya tetap tercatat (hanya di tab <b>Semua</b>). Unduh hasilnya sebelum tanggal itu. Tombol <b>Hapus berkas</b> di tiap dokumen
         menghapusnya sekarang dengan cara yang sama. Google mengosongkan Sampah Drive sendiri setelah 30 hari.</p>
       <div class="saring"><label>Hari <input type="number" id="hari" min="7" max="365" value="${HARI}" style="width:90px"></label>
         <button class="b" type="button" id="hariSimpan">Simpan</button><span class="msg" id="hariMsg" role="status"></span></div></div>` : ''}`;
@@ -224,8 +224,10 @@ function htmlItem(r){
 
 function gambar(){
   $('isi').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
-  TAB.forEach(([k]) => { const n = DATA.filter(r => !k || r.status === k).length, el = $('isi').querySelector(`[data-n="${k}"]`); if (el) el.textContent = n ? `(${n})` : ''; });
-  const xs = DATA.filter(r => !tab || r.status === tab);
+  // Pemilik 2026-12-04 ("kan sudah dihapus?"): dokumen yang berkasnya sudah dihapus keluar dari tab status; tetap tercatat di Semua.
+  const diTab = (r, k) => !k || (r.status === k && !r.dihapus);
+  TAB.forEach(([k]) => { const n = DATA.filter(r => diTab(r, k)).length, el = $('isi').querySelector(`[data-n="${k}"]`); if (el) el.textContent = n ? `(${n})` : ''; });
+  const xs = DATA.filter(r => diTab(r, tab));
   $('daftar').innerHTML = xs.map(htmlItem).join('') || `<p class="kosong">${DATA.length ? 'Tidak ada dokumen dengan status ini.' : 'Belum ada dokumen yang diajukan.'}</p>`;
 }
 

@@ -54,10 +54,10 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="yudisium.js?v=6d725176">
-<link rel="modulepreload" href="form-yudisium.js?v=1c275c63">
+<link rel="modulepreload" href="yudisium.js?v=2ecf5e18">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -98,10 +98,10 @@ addEventListener('error', function (e) {
 // berkas benar disalin ke folder Drive fakultas (<NIM>_<Nama>/<urut>_<label>), sekali per berkas.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
-import { appsScript, bukaBerkas, BERKAS_YUDISIUM_BAWAAN, tglIndo } from './pengajuan-mhs.js?v=ec58f0d1';
+import { appsScript, bukaBerkas, BERKAS_YUDISIUM_BAWAAN, tglIndo } from './pengajuan-mhs.js?v=f691960e';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { folderIdDrive, rekapYudisium, SARING_YUD, saringYudisium, lembarKelengkapan, csvDari, formDaftarSiap } from './yudisium.js?v=6d725176';
-import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=1c275c63';
+import { folderIdDrive, rekapYudisium, SARING_YUD, saringYudisium, lembarKelengkapan, csvDari, formDaftarSiap } from './yudisium.js?v=2ecf5e18';
+import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=93a1fe35';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -176,7 +176,7 @@ async function unggahParaf(){
   if (!f) return tulis('mParaf', 'buruk', 'Pilih gambar paraf (PNG/JPG) dulu.');
   $('bParaf').disabled = true;
   try {
-    const { keB64 } = await import('./pengajuan-mhs.js?v=ec58f0d1');
+    const { keB64 } = await import('./pengajuan-mhs.js?v=f691960e');
     await appsScript({ kind: 'ttd_spesimen_unggah', token: await sesi(), jenis: 'paraf', filename: f.name, data: await keB64(f) });
     tulis('mParaf', 'ok', 'Paraf tersimpan.'); await muatParaf();
   } catch (e) { tulis('mParaf', 'buruk', e.message); }
@@ -201,14 +201,26 @@ async function muatButir(){
   }; });
 }
 const butirStatus = r => Object.fromEntries(r.butir.map(b => [b.kode, b.status]));
-async function pdfDaftar(r, paraf){
+// 260 (pemilik 2026-12-04, "foto ... otomatis bisa mengisi formnya"): foto warna terbaru yang benar ditempel di kotak pas foto.
+// Hanya PNG/JPEG yang bisa ditempel; berkas lain (mis. PDF) -> kotak tetap berisi teks dan admin diberi tahu.
+async function fotoWarna(r){
+  const f = r.butir.find(b => b.kode === 'yud_foto_warna')?.berkas.filter(x => x.periksa === 'benar' && !x.tautan)
+    .sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat)))[0];
+  if (!f) return { foto: null, catatan: 'foto warna belum benar' };
+  const x = await appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: f.id });
+  const mime = String(x.mime || '').toLowerCase().replace('image/jpg', 'image/jpeg');
+  if (!/^image\/(png|jpeg)$/.test(mime)) return { foto: null, catatan: 'foto warna bukan JPG/PNG, tidak bisa ditempel' };
+  return { foto: `data:${mime};base64,${x.data}`, catatan: '' };
+}
+async function pdfDaftar(r, paraf, foto = null){
   const p = DATA[r.id];
   return buatPdfForm('daftar', { ...KOP, nama: p.nama, nim: p.nim, form: p.data?.form || {}, ttd_mhs: p.data?.ttd_mhs,
-    status: butirStatus(r), ada_hapus_mk: !!p.data?.hapus_mk, paraf, paraf_nama: paraf ? SAYA.nama : '' });
+    status: { ...butirStatus(r), foto_hardcopy: p.data?.foto_hardcopy ? 'benar' : '' }, ada_hapus_mk: !!p.data?.hapus_mk,
+    paraf, paraf_nama: paraf ? SAYA.nama : '', foto });
 }
 async function lihatDaftar(id){
   const r = ROWS.find(x => x.id === id);
-  try { const bytes = await pdfDaftar(r, null);
+  try { const f = await fotoWarna(r).catch(() => ({ foto: null })), bytes = await pdfDaftar(r, null, f.foto);
     window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), '_blank', 'noopener'); }
   catch (e) { tulis('m' + id, 'buruk', e.message); }
 }
@@ -218,10 +230,12 @@ async function buatDaftar(id, otomatis = false){
     if (!SPES?.paraf_url) throw new Error('Unggah spesimen paraf Anda dulu (bagian Paraf staf prodi di bawah).');
     tulis('m' + id, '', 'Membuat Form Pendaftaran Yudisium…');
     const token = await sesi(), x = await appsScript({ kind: 'ttd_spesimen_buka', token, jenis: 'paraf' });
-    const bytes = await pdfDaftar(r, `data:${x.mime || 'image/png'};base64,${x.data}`);
+    const f = await fotoWarna(r);
+    const bytes = await pdfDaftar(r, `data:${x.mime || 'image/png'};base64,${x.data}`, f.foto);
     const out = await appsScript({ kind: 'yud_form_simpan', token, id, form: 'daftar', data: keB64Pdf(bytes) });
     await muat();
-    tulis('m' + id, 'ok', `Form pendaftaran dibuat (${out.nama || 'PDF'})${out.lengkap ? '; berkas yudisium lengkap' : ''}.`);
+    tulis('m' + id, 'ok', `Form pendaftaran dibuat (${out.nama || 'PDF'})${out.lengkap ? '; berkas yudisium lengkap' : ''}`
+      + `${f.catatan ? `; kotak pas foto kosong (${f.catatan})` : ''}.`);
   } catch (e) { tulis('m' + id, 'buruk', (otomatis ? 'Form pendaftaran belum bisa dibuat otomatis: ' : '') + e.message); }
 }
 function htmlFormMhs(r){
@@ -232,6 +246,8 @@ function htmlFormMhs(r){
       Form pendaftaran: ${d.form ? 'isian tersimpan' : '<b>belum diisi</b>'}${d.ttd_mhs ? ', spesimen ada' : ', <b>spesimen belum ada</b>'}
       · Penghapusan MK: ${st(d.hapus_mk, [['sah_wali', 'dosen wali'], ['sah_kaprodi', 'Kaprodi']])}
       · Draft publikasi: ${st(d.fpi, [['sah_pb1', 'pembimbing I'], ...(d.fpi?.pb2_id || d.fpi?.sah_pb2 ? [['sah_pb2', 'pembimbing II']] : [])])}</div>
+    <div class="saring"><label><input type="checkbox" data-hardcopy="${r.id}"${d.foto_hardcopy ? ' checked' : ''}>
+        Foto hard copy diterima</label>${d.foto_hardcopy ? `<span class="ket">${esc(d.foto_hardcopy.oleh || '')}, ${esc(waktu(d.foto_hardcopy.waktu))}</span>` : ''}</div>
     <div class="saring">${d.form ? `<button class="b" data-lihat-daftar="${r.id}">Lihat form pendaftaran</button>` : ''}
       ${siap.siap ? `<button class="b utama" data-buat-daftar="${r.id}">${siap.ada ? 'Buat ulang' : 'Buat'} form pendaftaran</button>`
         : `<span class="ket">${esc(siap.alasan)}</span>`}</div>`;
@@ -323,6 +339,16 @@ function gambar(){
   d.querySelectorAll('[data-lihat-daftar]').forEach(b => { b.onclick = () => lihatDaftar(+b.dataset.lihatDaftar); });
   d.querySelectorAll('[data-buat-daftar]').forEach(b => { b.onclick = async () => { b.disabled = true; const id = +b.dataset.buatDaftar;
     const buka = [...document.querySelectorAll('details.mhs[open]')].map(x => x.dataset.id); await buatDaftar(id);
+    buka.forEach(i => { const x = document.querySelector(`details.mhs[data-id="${i}"]`); if (x) x.open = true; }); }; });
+  // 260: admin mencentang foto hard copy diterima; bila form pendaftaran kini siap dan belum ada, langsung dibuat.
+  d.querySelectorAll('[data-hardcopy]').forEach(c => { c.onchange = async () => {
+    const id = +c.dataset.hardcopy; c.disabled = true;
+    const { error } = await sb.rpc('yudisium_foto_hardcopy', { p_id: id, p_terima: c.checked });
+    if (error) { c.disabled = false; c.checked = !c.checked; return tulis('m' + id, 'buruk', error.message); }
+    const buka = [...document.querySelectorAll('details.mhs[open]')].map(x => x.dataset.id);
+    await muat();
+    const r = ROWS.find(x => x.id === id), siap = r && formDaftarSiap(r, DATA[id]?.data || {});
+    if (siap?.siap && !siap.ada) await buatDaftar(id, true);
     buka.forEach(i => { const x = document.querySelector(`details.mhs[data-id="${i}"]`); if (x) x.open = true; }); }; });
   d.querySelectorAll('[data-pindah]').forEach(s => { s.onchange = async () => {
     const { error } = await sb.rpc('yudisium_pindah_periode', { p_id: +s.dataset.pindah, p_periode: +s.value });

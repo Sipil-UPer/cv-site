@@ -60,7 +60,7 @@ export const LAMPIRAN_DAFTAR = [
   ['Sertifikat TOEFL dengan nilai minimum 475', ['yud_toefl']],
   ['Bukti bebas pustaka', ['yud_bebas_pustaka']],
   ['Bukti bebas pinjam alat-alat laboratorium', ['yud_bebas_alat_lab']],
-  ['Bukti lunas SPP', []],
+  ['Bukti lunas SPP', ['yud_spp']],                                       // 260
   ['Foto Ukuran 4 x 6 sebanyak 4 lembar Hitam Putih dan Warna', ['yud_foto_bw', 'yud_foto_warna']],
   ['Bukti bebas pinjam fasilitas Universitas Lainnya (misalnya: bebas pinjam loker)', ['yud_bebas_fasilitas']],
   ['Bukti mengumpulkan Draft Publikasi', ['yud_form_fpi']],
@@ -69,7 +69,7 @@ export const LAMPIRAN_DAFTAR = [
     + 'dan kemeja putih yang dilengkapi dengan dasi panjang (bukan dasi kupu kupu). Warna dan motif dasi bebas; Memakai kerudung hitam '
     + 'bagi wanita yang memakai kerudung; Fokus pas foto pada wajah sampai dengan setengah dada; Pas foto dikumpulkan diberi nama, NIM, '
     + 'dan nama prodi di bagian belakang; Mahasiswa wajib memperbaharui data pribadi (alamat, email dan nomor telepon aktif) di SIUP '
-    + 'dan mengunggah pas foto ke SIUP dengan ukuran (4x6) cm', []],
+    + 'dan mengunggah pas foto ke SIUP dengan ukuran (4x6) cm', ['foto_hardcopy']],   // 260: dicentang admin (data.foto_hardcopy)
 ];
 
 /** Keterangan tiap baris lampiran: 'centang' (semua butirnya benar), 'tidak ada' (penghapusan MK tidak diajukan), atau ''. */
@@ -179,7 +179,8 @@ async function kotakTtd(K, x, w, judul, o){
  * Buat PDF satu form. Hasil: Uint8Array.
  * jenis: 'daftar' | 'hapus_mk' | 'fpi'
  * d: { nama, nim, prodi, institusi, fakultas?, kota?, logo?: Uint8Array PNG, tanggal?,
- *      daftar: form (data.form), ttd_mhs (data URL), status (kode butir -> status), ada_hapus_mk, paraf (data URL), paraf_nama
+ *      daftar: form (data.form), ttd_mhs (data URL), status (kode butir -> status; foto_hardcopy = centang admin), ada_hapus_mk,
+ *              paraf (data URL), paraf_nama, foto (data URL foto warna, 260)
  *      hapus_mk: isi (data.hapus_mk)    fpi: isi (data.fpi), judul_ta
  *      qr: { url, matriks(teks) -> Promise<boolean[][]>, gambar(page, m, x, y, s, rgb) } untuk hapus_mk/fpi }
  */
@@ -222,10 +223,16 @@ export async function buatPdfForm(jenis, d, lib = null){
     K.y -= 4; K.paragraf('(* beri tanda centang jika sudah ada oleh Tenaga Kependidikan Program Studi)', { size: 8.5 });
     K.perlu(175);
     const yT = K.y;
-    // Pas foto 3 x 4 ditempel di kertas (dua kotak, seperti form).
-    [0, 1].forEach(i => { const x = kiri + i * 92, y = yT - 120;
-      K.hal.drawRectangle({ x, y, width: 80, height: 105, borderColor: K.L.rgb(0, 0, 0), borderWidth: 0.7 });
-      ['Pas foto', '3 x 4', 'Berwarna,', 'background biru'].forEach((t, j) => K.teks(t, x + 6, y + 70 - j * 11, { size: 8 })); });
+    // Dua kotak pas foto 3 x 4 (seperti form). 260: foto warna yang diunggah mahasiswa (d.foto, data URL PNG/JPEG) ditempel di
+    // keduanya, utuh dan di tengah kotak; tanpa foto (atau gambar rusak) kotak berisi teks seperti form kertas.
+    let foto = null;
+    const f = dariDataUrl(d.foto);
+    if (f) try { foto = f.png ? await doc.embedPng(f.bytes) : await doc.embedJpg(f.bytes); } catch { foto = null; }
+    [0, 1].forEach(i => { const x = kiri + i * 92, y = yT - 120, w = 80, h = 105;
+      if (foto) { const k = Math.min((w - 2) / foto.width, (h - 2) / foto.height), fw = foto.width * k, fh = foto.height * k;
+        K.hal.drawImage(foto, { x: x + (w - fw) / 2, y: y + (h - fh) / 2, width: fw, height: fh }); }
+      K.hal.drawRectangle({ x, y, width: w, height: h, borderColor: K.L.rgb(0, 0, 0), borderWidth: 0.7 });
+      if (!foto) ['Pas foto', '3 x 4', 'Berwarna,', 'background biru'].forEach((t, j) => K.teks(t, x + 6, y + 70 - j * 11, { size: 8 })); });
     K.y = yT; K.teks(`${kota}, ${tgl}`, kanan, K.y - 14);
     K.y -= 14;
     await kotakTtd(K, kanan, wKol, [], { img: dariDataUrl(d.ttd_mhs), nama: d.form?.nama_ijazah || d.nama, bawah: `NIM. ${d.nim}` });

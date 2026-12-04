@@ -1,6 +1,6 @@
 // Berkas yudisium per periode (257-patch-yudisium-periksa-berkas.sql, pemilik 2026-12-03): rekap kelengkapan per mahasiswa,
 // CSV/Excel untuk fakultas, dan id folder Google Drive fakultas. Fungsi murni (diuji tests/js/yudisium.test.mjs).
-import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=ec58f0d1';
+import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=f691960e';
 
 /** id folder dari tautan Google Drive (sama dengan yudisium_folder_id di SQL); '' bila bukan tautan folder. */
 export function folderIdDrive(url){
@@ -33,6 +33,7 @@ export function formDaftarSiap(r, d = {}){
   const kurang = (r?.butir || []).filter(b => b.wajib && b.kode !== 'yud_form_pendaftaran' && b.status !== 'benar');
   if (kurang.length) return { siap: false, ada, alasan: `Form pendaftaran dibuat sesudah ${kurang.length} berkas wajib lain benar.` };
   if (d.hapus_mk && st('yud_hapus_mk') !== 'benar') return { siap: false, ada, alasan: 'Menunggu form penghapusan MK benar.' };
+  if (!d.foto_hardcopy) return { siap: false, ada, alasan: 'Menunggu admin mencentang "Foto hard copy diterima".' };   // 260
   return { siap: true, ada, alasan: '' };
 }
 
@@ -64,4 +65,4 @@ export function csvDari(baris){
 }
 
 /** Nama berkas di folder fakultas (258, sama dengan Apps Script namaBerkasYud_): <Label>_<Nama Lengkap>_<NIM>.<ext>. */
-export { namaBerkasYudisium as namaSalinan } from './pengajuan-mhs.js?v=ec58f0d1';
+export { namaBerkasYudisium as namaSalinan } from './pengajuan-mhs.js?v=f691960e';

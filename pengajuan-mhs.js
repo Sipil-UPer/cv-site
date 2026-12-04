@@ -55,6 +55,7 @@ export const BERKAS_YUDISIUM_BAWAAN = [
   ['yud_bebas_alat_lab', 'Bebas Pinjam Alat Laboratorium'], ['yud_foto_warna', 'Foto Warna'], ['yud_foto_bw', 'Foto BW'],
   ['yud_bebas_fasilitas', 'Bebas Pinjam Fasilitas Universitas'], ['yud_bebas_plagiasi', 'Bebas Plagiasi'],
   ['yud_form_fpi', 'Form Pengumpulan Draft Publikasi'], ['yud_artikel', 'Artikel Ilmiah'],
+  ['yud_spp', 'Bukti Lunas SPP'],   // 260
 ].map(([kode, label, wajib = true, keterangan = ''], i) => ({ kode, label, keterangan, wajib, urut: i + 1, info_url: null, templat_url: null }))
   .concat([{ kode: 'yud_bukti_tambahan', label: 'Bukti tambahan', keterangan: '', wajib: false, urut: 99, info_url: null, templat_url: null }]);
 

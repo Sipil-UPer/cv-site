@@ -21,13 +21,20 @@ const email = () => (LATIHAN ? 'tamu' : localStorage.mockSaya || 'tamu');
 window.__DB = () => DB;
 // 110: pasangan KK berdekatan untuk pembimbing TA (sama dengan isi awal ta_kk_dekat di patch 110).
 // 258: daftar berkas yudisium (label, urut, tautan informasi/templat) sama dengan 258-patch-yudisium-daftar-berkas.sql.
+// 260: tautan informasi contoh (yang asli diisi patch 260 di basis data).
+const YUD_INFO_260 = { yud_bebas_pustaka: 'https://contoh.ac.id/info/bebas-pustaka', yud_bebas_alat_lab: 'https://contoh.ac.id/info/bebas-lab',
+  yud_toefl: 'https://contoh.ac.id/info/toefl', yud_foto_warna: 'https://contoh.ac.id/info/pas-foto', yud_foto_bw: 'https://contoh.ac.id/info/pas-foto' };
 if (!DB.yudisium_berkas) DB.yudisium_berkas = [['yud_form_pendaftaran', 'Form Pendaftaran Yudisium', true], ['yud_laporan_ta', 'Laporan TA', true],
   ['yud_transkrip', 'Transkrip Nilai', true], ['yud_hapus_mk', 'Form Penghapusan Mata Kuliah', false], ['yud_pem', 'PEM', true], ['yud_toefl', 'TOEFL', true],
   ['yud_bebas_pustaka', 'SKET BEBAS PUSTAKA', true], ['yud_repository', 'SKET REPOSITORY', true], ['yud_bebas_alat_lab', 'Bebas Pinjam Alat Laboratorium', true],
   ['yud_foto_warna', 'Foto Warna', true], ['yud_foto_bw', 'Foto BW', true], ['yud_bebas_fasilitas', 'Bebas Pinjam Fasilitas Universitas', true],
   ['yud_bebas_plagiasi', 'Bebas Plagiasi', true], ['yud_form_fpi', 'Form Pengumpulan Draft Publikasi', true], ['yud_artikel', 'Artikel Ilmiah', true],
+  ['yud_spp', 'Bukti Lunas SPP', true],   // 260
   ['yud_bukti_tambahan', 'Bukti tambahan', false]].map(([kode, label, wajib], i) => ({ kode, label, wajib, urut: kode === 'yud_bukti_tambahan' ? 99 : i + 1,
-    aktif: true, keterangan: null, info_url: null, templat_url: null }));
+    aktif: true, keterangan: null, info_url: YUD_INFO_260[kode] || null, templat_url: null }));
+// 260: situs coba yang sudah punya daftar lama mendapat butir SPP.
+if (!DB.yudisium_berkas.some(y => y.kode === 'yud_spp')) DB.yudisium_berkas.push({ kode: 'yud_spp', label: 'Bukti Lunas SPP', wajib: true, urut: 16,
+  aktif: true, keterangan: null, info_url: null, templat_url: null });
 if (!DB.ta_kk_dekat) DB.ta_kk_dekat = [{ kk_a: 'GEO', kk_b: 'STR' }, { kk_a: 'MRK', kk_b: 'STR' }, { kk_a: 'AIR', kk_b: 'GEO' }, { kk_a: 'GEO', kk_b: 'TRN' }];
 
 // Bilah MODE COBA: berganti peran dan mengembalikan data contoh.
@@ -67,7 +74,8 @@ const FK_ANAK = { hibah_tim: 'ajuan_id', pengajuan_berkas: 'pengajuan_id', penga
 const PM = () => (DB.pengajuan_mahasiswa ||= []);
 // 257: yudisium per berkas (tiruan). Wajib = daftar bawaan patch 122 (14 berkas).
 const YUD_WAJIB = ['yud_form_pendaftaran', 'yud_laporan_ta', 'yud_transkrip', 'yud_pem', 'yud_toefl', 'yud_bebas_pustaka', 'yud_repository',
-  'yud_bebas_alat_lab', 'yud_foto_warna', 'yud_foto_bw', 'yud_bebas_fasilitas', 'yud_bebas_plagiasi', 'yud_form_fpi', 'yud_artikel'];
+  'yud_bebas_alat_lab', 'yud_foto_warna', 'yud_foto_bw', 'yud_bebas_fasilitas', 'yud_bebas_plagiasi', 'yud_form_fpi', 'yud_artikel',
+  'yud_spp'];   // 260
 const yudLengkap = p => YUD_WAJIB.every(k => (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === k && b.periksa === 'benar' && b.url));
 // 259: form yudisium ber-QR (tiruan; aturan sama dengan 259-patch-yudisium-form.sql).
 const YUD_KODE_FORM = { daftar: 'yud_form_pendaftaran', hapus_mk: 'yud_hapus_mk', fpi: 'yud_form_fpi' };
@@ -104,6 +112,7 @@ function yudBolehSimpan(p, f, saya){
     if ((DB.yudisium_berkas || []).some(y => y.aktif && y.wajib && y.kode !== 'yud_form_pendaftaran' && !yudAdaBerkas(p, y.kode, b => b.periksa === 'benar')))
       return 'Semua berkas wajib lain harus benar dulu.';
     if (p.data?.hapus_mk && !yudAdaBerkas(p, 'yud_hapus_mk', b => b.periksa === 'benar')) return 'Form penghapusan MK diajukan mahasiswa; periksa (benar) dulu.';
+    if (!p.data?.foto_hardcopy) return 'Centang dulu "Foto hard copy diterima".';   // 260
     return '';
   }
   if (!['hapus_mk', 'fpi'].includes(f)) return 'Form tidak dikenal.';
@@ -995,6 +1004,21 @@ function pmRpc(nama, a){
     else if (!lengkap && py.status === 'disetujui') { py.status = 'admin'; pmRiwayat(py, 'admin', 'Admin', 'Berkas ditolak sesudah lengkap: ' + cat); }
     simpan(); return { data: { lengkap, status: py.status }, error: null };
   }
+  // 260: admin mencentang foto hard copy diterima (sama dengan yudisium_foto_hardcopy di 260-patch-yudisium-spp-foto.sql).
+  if (nama === 'yudisium_foto_hardcopy') {
+    if (!sayaAdmin()) return pmGagal('Foto hard copy dicentang admin prodi.');
+    const py = PM().find(x => x.id === a.p_id && x.jenis === 'yudisium');
+    if (!py) return pmGagal('Pengajuan yudisium tidak ditemukan.');
+    if (!['draf', 'admin', 'dikembalikan', 'disetujui'].includes(py.status)) return pmGagal('Pengajuan yudisium ini sudah ditutup.');
+    if (!!a.p_terima !== !!py.data?.foto_hardcopy) {
+      const d = { ...(py.data || {}) };
+      if (a.p_terima) d.foto_hardcopy = { oleh: 'Admin', waktu: new Date().toISOString() }; else delete d.foto_hardcopy;
+      py.data = d; py.diperbarui = new Date().toISOString();
+      pmRiwayat(py, py.status, 'Admin', a.p_terima ? 'Foto hard copy diterima admin prodi.' : 'Centang foto hard copy dibatalkan admin prodi.');
+      simpan();
+    }
+    return { data: { foto_hardcopy: py.data?.foto_hardcopy || null }, error: null };
+  }
   if (nama === 'yudisium_pindah_periode') {
     if (!sayaAdmin()) return pmGagal('Periode yudisium diatur admin prodi.');
     const py = PM().find(x => x.id === a.p_id && x.jenis === 'yudisium'), y = (DB.yudisium_periode || []).find(x => x.id === a.p_periode);
@@ -1363,7 +1387,7 @@ function pmRpc(nama, a){
       .some(r => r.pengajuan_id === p.id && String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:')))
       return pmGagal('Dosen pembimbing KP sudah ditetapkan koordinator KP; hubungi koordinator KP bila perlu diganti.');
     if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
-    if (p.jenis === 'yudisium') for (const k of ['form', 'ttd_mhs', 'hapus_mk', 'fpi']) { if (p.data?.[k] !== undefined) d[k] = p.data[k]; else delete d[k]; }   // 259
+    if (p.jenis === 'yudisium') for (const k of ['form', 'ttd_mhs', 'hapus_mk', 'fpi', 'foto_hardcopy']) { if (p.data?.[k] !== undefined) d[k] = p.data[k]; else delete d[k]; }   // 259
     delete d.bukan_sipil;
     // 253: isian tercetak di formulir bertanda tangan: terkunci selama formulir ada; QR dan kodenya tetap.
     if (['cuti', 'undur_diri'].includes(p.jenis) && pmFormulir(p)) {

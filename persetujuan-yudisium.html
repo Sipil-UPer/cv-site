@@ -40,8 +40,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
-<link rel="modulepreload" href="form-yudisium.js?v=1c275c63">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -84,8 +84,8 @@ addEventListener('error', function (e) {
 // tersimpan tampil lagi di sini (tombol Buat PDF) untuk penyetuju terakhir dan admin.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
-import { appsScript, bukaBerkas } from './pengajuan-mhs.js?v=ec58f0d1';
-import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=1c275c63';
+import { appsScript, bukaBerkas } from './pengajuan-mhs.js?v=f691960e';
+import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=93a1fe35';
 import { matriksQR, gambarQR } from './stempel-pdf.js?v=a9124252';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

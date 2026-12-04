@@ -68,8 +68,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=8915f12b">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
-<link rel="modulepreload" href="form-yudisium.js?v=1c275c63">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -102,10 +102,10 @@ import { pasangKerangka } from './kerangka.js?v=8915f12b';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=0782f0bc')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=024107be')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
-import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=ec58f0d1';
-import { buatPdfForm, kurangDaftar, muatLogo, tanggalForm } from './form-yudisium.js?v=1c275c63';
+import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=f691960e';
+import { buatPdfForm, kurangDaftar, muatLogo, tanggalForm } from './form-yudisium.js?v=93a1fe35';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -267,6 +267,7 @@ async function pratinjauDaftar(){
   tulis('m_daftar', '', 'Membuat pratinjau…');
   try {
     const status = Object.fromEntries(kelengkapanYudisium(YUD, P.berkas).butir.map(b => [b.kode, b.status]));
+    status.foto_hardcopy = P.data.foto_hardcopy ? 'benar' : '';   // 260
     const bytes = await buatPdfForm('daftar', { ...D, nama: P.nama, nim: P.nim, form: { ...P.data.form, ...bacaDaftar() },
       ttd_mhs: TTD_BARU || P.data.ttd_mhs, status, ada_hapus_mk: !!P.data.hapus_mk });
     window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), '_blank', 'noopener');
@@ -360,13 +361,18 @@ function htmlBerkas(k){
       ${f.tautan ? `<a class="b kecil" href="${esc(f.url)}" target="_blank" rel="noopener">Buka</a>` : `<button class="b kecil" data-buka="${f.id}">Buka</button>`}${
       boleh() && f.oleh === 'mahasiswa' && f.periksa !== 'benar' ? `<button class="b kecil" data-buang="${f.id}" aria-label="Buang berkas">×</button>` : ''}</div>`).join('');
     const aksi = form ? `<div class="meta">Dibuat otomatis dari <a href="#${{ daftar: 'form-daftar', hapus_mk: 'form-hapus-mk', fpi: 'form-fpi' }[form]}">form di atas</a>; tidak diunggah.</div>`
-      : boleh() && !tutup ? `<div class="unggah"><input type="file" id="u_${b.kode}" accept=".pdf,.jpg,.jpeg,.png"${b.kode === 'yud_bukti_tambahan' ? ' multiple' : ''}
+      : boleh() && !tutup ? `<div class="unggah"><input type="file" id="u_${b.kode}" accept="${b.kode === 'yud_foto_warna' ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png'}"${b.kode === 'yud_bukti_tambahan' ? ' multiple' : ''}
           aria-label="Berkas ${esc(b.label)}"><button class="b kecil" data-unggah="${b.kode}">Unggah</button></div>` : '';
+    // 260 (pemilik 2026-12-04): foto warna ditempel otomatis di form pendaftaran; foto hard copy dicentang admin prodi.
+    const catatan260 = b.kode === 'yud_foto_warna' ? '<div class="meta">JPG atau PNG (bukan PDF): foto ini ditempel otomatis di kotak pas foto Form Pendaftaran Yudisium.</div>'
+      : b.kode === 'yud_foto_bw' ? `<div class="meta">Foto hard copy: ${P.data.foto_hardcopy
+          ? `<b class="ok-yud">✓ diterima admin prodi</b> (${esc(tglWaktu(P.data.foto_hardcopy.waktu))})`
+          : 'belum diterima. Serahkan cetakan pas foto ke admin prodi; admin yang mencentangnya.'}</div>` : '';
     return `<li id="b-${b.kode}"><div class="atas"><span class="tanda ${b.status}">${TANDA[b.status] || (b.wajib ? 'belum' : 'opsional')}</span>
       <b>${esc(b.label)}</b>${b.wajib ? '' : ' <span class="ket">(opsional)</span>'}
       ${b.info_url ? `<a href="${esc(b.info_url)}" target="_blank" rel="noopener">Informasi</a>` : ''}
       ${b.templat_url ? `<a href="${esc(b.templat_url)}" target="_blank" rel="noopener">Unduh templat Word</a>` : ''}</div>
-      ${b.keterangan ? `<div class="meta">${esc(b.keterangan)}</div>` : ''}${fs}${aksi}</li>`;
+      ${b.keterangan ? `<div class="meta">${esc(b.keterangan)}</div>` : ''}${catatan260}${fs}${aksi}</li>`;
   };
   const bisaTautan = k.butir.filter(b => !BUTIR_FORM[b.kode] && !(b.status === 'benar' && b.kode !== 'yud_bukti_tambahan'));
   return `<h2 id="berkas">Berkas syarat yudisium</h2>
@@ -424,6 +430,8 @@ async function buang(id, t){
 async function unggah(kode, t){
   const fs = [...($('u_' + kode)?.files || [])];
   if (!fs.length) return tulis('m_berkas', 'buruk', 'Pilih berkas dulu.');
+  if (kode === 'yud_foto_warna' && fs.some(f => !/\.(jpe?g|png)$/i.test(f.name)))   // 260: ditempel di form, jadi harus gambar
+    return tulis('m_berkas', 'buruk', 'Foto Warna harus berkas JPG atau PNG (bukan PDF).');
   t.disabled = true;
   try {
     for (let i = 0; i < fs.length; i++) {
