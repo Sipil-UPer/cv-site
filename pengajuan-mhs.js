@@ -547,6 +547,10 @@ export async function bukaBerkas(kunci, ambil, judul = ''){
 }
 
 // Panggil Apps Script (UPLOAD_URL di config.js).
+// 263 (pemilik 2026-12-04): kabar status ke mahasiswa diantre 4 jam dan dilewati bila tautannya sudah dibuka. Hasil mhs_kabari -> teks.
+export const teksKabarMhs = r => r?.antre ? ' Mahasiswa dikabari lewat email dalam 4 jam bila belum membuka tautannya.'
+  : r?.terkirim ? ' Mahasiswa dikabari lewat email.' : '';
+
 export async function appsScript(isi){
   const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                                                body: JSON.stringify(isi) });

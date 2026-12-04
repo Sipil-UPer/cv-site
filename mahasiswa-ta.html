@@ -57,9 +57,9 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
-<link rel="modulepreload" href="ta-daftar.js?v=31fd6eae">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=9fb02360">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
+<link rel="modulepreload" href="ta-daftar.js?v=e059b281">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=99514880">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -107,9 +107,9 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
 import { punya } from './koordinator.js?v=462902c1';
-import { semesterTA, teksPb2Luar, judulPengajuan, appsScript, daftarPenguji, perluCekKemiripan } from './pengajuan-mhs.js?v=f691960e';
-import { TAHAP_UJI, daftarTA, aktifDi, opsiSemester, ringkasTunggu, urutSemester } from './ta-daftar.js?v=31fd6eae';
-import { isiTA } from './ta-jadwal-isi.js?v=9fb02360';
+import { semesterTA, teksPb2Luar, judulPengajuan, appsScript, teksKabarMhs, daftarPenguji, perluCekKemiripan } from './pengajuan-mhs.js?v=4e4fe27d';
+import { TAHAP_UJI, daftarTA, aktifDi, opsiSemester, ringkasTunggu, urutSemester } from './ta-daftar.js?v=e059b281';
+import { isiTA } from './ta-jadwal-isi.js?v=99514880';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 
@@ -152,8 +152,7 @@ const jadwalDari = id => JADWAL.find(x => x.pengajuan_id === id) || null;
 
 const ISI = isiTA({ sb, cari: pengajuanDari, jadwalDari, dosen: () => DOSEN, calon: () => CALON, semuaJadwal: () => JADWAL, model: () => MODEL,
   kabari: async id => {
-    try { await appsScript({ kind: 'mhs_kabari', token: (await sb.auth.getSession()).data.session?.access_token, pengajuan_id: id, catatan: '' });
-          return ' Mahasiswa dikabari lewat email.'; }
+    try { return teksKabarMhs(await appsScript({ kind: 'mhs_kabari', token: (await sb.auth.getSession()).data.session?.access_token, pengajuan_id: id, catatan: '' })); }
     catch (e) { return ' Email ke mahasiswa gagal (' + e.message + '); jadwal tetap terlihat di tautannya.'; }
   },
   selesai: async (id, teks) => {

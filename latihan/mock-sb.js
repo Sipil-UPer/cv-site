@@ -1216,6 +1216,7 @@ function pmRpc(nama, a){
     return { data: { jenis: p.jenis, nama: p.nama, nim: p.nim, diajukan: p.dibuat, status: p.status, data,
       wali: w ? (w.nama_gelar || w.nama) : null, wali_nip: w?.nip || null, kaprodi: kp ? (kp.nama_gelar || kp.nama) : null, kaprodi_nip: kp?.nip || null }, error: null };
   }
+  if (nama === 'mhs_dibuka') { p.dibuka = new Date().toISOString(); simpan(); return { data: null, error: null }; }   // 263
   if (nama === 'mhs_lihat') return { data: { ...p, token: undefined, tahap, data_selesai: p.data_selesai || {},
     penetapan_ta: tetapTA ? { id: tetapTA.id, kk_ta: tetapTA.data.kk_ta, judul: tetapTA.data.judul, pembimbing: nmD(tetapTA.pembimbing_id),
       pembimbing_2: nmD(tetapTA.data.pembimbing_2) } : null,
@@ -1572,7 +1573,7 @@ function pmAppsScript(q){
     p.data = { ...p.data, ['stempel_' + peran]: { nama: saya.nama_gelar || saya.nama, waktu: new Date().toISOString() } };
     p.diperbarui = new Date().toISOString(); simpan(); return { ok: true, name: b.nama };
   }
-  if (q.kind === 'mhs_kabari') return { ok: true, terkirim: true };
+  if (q.kind === 'mhs_kabari') return { ok: true, terkirim: false, antre: true };   // 263: email diantre 4 jam
   // 251: tanda terima TA (sekali per pengiriman) dan email koordinasi jadwal (tiruan: tidak ada email; riwayat dicatat).
   if (q.kind === 'mhs_terima') {
     const p = pmToken(q.t);

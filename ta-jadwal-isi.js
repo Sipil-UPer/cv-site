@@ -6,7 +6,7 @@ import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usula
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
 import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
-import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript } from './pengajuan-mhs.js?v=f691960e';
+import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=4e4fe27d';
 import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=feadabbf';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,8 +72,8 @@ export function isiTA(ctx){
       p_penguji_2_luar: v2 === LUAR ? luar : null });
     if (error) { b.disabled = false; return tulis('tpm_' + id, 'buruk', /ta_tetapkan_penguji/.test(error.message) ? 'Patch 249 belum dijalankan.' : error.message); }
     // 251: mahasiswa dikabari penguji yang ditetapkan (gagal kirim tidak membatalkan penyimpanan).
-    let kabar = ' Mahasiswa dikabari lewat email.';
-    try { await appsScript({ kind: 'mhs_kabari', token: await tokenSaya(), pengajuan_id: id, catatan: '', peristiwa: 'penguji' }); }
+    let kabar = '';
+    try { kabar = teksKabarMhs(await appsScript({ kind: 'mhs_kabari', token: await tokenSaya(), pengajuan_id: id, catatan: '', peristiwa: 'penguji' })); }
     catch (e) { kabar = ' Email ke mahasiswa gagal (' + e.message + ').'; }
     await ctx.selesai(id, 'Penguji disimpan; admin prodi bisa mengisi jadwal.' + kabar);
   }
