@@ -50,6 +50,8 @@
   .lencana{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px}
   .lencana.menunggu{color:var(--merah);border-color:var(--merah)}
   .lencana.ditandatangani{color:var(--hijau);border-color:var(--hijau)}
+  .lencana.mendesak{color:#fff;background:var(--merah);border-color:var(--merah)}
+  .desak{font-weight:400;font-size:13.5px;color:var(--muted)}
   .kembali{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-top:6px}
   .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
   @media(max-width:640px){.item dl, .isian{grid-template-columns:1fr}.kembali{grid-template-columns:1fr}}
@@ -58,7 +60,7 @@
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=f691960e">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
-<link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
+<link rel="modulepreload" href="tanda-tangan.js?v=8d92e533">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -101,7 +103,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=71eddfb8';
 import { appsScript } from './pengajuan-mhs.js?v=f691960e';
 import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=f7d4ac5c';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=8d92e533';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -129,6 +131,8 @@ function kerangka(){
         <label for="aJudul">Judul</label><input type="text" id="aJudul" maxlength="200" placeholder="mis. Surat tugas penelitian Dr. X">
         <label for="aCatatan">Catatan untuk Kaprodi</label><textarea id="aCatatan" maxlength="2000" placeholder="Opsional, mis. paraf di tiap halaman, tanda tangan di halaman 3"></textarea>
         <label for="aBerkas">Berkas PDF</label><input type="file" id="aBerkas" accept="application/pdf,.pdf">
+        <span>Mendesak</span><label class="desak"><input type="checkbox" id="aDesak"> Email ke Kaprodi dikirim seketika (juga di luar jam kerja), dan email hasilnya ke Anda juga seketika.
+          Tanpa centang: email hanya bila Kaprodi belum membuka ruang kerja dalam 4 jam (jam kerja).</label>
         <span></span><span><button class="b utama" type="button" id="aKirim">Ajukan ke Kaprodi</button> <span class="msg" id="aMsg" role="status"></span></span>
       </div></div>` : ''}
     ${PENANDA ? `<div class="kartu"><h2>Spesimen tanda tangan dan paraf saya</h2>
@@ -209,7 +213,7 @@ function htmlItem(r){
       : hapus ? ['Dihapus otomatis', tgl(hapus)] : null].filter(Boolean);
   const tanda = PENANDA && r.status === 'menunggu';
   return `<div class="item ${esc(r.status)}" data-id="${esc(r.id)}"><div class="kepala">
-      <span class="lencana ${esc(r.status)}">${esc(STATUS_TTD[r.status] || r.status)}</span><span>#${esc(r.id)}</span></div>
+      <span class="lencana ${esc(r.status)}">${esc(STATUS_TTD[r.status] || r.status)}</span>${r.mendesak ? '<span class="lencana mendesak">Mendesak</span>' : ''}<span>#${esc(r.id)}</span></div>
     <div class="judul">${esc(r.judul)}</div>
     <dl>${baris.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div>${tanda ? '<button class="b utama" type="button" data-aksi="tanda">Tanda tangani</button>' : ''}
@@ -287,16 +291,19 @@ async function klik(ev){
 
 async function ajukan(){
   const lapor = (k, s) => { $('aMsg').className = 'msg' + (k ? ' ' + k : ''); $('aMsg').textContent = s; };
-  const judul = $('aJudul').value.trim(), catatan = $('aCatatan').value.trim(), berkas = $('aBerkas').files[0];
+  const judul = $('aJudul').value.trim(), catatan = $('aCatatan').value.trim(), berkas = $('aBerkas').files[0], mendesak = $('aDesak').checked;
   const g = periksaAjuan({ judul, berkas });
   if (g) return lapor('buruk', g);
   $('aKirim').disabled = true; lapor('', 'Mengunggah…');
   try {
-    const x = await appsScript({ kind: 'ttd_ajukan', token: await sesi(), judul, catatan, filename: berkas.name, data: await keB64(berkas) });
-    $('aJudul').value = ''; $('aCatatan').value = ''; $('aBerkas').value = '';
+    const x = await appsScript({ kind: 'ttd_ajukan', token: await sesi(), judul, catatan, mendesak, filename: berkas.name, data: await keB64(berkas) });
+    $('aJudul').value = ''; $('aCatatan').value = ''; $('aBerkas').value = ''; $('aDesak').checked = false;
     tab = 'menunggu'; await muat();
     // 261 (hemat kuota email): email ke Kaprodi ditunda 4 jam dan dilewati bila Kaprodi sudah membuka ruang kerja.
-    lapor('ok', 'Diajukan. Dokumen tampil di Tugas saya Kaprodi; email dikirim bila dalam 4 jam (jam kerja) Kaprodi belum membuka ruang kerja.');
+    // 262: Mendesak = email seketika; gagal (kuota habis) -> dikirim pada putaran per jam berikutnya.
+    lapor('ok', x.kabar === 'seketika' ? 'Diajukan sebagai MENDESAK; email sudah terkirim ke Kaprodi.'
+      : mendesak ? 'Diajukan sebagai MENDESAK, tetapi email belum terkirim (kuota email habis); dicoba lagi dalam satu jam. Kabari Kaprodi langsung bila perlu.'
+      : 'Diajukan. Dokumen tampil di Tugas saya Kaprodi; email dikirim bila dalam 4 jam (jam kerja) Kaprodi belum membuka ruang kerja.');
   } catch (e) { lapor('buruk', e.message || String(e)); }
   finally { $('aKirim').disabled = false; }
 }

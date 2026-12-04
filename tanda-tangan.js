@@ -40,12 +40,13 @@ export function tugasTtd(xs, { penanda = false, pengaju = null } = {}, kini = ne
   const out = [];
   for (const r of xs || []) {
     const milik = pengaju != null && r.diajukan_oleh === pengaju;
+    const d = r.mendesak ? 'MENDESAK: ' : '';   // 262
     if (penanda && r.status === 'menunggu')
-      out.push({ judul: `Tanda tangani dokumen: ${r.judul}`, rinci: 'Diajukan admin prodi; bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
+      out.push({ judul: `${d}Tanda tangani dokumen: ${r.judul}`, rinci: 'Diajukan admin prodi; bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
     if (milik && r.status === 'ditandatangani' && r.url && !r.diunduh)
-      out.push({ judul: `Unduh dokumen bertanda tangan: ${r.judul}`, rinci: 'Sudah ditandatangani; unduh untuk langkah berikutnya.', href: 'tanda-tangan-dokumen.html#ditandatangani' });
+      out.push({ judul: `${d}Unduh dokumen bertanda tangan: ${r.judul}`, rinci: 'Sudah ditandatangani; unduh untuk langkah berikutnya.', href: 'tanda-tangan-dokumen.html#ditandatangani' });
     if (milik && r.status === 'dikembalikan' && Date.parse(r.diputuskan || '') >= kini - HARI_TTD_KEMBALI * 864e5)
-      out.push({ judul: `Dokumen dikembalikan: ${r.judul}`, rinci: r.catatan_penanda ? `Catatan: ${r.catatan_penanda}` : 'Dikembalikan penanda tangan.', href: 'tanda-tangan-dokumen.html#dikembalikan' });
+      out.push({ judul: `${d}Dokumen dikembalikan: ${r.judul}`, rinci: r.catatan_penanda ? `Catatan: ${r.catatan_penanda}` : 'Dikembalikan penanda tangan.', href: 'tanda-tangan-dokumen.html#dikembalikan' });
   }
   return out;
 }

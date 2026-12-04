@@ -152,7 +152,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=e3b01479">
+<link rel="modulepreload" href="tugas-saya.js?v=0b5a195b">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -184,7 +184,7 @@
 <link rel="modulepreload" href="laporan-semester.js?v=9887d06a">
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
-<link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
+<link rel="modulepreload" href="tanda-tangan.js?v=8d92e533">
 <link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
@@ -252,7 +252,7 @@ import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHI
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=e3b01479';
+import { tugasSaya } from './tugas-saya.js?v=0b5a195b';
 import { fiturAktif, halamanAktif } from './fitur.js?v=ac298345';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -456,7 +456,7 @@ async function muatTugas(saya){
     masukanPemangku: baca(sb.from('pemangku_masukan').select('id,tanggal,topik,isi,status,pj_dosen_id,tenggat').in('status', ['baru', 'dikaji'])),
     surat: baca(sb.from('surat').select('id,jenis,perihal,status,penandatangan,catatan,surat_jenis(nama,penandatangan)').in('status', ['diajukan', 'dikembalikan'])),
     // 254: tanda tangan dokumen (admin pengaju: hasil belum diunduh, dikembalikan; Kaprodi aktif: menunggu). Tanpa patch = kosong.
-    ttdDokumen: saya.peran === 'admin' || peran('kaprodi') ? baca(sb.from('ttd_dokumen').select('id,judul,status,url,diunduh,diputuskan,catatan_penanda,diajukan_oleh')
+    ttdDokumen: saya.peran === 'admin' || peran('kaprodi') ? baca(sb.from('ttd_dokumen').select('id,judul,status,url,diunduh,diputuskan,catatan_penanda,diajukan_oleh,mendesak')
       .in('status', ['menunggu', 'ditandatangani', 'dikembalikan']).order('diajukan', { ascending: false }).limit(500)) : [],
     lowonganUsulan: baca(sb.from('lowongan').select('id,status,diusulkan').eq('status', 'usulan')),
     dosenSementara: saya.peran === 'admin' ? baca(sb.from('dosen').select('nama,nama_gelar,nidn,aktif').like('nidn', 'LUAR-%')) : [],

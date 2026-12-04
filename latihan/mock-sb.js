@@ -1613,7 +1613,7 @@ const ttdKaprodi = () => (DB.koordinator || []).find(k => k.jabatan === 'kaprodi
 const ttdOrang = id => { const d = (DB.dosen || []).find(x => x.id === id); return d ? { nama: d.nama_gelar || d.nama, email: d.email } : null; };
 const ttdHari = () => +((DB.pengaturan || []).find(x => x.kunci === 'ttd_dokumen_simpan_hari')?.nilai ?? 30);
 const ttdUrl = () => `https://drive.google.com/file/d/contohttd${baru()}abcdefghij/view`;
-function emailTtd(ke, subjek){
+function emailTtd(ke, subjek, mendesak = false){
   console.log(`[coba] email ke ${ke?.email}: ${subjek}`);
   if (typeof document === 'undefined') return;
   document.getElementById('emailCoba')?.remove();
@@ -1621,7 +1621,9 @@ function emailTtd(ke, subjek){
   d.style.cssText = 'position:fixed;right:12px;bottom:130px;z-index:99999;max-width:360px;background:#fff;color:#1a1a1a;border:2px solid #7a4a00;'
     + 'border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:14px/1.45 system-ui,sans-serif';
   // 261 (hemat kuota): email tidak langsung; dikirim 4 jam kemudian (jam kerja) hanya bila penerima belum membuka ruang kerja.
-  d.textContent = `EMAIL TIRUAN, ditunda 4 jam dan dilewati bila ${ke?.email || '-'} sudah membuka ruang kerja: ${subjek}`;
+  // 262: dokumen mendesak = email seketika.
+  d.textContent = mendesak ? `EMAIL TIRUAN, seketika (mendesak) ke ${ke?.email || '-'}: MENDESAK: ${subjek}`
+    : `EMAIL TIRUAN, ditunda 4 jam dan dilewati bila ${ke?.email || '-'} sudah membuka ruang kerja: ${subjek}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
 }
 function ttdRpc(nama, a){
@@ -1676,10 +1678,10 @@ function ttdAppsScript(q){
     const judul = String(q.judul || '').trim(); if (judul.length < 3) return tolak('Tulis judul dokumen (paling sedikit 3 huruf).');
     const r = { id: baru(), judul, catatan: String(q.catatan || '').trim() || null, jabatan: 'kaprodi', nama_berkas: q.filename || 'dokumen.pdf',
       url: ttdUrl(), status: 'menunggu', diajukan_oleh: saya.id, diajukan: kini, diputuskan: null, diputuskan_oleh: null, catatan_penanda: null,
-      jumlah_ttd: null, jumlah_paraf: null, diunduh: null, diunduh_oleh: null, dihapus: null, dihapus_oleh: null };
+      jumlah_ttd: null, jumlah_paraf: null, diunduh: null, diunduh_oleh: null, dihapus: null, dihapus_oleh: null, mendesak: !!q.mendesak };
     TTD().push(r); ISI['ttd:' + r.id] = q.data; simpan();
-    emailTtd(ttdOrang(pj), 'Dokumen menunggu tanda tangan Anda: ' + judul);
-    return { ok: true, id: r.id, kabar: 'antre' };
+    emailTtd(ttdOrang(pj), 'Dokumen menunggu tanda tangan Anda: ' + judul, r.mendesak);
+    return { ok: true, id: r.id, kabar: r.mendesak ? 'seketika' : 'antre' };
   }
   const r = TTD().find(x => x.id === +q.id);
   const baca = !!r && (admin || kaprodi || r.diputuskan_oleh === saya.id);
@@ -1703,14 +1705,14 @@ function ttdAppsScript(q){
     if (q.kind === 'ttd_kembalikan') {
       const c = String(q.catatan || '').trim(); if (c.length < 5) return tolak('Tulis alasan dikembalikan untuk admin (paling sedikit 5 huruf).');
       Object.assign(r, { status: 'dikembalikan', diputuskan: kini, diputuskan_oleh: saya.id, catatan_penanda: c }); simpan();
-      emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen dikembalikan: ' + r.judul); return { ok: true, kabar: 'antre' };
+      emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen dikembalikan: ' + r.judul, r.mendesak); return { ok: true, kabar: r.mendesak ? 'seketika' : 'antre' };
     }
     if (!pdf(q.data)) return tolak('Berkas bukan PDF.');
     if (+q.ttd + +q.paraf < 1) return tolak('Bubuhkan paling sedikit satu tanda tangan atau paraf.');
     ISI['ttd:' + r.id] = q.data;
     Object.assign(r, { url: ttdUrl(), status: 'ditandatangani', diputuskan: kini, diputuskan_oleh: saya.id, jumlah_ttd: +q.ttd, jumlah_paraf: +q.paraf });
-    simpan(); emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen sudah ditandatangani: ' + r.judul);
-    return { ok: true, name: r.nama_berkas, kabar: 'antre' };
+    simpan(); emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen sudah ditandatangani: ' + r.judul, r.mendesak);
+    return { ok: true, name: r.nama_berkas, kabar: r.mendesak ? 'seketika' : 'antre' };
   }
   return null;
 }
