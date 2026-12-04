@@ -48,7 +48,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px} table.ds th:nth-child(4), table.ds td:nth-child(4){display:none}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=71eddfb8">
+<link rel="modulepreload" href="menu.js?v=cbfe9b70">
 <link rel="modulepreload" href="jejak.js?v=8e845973">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -87,7 +87,7 @@ addEventListener('error', function (e) {
 // Jejak perubahan data (pemilik 2026-11-12; 65-patch-jejak.sql, jejak.js). Khusus admin.
 // Jejak diisi trigger database dan disimpan 3 tahun; halaman ini hanya membaca.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=71eddfb8';
+import { gerbang } from './menu.js?v=cbfe9b70';
 import { LABEL_TABEL, AKSI, labelTabel, tampilNilai, rincianUbah, judulBaris, idTerkait } from './jejak.js?v=8e845973';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

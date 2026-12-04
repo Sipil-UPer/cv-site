@@ -49,7 +49,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=71eddfb8">
+<link rel="modulepreload" href="menu.js?v=cbfe9b70">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="lab.js?v=6cee8ebd">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -89,7 +89,7 @@ addEventListener('error', function (e) {
 // admin dan Kaprodi semua lab; dosen lain membaca inventaris. Induksi dan peminjaman (berisi NIM) hanya pengelola, GKM, pimpinan.
 // Logika murni: lab.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=71eddfb8';
+import { gerbang } from './menu.js?v=cbfe9b70';
 import { punya } from './koordinator.js?v=462902c1';
 import { KONDISI_ALAT, JENIS_RAWAT, kalibrasiBerikut, statusKalibrasi, sudahInduksi, rekapLab, csvAlat, STATUS_PINJAM, sisaUnit } from './lab.js?v=6cee8ebd';
 const $ = id => document.getElementById(id);

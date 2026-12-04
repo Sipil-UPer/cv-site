@@ -41,7 +41,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=71eddfb8">
+<link rel="modulepreload" href="menu.js?v=cbfe9b70">
 <link rel="modulepreload" href="kelengkapan-situs.js?v=ac64e77a">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -80,7 +80,7 @@ addEventListener('error', function (e) {
 // Kelengkapan situs publik (pemilik 2026-11-21): bagian halaman publik yang kosong/sebagian, dari data.json situs ini
 // (sama dengan yang dibaca pengunjung). Logika: kelengkapan-situs.js. Hanya admin (menu Pengelolaan).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=71eddfb8';
+import { gerbang } from './menu.js?v=cbfe9b70';
 import { periksaKelengkapan, ringkasKelengkapan, STATUS_KS, tautanInternal } from './kelengkapan-situs.js?v=ac64e77a';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -133,7 +133,7 @@ async function periksaTautan(){
     loc.forEach(u => { if (dasar && u.startsWith(dasar)) awal(akar + (u.slice(dasar.length) || 'index.html'), 'sitemap.xml'); });
   } catch { /* tanpa sitemap: mulai dari beranda dan menu */ }
   try {
-    const { MENU } = await import('./kerangka.js?v=8915f12b');
+    const { MENU } = await import('./kerangka.js?v=02902b4e');
     MENU.flatMap(m => m.isi).map(x => x.href).filter(h => h && !h.startsWith('#'))
       .forEach(h => { const u = new URL(h, akar); u.hash = ''; u.search = ''; awal(u.href, 'menu kepala'); });
   } catch { /* menu tidak terbaca */ }

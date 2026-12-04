@@ -146,8 +146,9 @@ export function indeksPublik(D, aktif = () => true){
     xs.push(entri('dosen', d.nama_gelar || d.nama, d.bidang_keahlian || 'Dosen', `dosen/${encodeURIComponent(d.slug)}.html`,
       [d.nama, ...(d.kata_kunci || [])].join(' ')));
   for (const l of D?.laboratorium || [])
-    xs.push(entri('lab', l.nama, String(l.ringkasan || '').slice(0, 120), `laboratorium.html#lab-${encodeURIComponent(l.id)}`,
-      [...(l.layanan || []), ...(l.alat || []).map(a => a.nama), ...(l.mk || []).map(m => m.nama), ...(l.bidang || []).map(namaKel)].join(' ')));
+    // Halaman per lab (pemilik 2026-12-04); layanan berupa objek {nama, ...} sejak patch 243.
+    xs.push(entri('lab', l.nama, String(l.ringkasan || '').slice(0, 120), l.berkas || `laboratorium.html#lab-${encodeURIComponent(l.id)}`,
+      [...(l.layanan || []).map(s => (s && s.nama) || s), ...(l.alat || []).map(a => a.nama), ...(l.mk || []).map(m => m.nama), ...(l.bidang || []).map(namaKel)].join(' ')));
   for (const p of D?.prestasi || [])
     xs.push(entri('prestasi', [p.capaian, p.kegiatan].filter(Boolean).join(' '), [p.tahun, p.tingkat, p.penyelenggara].filter(Boolean).join(' · '),
       `prestasi.html#prestasi-${encodeURIComponent(p.id)}`, [p.bidang, daftarNama(p.mahasiswa).join(' ')].join(' ')));

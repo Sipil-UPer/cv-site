@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "05 December 2026",
+ "diperbarui": "05 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -8147,6 +8147,28 @@
    "Laboratorium Transportasi dan Rekayasa Jalan",
    "Laboratorium Mekanika Tanah",
    "Laboratorium Struktur (Bahan dan Konstruksi)"
+  ],
+  "alur_lab": [
+   {
+    "judul": "Ajukan permintaan",
+    "teks": "Isi formulir permintaan pengujian di halaman laboratorium: jenis uji, jumlah benda uji, dan rencana tanggal. Tidak perlu akun."
+   },
+   {
+    "judul": "Konfirmasi",
+    "teks": "Laboratorium menghubungi Anda lewat email atau telepon untuk memastikan tarif, jadwal, dan syarat benda uji."
+   },
+   {
+    "judul": "Benda uji",
+    "teks": "Benda uji diantar ke laboratorium, atau pengambilan contoh di lapangan dijadwalkan bersama."
+   },
+   {
+    "judul": "Pengujian",
+    "teks": "Pengujian dikerjakan oleh laboran dan dosen sesuai metode atau standar yang tercantum di daftar layanan."
+   },
+   {
+    "judul": "Laporan hasil uji",
+    "teks": "Laporan hasil uji diserahkan kepada pemohon. Status permintaan dapat dilacak dengan kode lacak yang muncul setelah formulir dikirim."
+   }
   ],
   "kuis": [
    {

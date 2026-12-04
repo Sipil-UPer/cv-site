@@ -289,7 +289,7 @@
   }
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=8915f12b">
+<link rel="modulepreload" href="kerangka.js?v=02902b4e">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -459,7 +459,7 @@ addEventListener('error', function (e) {
 <script type="module">
 // Beranda program studi (pemilik 2026-11-16; gaya UGM dengan identitas UPer 2026-12-04). Data dari data.json (bangun.py);
 // pita dari RPC publik. Isi yang belum ada (config.yaml public_site) tidak ditampilkan. Dasbor kinerja ada di kinerja.html.
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=8915f12b';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=02902b4e';
 import { halamanAktif } from './fitur.js?v=ac298345';
 pasangKerangka({ aktif: '' });
 
@@ -659,7 +659,7 @@ function gambar(d){
 
   if (situs.karier?.length) { $('karier').innerHTML = situs.karier.map(x => `<li>${esc(x)}</li>`).join(''); $('kKarier').hidden = false; }
   // Laboratorium: profil dari tabel laboratorium (patch 82) bila ada, selain itu nama dari config.yaml.
-  const labs = (d.laboratorium || []).length ? d.laboratorium.map(x => `<li><a href="laboratorium.html#lab-${esc(x.id)}">${esc(x.nama)}</a></li>`)
+  const labs = (d.laboratorium || []).length ? d.laboratorium.map(x => `<li><a href="${esc(x.berkas || 'laboratorium.html#lab-' + x.id)}">${esc(x.nama)}</a></li>`)
     : (situs.laboratorium || []).map(x => `<li><a href="laboratorium.html">${esc(x)}</a></li>`);
   if (labs.length) { $('lab').innerHTML = labs.join(''); $('kLab').hidden = false; }
   $('bKarier').hidden = !(situs.karier?.length || labs.length);
@@ -723,7 +723,7 @@ function gambar(d){
 }
 
 function pasangCari(D){
-  import('./cari.js?v=8503a774').then(m => {
+  import('./cari.js?v=a160da86').then(m => {
     const idx = m.indeksPublik(D, k => !(window.FITUR_MATI || []).includes(k));
     const kotak = $('cariUmum'), panel = $('hasilUmum');
     let aktif = -1;
