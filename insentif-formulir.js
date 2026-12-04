@@ -1,7 +1,8 @@
 // Formulir Pengajuan Insentif Publikasi Dosen (264-patch-insentif-formulir.sql, pemilik 2026-12-04): lampiran memo ke Dekan.
 // Memonya dibuat di sistem surat universitas (Andin); situs hanya membuat formulir ini (Word), terisi dari data karya dan
 // isian klaim (insentif_publikasi.formulir). Susunan mengikuti formulir contoh pemilik 2026-12-02. Diuji di
-// tests/js/insentif-formulir.test.mjs. Tanda tangan pengaju: dibubuhkan dosen sendiri pada Word/cetakan.
+// tests/js/insentif-formulir.test.mjs. Word: tanda tangan dibubuhkan dosen sendiri. 266: model yang sama dipakai
+// insentif-pdf.js untuk lampiran PDF (formulir bertanda tangan spesimen + artikel).
 import { para, run, LEBAR, buatDocx } from './docx-dasar.js?v=d9254d42';
 
 export const JENIS_FORMULIR = {
@@ -46,9 +47,7 @@ const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', '
 export const tanggalFormulir = (kini = new Date()) => { const d = new Date(kini.getTime() + 7 * 3600e3);
   return `${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
-const KOTAK = (x, t, o = {}) => run(`${x ? '☒' : '☐'} ${t}`, o);
 const p0 = (isi, o = {}) => para(isi, { before: 0, after: 40, jc: 'left', ...o });
-const baris = (label, isi) => ({ label, isi: Array.isArray(isi) ? isi : [isi] });
 // Tabel dua kolom tanpa kepala (label | isi beberapa paragraf), garis tipis.
 function tabelForm(xs){
   const w = [Math.round(LEBAR * 0.27), LEBAR - Math.round(LEBAR * 0.27)];
@@ -59,62 +58,84 @@ function tabelForm(xs){
     `<w:tblGrid>${w.map(x => `<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>` +
     xs.map(r => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${sel(w[0], [p0(run(r.label, { b: true }))])}${sel(w[1], r.isi)}</w:tr>`).join('') + '</w:tbl>';
 }
-const rinci = (label, nilai) => p0(run(`      ${label}: ${nilai || ''}`));
+// Isi formulir sebagai model (266): satu sumber untuk Word (isiFormulir) dan PDF (insentif-pdf.js). Butir isi kolom kanan:
+//   { t, b?, ind? }            teks (ind 1 = rincian, 2 = rincian mahasiswa)
+//   { kotak: boolean, t }      kotak centang + teks
+//   { pilihan: [[label, bool]], ind } deret kotak dalam satu baris (kuartil, Sinta)
+// before = jarak sebelum butir (twip Word; PDF memakai before / 20 pt).
+const tk = (t, o = {}) => ({ t: String(t ?? ''), ...o });
+const kt = (x, t, before) => ({ kotak: !!x, t, ...(before ? { before } : {}) });
+const rinci = (label, nilai) => tk(`${label}: ${nilai || ''}`, { ind: 1 });
+export const CATATAN_FORMULIR = [
+  'Daftar jurnal internasional terindeks SCOPUS atau Thomson Web of Science dapat dilihat pada website Scimago Journal & Country Rank '
+    + 'melalui tautan www.scimagojr.com dan/atau Scopus melalui tautan https://www.scopus.com/sources',
+  'Daftar jurnal nasional terindeks DIKTI dapat dilihat melalui tautan http://sinta2ristekdikti.go.id'];
 
 /**
- * Isi <w:body> formulir. d = { dosen: {nama, nip}, prodi, institusi, kota, tanggal (teks), karya: {judul, nama_terbitan, volume, nomor,
+ * Model formulir. d = { dosen: {nama, nip}, prodi, institusi, kota, tanggal (teks), karya: {judul, nama_terbitan, volume, nomor,
  * halaman, url, doi}, korespondensi: boolean, mahasiswa: [{nim, nama, sipil}], f: insentif_publikasi.formulir }.
+ * Hasil { judul, baris: [{label, isi: [butir]}], tempat, pengaju, catatan }.
  */
-export function isiFormulir(d){
+export function modelFormulir(d){
   const f = d.f || {}, k = d.karya || {}, inst = d.institusi || 'Universitas', jn = f.jenis;
-  const out = [p0(run('FORMULIR PENGAJUAN INSENTIF PUBLIKASI DOSEN', { b: true, sz: 26 }), { jc: 'center', after: 240 })];
-  const pilihQ = ['Q1', 'Q2', 'Q3', 'Q4'].map(q => `${f.kuartil === q ? '☒' : '☐'} ${q}`).join('   ');
-  const pilihS = ['1', '2', '3', '4', '5', '6'].map(s => `${String(f.sinta) === s ? '☒' : '☐'} Sinta ${s}`).join('   ');
   const buku = jn === 'buku', bab = jn === 'bab_buku', berkala = BERKALA.includes(jn);
+  const pilihQ = ['Q1', 'Q2', 'Q3', 'Q4'].map(q => [q, jn === 'jurnal_int' && f.kuartil === q]);
+  const pilihS = ['1', '2', '3', '4', '5', '6'].map(s => ['Sinta ' + s, jn === 'jurnal_nas' && String(f.sinta) === s]);
   const jenis = [
-    p0(KOTAK(buku, JENIS_FORMULIR.buku)), rinci('ISBN', buku ? f.isbn : ''), rinci('Penerbit', buku ? f.penerbit : ''),
+    kt(buku, JENIS_FORMULIR.buku), rinci('ISBN', buku ? f.isbn : ''), rinci('Penerbit', buku ? f.penerbit : ''),
     rinci('Jumlah Halaman', buku ? f.jumlah_halaman : ''),
-    p0(KOTAK(bab, JENIS_FORMULIR.bab_buku), { before: 80 }), rinci('Nama Buku', bab ? f.nama_buku : ''), rinci('ISBN', bab ? f.isbn : ''),
+    kt(bab, JENIS_FORMULIR.bab_buku, 80), rinci('Nama Buku', bab ? f.nama_buku : ''), rinci('ISBN', bab ? f.isbn : ''),
     rinci('Penerbit', bab ? f.penerbit : ''), rinci('Jumlah Halaman', bab ? f.jumlah_halaman : ''),
-    p0(KOTAK(jn === 'jurnal_int', JENIS_FORMULIR.jurnal_int), { before: 80 }), p0(run(`      ${jn === 'jurnal_int' ? pilihQ : '☐ Q1   ☐ Q2   ☐ Q3   ☐ Q4'}`)),
-    p0(KOTAK(jn === 'prosiding_int', JENIS_FORMULIR.prosiding_int), { before: 80 }),
-    p0(KOTAK(jn === 'jurnal_nas', JENIS_FORMULIR.jurnal_nas), { before: 80 }),
-    p0(run(`      ${jn === 'jurnal_nas' ? pilihS : ['1', '2', '3', '4', '5', '6'].map(s => `☐ Sinta ${s}`).join('   ')}`)),
-    p0(KOTAK(jn === 'jurnal_uper', JENIS_FORMULIR.jurnal_uper), { before: 80 }),
-    p0(run(berkala ? 'Keterangan terbitan:' : 'Keterangan terbitan (jurnal/prosiding):', { b: true }), { before: 120 }),
+    kt(jn === 'jurnal_int', JENIS_FORMULIR.jurnal_int, 80), { pilihan: pilihQ, ind: 1 },
+    kt(jn === 'prosiding_int', JENIS_FORMULIR.prosiding_int, 80),
+    kt(jn === 'jurnal_nas', JENIS_FORMULIR.jurnal_nas, 80), { pilihan: pilihS, ind: 1 },
+    kt(jn === 'jurnal_uper', JENIS_FORMULIR.jurnal_uper, 80),
+    tk(berkala ? 'Keterangan terbitan:' : 'Keterangan terbitan (jurnal/prosiding):', { b: true, before: 120 }),
     rinci('Nama Jurnal', berkala ? k.nama_terbitan : ''), rinci('ISSN', berkala ? f.issn : ''),
     rinci('Volume', berkala ? [k.volume, k.nomor && `No. ${k.nomor}`].filter(Boolean).join(', ') : ''), rinci('Halaman', berkala ? k.halaman : ''),
     rinci('URL', berkala ? (k.url || (k.doi ? `https://doi.org/${String(k.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}` : '')) : ''),
     rinci('Institusi yang menerbitkan', berkala ? f.institusi_penerbit : ''),
   ];
   const mhs = d.mahasiswa || [], prodiM = f.prodi_mahasiswa || {};
-  const ket = [p0(run(`Nama Dosen : ${d.dosen?.nama || ''}`)), p0(run(`NIP : ${d.dosen?.nip || ''}`)),
-    p0(KOTAK(mhs.length > 0, `Terdapat mahasiswa ${inst} di antara nama-nama penulis.`), { before: 80 }),
-    ...(mhs.length ? mhs.flatMap((m, i) => [p0(run(`      ${i + 1}. Nama Mahasiswa: ${m.nama || ''}`)),
-      p0(run(`          Program Studi: ${m.sipil ? (d.prodi || '') : (prodiM[m.nim] || '')}`)), p0(run(`          NIM: ${m.nim || ''}`))])
+  const ket = [tk(`Nama Dosen : ${d.dosen?.nama || ''}`), tk(`NIP : ${d.dosen?.nip || ''}`),
+    kt(mhs.length > 0, `Terdapat mahasiswa ${inst} di antara nama-nama penulis.`, 80),
+    ...(mhs.length ? mhs.flatMap((m, i) => [tk(`${i + 1}. Nama Mahasiswa: ${m.nama || ''}`, { ind: 1 }),
+      tk(`Program Studi: ${m.sipil ? (d.prodi || '') : (prodiM[m.nim] || '')}`, { ind: 2 }), tk(`NIM: ${m.nim || ''}`, { ind: 2 })])
       : [rinci('Nama Mahasiswa', ''), rinci('Program Studi', ''), rinci('NIM', '')]),
-    p0(KOTAK(mhs.length === 0, `Tidak terdapat nama mahasiswa ${inst} di antara nama-nama penulis.`), { before: 80 })];
-  const hibah = [p0(KOTAK(f.hibah === true, 'Publikasi merupakan luaran dari kegiatan/hibah penelitian (nama hibah penelitian dicantumkan pada bagian acknowledgment).')),
+    kt(mhs.length === 0, `Tidak terdapat nama mahasiswa ${inst} di antara nama-nama penulis.`, 80)];
+  const hibah = [kt(f.hibah === true, 'Publikasi merupakan luaran dari kegiatan/hibah penelitian (nama hibah penelitian dicantumkan pada bagian acknowledgment).'),
     rinci('Nama Hibah Penelitian', f.hibah === true ? f.nama_hibah : ''),
-    p0(KOTAK(f.hibah === false, 'Publikasi bukan merupakan luaran dari kegiatan penelitian.'), { before: 80 })];
-  out.push(tabelForm([
-    baris('Nama Dosen', p0(run(d.dosen?.nama || ''))), baris('NIP', p0(run(d.dosen?.nip || ''))),
-    baris('Program Studi', p0(run(d.prodi || ''))), baris('Judul Publikasi', p0(run(k.judul || ''))),
-    baris('Jenis Publikasi', jenis),
-    baris('Peran Authorship Dosen', p0(KOTAK(!!d.korespondensi, `Dosen ${inst} menjadi corresponding author (dibuktikan dengan penyertaan bukti korespondensi).`))),
-    baris('Keterlibatan Mahasiswa dalam Publikasi', ket),
-    baris('Luaran Kegiatan Penelitian', hibah),
-  ]));
-  // Tempat dan tanggal, pengaju (tanda tangan dibubuhkan dosen), catatan rujukan daftar jurnal.
+    kt(f.hibah === false, 'Publikasi bukan merupakan luaran dari kegiatan penelitian.', 80)];
+  const baris = (label, isi) => ({ label, isi });
+  return {
+    judul: 'FORMULIR PENGAJUAN INSENTIF PUBLIKASI DOSEN',
+    baris: [baris('Nama Dosen', [tk(d.dosen?.nama)]), baris('NIP', [tk(d.dosen?.nip)]), baris('Program Studi', [tk(d.prodi)]),
+      baris('Judul Publikasi', [tk(k.judul)]), baris('Jenis Publikasi', jenis),
+      baris('Peran Authorship Dosen', [kt(!!d.korespondensi, `Dosen ${inst} menjadi corresponding author (dibuktikan dengan penyertaan bukti korespondensi).`)]),
+      baris('Keterlibatan Mahasiswa dalam Publikasi', ket), baris('Luaran Kegiatan Penelitian', hibah)],
+    tempat: `${d.kota || ''}, ${d.tanggal || ''}`, pengaju: d.dosen?.nama || '', catatan: CATATAN_FORMULIR,
+  };
+}
+
+// Word: satu paragraf per butir (☒/☐ sebagai huruf, rincian diberi spasi di depan).
+const SPASI = ['', '      ', '          '];
+const KOTAK = (x, t) => run(`${x ? '☒' : '☐'} ${t}`);
+const keWord = it => p0(it.pilihan ? run(SPASI[it.ind || 0] + it.pilihan.map(([l, c]) => `${c ? '☒' : '☐'} ${l}`).join('   '))
+  : 'kotak' in it ? KOTAK(it.kotak, it.t) : run(SPASI[it.ind || 0] + it.t, it.b ? { b: true } : {}), it.before ? { before: it.before } : {});
+
+/** Isi <w:body> formulir Word (data sama dengan modelFormulir). */
+export function isiFormulir(d){
+  const m = modelFormulir(d);
+  const out = [p0(run(m.judul, { b: true, sz: 26 }), { jc: 'center', after: 240 })];
+  out.push(tabelForm(m.baris.map(r => ({ label: r.label, isi: r.isi.map(keWord) }))));
+  // Tempat dan tanggal, pengaju (Word: tanda tangan dibubuhkan dosen; PDF 266: spesimen), catatan rujukan daftar jurnal.
   const kanan = (isi, o = {}) => para(isi, { jc: 'right', before: 0, after: 0, ...o });
-  out.push(kanan(run(`${d.kota || ''}, ${d.tanggal || ''}`), { before: 360 }));
+  out.push(kanan(run(m.tempat), { before: 360 }));
   out.push(kanan(run('Pengaju')));
   out.push(kanan(run(''), { after: 900 }));
-  out.push(kanan(run(`( ${d.dosen?.nama || '……………………………'} )`)));
+  out.push(kanan(run(`( ${m.pengaju || '……………………………'} )`)));
   out.push(p0(run('Catatan:', { b: true, sz: 18 }), { before: 360 }));
-  out.push(p0(run('Daftar jurnal internasional terindeks SCOPUS atau Thomson Web of Science dapat dilihat pada website Scimago Journal & Country Rank '
-    + 'melalui tautan www.scimagojr.com dan/atau Scopus melalui tautan https://www.scopus.com/sources', { sz: 18 })));
-  out.push(p0(run('Daftar jurnal nasional terindeks DIKTI dapat dilihat melalui tautan http://sinta2ristekdikti.go.id', { sz: 18 })));
+  for (const c of m.catatan) out.push(p0(run(c, { sz: 18 })));
   return out.join('');
 }
 
@@ -123,28 +144,3 @@ export const buatFormulir = d => buatDocx(isiFormulir(d));
 /** Nama berkas: Formulir_Insentif_<Nama dosen>_<judul singkat>.docx */
 export const namaBerkasFormulir = (dosen, judul) => `Formulir_Insentif_${[dosen, String(judul || '').slice(0, 40)].map(x => String(x || '')
   .normalize('NFD').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '')).filter(Boolean).join('_')}.docx`;
-
-// ---------- 265: lampiran memo sekaligus (zip per klaim) ----------
-const LABEL_LAMPIRAN = { naskah: 'Artikel', indeksasi: 'Bukti_indeksasi', loa: 'LoA_bukti_terbit', pernyataan: 'Surat_pernyataan' };
-const LABEL_TEKS = { naskah: 'Artikel', indeksasi: 'Bukti indeksasi', loa: 'LoA / bukti terbit', pernyataan: 'Surat pernyataan' };
-const amanNama = s => String(s || 'berkas').normalize('NFD').replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') || 'berkas';
-
-/** Nama zip: Lampiran_Memo_Insentif_<Nama dosen>_<judul singkat>.zip */
-export const namaZipLampiran = (dosen, judul) => namaBerkasFormulir(dosen, judul).replace(/^Formulir_Insentif/, 'Lampiran_Memo_Insentif').replace(/\.docx$/, '.zip');
-
-/**
- * Susunan zip lampiran. berkas = hasil Apps Script insentif_lampiran ([{jenis, judul, url, name?, data?, alasan?}]);
- * kurang = jenis wajib yang belum diunggah (berkasKurang). Hasil { entri: [{nama, data}], catatan } dengan nomor urut
- * mulai 2 (1 = formulir); catatan = isi Catatan_lampiran.txt, '' bila semua berkas ikut.
- */
-export function susunLampiran(berkas = [], kurang = []){
-  const entri = [], luar = [];
-  for (const b of berkas) {
-    if (!b.data) { luar.push(`- ${LABEL_TEKS[b.jenis] || b.jenis}${b.judul ? ` (${b.judul})` : ''}: ${b.url}${b.alasan ? ` [${b.alasan}]` : ''}`); continue; }
-    entri.push({ nama: `${entri.length + 2}_${LABEL_LAMPIRAN[b.jenis] || amanNama(b.jenis)}_${amanNama(b.name)}`, data: b.data });
-  }
-  const baris = [];
-  if (luar.length) baris.push('Berkas yang tidak ikut dalam zip (buka atau unduh dari tautannya):', ...luar);
-  if (kurang.length) baris.push(...(baris.length ? [''] : []), `Belum diunggah di bukti karya: ${kurang.map(j => LABEL_TEKS[j] || j).join(', ')}.`);
-  return { entri, catatan: baris.join('\r\n') };
-}

@@ -44,11 +44,12 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=71eddfb8">
-<link rel="modulepreload" href="insentif.js?v=77fcae45">
+<link rel="modulepreload" href="insentif.js?v=06bfda00">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="insentif-formulir.js?v=dc3aae95">
-<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
+<link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
+<link rel="modulepreload" href="insentif-pdf.js?v=047ea750">
+<link rel="modulepreload" href="tanda-tangan.js?v=8d92e533">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -58,6 +59,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -90,11 +92,12 @@ addEventListener('error', function (e) {
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=71eddfb8';
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas } from './insentif.js?v=77fcae45';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=06bfda00';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, susunLampiran, namaZipLampiran } from './insentif-formulir.js?v=dc3aae95';
-import { JSZIP } from './docx-dasar.js?v=d9254d42';
+import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=f4f243d5';
+import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=047ea750';
+import { periksaSpesimen } from './tanda-tangan.js?v=8d92e533';
 import { KOP_BAWAAN } from './form-yudisium.js?v=93a1fe35';
 
 const $ = id => document.getElementById(id);
@@ -107,6 +110,10 @@ const lencana = s => `<span class="st ${WARNA[s] || ''}">${esc(STATUS_INSENTIF[s
 let SAYA = null, PENGELOLA = false, KLAIM = [], KARYA = new Map(), BUKTI = new Map(), DOSEN = new Map(), PENGAJUAN = [], PESAN = '';
 // 264 (pemilik 2026-12-04): formulir pengajuan = lampiran memo ke Dekan (memonya dibuat di Andin). MHS: karya_id -> penulis mahasiswa.
 let MHS = new Map(), PRODI = { prodi: '', institusi: '' }, BUKA_FORM = null, ADA264 = true;
+// 266: spesimen tanda tangan pengguna ini (ttd_spesimen, 254) untuk formulir di lampiran PDF; null = belum ada, undefined = tabel tidak ada.
+let SPES;
+const korKlaim = k => korespPengklaim(KARYA.get(k.karya_id), k.pengklaim_id);
+const kurangKlaim = k => berkasKurang(BUKTI.get(k.karya_id) || [], korKlaim(k));
 
 async function muat(){
   const k = await baca(sb.from('insentif_publikasi').select('*').order('diklaim_pada', { ascending: false }));
@@ -127,13 +134,17 @@ async function muat(){
   for (const b of bk.data) { if (!BUKTI.has(b.karya_id)) BUKTI.set(b.karya_id, []); BUKTI.get(b.karya_id).push(b); }
   DOSEN = new Map(ds.data.map(d => [d.id, d]));
   PENGAJUAN = pj.data;
+  const sp = await baca(sb.from('ttd_spesimen').select('ttd_url,diperbarui').eq('dosen_id', SAYA.id));
+  SPES = sp.error ? undefined : sp.data[0] || null;
 }
 
 // Satu baris klaim: publikasi, pengklaim, berkas (tautan per jenis), status publikasi, status klaim.
 function sel(k, aksi = ''){
-  const p = KARYA.get(k.karya_id) || {}, bs = BUKTI.get(k.karya_id) || [], kurang = berkasKurang(bs);
-  const berkas = BERKAS_INSENTIF.map(([j, l]) => { const b = bs.find(x => x.jenis === j);
-    return b ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">✓ ${esc(l)}</a>` : `<span class="kurang">✗ ${esc(l)}</span>`; }).join('');
+  const p = KARYA.get(k.karya_id) || {}, bs = BUKTI.get(k.karya_id) || [], kurang = kurangKlaim(k), wajib = wajibInsentif(korKlaim(k));
+  // 266: wajib = artikel (+ bukti korespondensi bila pengklaim korespondensi); berkas lain tampil bila diunggah.
+  const berkas = BERKAS_INSENTIF.filter(([j]) => wajib.includes(j) || bs.some(x => x.jenis === j)).map(([j, l]) => { const b = bs.find(x => x.jenis === j);
+    return b ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">✓ ${esc(l)}</a>` : `<span class="kurang">✗ ${esc(l)}</span>`; }).join('')
+    + (korKlaim(k) ? '' : '<span class="ket">co-author (bukan korespondensi)</span>');
   return `<tr><td>${aksi.includes('data-pilih') ? aksi.split('|')[0] : ''}${aTautan(urlPublikasi(p), p.judul || 'Publikasi')}
       <div class="ket">${esc([p.nama_terbitan, p.tahun, p.indeksasi].filter(Boolean).join(' · '))}${p.penulis?.length ? '<br>' + esc(p.penulis.join(', ')) : ''}</div></td>
     <td>${esc(DOSEN.get(k.pengklaim_id)?.nama || '')}</td>
@@ -151,19 +162,21 @@ function gambar(){
   const siap = KLAIM.filter(k => k.status === 'siap');
   $('isi').innerHTML = `
     <p class="ket">Klaim dibuat di <a href="karya.html">Karya saya</a> pada publikasi terbit tahun ini (centang <b>Klaim insentif</b> saat menyimpan, atau
-      tombol di bawah publikasinya). Satu klaim per publikasi. Berkas wajib diunggah sebagai bukti karya: ${BERKAS_INSENTIF.map(b => b[1]).join(', ')}.
-      Admin prodi atau Kaprodi memeriksa, lalu mengajukan ke fakultas.
-      ${ADA264 ? 'Tiap klaim punya <b>Formulir Pengajuan Insentif Publikasi Dosen</b> (Word) sebagai lampiran memo Kaprodi ke Dekan; memonya dibuat di sistem surat universitas (Andin). Pengklaim melengkapi isian formulir, lalu tanda tangan formulir dibubuhkan sendiri.' : ''}${ADA264 && PENGELOLA ? ' <b>Unduh lampiran memo</b> memberi satu zip per klaim: formulir dan berkas wajib dari Drive prodi; tautan di luar Drive prodi dicatat di Catatan_lampiran.txt.' : ''}</p>
+      tombol di bawah publikasinya). Satu klaim per publikasi; co-author yang bukan penulis korespondensi (mis. kerja sama dengan pihak luar)
+      juga boleh mengklaim. Berkas wajib diunggah sebagai bukti karya: <b>artikel (PDF)</b>, ditambah <b>bukti korespondensi</b> bila pengklaim
+      penulis korespondensi. Admin prodi atau Kaprodi memeriksa, lalu mengajukan ke fakultas.
+      ${ADA264 ? 'Klaim langsung membuat <b>Formulir Pengajuan Insentif Publikasi Dosen</b>; pengklaim melengkapi isiannya. <b>Unduh lampiran (PDF)</b> memberi satu PDF untuk memo Kaprodi ke Dekan (memonya dibuat di Andin): formulir bertanda tangan spesimen pengklaim, artikel, dan bukti korespondensi bila ada.' : ''}</p>
     ${PESAN ? `<p class="msg ok">${esc(PESAN)}</p>` : ''}
     <h2>Klaim saya</h2>
     ${milik.length ? `<div class="gulir"><table class="t"><thead><tr><th>Publikasi</th><th>Status</th><th>Langkah berikut</th><th>Formulir pengajuan</th></tr></thead><tbody>
       ${milik.map(k => { const p = KARYA.get(k.karya_id) || {}; return `<tr><td>${aTautan(urlPublikasi(p), p.judul || 'Publikasi')}</td><td>${lencana(k.status)}</td>
         <td class="ket">${esc(langkahPengklaim(k, p, BUKTI.get(k.karya_id) || []) || '—')}</td><td>${tandaFormulir(k)}${tombolFormulir(k)}</td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="kosong">Belum ada klaim. Klaim dibuat di Karya saya.</p>'}
+    ${milik.length && ADA264 && SPES !== undefined ? htmlSpesimen() : ''}
     ${BUKA_FORM ? editorFormulir(KLAIM.find(k => k.id === BUKA_FORM)) : ''}
     ${PENGELOLA ? `
     <h2>Perlu diperiksa (${periksa.length})</h2>
-    <p class="ket"><b>Tandai siap</b> hanya bisa bila publikasinya terverifikasi dan keempat berkas ada. <b>Kembalikan</b> wajib dengan catatan untuk dosen.</p>
+    <p class="ket"><b>Tandai siap</b> hanya bisa bila publikasinya terverifikasi dan berkas wajibnya ada. <b>Kembalikan</b> wajib dengan catatan untuk dosen.</p>
     ${tabel(periksa, k => (k.status === 'diklaim' ? `<button class="b utama" data-siap="${k.id}">Tandai siap</button><button class="b" data-kembali="${k.id}">Kembalikan</button>` : '<span class="ket">menunggu dosen</span>') + tombolFormulir(k))}
     <h2>Siap diajukan ke fakultas (${siap.length})</h2>
     ${siap.length ? `<p><input class="judul" id="judulAju" value="Pengajuan insentif publikasi ${esc(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))}">
@@ -177,7 +190,7 @@ function gambar(){
           : k.status === 'disetujui' ? `<button class="b" data-hasil="${k.id}" data-st="cair">Cair</button>` : '') + tombolFormulir(k))}</div>`; }).join('') : '<p class="kosong">Belum ada pengajuan.</p>'}` : ''}`;
 
   // Pesan basis data memakai kode berkas (naskah, indeksasi, loa, pernyataan): ditampilkan dengan nama berkasnya.
-  const ramah = m => String(m || '').replace(/\b(naskah|indeksasi|loa|pernyataan)\b/g, j => labelBerkas(j));
+  const ramah = m => String(m || '').replace(/\b(naskah|korespondensi|indeksasi|loa|pernyataan)\b/g, j => labelBerkas(j));
   const jalan = async (tombol, f) => { tombol.disabled = true; const { error } = await f(); if (error) { tombol.disabled = false; alert(ramah(error.message)); return; } PESAN = ''; await muat(); gambar(); };
   document.querySelectorAll('[data-siap]').forEach(b => { b.onclick = () => jalan(b, () => sb.rpc('insentif_periksa', { p_id: +b.dataset.siap, p_status: 'siap', p_catatan: null })); });
   document.querySelectorAll('[data-kembali]').forEach(b => { b.onclick = () => {
@@ -191,6 +204,7 @@ function gambar(){
     $('formulir')?.scrollIntoView({ block: 'center' }); }; });
   document.querySelectorAll('[data-unduh-form]').forEach(b => { b.onclick = () => unduhFormulir(KLAIM.find(k => k.id === +b.dataset.unduhForm)); });
   document.querySelectorAll('[data-lampiran]').forEach(b => { b.onclick = () => unduhLampiran(KLAIM.find(k => k.id === +b.dataset.lampiran), b); });
+  if ($('spesUnggah')) $('spesUnggah').onclick = unggahSpesimen;
   pasangEditor();
   if ($('ajukan')) $('ajukan').onclick = async () => {
     const ids = [...document.querySelectorAll('[data-pilih]:checked')].map(c => +c.dataset.pilih), judul = $('judulAju').value.trim();
@@ -210,8 +224,36 @@ function tandaFormulir(k){
   return kurang.length ? `<div class="ket kurang">formulir kurang: ${esc(kurang.join(', '))}</div>` : '<div class="ket">formulir lengkap</div>';
 }
 const tombolFormulir = k => !ADA264 ? '' : (bolehUbahForm(k) ? `<button class="b" data-form="${k.id}">Formulir</button>` : '')
-  + `<button class="b" data-unduh-form="${k.id}">Unduh formulir</button>`
-  + (ADA264 && PENGELOLA ? `<button class="b" data-lampiran="${k.id}">Unduh lampiran memo</button>` : '');
+  + `<button class="b" data-unduh-form="${k.id}">Formulir (Word)</button>`
+  + (PENGELOLA || k.pengklaim_id === SAYA.id ? `<button class="b" data-lampiran="${k.id}">Unduh lampiran (PDF)</button>` : '');
+
+// 266: spesimen tanda tangan pengklaim (sama dengan fitur tanda tangan dokumen, 254), dipakai pada formulir di lampiran PDF.
+function htmlSpesimen(){
+  return `<div class="formulir" id="spes"><b>Spesimen tanda tangan</b>
+    <p class="ket">${SPES?.ttd_url ? 'Sudah ada; dibubuhkan pada formulir di lampiran PDF klaim Anda.' : '<b>Belum ada.</b> Unggah agar formulir di lampiran PDF bertanda tangan.'}
+      Gambar PNG berlatar transparan (disarankan) atau JPG, paling besar 2 MB; spesimen yang sama dipakai fitur tanda tangan dokumen.</p>
+    <input type="file" id="spesBerkas" accept="image/png,image/jpeg"> <button class="b" id="spesUnggah">${SPES?.ttd_url ? 'Ganti spesimen' : 'Unggah spesimen'}</button>
+    <span class="msg" id="spesPesan"></span></div>`;
+}
+async function unggahSpesimen(){
+  const m = $('spesPesan'), berkas = $('spesBerkas').files[0], g = periksaSpesimen(berkas);
+  if (g) { m.className = 'msg buruk'; m.textContent = g; return; }
+  $('spesUnggah').disabled = true; m.className = 'msg'; m.textContent = 'Mengunggah…';
+  try {
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]);
+      r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(berkas); });
+    await appsScript({ kind: 'ttd_spesimen_unggah', token: await sesi(), jenis: 'ttd', filename: berkas.name, data });
+    await muat(); PESAN = 'Spesimen tanda tangan tersimpan.'; gambar();
+  } catch (e) { $('spesUnggah').disabled = false; m.className = 'msg buruk'; m.textContent = e.message; }
+}
+const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
+async function appsScript(isi){
+  if (!window.UPLOAD_URL) throw new Error('Apps Script belum diatur (UPLOAD_URL di config.js).');
+  const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(isi) });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || 'Apps Script gagal.');
+  return out;
+}
 
 function editorFormulir(k){
   if (!k) return '';
@@ -280,38 +322,42 @@ function pasangEditor(){
 
 const simpanBlob = (blob, nama) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-function blobFormulir(k){
+// Data formulir satu klaim (Word dan PDF memakai data yang sama).
+function dataFormulir(k){
   const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
-  const kor = (p.karya_penulis || []).some(x => x.dosen_id === k.pengklaim_id && x.korespondensi);
-  return buatFormulir({ dosen: { nama: d.nama, nip: d.nip }, prodi: PRODI.prodi, institusi: PRODI.institusi, kota: KOP_BAWAAN.kota,
-    tanggal: tanggalFormulir(), karya: p, korespondensi: kor, mahasiswa: MHS.get(k.karya_id) || [], f: k.formulir || {} });
+  return { dosen: { nama: d.nama, nip: d.nip }, prodi: PRODI.prodi, institusi: PRODI.institusi, kota: KOP_BAWAAN.kota,
+    tanggal: tanggalFormulir(), karya: p, korespondensi: korKlaim(k), mahasiswa: MHS.get(k.karya_id) || [], f: k.formulir || {} };
 }
+const blobFormulir = k => buatFormulir(dataFormulir(k));
 async function unduhFormulir(k){
   if (!k) return;
   simpanBlob(await blobFormulir(k), namaBerkasFormulir(DOSEN.get(k.pengklaim_id)?.nama, KARYA.get(k.karya_id)?.judul));
 }
 
-// 265: zip lampiran memo = formulir + berkas wajib dari Drive prodi (Apps Script insentif_lampiran; izin diperiksa basis data).
+// 266: lampiran PDF = formulir bertanda tangan spesimen + artikel (+ bukti korespondensi). Isi berkas dari Drive prodi lewat Apps
+// Script insentif_lampiran (265; izin dan daftar tautan dari insentif_lampiran_url, 266); PDF dirangkai di peramban (pdf-lib).
 async function unduhLampiran(k, tombol){
   if (!k) return;
   const teks = tombol.textContent; tombol.disabled = true; tombol.textContent = 'Menyiapkan…';
   try {
-    if (!window.UPLOAD_URL) throw new Error('Apps Script belum diatur (UPLOAD_URL di config.js).');
-    const token = (await sb.auth.getSession()).data.session?.access_token;
-    const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'insentif_lampiran', token, id: k.id }) });
-    const out = await res.json();
-    if (!out.ok) throw new Error(/insentif_lampiran_url|schema cache/.test(out.error || '') ? 'Patch 265 belum dijalankan di Supabase.'
-      : /tidak dikenal|unknown/i.test(out.error || '') ? 'Apps Script belum di-deploy ulang untuk lampiran memo.' : out.error || 'Gagal mengambil berkas.');
+    let out;
+    try { out = await appsScript({ kind: 'insentif_lampiran', token: await sesi(), id: k.id }); }
+    catch (e) {
+      throw new Error(/insentif_lampiran_url|schema cache/.test(e.message) ? 'Patch 265/266 belum dijalankan di Supabase.'
+        : /diunduh admin prodi atau Kaprodi aktif/.test(e.message) ? 'Patch 266 belum dijalankan di Supabase (lampiran untuk pengklaim).'
+        : /tidak dikenal|unknown/i.test(e.message) ? 'Apps Script belum di-deploy ulang untuk lampiran insentif.' : e.message);
+    }
     const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
-    const { entri, catatan } = susunLampiran(out.berkas || [], berkasKurang(BUKTI.get(k.karya_id) || []));
-    const { default: JSZip } = await import(JSZIP);
-    const zip = new JSZip();
-    zip.file('1_' + namaBerkasFormulir(d.nama, p.judul), await blobFormulir(k));
-    for (const e of entri) zip.file(e.nama, e.data, { base64: true });
-    if (catatan) zip.file('Catatan_lampiran.txt', catatan);
-    simpanBlob(await zip.generateAsync({ type: 'blob' }), namaZipLampiran(d.nama, p.judul));
-  } catch (e) { alert(ramah(e.message)); }
+    const s = susunLampiranPdf(out.berkas || [], kurangKlaim(k));
+    if (!s.ttd && !confirm(k.pengklaim_id === SAYA.id
+      ? 'Spesimen tanda tangan Anda belum ada (bagian Spesimen tanda tangan di halaman ini), jadi formulir tidak bertanda tangan. Lanjutkan?'
+      : 'Pengklaim belum mengunggah spesimen tanda tangan, jadi formulir tidak bertanda tangan. Lanjutkan?')) return;
+    const L = await import(PDFLIB);
+    const bytes = await buatLampiranPdf(L, modelFormulir(dataFormulir(k)), s);
+    simpanBlob(new Blob([bytes], { type: 'application/pdf' }), namaPdfLampiran(d.nama, p.judul));
+    const lepas = s.bagian.filter(b => !b.jenis || b.alasan).map(b => b.label).concat(s.kurang);
+    if (lepas.length) alert(`Lampiran diunduh. Tidak ikut digabung (diganti halaman berisi tautannya): ${lepas.join(', ')}.`);
+  } catch (e) { alert(String(e.message || e).replace(/\b(naskah|korespondensi)\b/g, j => labelBerkas(j))); }
   finally { tombol.disabled = false; tombol.textContent = teks; }
 }
 
@@ -331,7 +377,11 @@ async function mulai(){
   const dj = await fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   PRODI = { prodi: dj.prodi || '', institusi: dj.institusi || '' };
   await muat();
+  // 266: insentif.html?form=<id klaim> (tautan dari Karya saya) membuka formulir klaim itu.
+  const fq = +new URLSearchParams(location.search).get('form');
+  if (fq && KLAIM.some(k => k.id === fq)) BUKA_FORM = fq;
   gambar();
+  if (BUKA_FORM) $('formulir')?.scrollIntoView({ block: 'start' });
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">${esc(e.message)}</p>`; });
 </script>

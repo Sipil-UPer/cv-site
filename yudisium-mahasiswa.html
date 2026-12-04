@@ -102,7 +102,7 @@ import { pasangKerangka } from './kerangka.js?v=8915f12b';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=b1df9f9d')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=54d7582e')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=4e4fe27d';
 import { buatPdfForm, kurangDaftar, muatLogo, tanggalForm } from './form-yudisium.js?v=93a1fe35';

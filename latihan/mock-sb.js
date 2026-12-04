@@ -649,7 +649,10 @@ function pmRpc(nama, a){
     const saya = (DB.dosen || []).find(d => d.email === email()), KL = (DB.insentif_publikasi ||= []), PJ = (DB.insentif_pengajuan ||= []);
     const pengelola = saya?.peran === 'admin';
     const penulis = kid => (DB.karya_penulis || []).some(p => p.karya_id === kid && p.dosen_id === saya?.id);
-    const kurang = kid => ['naskah', 'indeksasi', 'loa', 'pernyataan'].filter(j => !(DB.karya_bukti || []).some(b => b.karya_id === kid && b.jenis === j));
+    // 266: wajib artikel; bukti korespondensi bila pengklaim (atau pengguna sebelum klaim) penulis korespondensi.
+    const kurang = kid => { const dId = KL.find(x => x.karya_id === kid)?.pengklaim_id || saya?.id;
+      const kor = (DB.karya_penulis || []).some(p => p.karya_id === kid && p.dosen_id === dId && p.korespondensi);
+      return (kor ? ['naskah', 'korespondensi'] : ['naskah']).filter(j => !(DB.karya_bukti || []).some(b => b.karya_id === kid && b.jenis === j)); };
     const tahun = new Date(Date.now() + 7 * 3600e3).getUTCFullYear(), kini = new Date().toISOString();
     if (nama === 'insentif_klaim') {
       const k = (DB.karya || []).find(x => x.id === a.p_karya);
@@ -1583,19 +1586,26 @@ function pmAppsScript(q){
     p.diperbarui = new Date().toISOString(); simpan(); return { ok: true, name: b.nama };
   }
   if (q.kind === 'mhs_kabari') return { ok: true, terkirim: false, antre: true };   // 263: email diantre 4 jam
-  // 265: lampiran memo insentif (sama dengan insentif_lampiran_url + insentifLampiran_): tautan Drive diisi berkas contoh.
+  // 266: lampiran insentif (sama dengan insentif_lampiran_url 266 + insentifLampiran_ 265): pengklaim, admin, atau Kaprodi aktif;
+  // naskah, korespondensi (bila pengklaim penulis korespondensi), lalu spesimen tanda tangan pengklaim. Tautan Drive diisi PDF contoh.
   if (q.kind === 'insentif_lampiran') {
     const saya = (DB.dosen || []).find(d => d.email === email());
-    if (!(saya?.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya?.id && k.jabatan === 'kaprodi' && !k.selesai)))
-      return { ok: false, error: 'Lampiran memo diunduh admin prodi atau Kaprodi aktif.' };
     const k = (DB.insentif_publikasi || []).find(x => x.id === +q.id);
     if (!k) return { ok: false, error: 'Klaim insentif tidak ditemukan.' };
-    const urut = ['naskah', 'indeksasi', 'loa', 'pernyataan'];
-    return { ok: true, berkas: (DB.karya_bukti || []).filter(b => b.karya_id === k.karya_id && urut.includes(b.jenis))
-      .sort((a, b) => urut.indexOf(a.jenis) - urut.indexOf(b.jenis) || a.id - b.id)
+    const pengelola = saya?.peran === 'admin' || (DB.koordinator || []).some(x => x.dosen_id === saya?.id && x.jabatan === 'kaprodi' && !x.selesai);
+    if (!(pengelola || k.pengklaim_id === saya?.id)) return { ok: false, error: 'Lampiran insentif diunduh pengklaim, admin prodi, atau Kaprodi aktif.' };
+    const kor = (DB.karya_penulis || []).some(p => p.karya_id === k.karya_id && p.dosen_id === k.pengklaim_id && p.korespondensi);
+    const urut = ['naskah', 'korespondensi'];
+    const berkas = (DB.karya_bukti || []).filter(b => b.karya_id === k.karya_id && (b.jenis === 'naskah' || (kor && b.jenis === 'korespondensi')))
+      .sort((x, y) => urut.indexOf(x.jenis) - urut.indexOf(y.jenis) || String(x.id).localeCompare(String(y.id)))
       .map(b => /^https:\/\/(drive|docs)\.google\.com\/|lkd\.html\?f=/.test(b.url)
-        ? { jenis: b.jenis, judul: b.judul || '', url: b.url, name: `${b.jenis}.txt`, mime: 'text/plain', data: btoa(`Berkas contoh ${b.jenis} (situs coba)`) }
-        : { jenis: b.jenis, judul: b.judul || '', url: b.url, alasan: 'bukan berkas Drive prodi' }) };
+        ? { jenis: b.jenis, judul: b.judul || '', url: b.url, name: `${b.jenis}.pdf`, mime: 'application/pdf',
+            data: pdfContoh(`Berkas contoh: ${b.jenis === 'naskah' ? 'Artikel' : 'Bukti korespondensi'} (situs coba)`) }
+        : { jenis: b.jenis, judul: b.judul || '', url: b.url, alasan: 'bukan berkas Drive prodi' });
+    const ttd = (DB.berkas_isi || {})[`spes:${k.pengklaim_id}:ttd`];
+    if (ttd) berkas.push({ jenis: 'ttd', judul: 'Spesimen tanda tangan pengaju', url: 'https://drive.google.com/file/d/spesimen/view', name: 'ttd.png',
+      mime: ttd.startsWith('/9j/') ? 'image/jpeg' : 'image/png', data: ttd });
+    return { ok: true, berkas };
   }
   // 251: tanda terima TA (sekali per pengiriman) dan email koordinasi jadwal (tiruan: tidak ada email; riwayat dicatat).
   if (q.kind === 'mhs_terima') {
@@ -1672,6 +1682,19 @@ function ttdRpc(nama, a){
     Object.assign(r, { diunduh: new Date().toISOString(), diunduh_oleh: saya.id }); return ok('dicatat');
   }
   return gagal('mock-sb: RPC ' + nama + ' tidak ditiru.');
+}
+// PDF satu halaman yang sah (xref benar) berisi satu baris teks ASCII, base64; isi berkas contoh di situs coba (266).
+function pdfContoh(teks){
+  const n = '\n', isi = `BT /F1 20 Tf 72 760 Td (${String(teks).replace(/[^ -~]/g, '?').replace(/[()\\]/g, '')}) Tj ET`;
+  const obj = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', `<< /Length ${isi.length} >>${n}stream${n}${isi}${n}endstream`];
+  let s = '%PDF-1.4' + n; const off = [];
+  obj.forEach((o, i) => { off.push(s.length); s += `${i + 1} 0 obj${n}${o}${n}endobj${n}`; });
+  const x = s.length;
+  s += `xref${n}0 ${obj.length + 1}${n}0000000000 65535 f ${n}` + off.map(o => String(o).padStart(10, '0') + ' 00000 n ' + n).join('')
+    + `trailer${n}<< /Size ${obj.length + 1} /Root 1 0 R >>${n}startxref${n}${x}${n}%%EOF${n}`;
+  return btoa(s);
 }
 function ttdAppsScript(q){
   const saya = ttdSaya(), admin = saya?.peran === 'admin', kaprodi = !!saya && ttdKaprodi() === saya.id, ISI = (DB.berkas_isi ||= {});

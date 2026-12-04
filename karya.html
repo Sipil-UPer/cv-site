@@ -194,7 +194,8 @@
 <link rel="modulepreload" href="form-karya.js?v=d65dabca">
 <link rel="modulepreload" href="karya-tampil.js?v=8cb0e969">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
-<link rel="modulepreload" href="insentif.js?v=77fcae45">
+<link rel="modulepreload" href="insentif.js?v=06bfda00">
+<link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="impor-karya.js?v=88cbd881">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
@@ -209,10 +210,9 @@
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
-<link rel="modulepreload" href="insentif-formulir.js?v=dc3aae95">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
-<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -270,8 +270,21 @@ import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as dafta
   pasangHapusBuktiAdmin } from './karya-tampil.js?v=8cb0e969';
 import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=6b544bac';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=77fcae45';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB, wajibInsentif, korespPengklaim, labelBerkas } from './insentif.js?v=06bfda00';
+import { tebakFormulir } from './insentif-formulir.js?v=f4f243d5';
 let KLAIM = new Map(), ADA163 = true;   // karya_id -> baris insentif_publikasi
+
+// 266 (pemilik 2026-12-04): klaim langsung membuat formulir pengajuan, terisi tebakan dari data karya (jenis, kuartil);
+// isian lain (Sinta, ISSN, hibah) dilengkapi di halaman Insentif publikasi. Tanpa patch 264 atau sudah ada formulir: diam.
+async function formulirAwal(idKlaim, karya){
+  if(!idKlaim || KLAIM_FORMULIR.has(idKlaim)) return '';
+  const t = tebakFormulir(karya || {}), f = {};
+  if(t.jenis) f.jenis = t.jenis;
+  if(t.kuartil) f.kuartil = t.kuartil;
+  const { error } = await sb.rpc('insentif_formulir_simpan', { p_id: idKlaim, p_formulir: f });
+  return error ? '' : ' Formulir pengajuan insentif dibuat; lengkapi isiannya di halaman Insentif publikasi.';
+}
+let KLAIM_FORMULIR = new Set();   // id klaim yang formulirnya sudah ada (kolom formulir terisi)
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { daftarDoi, ambilDoi, drafDari, rapiDoi, sitasiTahunan, cariJudul, bacaBibtex, judulRapi, pilihCocok,
   drafDariBib, teksBatas, karyaOrcid, isianFormDari, KOLOM_FORM_DOI } from './impor-karya.js?v=88cbd881';
@@ -642,7 +655,7 @@ function tampilForm(key, ubah = null){
           : ubah.k.status === 'draf' ? 'Simpan dan ajukan' : 'Simpan perubahan') : 'Simpan'}</button>
         ${ubah?.k.status === 'draf' ? '<button class="btn ghost" type="button" id="subDraf">Simpan draf</button>' : ''}
         ${ubah ? '<button class="btn ghost" type="button" id="batalUbah">Batal</button>' : ''}
-        ${!ubah && key === 'publikasi' ? `<label class="cek-insentif" title="Hanya publikasi terbit ${tahunWIB()}; berkas wajib: ${BERKAS_INSENTIF.map(b => b[1]).join(', ')}">
+        ${!ubah && key === 'publikasi' ? `<label class="cek-insentif" title="Hanya publikasi terbit ${tahunWIB()}; berkas wajib: artikel (PDF), ditambah bukti korespondensi bila Anda penulis korespondensi. Co-author juga boleh mengklaim.">
           <input type="checkbox" id="f_klaim_insentif"> Klaim insentif publikasi (terbit ${tahunWIB()})</label>` : ''}
         <span class="msg" id="fm"></span>
       </div>
@@ -1528,8 +1541,10 @@ async function simpan(key){
     let catatanKlaim = '';
     if(key === 'publikasi' && document.getElementById('f_klaim_insentif')?.checked){
       // Aturan tahun dan penulis diperiksa basis data (insentif_klaim); pesannya ditampilkan apa adanya.
-      const { error:eK } = await sb.rpc('insentif_klaim', { p_karya: k.id });
-      catatanKlaim = eK ? ` Klaim insentif tidak dibuat: ${eK.message}` : ' Klaim insentif tercatat; lengkapi 4 berkas di bukti karya.';
+      const { data:idK, error:eK } = await sb.rpc('insentif_klaim', { p_karya: k.id });
+      const kor = koresp && aku === saya.id;   // penulis korespondensi = pengklaim (pengguna ini)
+      catatanKlaim = eK ? ` Klaim insentif tidak dibuat: ${eK.message}`
+        : ` Klaim insentif tercatat; unggah ${wajibInsentif(kor).map(labelBerkas).join(' dan ')} di bukti karya.` + await formulirAwal(idK, isi);
     }
 
     // Berkas bukti dari antrean: satu baris karya_bukti per berkas.
@@ -1844,13 +1859,17 @@ const keB64 = f => new Promise((ok, gagal) => {
 function panelInsentif(k){
   const klaim = KLAIM.get(k.id) || null;
   if(!ADA163 || k.kategori !== 'publikasi' || (+k.tahun !== tahunWIB() && !klaim)) return '';
-  const bukti = KB.get(k.id) || [], kurang = berkasKurang(bukti);
+  const kor = korespPengklaim(k, klaim?.pengklaim_id || saya.id), wajib = wajibInsentif(kor);
+  const bukti = KB.get(k.id) || [], kurang = berkasKurang(bukti, kor);
   const b = bolehKlaim(k, { sayaPenulis: true, klaim, sayaId: saya.id });
   const milik = klaim && klaim.pengklaim_id === saya.id;
+  // 266: wajib = artikel (+ bukti korespondensi bila pengklaim korespondensi); berkas lain tampil bila sudah diunggah.
+  const tambahan = BERKAS_INSENTIF.filter(([j]) => !wajib.includes(j) && bukti.some(x => x.jenis === j));
   return `<div class="insentif"><b>Insentif publikasi</b> · ${klaim ? `<span class="tag">${esc(STATUS_INSENTIF[klaim.status] || klaim.status)}</span>` : '<span class="ket">belum diklaim</span>'}
-    <ul class="cek-berkas">${BERKAS_INSENTIF.map(([j, l]) => `<li class="${kurang.includes(j) ? 'kurang' : 'ada'}">${kurang.includes(j) ? '✗' : '✓'} ${esc(l)}</li>`).join('')}</ul>
+    <ul class="cek-berkas">${wajib.map(j => `<li class="${kurang.includes(j) ? 'kurang' : 'ada'}">${kurang.includes(j) ? '✗' : '✓'} ${esc(labelBerkas(j))} (wajib)</li>`).join('')}${tambahan.map(([, l]) => `<li class="ada">✓ ${esc(l)}</li>`).join('')}</ul>
+    ${!kor ? '<div class="ket">Co-author (bukan penulis korespondensi) boleh mengklaim; bukti korespondensi tidak diperlukan.</div>' : ''}
     ${klaim && milik ? `<div class="ket">${esc(langkahPengklaim(klaim, k, bukti))}</div>` : ''}
-    ${klaim && milik && klaim.formulir ? '<div class="ket">Formulir pengajuan (lampiran memo) diisi dan diunduh di halaman Insentif publikasi.</div>' : ''}
+    ${klaim && milik && klaim.formulir ? `<div class="ket">Formulir pengajuan dan lampiran PDF (formulir bertanda tangan + artikel) ada di <a href="insentif.html?form=${esc(klaim.id)}">Insentif publikasi</a>.</div>` : ''}
     ${klaim && !milik ? '<div class="ket">Diklaim penulis lain (satu klaim per publikasi).</div>' : ''}
     ${!klaim && !b.boleh && b.alasan ? `<div class="ket">${esc(b.alasan)}</div>` : ''}
     <div>${b.boleh ? `<button class="btn ghost" type="button" data-klaim="${esc(k.id)}">${klaim ? 'Klaim ulang' : 'Klaim insentif'}</button>` : ''}
@@ -1990,7 +2009,7 @@ async function muatKaryaSaya(wadahId, batas){
   const ids = (milik||[]).map(m=>m.karya_id);
   if(!ids.length){ box.className='kosong'; box.textContent='Belum ada entri.'; return; }
 
-  let q = sb.from('karya').select('*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)')
+  let q = sb.from('karya').select('*, karya_penulis(dosen_id, peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)')
     .in('id', ids).order('dibuat_pada',{ascending:false});
   if(batas) q = q.limit(batas);
   const { data, error } = await q;
@@ -2001,6 +2020,7 @@ async function muatKaryaSaya(wadahId, batas){
   const kl = await sb.from('insentif_publikasi').select('*').in('karya_id', data.map(k => k.id));
   ADA163 = !(kl.error && /does not exist|schema cache/i.test(kl.error.message || ''));
   KLAIM = new Map((kl.data || []).map(x => [x.karya_id, x]));
+  KLAIM_FORMULIR = new Set((kl.data || []).filter(x => x.formulir && Object.keys(x.formulir).length).map(x => x.id));   // 266 (kolom bawaan '{}')
 
   const semua = document.getElementById('salin-semua');
   if(semua){
@@ -2022,8 +2042,9 @@ async function muatKaryaSaya(wadahId, batas){
       const id = b.dataset.klaim || b.dataset.batalKlaim, batal = !!b.dataset.batalKlaim;
       if(batal && !confirm('Batalkan klaim insentif publikasi ini?')) return;
       b.disabled = true;
-      const { error } = await sb.rpc(batal ? 'insentif_batal' : 'insentif_klaim', { p_karya: id });
+      const { data:idK, error } = await sb.rpc(batal ? 'insentif_batal' : 'insentif_klaim', { p_karya: id });
       if(error){ b.disabled = false; alert(error.message); return; }
+      if(!batal) await formulirAwal(idK, (data || []).find(x => String(x.id) === String(id)));   // 266
       muatKaryaSaya(wadahId, batas);
     };
   });

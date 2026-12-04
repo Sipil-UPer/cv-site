@@ -1,14 +1,20 @@
 // Klaim insentif publikasi (163-patch-insentif-publikasi.sql, pemilik 2026-11-24). Logika murni untuk karya.html,
 // insentif.html, dan Tugas saya; diuji di tests/js/insentif.test.mjs. Aturan sama dengan basis data (yang menentukan):
 //   * satu klaim per publikasi, oleh salah satu penulisnya; hanya publikasi bertahun terbit = tahun berjalan (WIB);
-//   * berkas wajib di bukti karya: artikel ('naskah'), bukti indeksasi, LoA/bukti terbit, surat pernyataan;
+//   * berkas wajib di bukti karya (266, pemilik 2026-12-04): artikel ('naskah'); bila pengklaim penulis korespondensi juga
+//     bukti korespondensi. Bukti indeksasi, LoA/bukti terbit, surat pernyataan tidak wajib (tetap boleh diunggah).
+//     Co-author (bukan korespondensi, mis. kerja sama dengan pihak luar) boleh mengklaim.
 //   * status: diklaim -> (dikembalikan -> diklaim) -> siap -> diajukan -> disetujui | ditolak; disetujui -> cair.
 
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
-import { kurangFormulir } from './insentif-formulir.js?v=dc3aae95';
+import { kurangFormulir } from './insentif-formulir.js?v=f4f243d5';
 
-export const BERKAS_INSENTIF = [['naskah', 'Artikel (PDF)'], ['indeksasi', 'Bukti indeksasi'], ['loa', 'LoA / bukti terbit'],
-  ['pernyataan', 'Surat pernyataan']];
+// Semua jenis bukti insentif (urut tampil); yang wajib: wajibInsentif.
+export const BERKAS_INSENTIF = [['naskah', 'Artikel (PDF)'], ['korespondensi', 'Bukti korespondensi'], ['indeksasi', 'Bukti indeksasi'],
+  ['loa', 'LoA / bukti terbit'], ['pernyataan', 'Surat pernyataan']];
+export const wajibInsentif = (koresp = false) => (koresp ? ['naskah', 'korespondensi'] : ['naskah']);
+/** Pengklaim (dosenId) penulis korespondensi karya ini? karya.karya_penulis = [{dosen_id, korespondensi}]. */
+export const korespPengklaim = (karya, dosenId) => !!dosenId && (karya?.karya_penulis || []).some(p => p.dosen_id === dosenId && p.korespondensi);
 export const STATUS_INSENTIF = {
   diklaim: 'Diklaim, menunggu pemeriksaan prodi', dikembalikan: 'Dikembalikan, perlu diperbaiki', siap: 'Siap diajukan ke fakultas',
   diajukan: 'Diajukan ke fakultas', disetujui: 'Disetujui fakultas', ditolak: 'Ditolak fakultas', cair: 'Insentif cair',
@@ -17,8 +23,8 @@ export const STATUS_INSENTIF = {
 /** Tahun berjalan menurut WIB (UTC+7), sama dengan basis data. */
 export const tahunWIB = (kini = new Date()) => new Date(kini.getTime() + 7 * 3600e3).getUTCFullYear();
 
-/** Berkas wajib yang belum ada di daftar bukti karya ([{jenis}]); urut sama dengan insentif_berkas_kurang. */
-export const berkasKurang = (bukti = []) => BERKAS_INSENTIF.filter(([j]) => !bukti.some(b => b.jenis === j)).map(([j]) => j);
+/** Berkas wajib yang belum ada di daftar bukti karya ([{jenis}]); urut sama dengan insentif_berkas_kurang (266). */
+export const berkasKurang = (bukti = [], koresp = false) => wajibInsentif(koresp).filter(j => !bukti.some(b => b.jenis === j));
 export const labelBerkas = j => (BERKAS_INSENTIF.find(b => b[0] === j) || [j, j])[1];
 
 /**
@@ -38,7 +44,7 @@ export function bolehKlaim(karya, { sayaPenulis, klaim = null, sayaId = null, ki
 /** Langkah berikut untuk pengklaim, satu kalimat (dipakai karya.html dan Tugas saya). */
 export function langkahPengklaim(klaim, karya, bukti = []){
   if (!klaim) return '';
-  const kurang = berkasKurang(bukti).map(labelBerkas);
+  const kurang = berkasKurang(bukti, korespPengklaim(karya, klaim.pengklaim_id)).map(labelBerkas);
   if (klaim.status === 'dikembalikan') return `Perbaiki sesuai catatan prodi${klaim.catatan ? ` ("${klaim.catatan}")` : ''}, lalu klik Klaim ulang.`;
   if (klaim.status === 'diklaim') return [kurang.length ? `Unggah ${kurang.join(', ')} di bukti karya.` : '',
     karya?.status !== 'terverifikasi' ? 'Menunggu verifikasi publikasi.' : '', !kurang.length && karya?.status === 'terverifikasi'
@@ -47,7 +53,7 @@ export function langkahPengklaim(klaim, karya, bukti = []){
 }
 
 /**
- * Tugas saya. d = { saya: {id}, klaim: insentif_publikasi yang terbaca, karya: Map id -> {judul, status}, bukti: Map karya_id -> [{jenis}],
+ * Tugas saya. d = { saya: {id}, klaim: insentif_publikasi yang terbaca, karya: Map id -> {judul, status, karya_penulis}, bukti: Map karya_id -> [{jenis}],
  * pengelola: boolean (admin/Kaprodi aktif) }. Hasil [{ jenis, judul, rinci, href }].
  */
 export function tugasInsentif(d){
@@ -55,9 +61,10 @@ export function tugasInsentif(d){
   const kembali = milik.filter(k => k.status === 'dikembalikan');
   if (kembali.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: ${kembali.length} klaim dikembalikan prodi`,
     rinci: kembali.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'}${k.catatan ? `: ${k.catatan}` : ''}`).join('; ') + '.', href: 'insentif.html' });
-  const kurang = milik.filter(k => k.status === 'diklaim' && berkasKurang(d.bukti?.get(k.karya_id) || []).length);
+  const kurangDi = k => berkasKurang(d.bukti?.get(k.karya_id) || [], korespPengklaim(d.karya?.get(k.karya_id), k.pengklaim_id));
+  const kurang = milik.filter(k => k.status === 'diklaim' && kurangDi(k).length);
   if (kurang.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: berkas ${kurang.length} klaim belum lengkap`,
-    rinci: kurang.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${berkasKurang(d.bukti?.get(k.karya_id) || []).map(labelBerkas).join(', ')})`)
+    rinci: kurang.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${kurangDi(k).map(labelBerkas).join(', ')})`)
       .join('; ') + '.', href: 'karya.html' });
   // 264: formulir pengajuan (lampiran memo) belum lengkap; hanya bila kolom formulir ada (patch 264 sudah dijalankan).
   const form = milik.filter(k => k.formulir && ['diklaim', 'dikembalikan', 'siap'].includes(k.status) && kurangFormulir(k.formulir).length);
