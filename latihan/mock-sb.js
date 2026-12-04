@@ -660,13 +660,22 @@ function pmRpc(nama, a){
       const i = KL.find(x => x.karya_id === k.id);
       if (i && i.pengklaim_id !== saya.id) return pmGagal('Publikasi ini sudah diklaim penulis lain (satu klaim per publikasi).');
       if (i) { if (i.status === 'dikembalikan') Object.assign(i, { status: 'diklaim', diperbarui: kini }); simpan(); return { data: i.id, error: null }; }
-      const n = { id: baru(), karya_id: k.id, pengklaim_id: saya.id, status: 'diklaim', catatan: null, pengajuan_id: null, diklaim_pada: kini, diperbarui: kini };
+      const n = { id: baru(), karya_id: k.id, pengklaim_id: saya.id, status: 'diklaim', catatan: null, pengajuan_id: null, diklaim_pada: kini, diperbarui: kini, formulir: {} };
       KL.push(n); simpan(); return { data: n.id, error: null };
     }
     if (nama === 'insentif_batal') {
       const i = KL.find(x => x.karya_id === a.p_karya); if (!i) return { data: null, error: null };
       if (!['diklaim', 'dikembalikan'].includes(i.status)) return pmGagal(`Klaim berstatus ${i.status} tidak bisa dibatalkan; hubungi admin prodi.`);
       DB.insentif_publikasi = KL.filter(x => x !== i); simpan(); return { data: null, error: null };
+    }
+    // 264: isian formulir pengajuan (lampiran memo); pengklaim sebelum diajukan, atau pengelola sebelum cair.
+    if (nama === 'insentif_formulir_simpan') {
+      const i = KL.find(x => x.id === a.p_id); if (!i) return pmGagal('Klaim tidak ditemukan.');
+      if (!((i.pengklaim_id === saya?.id && ['diklaim', 'dikembalikan', 'siap'].includes(i.status)) || (pengelola && i.status !== 'cair')))
+        return pmGagal('Formulir diisi pengklaim sebelum diajukan, atau admin prodi / Kaprodi.');
+      const KUNCI = ['jenis', 'kuartil', 'sinta', 'issn', 'institusi_penerbit', 'nama_buku', 'isbn', 'penerbit', 'jumlah_halaman', 'hibah', 'nama_hibah', 'prodi_mahasiswa'];
+      i.formulir = Object.fromEntries(Object.entries(a.p_formulir || {}).filter(([k]) => KUNCI.includes(k)));
+      i.diperbarui = kini; simpan(); return { data: i.formulir, error: null };
     }
     if (!pengelola) return pmGagal('Klaim insentif diperiksa admin prodi atau Kaprodi aktif.');
     if (nama === 'insentif_periksa') {

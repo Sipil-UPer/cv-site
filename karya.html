@@ -194,7 +194,7 @@
 <link rel="modulepreload" href="form-karya.js?v=d65dabca">
 <link rel="modulepreload" href="karya-tampil.js?v=8cb0e969">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
-<link rel="modulepreload" href="insentif.js?v=2587dd25">
+<link rel="modulepreload" href="insentif.js?v=d4ec7a41">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="impor-karya.js?v=88cbd881">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
@@ -209,6 +209,7 @@
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
 <link rel="modulepreload" href="surat.js?v=9b30a9e5">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
+<link rel="modulepreload" href="insentif-formulir.js?v=6453d074">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
@@ -269,7 +270,7 @@ import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as dafta
   pasangHapusBuktiAdmin } from './karya-tampil.js?v=8cb0e969';
 import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=6b544bac';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=2587dd25';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB } from './insentif.js?v=d4ec7a41';
 let KLAIM = new Map(), ADA163 = true;   // karya_id -> baris insentif_publikasi
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { daftarDoi, ambilDoi, drafDari, rapiDoi, sitasiTahunan, cariJudul, bacaBibtex, judulRapi, pilihCocok,
@@ -1849,6 +1850,7 @@ function panelInsentif(k){
   return `<div class="insentif"><b>Insentif publikasi</b> · ${klaim ? `<span class="tag">${esc(STATUS_INSENTIF[klaim.status] || klaim.status)}</span>` : '<span class="ket">belum diklaim</span>'}
     <ul class="cek-berkas">${BERKAS_INSENTIF.map(([j, l]) => `<li class="${kurang.includes(j) ? 'kurang' : 'ada'}">${kurang.includes(j) ? '✗' : '✓'} ${esc(l)}</li>`).join('')}</ul>
     ${klaim && milik ? `<div class="ket">${esc(langkahPengklaim(klaim, k, bukti))}</div>` : ''}
+    ${klaim && milik && klaim.formulir ? '<div class="ket">Formulir pengajuan (lampiran memo) diisi dan diunduh di halaman Insentif publikasi.</div>' : ''}
     ${klaim && !milik ? '<div class="ket">Diklaim penulis lain (satu klaim per publikasi).</div>' : ''}
     ${!klaim && !b.boleh && b.alasan ? `<div class="ket">${esc(b.alasan)}</div>` : ''}
     <div>${b.boleh ? `<button class="btn ghost" type="button" data-klaim="${esc(k.id)}">${klaim ? 'Klaim ulang' : 'Klaim insentif'}</button>` : ''}

@@ -5,6 +5,7 @@
 //   * status: diklaim -> (dikembalikan -> diklaim) -> siap -> diajukan -> disetujui | ditolak; disetujui -> cair.
 
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
+import { kurangFormulir } from './insentif-formulir.js?v=6453d074';
 
 export const BERKAS_INSENTIF = [['naskah', 'Artikel (PDF)'], ['indeksasi', 'Bukti indeksasi'], ['loa', 'LoA / bukti terbit'],
   ['pernyataan', 'Surat pernyataan']];
@@ -58,6 +59,11 @@ export function tugasInsentif(d){
   if (kurang.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: berkas ${kurang.length} klaim belum lengkap`,
     rinci: kurang.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${berkasKurang(d.bukti?.get(k.karya_id) || []).map(labelBerkas).join(', ')})`)
       .join('; ') + '.', href: 'karya.html' });
+  // 264: formulir pengajuan (lampiran memo) belum lengkap; hanya bila kolom formulir ada (patch 264 sudah dijalankan).
+  const form = milik.filter(k => k.formulir && ['diklaim', 'dikembalikan', 'siap'].includes(k.status) && kurangFormulir(k.formulir).length);
+  if (form.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: formulir ${form.length} klaim belum lengkap`,
+    rinci: form.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${kurangFormulir(k.formulir).join(', ')})`).join('; ') + '.',
+    href: 'insentif.html' });
   if (d.pengelola) {
     const periksa = (d.klaim || []).filter(k => k.status === 'diklaim');
     if (periksa.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: ${periksa.length} klaim menunggu pemeriksaan`,
