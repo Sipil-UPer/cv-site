@@ -11,7 +11,7 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=2587dd25';
 import { tugasMK } from './tugas-mk.js?v=a76aab29';
 import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
-import { halamanAktif } from './fitur.js?v=d9c1a9b6';
+import { halamanAktif } from './fitur.js?v=ac298345';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=35750f43';
@@ -19,7 +19,7 @@ import { tugasSurat } from './surat.js?v=9b30a9e5';
 import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
 import { tugasLab } from './lab.js?v=6cee8ebd';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=fa660231';
+import { tugasLaporan } from './laporan-semester.js?v=bf370ebd';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
@@ -174,6 +174,14 @@ export function tugasSaya(d, kini = new Date()){
     const n = yudTunggu.reduce((a, x) => a + x.bs.length, 0), tertua = Math.min(...yudTunggu.flatMap(x => x.bs.map(b => +new Date(b.dibuat))));
     tambah('yudisium_periksa', `Periksa ${n} berkas yudisium`, yudTunggu.slice(0, 3).map(x => `${x.nama} (${x.bs.length})`).join(', ')
       + (yudTunggu.length > 3 ? ', …' : ''), 'yudisium.html#menunggu', 7 - Math.floor((+kini - tertua) / 864e5));
+  }
+  // 259: form yudisium yang menunggu saya (dosen wali/Kaprodi: penghapusan MK; pembimbing: draft publikasi), atau yang sudah
+  // disetujui lengkap tetapi PDF-nya belum tersimpan.
+  const fy = (d.formYudisium || []).filter(x => x.peran || x.perlu_pdf);
+  if (fy.length) {
+    const tertua = Math.min(...fy.map(x => +new Date(x.diajukan || kini)));
+    tambah('yudisium_form', `Setujui ${fy.length} form yudisium`, fy.slice(0, 3).map(x => `${x.nama} (${x.form === 'fpi' ? 'draft publikasi' : 'penghapusan MK'})`).join(', ')
+      + (fy.length > 3 ? ', …' : ''), 'persetujuan-yudisium.html', 7 - Math.floor((+kini - tertua) / 864e5));
   }
   // 218: KP dengan pembimbing di luar daftar (217) belum bisa disahkan sebelum koordinator KP menetapkan dosennya.
   const kpLain = (d.pengajuanMhs || []).filter(p => kpTanpaDosen(p) && bolehPengajuan(s, 'kp'));

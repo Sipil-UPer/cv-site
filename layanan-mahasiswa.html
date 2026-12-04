@@ -122,11 +122,11 @@
   footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=20103705">
+<link rel="modulepreload" href="kerangka.js?v=8915f12b">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="lacak.js?v=f853333b">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
@@ -142,7 +142,7 @@
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <h1>Layanan mahasiswa</h1><div class="prodi" id="hProdi">&nbsp;</div>
   <nav class="pintu" aria-label="Layanan utama">
-    <a class="utama" href="pengajuan.html">Ajukan<small>KP, seminar/sidang TA, lomba, luaran, kabar kegiatan, surat, yudisium</small></a>
+    <a class="utama" href="pengajuan.html">Ajukan<small>KP, seminar/sidang TA, lomba, luaran, kabar kegiatan, surat</small></a>
     <a href="pengajuan.html#tautan">Cek pengajuan saya<small>tautan hilang? kirim ulang ke email kampus</small></a>
     <a href="#jadwal-ta">Jadwal seminar/sidang<small>proposal, kemajuan, sidang akhir</small></a>
     <a href="#kirim">Tanya prodi<small>pertanyaan atau masukan</small></a>
@@ -150,6 +150,7 @@
   <nav class="pintu-lain" aria-label="Informasi lain">
     <a href="kerja-praktik.html">Kerja praktik dan magang</a>
     <a href="kerja-praktik.html#lapor-selesai">Lapor selesai KP</a>
+    <a href="yudisium-mahasiswa.html">Pendaftaran yudisium</a>
     <a href="#pembimbing">Calon pembimbing TA</a>
     <a href="#kalender" data-ada="kalender" hidden>Kalender akademik</a>
     <a href="#pengumuman" data-ada="pengumuman" hidden>Pengumuman</a>
@@ -258,7 +259,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=20103705';
+import { pasangKerangka } from './kerangka.js?v=8915f12b';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Layanan mahasiswa, tanpa masuk akun (pemilik 2026-11-16). Alamat tetap layanan-mahasiswa.html supaya tautan lama tidak putus.
 //   Berkas: dipilih admin per dokumen pustaka (Data prodi > Dokumen, centang "Mahasiswa"); dokumen_mahasiswa() (76)

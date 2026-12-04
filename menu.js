@@ -49,7 +49,7 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=d9c1a9b6';
+import { halamanAktif } from './fitur.js?v=ac298345';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
@@ -150,6 +150,9 @@ export const MODUL = [
     // Mahasiswa bimbingan saya (222, pemilik 2026-11-30): TA (pembimbing 1/2) dan KP yang saya bimbing, satu tempat.
     { sub: 'Bimbingan', href: 'bimbingan-saya.html', judul: 'Mahasiswa bimbingan saya', boleh: s => s.peran !== 'asesor',
       ket: 'Mahasiswa TA dan KP yang saya bimbing: tahap, jadwal berikutnya, catatan bimbingan, dan yang perlu tindakan saya.' },
+    // Form yudisium ber-QR (259, pemilik 2026-12-04): dosen wali lalu Kaprodi (penghapusan MK), pembimbing I/II (draft publikasi).
+    { sub: 'Bimbingan', href: 'persetujuan-yudisium.html', judul: 'Persetujuan form yudisium', boleh: s => s.peran !== 'asesor',
+      ket: 'Form penghapusan mata kuliah (dosen wali, Kaprodi) dan form pengumpulan draft publikasi (pembimbing) yang menunggu persetujuan ber-QR.' },
     // Pengajuan KP dan laporan lomba (90, pemilik 2026-11-17): pembimbing lalu admin; mahasiswa tanpa masuk akun.
     { sub: 'Bimbingan', href: 'pengajuan-mahasiswa.html', judul: 'Pengajuan mahasiswa', boleh: s => s.peran !== 'asesor',
       ket: 'KP, laporan lomba, dan permohonan surat dari mahasiswa: pembimbing lalu admin; surat pengantar dan surat bertanda tangan.' },
@@ -562,7 +565,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=16543afa').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=c9e67d73').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

@@ -29,7 +29,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
@@ -63,7 +63,7 @@ addEventListener('error', function (e) {
 // Hanya berlaku dengan token rapat yang masih dibuka. Satu perangkat dicatat sekali (klien acak di peramban).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { tanggalPanjang } from './rapat.js?v=c983b1ba';
-import { jagaHalaman } from './fitur.js?v=d9c1a9b6';
+import { jagaHalaman } from './fitur.js?v=ac298345';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

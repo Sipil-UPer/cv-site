@@ -55,15 +55,15 @@
   #mAtas{min-height:1.4em;font-size:13.5px;color:var(--hijau);margin:0 0 6px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=62802044">
+<link rel="modulepreload" href="menu.js?v=71eddfb8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
-<link rel="modulepreload" href="ta-daftar.js?v=1dbf67d3">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=3920b725">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
+<link rel="modulepreload" href="ta-daftar.js?v=92035cc0">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=9e181989">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -105,11 +105,11 @@ addEventListener('error', function (e) {
 // pembimbing menyatakan layak maju dan Koordinator TA menetapkan penguji (249). Baca: RLS pengajuan (admin, Koordinator TA,
 // pembimbing untuk mahasiswanya sendiri) dan jadwal_ta.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=62802044';
+import { gerbang } from './menu.js?v=71eddfb8';
 import { punya } from './koordinator.js?v=462902c1';
-import { semesterTA, teksPb2Luar, judulPengajuan, appsScript, daftarPenguji, perluCekKemiripan } from './pengajuan-mhs.js?v=abae59f6';
-import { TAHAP_UJI, daftarTA, aktifDi, opsiSemester, ringkasTunggu, urutSemester } from './ta-daftar.js?v=1dbf67d3';
-import { isiTA } from './ta-jadwal-isi.js?v=3920b725';
+import { semesterTA, teksPb2Luar, judulPengajuan, appsScript, daftarPenguji, perluCekKemiripan } from './pengajuan-mhs.js?v=ec58f0d1';
+import { TAHAP_UJI, daftarTA, aktifDi, opsiSemester, ringkasTunggu, urutSemester } from './ta-daftar.js?v=92035cc0';
+import { isiTA } from './ta-jadwal-isi.js?v=9e181989';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 

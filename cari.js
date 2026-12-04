@@ -104,8 +104,10 @@ export function indeksPublik(D, aktif = () => true){
     ['asisten.html', 'Rekrutmen asisten', 'asisten praktikum laboratorium dan asisten mata kuliah, lamaran, lacak hasil', 'asisten aslab praktikum laboratorium lamaran rekrutmen'],
     ['peminatan.html', 'Peminatan dan mata kuliah pilihan', 'lima bidang peminatan, MK pilihan, syarat 2 MK sesuai bidang TA', 'peminatan pilihan bidang kelompok keahlian syarat TA elektif'],
     ['ekuivalensi-kurikulum.html', 'Ekuivalensi kurikulum', 'padanan mata kuliah kurikulum lama ke baru', 'konversi padanan transisi'],
-    ['pengajuan.html', 'Pengajuan', 'KP, TA, lomba, luaran, kabar kegiatan, surat, yudisium',
-     'ajukan surat yudisium tugas akhir skripsi lomba'],
+    ['pengajuan.html', 'Pengajuan', 'KP, TA, lomba, luaran, kabar kegiatan, surat',
+     'ajukan surat tugas akhir skripsi lomba'],
+    ['yudisium-mahasiswa.html', 'Pendaftaran yudisium', 'form pendaftaran, berkas syarat yudisium, pemeriksaan admin prodi',
+     'yudisium wisuda lulus berkas syarat form pendaftaran penghapusan mata kuliah draft publikasi'],
     ['peta-situs.html', 'Peta situs', 'daftar seluruh halaman', 'sitemap'],
   ];
   if ((D?.kabar || []).length) umum.push(['kabar.html', 'Kegiatan prodi', 'kegiatan program studi', 'kabar kegiatan']);

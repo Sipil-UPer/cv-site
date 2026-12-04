@@ -23,7 +23,7 @@ const HALAMAN = {
   'rapat.html': 'rapat', 'hadir.html': 'rapat', 'hibah.html': 'hibah', 'kalender.html': 'kalender',
   'pengingat.html': 'pengingat', 'keahlian.html': 'kepakaran', 'sdgs.html': 'sdgs', 'sdgs-bukti.html': 'sdgs',
   'pengajuan-mahasiswa.html': 'kemahasiswaan', 'rekap-ta.html': 'kemahasiswaan', 'rekap-kp.html': 'kemahasiswaan',
-  'kelola-layanan-mahasiswa.html': 'kemahasiswaan', 'kelola-mahasiswa.html': 'kemahasiswaan', 'pengajuan.html': 'kemahasiswaan',
+  'kelola-layanan-mahasiswa.html': 'kemahasiswaan', 'kelola-mahasiswa.html': 'kemahasiswaan', 'pengajuan.html': 'kemahasiswaan', 'yudisium-mahasiswa.html': 'kemahasiswaan', 'persetujuan-yudisium.html': 'kemahasiswaan',
   'berkas-mahasiswa.html': 'kemahasiswaan', 'kp.html': 'kemahasiswaan', 'kerja-praktik.html': 'kemahasiswaan',
   'layanan-mahasiswa.html': 'kemahasiswaan',
   'asisten.html': 'kemahasiswaan', 'kelola-karier.html': 'kemahasiswaan',   // 202: rekrutmen asisten (pemilik 2026-11-28)

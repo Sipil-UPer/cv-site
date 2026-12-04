@@ -55,13 +55,13 @@
   @media(max-width:640px){.item dl, .isian{grid-template-columns:1fr}.kembali{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=62802044">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
+<link rel="modulepreload" href="menu.js?v=71eddfb8">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
 <link rel="modulepreload" href="tanda-tangan.js?v=f7d4ac5c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -98,8 +98,8 @@ addEventListener('error', function (e) {
 // mengambilnya) di peramban; hasil menimpa PDF ajuan; admin menerima email dan mengunduhnya untuk langkah di luar sistem.
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=62802044';
-import { appsScript } from './pengajuan-mhs.js?v=abae59f6';
+import { gerbang } from './menu.js?v=71eddfb8';
+import { appsScript } from './pengajuan-mhs.js?v=ec58f0d1';
 import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
 import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=f7d4ac5c';
 

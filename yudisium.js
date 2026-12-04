@@ -1,6 +1,6 @@
 // Berkas yudisium per periode (257-patch-yudisium-periksa-berkas.sql, pemilik 2026-12-03): rekap kelengkapan per mahasiswa,
 // CSV/Excel untuk fakultas, dan id folder Google Drive fakultas. Fungsi murni (diuji tests/js/yudisium.test.mjs).
-import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=abae59f6';
+import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=ec58f0d1';
 
 /** id folder dari tautan Google Drive (sama dengan yudisium_folder_id di SQL); '' bila bukan tautan folder. */
 export function folderIdDrive(url){
@@ -22,6 +22,18 @@ export function rekapYudisium(xs = [], daftar = BERKAS_YUDISIUM_BAWAAN){
       lengkap: k.wajib > 0 && k.benar === k.wajib,
       belum: k.butir.filter(b => b.wajib && b.status !== 'benar').map(b => b.label) };
   }).sort((a, b) => String(a.nim).localeCompare(String(b.nim)));
+}
+
+/** Form Pendaftaran Yudisium bisa dibuat (259; sama dengan yud_form_boleh_simpan di SQL): isian + spesimen mahasiswa ada,
+ *  semua butir wajib lain benar, dan form penghapusan MK (bila diajukan) benar. ada = sudah ada PDF form pendaftaran. */
+export function formDaftarSiap(r, d = {}){
+  const st = k => r?.butir?.find(b => b.kode === k)?.status;
+  const ada = !!r?.butir?.find(b => b.kode === 'yud_form_pendaftaran')?.berkas?.length;
+  if (!d.form || !d.ttd_mhs) return { siap: false, ada, alasan: 'Menunggu mahasiswa mengisi form pendaftaran dan spesimen tanda tangan.' };
+  const kurang = (r?.butir || []).filter(b => b.wajib && b.kode !== 'yud_form_pendaftaran' && b.status !== 'benar');
+  if (kurang.length) return { siap: false, ada, alasan: `Form pendaftaran dibuat sesudah ${kurang.length} berkas wajib lain benar.` };
+  if (d.hapus_mk && st('yud_hapus_mk') !== 'benar') return { siap: false, ada, alasan: 'Menunggu form penghapusan MK benar.' };
+  return { siap: true, ada, alasan: '' };
 }
 
 /** Saringan tampilan admin. */
@@ -51,8 +63,5 @@ export function csvDari(baris){
   return '﻿' + baris.map(b => b.map(sel).join(',')).join('\r\n') + '\r\n';
 }
 
-/** Nama berkas di folder fakultas (sama dengan Apps Script yudSalin_): <urut dua angka>_<label>[_n].<ext>. */
-export function namaSalinan(urut, label, ext = '', nomor = 0){
-  const aman = String(label || 'berkas').replace(/[\\/:*?"<>|\r\n\t]+/g, '_').replace(/\s+/g, ' ').trim();
-  return `${String(urut ?? 99).padStart(2, '0')}_${aman}${nomor ? '_' + nomor : ''}${ext ? '.' + ext : ''}`;
-}
+/** Nama berkas di folder fakultas (258, sama dengan Apps Script namaBerkasYud_): <Label>_<Nama Lengkap>_<NIM>.<ext>. */
+export { namaBerkasYudisium as namaSalinan } from './pengajuan-mhs.js?v=ec58f0d1';

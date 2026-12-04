@@ -45,9 +45,9 @@
   footer a{margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=20103705">
+<link rel="modulepreload" href="kerangka.js?v=8915f12b">
 <link rel="modulepreload" href="ekuivalensi.js?v=ce89ea78">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -77,7 +77,7 @@ addEventListener('error', function (e) {
 // Ekuivalensi kurikulum publik (134-patch-ekuivalensi-sah.sql, pemilik 2026-11-21): hanya versi yang disahkan Kaprodi dan
 // ditetapkan Dekan (data.json ekuivalensi, bangun.py ekuivalensi_publik). Langkah peralihan meringkas memo WRA
 // 0085/UPER-WRA/MEMO/PP.04/VIII/2026; ketentuan per model meringkas Pedoman Penyusunan Kurikulum 2026 Bab 4.1.
-import { pasangKerangka } from './kerangka.js?v=20103705';
+import { pasangKerangka } from './kerangka.js?v=8915f12b';
 import { susunEkuivalensi, htmlEkuivalensi } from './ekuivalensi.js?v=ce89ea78';
 pasangKerangka({ aktif: 'akademik', muat: true });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

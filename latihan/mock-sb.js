@@ -20,6 +20,14 @@ const penggantiBoleh = (saya, jabatan, sejak) => !!saya && (DB.koordinator || []
 const email = () => (LATIHAN ? 'tamu' : localStorage.mockSaya || 'tamu');
 window.__DB = () => DB;
 // 110: pasangan KK berdekatan untuk pembimbing TA (sama dengan isi awal ta_kk_dekat di patch 110).
+// 258: daftar berkas yudisium (label, urut, tautan informasi/templat) sama dengan 258-patch-yudisium-daftar-berkas.sql.
+if (!DB.yudisium_berkas) DB.yudisium_berkas = [['yud_form_pendaftaran', 'Form Pendaftaran Yudisium', true], ['yud_laporan_ta', 'Laporan TA', true],
+  ['yud_transkrip', 'Transkrip Nilai', true], ['yud_hapus_mk', 'Form Penghapusan Mata Kuliah', false], ['yud_pem', 'PEM', true], ['yud_toefl', 'TOEFL', true],
+  ['yud_bebas_pustaka', 'SKET BEBAS PUSTAKA', true], ['yud_repository', 'SKET REPOSITORY', true], ['yud_bebas_alat_lab', 'Bebas Pinjam Alat Laboratorium', true],
+  ['yud_foto_warna', 'Foto Warna', true], ['yud_foto_bw', 'Foto BW', true], ['yud_bebas_fasilitas', 'Bebas Pinjam Fasilitas Universitas', true],
+  ['yud_bebas_plagiasi', 'Bebas Plagiasi', true], ['yud_form_fpi', 'Form Pengumpulan Draft Publikasi', true], ['yud_artikel', 'Artikel Ilmiah', true],
+  ['yud_bukti_tambahan', 'Bukti tambahan', false]].map(([kode, label, wajib], i) => ({ kode, label, wajib, urut: kode === 'yud_bukti_tambahan' ? 99 : i + 1,
+    aktif: true, keterangan: null, info_url: null, templat_url: null }));
 if (!DB.ta_kk_dekat) DB.ta_kk_dekat = [{ kk_a: 'GEO', kk_b: 'STR' }, { kk_a: 'MRK', kk_b: 'STR' }, { kk_a: 'AIR', kk_b: 'GEO' }, { kk_a: 'GEO', kk_b: 'TRN' }];
 
 // Bilah MODE COBA: berganti peran dan mengembalikan data contoh.
@@ -61,8 +69,51 @@ const PM = () => (DB.pengajuan_mahasiswa ||= []);
 const YUD_WAJIB = ['yud_form_pendaftaran', 'yud_laporan_ta', 'yud_transkrip', 'yud_pem', 'yud_toefl', 'yud_bebas_pustaka', 'yud_repository',
   'yud_bebas_alat_lab', 'yud_foto_warna', 'yud_foto_bw', 'yud_bebas_fasilitas', 'yud_bebas_plagiasi', 'yud_form_fpi', 'yud_artikel'];
 const yudLengkap = p => YUD_WAJIB.every(k => (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === k && b.periksa === 'benar' && b.url));
+// 259: form yudisium ber-QR (tiruan; aturan sama dengan 259-patch-yudisium-form.sql).
+const YUD_KODE_FORM = { daftar: 'yud_form_pendaftaran', hapus_mk: 'yud_hapus_mk', fpi: 'yud_form_fpi' };
+const YUD_FORM_OTOMATIS = Object.values(YUD_KODE_FORM);
+const yudKaprodi = saya => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
+const yudDosen = id => (DB.dosen || []).find(d => d.id === id) || null;
+const yudNamaDosen = id => { const d = yudDosen(id); return d ? (d.nama_gelar || d.nama) : null; };
+const yudPenanda = d => ({ nama: d.nama_gelar || d.nama, nip: d.nip || null, waktu: new Date().toISOString() });
+const yudAdaBerkas = (p, kode, syarat = () => true) => (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === kode && b.url && syarat(b));
+const yudFormSelesai = (h, f) => !!h && (f === 'hapus_mk' ? !!(h.sah_wali && h.sah_kaprodi) : f === 'fpi' ? !!(h.sah_pb1 && (!h.pb2_id || h.sah_pb2)) : false);
+function yudPeranForm(p, f, saya){
+  const h = p.data?.[f];
+  if (!h?.diajukan || !saya) return null;
+  if (f === 'hapus_mk') {
+    if (!h.sah_wali && h.wali_id === saya.id) return 'wali';
+    if (h.sah_wali && !h.sah_kaprodi && yudKaprodi(saya)) return 'kaprodi';
+  } else if (f === 'fpi') {
+    if (!h.sah_pb1 && h.pb1_id === saya.id) return 'pb1';
+    if (h.pb2_id && !h.sah_pb2 && h.pb2_id === saya.id) return 'pb2';
+  }
+  return null;
+}
+const yudTaTerakhir = nim => PM().filter(o => o.nim === nim && o.jenis === 'ta' && o.pembimbing_id && !['ditolak', 'dibatalkan'].includes(o.status))
+  .sort((x, y) => ((y.status === 'disetujui') - (x.status === 'disetujui')) || String(y.dibuat).localeCompare(String(x.dibuat)))[0] || null;
+const yudWali = nim => (DB.mahasiswa_semester || []).filter(x => x.nim === nim && x.wali_id)
+  .sort((x, y) => (y.ts - x.ts) || String(y.semester).localeCompare(String(x.semester)))[0]?.wali_id || null;
+function yudBolehSimpan(p, f, saya){
+  if (!p || p.jenis !== 'yudisium') return 'Pengajuan yudisium tidak ditemukan.';
+  if (!['draf', 'admin', 'dikembalikan', 'disetujui'].includes(p.status)) return 'Pengajuan yudisium ini sudah ditutup.';
+  const admin = saya?.peran === 'admin';
+  if (f === 'daftar') {
+    if (!admin) return 'Form pendaftaran dibuat admin prodi.';
+    if (!p.data?.ttd_mhs || !p.data?.form) return 'Mahasiswa belum mengisi form pendaftaran dan spesimen tanda tangan.';
+    if ((DB.yudisium_berkas || []).some(y => y.aktif && y.wajib && y.kode !== 'yud_form_pendaftaran' && !yudAdaBerkas(p, y.kode, b => b.periksa === 'benar')))
+      return 'Semua berkas wajib lain harus benar dulu.';
+    if (p.data?.hapus_mk && !yudAdaBerkas(p, 'yud_hapus_mk', b => b.periksa === 'benar')) return 'Form penghapusan MK diajukan mahasiswa; periksa (benar) dulu.';
+    return '';
+  }
+  if (!['hapus_mk', 'fpi'].includes(f)) return 'Form tidak dikenal.';
+  if (!yudFormSelesai(p.data?.[f], f)) return 'Form belum disetujui lengkap.';
+  if (admin || (f === 'hapus_mk' && yudKaprodi(saya)) || (f === 'fpi' && [p.data.fpi.pb1_id, p.data.fpi.pb2_id].includes(saya?.id))) return '';
+  return 'Anda tidak berhak menyimpan form ini.';
+}
 function yudTolakUnggah(p, jenis){
   if (p.jenis !== 'yudisium') return '';
+  if (YUD_FORM_OTOMATIS.includes(jenis)) return 'Form ini dibuat otomatis oleh sistem dari isian Anda; tidak diunggah.';   // 259
   if (p.status === 'disetujui') return 'Berkas yudisium Anda sudah lengkap dan benar; tidak ada yang perlu diunggah lagi.';
   if (jenis !== 'yud_bukti_tambahan' && (DB.pengajuan_berkas || []).some(b => b.pengajuan_id === p.id && b.jenis === jenis && b.periksa === 'benar'))
     return 'Berkas itu sudah diperiksa benar; tidak perlu diunggah lagi.';
@@ -91,6 +142,24 @@ function yudSalinCoba(q){
   simpan(); return { ok: true, disalin, dibuang, gagal: [], sisa: 0, rekap };
 }
 const pmToken = t => PM().find(p => p.token === t);
+// 259: PDF form yudisium disimpan (tiruan yudFormSimpan_ di Apps Script + yudisium_form_catat). Isi PDF di DB.berkas_isi.
+function yudFormSimpanCoba(q){
+  const saya = (DB.dosen || []).find(d => d.email === email()), p = PM().find(x => x.id === +q.id);
+  const galat = yudBolehSimpan(p, q.form, saya);
+  if (galat) return { ok: false, error: galat };
+  if (!String(q.data || '').startsWith('JVBER')) return { ok: false, error: 'Berkas bukan PDF.' };
+  const kode = YUD_KODE_FORM[q.form], label = (DB.yudisium_berkas || []).find(y => y.kode === kode)?.label || 'Berkas';
+  const nama = `${label}_${p.nama}_${p.nim}.pdf`, bid = baru();
+  DB.pengajuan_berkas = (DB.pengajuan_berkas || []).filter(b => !(b.pengajuan_id === p.id && b.jenis === kode));
+  DB.pengajuan_berkas.push({ id: bid, pengajuan_id: p.id, jenis: kode, nama, url: `https://drive.google.com/file/d/contohform${bid}abcdefghij/view`,
+    oleh: 'prodi', dibuat: new Date().toISOString(), ...(q.form === 'daftar' ? { periksa: 'benar', diperiksa: new Date().toISOString() } : {}) });
+  (DB.berkas_isi ||= {})[bid] = q.data;
+  if (p.status === 'draf') p.status = 'admin';
+  const lengkap = yudLengkap(p);
+  if (lengkap && p.status === 'admin') { p.status = 'disetujui'; pmRiwayat(p, 'disetujui', 'sistem', 'Semua berkas wajib yudisium benar.'); }
+  p.diperbarui = new Date().toISOString(); simpan();
+  return { ok: true, id: bid, lengkap, nama };
+}
 // 250: lomba/luaran: NIM pengaju dan anggota dicocokkan dengan data mahasiswa (tiruan pengajuan_tandai_sipil dan
 // pengajuan_lkps_hanya_sipil; mock tidak membuat baris LKPS, jadi hanya tanda dan catatan riwayat).
 const nimB = s => String(s ?? '').replace(/\D/g, '');
@@ -933,9 +1002,128 @@ function pmRpc(nama, a){
     py.data = { ...py.data, periode_id: y.id }; pmRiwayat(py, py.status, 'Admin', 'Dipindah ke periode ' + y.nama); simpan();
     return { data: 'dipindah', error: null };
   }
+  // 258/259: daftar berkas yudisium dan form ber-QR (tiruan).
+  if (nama === 'yudisium_berkas_daftar')
+    return { data: (DB.yudisium_berkas || []).filter(y => y.aktif).sort((x, y) => x.urut - y.urut)
+      .map(({ kode, label, wajib, keterangan, urut, info_url, templat_url }) => ({ kode, label, wajib, keterangan, urut, info_url, templat_url })), error: null };
+  if (nama === 'yudisium_form_verifikasi') {
+    for (const p of PM().filter(x => x.jenis === 'yudisium')) for (const f of ['hapus_mk', 'fpi']) {
+      const h = p.data?.[f];
+      if (h?.kode && h.kode === a.p_kode && yudFormSelesai(h, f)) {
+        const { wali_id, pb1_id, pb2_id, kode, dikembalikan, ...isi } = h;
+        return { data: { form: f, nama: p.nama, nim: p.nim, isi }, error: null };
+      }
+    }
+    return { data: null, error: null };
+  }
+  if (nama === 'yudisium_form_menunggu' || nama === 'yudisium_form_setujui') {
+    const saya = (DB.dosen || []).find(d => d.email === email());
+    if (!saya) return pmGagal('Masuk dulu.');
+    if (nama === 'yudisium_form_menunggu') {
+      const xs = [];
+      for (const p of PM().filter(x => x.jenis === 'yudisium' && ['draf', 'admin', 'dikembalikan'].includes(x.status))) for (const f of ['hapus_mk', 'fpi']) {
+        const h = p.data?.[f]; if (!h) continue;
+        const peran = yudPeranForm(p, f, saya), perlu = yudFormSelesai(h, f) && !yudAdaBerkas(p, YUD_KODE_FORM[f]);
+        if (!peran && !(perlu && !yudBolehSimpan(p, f, saya))) continue;
+        const { wali_id, pb1_id, pb2_id, ...isi } = h;
+        const art = (DB.pengajuan_berkas || []).filter(b => b.pengajuan_id === p.id && b.jenis === 'yud_artikel' && b.url && b.periksa !== 'ditolak').at(-1);
+        xs.push({ id: p.id, nim: p.nim, nama: p.nama, form: f, peran, isi, judul_ta: p.data?.form?.judul || null, pb2: !!h.pb2_id,
+          diajukan: h.diajukan || null, ttd_mhs: f === 'hapus_mk' ? p.data?.ttd_mhs || null : null, perlu_pdf: perlu, artikel: art?.id || null });
+      }
+      return { data: xs.sort((x, y) => String(x.diajukan).localeCompare(String(y.diajukan))), error: null };
+    }
+    if (!['hapus_mk', 'fpi'].includes(a.p_form)) return pmGagal('Form tidak dikenal.');
+    const p = PM().find(x => x.id === a.p_id && x.jenis === 'yudisium');
+    if (!p) return pmGagal('Pengajuan yudisium tidak ditemukan.');
+    const peran = yudPeranForm(p, a.p_form, saya);
+    if (!peran) return pmGagal('Form ini tidak menunggu persetujuan Anda.');
+    const label = a.p_form === 'hapus_mk' ? 'Form penghapusan MK' : 'Form pengumpulan draft publikasi', cat = String(a.p_catatan || '').trim();
+    const h = { ...p.data[a.p_form] };
+    if (!a.p_setuju) {
+      if (cat.length < 5) return pmGagal('Tulis catatan untuk mahasiswa (paling sedikit 5 huruf).');
+      for (const k of ['diajukan', 'sah_wali', 'sah_kaprodi', 'sah_pb1', 'sah_pb2']) delete h[k];
+      h.dikembalikan = { catatan: cat.slice(0, 1000), oleh: saya.nama_gelar || saya.nama, waktu: new Date().toISOString() };
+      p.data = { ...p.data, [a.p_form]: h }; p.diperbarui = new Date().toISOString();
+      pmRiwayat(p, p.status, saya.nama, `${label} dikembalikan: ${cat}`); simpan();
+      return { data: { selesai: false, dikembalikan: true }, error: null };
+    }
+    delete h.dikembalikan; h['sah_' + peran] = yudPenanda(saya);
+    if (yudFormSelesai(h, a.p_form)) h.kode = h.kode || crypto.randomUUID();
+    p.data = { ...p.data, [a.p_form]: h }; p.diperbarui = new Date().toISOString();
+    pmRiwayat(p, p.status, saya.nama, `${label} disetujui (${peran}).`); simpan();
+    return { data: { selesai: yudFormSelesai(h, a.p_form), kode: h.kode || null }, error: null };
+  }
   if (!nama.startsWith('mhs_')) return null;
   const p = pmToken(a.p_token);
   if (!p) return pmGagal('Tautan tidak berlaku. Minta tautan baru di halaman pengajuan.');
+  // 259: form yudisium dari sisi mahasiswa (tiruan).
+  if (nama.startsWith('mhs_yud_')) {
+    if (p.jenis !== 'yudisium') return pmGagal('Tautan tidak berlaku.');
+    if (nama === 'mhs_yud_isian_awal') {
+      const t = yudTaTerakhir(p.nim), j = (DB.jadwal_ta || []).filter(x => x.nim === p.nim && x.tahap === 'sidang_akhir')
+        .sort((x, y) => String(y.tanggal).localeCompare(String(x.tanggal)))[0];
+      const pg = PM().filter(s => s.jenis === 'ta' && s.nim === p.nim && s.data?.tahap_ta === 'sidang_akhir' && s.ta_penguji)
+        .sort((x, y) => String(y.dibuat).localeCompare(String(x.dibuat)))[0]?.ta_penguji || j?.penguji || [];
+      const olehNidn = n => { const d = (DB.dosen || []).find(x => n && x.nidn === n); return d ? (d.nama_gelar || d.nama) : null; };
+      return { data: { nama: p.nama, nim: p.nim, tahun_masuk: (DB.mahasiswa || []).find(m => m.nim === p.nim)?.angkatan ?? null,
+        judul: t?.data?.judul || p.data?.judul || null, pembimbing_1: yudNamaDosen(t?.pembimbing_id), pembimbing_2: yudNamaDosen(t?.data?.pembimbing_2),
+        penguji_1: olehNidn(pg[0]), penguji_2: olehNidn(pg[1]), tanggal_sidang: j?.tanggal || null, wali: yudNamaDosen(yudWali(p.nim)) }, error: null };
+    }
+    if (!['draf', 'admin', 'dikembalikan'].includes(p.status)) return pmGagal('Pengajuan yudisium ini sudah ditutup.');
+    if (nama === 'mhs_yud_form_simpan') {
+      if (yudAdaBerkas(p, 'yud_form_pendaftaran', b => b.periksa === 'benar')) return pmGagal('Form pendaftaran sudah dibuat dan benar; isiannya tidak bisa diubah lagi.');
+      const batas = { nama_ijazah: 120, tempat_lahir: 80, tanggal_lahir: 10, judul: 600, judul_en: 600, tempat_penelitian: 200, pembimbing_1: 150,
+        pembimbing_2: 150, penguji_1: 150, penguji_2: 150, tanggal_sidang: 10, nilai_sidang: 3, tahun_masuk: 4, lama_studi: 2 }, f = {};
+      for (const [k, n] of Object.entries(batas)) {
+        const v = String(a.p_form?.[k] ?? '').trim().slice(0, n);
+        if (['tanggal_lahir', 'tanggal_sidang'].includes(k) && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return pmGagal('Tanggal ditulis TTTT-BB-HH.');
+        if (k === 'tahun_masuk' && v && !/^\d{4}$/.test(v)) return pmGagal('Tahun masuk ditulis 4 angka.');
+        if (k === 'lama_studi' && v && !/^\d{1,2}$/.test(v)) return pmGagal('Lama studi ditulis dalam angka semester.');
+        f[k] = v;
+      }
+      if (a.p_ttd != null && (!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(a.p_ttd) || a.p_ttd.length > 200000))
+        return pmGagal('Spesimen tanda tangan harus gambar PNG/JPG, paling besar ±150 KB.');
+      p.data = { ...(p.data || {}), form: f, ...(a.p_ttd != null ? { ttd_mhs: a.p_ttd } : {}) }; p.diperbarui = new Date().toISOString(); simpan();
+      return { data: 'ok', error: null };
+    }
+    if (nama === 'mhs_yud_hapus_mk') {
+      const h = p.data?.hapus_mk;
+      if (h?.sah_wali || h?.sah_kaprodi) return pmGagal('Form penghapusan MK sedang/sudah disetujui; hubungi admin prodi bila perlu diubah.');
+      if (a.p_isi == null) { const { hapus_mk, ...d } = p.data || {}; p.data = d; simpan(); return { data: 'batal', error: null }; }
+      if (!p.data?.ttd_mhs) return pmGagal('Simpan spesimen tanda tangan Anda dulu (bagian Form Pendaftaran Yudisium).');
+      const wali = yudWali(p.nim);
+      if (!wali) return pmGagal('Dosen wali Anda belum tercatat di prodi; hubungi admin prodi.');
+      const mk = a.p_isi.mk;
+      if (!Array.isArray(mk) || mk.length < 1 || mk.length > 15) return pmGagal('Isi 1–15 mata kuliah yang diajukan untuk dihapus.');
+      if (mk.some(x => !String(x.nama || '').trim() || !/^[1-6]$/.test(String(x.sks ?? '')))) return pmGagal('Tiap mata kuliah perlu nama dan SKS (1–6).');
+      if (['sks_sebelum', 'sks_dihapus', 'sks_sesudah'].some(k => !/^\d{1,3}$/.test(String(a.p_isi[k] ?? '')))) return pmGagal('Jumlah SKS ditulis angka.');
+      if (['ipk_sebelum', 'ipk_sesudah'].some(k => !/^[0-4]([.,]\d{1,2})?$/.test(String(a.p_isi[k] ?? '')))) return pmGagal('IPK ditulis 0,00–4,00.');
+      p.data = { ...p.data, hapus_mk: { mk: mk.map(x => ({ kode: String(x.kode || '').trim().slice(0, 20), nama: String(x.nama).trim().slice(0, 150),
+        semester: String(x.semester || '').trim().slice(0, 30), sks: +x.sks, nilai: String(x.nilai || '').trim().slice(0, 3) })),
+        sks_sebelum: +a.p_isi.sks_sebelum, sks_dihapus: +a.p_isi.sks_dihapus, sks_sesudah: +a.p_isi.sks_sesudah,
+        ipk_sebelum: String(a.p_isi.ipk_sebelum).replace('.', ','), ipk_sesudah: String(a.p_isi.ipk_sesudah).replace('.', ','),
+        wali_id: wali, diajukan: new Date().toISOString() } };
+      p.diperbarui = new Date().toISOString(); pmRiwayat(p, p.status, 'mahasiswa', 'Form penghapusan MK diajukan ke dosen wali.'); simpan();
+      return { data: 'ok', error: null };
+    }
+    if (nama === 'mhs_yud_fpi') {
+      const h = p.data?.fpi;
+      if (h?.sah_pb1 || h?.sah_pb2) return pmGagal('Form draft publikasi sedang/sudah disetujui pembimbing; hubungi admin prodi bila perlu diubah.');
+      if (a.p_judul == null) { const { fpi, ...d } = p.data || {}; p.data = d; simpan(); return { data: 'batal', error: null }; }
+      const judul = String(a.p_judul).trim();
+      if (judul.length < 5 || judul.length > 400) return pmGagal('Tulis judul publikasi (5–400 huruf).');
+      if (!yudAdaBerkas(p, 'yud_artikel', b => b.periksa !== 'ditolak'))
+        return pmGagal('Unggah draft publikasi Anda dulu pada butir Artikel Ilmiah; pembimbing memeriksanya sebelum menyetujui.');
+      const t = yudTaTerakhir(p.nim);
+      if (!t) return pmGagal('Pembimbing TA Anda belum tercatat di prodi (pengajuan pembimbing TA); hubungi admin prodi.');
+      const pb2 = yudDosen(t.data?.pembimbing_2) ? t.data.pembimbing_2 : null;
+      p.data = { ...p.data, fpi: { judul_publikasi: judul, judul_ta: p.data?.form?.judul || t.data?.judul || null, pb1_id: t.pembimbing_id,
+        ...(pb2 ? { pb2_id: pb2 } : {}), diajukan: new Date().toISOString() } };
+      p.diperbarui = new Date().toISOString(); pmRiwayat(p, p.status, 'mahasiswa', 'Form pengumpulan draft publikasi diajukan ke dosen pembimbing.'); simpan();
+      return { data: 'ok', error: null };
+    }
+    return pmGagal('Fungsi tidak dikenal.');
+  }
   // Laporan selesai KP (patch 91), tiruan ringkas.
   const tahap = p.tahap || 'pengajuan', jendela = p.jenis === 'kp' && ((tahap === 'pengajuan' && p.status === 'disetujui') || (tahap === 'selesai' && p.status === 'dikembalikan')
     || (tahap === 'pengajuan' && ['draf', 'dikembalikan'].includes(p.status) && p.data?.susulan === 'selesai'));   // 106: lapor KP susulan
@@ -1175,6 +1363,7 @@ function pmRpc(nama, a){
       .some(r => r.pengajuan_id === p.id && String(r.catatan || '').startsWith('Dosen pembimbing ditetapkan:')))
       return pmGagal('Dosen pembimbing KP sudah ditetapkan koordinator KP; hubungi koordinator KP bila perlu diganti.');
     if (a.p_pembimbing) delete d.pembimbing_lain;   // 217 (sama dengan mhs_ubah)
+    if (p.jenis === 'yudisium') for (const k of ['form', 'ttd_mhs', 'hapus_mk', 'fpi']) { if (p.data?.[k] !== undefined) d[k] = p.data[k]; else delete d[k]; }   // 259
     delete d.bukan_sipil;
     // 253: isian tercetak di formulir bertanda tangan: terkunci selama formulir ada; QR dan kodenya tetap.
     if (['cuti', 'undur_diri'].includes(p.jenis) && pmFormulir(p)) {
@@ -1508,7 +1697,7 @@ window.fetch = (u, o) => {
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
   const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
-    || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
+    || q.kind === 'rps_review_kabari' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
   return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(out))), 500));

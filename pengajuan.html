@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex">
 <title>Pengajuan — Program Studi</title>
-<meta name="description" content="Pengajuan mahasiswa (Kerja Praktik, TA, lomba, luaran, kabar kegiatan, surat, yudisium): isi, unggah berkas, dan pantau prosesnya.">
+<meta name="description" content="Pengajuan mahasiswa (Kerja Praktik, TA, lomba, luaran, kabar kegiatan, surat): isi, unggah berkas, dan pantau prosesnya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
@@ -115,13 +115,13 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=20103705">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=abae59f6">
-<link rel="modulepreload" href="rekap-kp.js?v=b550310c">
+<link rel="modulepreload" href="kerangka.js?v=8915f12b">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=ec58f0d1">
+<link rel="modulepreload" href="rekap-kp.js?v=1aed7e3c">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
-<link rel="modulepreload" href="fitur.js?v=d9c1a9b6">
+<link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -130,7 +130,7 @@
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <a class="balik" href="layanan-mahasiswa.html">&larr; Layanan mahasiswa</a>
   <h1>Pengajuan</h1><div class="prodi" id="hProdi"></div>
-  <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, surat, dan yudisium.</p>
+  <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, dan surat. Yudisium: <a href="yudisium-mahasiswa.html" style="color:#fff">Pendaftaran yudisium</a>.</p>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
 <script src="config.js?v=698ad8ac"></script>
@@ -150,7 +150,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=20103705';
+import { pasangKerangka } from './kerangka.js?v=8915f12b';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -160,7 +160,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=f7818459')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=0782f0bc')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -188,8 +188,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=abae59f6';
-import { saranInstansi } from './rekap-kp.js?v=b550310c';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=ec58f0d1';
+import { saranInstansi } from './rekap-kp.js?v=1aed7e3c';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -514,7 +514,6 @@ function halamanBaru(){
         <label><input type="radio" name="jenis" value="luaran"><span>Publikasi/luaran<small>artikel, prosiding, HKI, produk, buku</small></span></label>
         <label><input type="radio" name="jenis" value="kabar"><span>Kabar kegiatan<small>kuliah tamu, kunjungan lapangan, seminar, kegiatan himpunan…</small></span></label>
         <label><input type="radio" name="jenis" value="surat"><span>Permohonan surat<small>izin penelitian, rekomendasi</small></span></label>
-        <label><input type="radio" name="jenis" value="yudisium"><span>Berkas yudisium<small>unggah berkas syarat yudisium</small></span></label>
         <label><input type="radio" name="jenis" value="cuti"><span>Cuti akademik<small>persetujuan dosen wali dan Kaprodi</small></span></label>
         <label><input type="radio" name="jenis" value="undur_diri"><span>Pengunduran diri<small>diketahui Kaprodi</small></span></label>
       </div>
@@ -1518,6 +1517,8 @@ async function mulai(){
   if (ALT) return konfirmasiAlt();
   if (!TOKEN && !PRATINJAU) return LAPOR ? halamanLapor() : halamanBaru();
   await muat();
+  // 258 (pemilik 2026-12-04): yudisium punya halaman sendiri; tautan lama dari email diteruskan ke sana.
+  if (P?.jenis === 'yudisium' && !PRATINJAU) { location.replace('yudisium-mahasiswa.html' + location.search + location.hash); return; }
   halamanSaya();
   if (PRATINJAU) kunciPratinjau();
 }

@@ -47,13 +47,24 @@ export const NAMA_TAHAP_KABAR = ['Isi kabar dan unggah foto', 'Diperiksa dosen p
                                  'Disahkan (satu persetujuan)', 'Terbit di situs prodi'];
 
 // Daftar bawaan = isi awal tabel yudisium_berkas (patch 122); dipakai bila RPC belum ada (situs coba, contoh).
+// 258 (pemilik 2026-12-04): label dan urutan menurut daftar format nama berkas prodi; 3a Form Penghapusan MK opsional.
 export const BERKAS_YUDISIUM_BAWAAN = [
-  ['yud_form_pendaftaran', 'Form pendaftaran yudisium'], ['yud_laporan_ta', 'Laporan Tugas Akhir'], ['yud_transkrip', 'Transkrip'],
-  ['yud_pem', 'PEM'], ['yud_toefl', 'TOEFL'], ['yud_bebas_pustaka', 'SKET bebas pustaka'], ['yud_repository', 'SKET repository'],
-  ['yud_bebas_alat_lab', 'Bebas pinjam alat laboratorium'], ['yud_foto_warna', 'Foto warna'], ['yud_foto_bw', 'Foto BW'],
-  ['yud_bebas_fasilitas', 'Bebas pinjam fasilitas universitas'], ['yud_bebas_plagiasi', 'Bebas plagiasi'],
-  ['yud_form_fpi', 'Form FPI pengumpulan draft publikasi'], ['yud_artikel', 'Artikel ilmiah'],
-].map(([kode, label]) => ({ kode, label, keterangan: '', wajib: true })).concat([{ kode: 'yud_bukti_tambahan', label: 'Bukti tambahan', keterangan: '', wajib: false }]);
+  ['yud_form_pendaftaran', 'Form Pendaftaran Yudisium'], ['yud_laporan_ta', 'Laporan TA'], ['yud_transkrip', 'Transkrip Nilai'],
+  ['yud_hapus_mk', 'Form Penghapusan Mata Kuliah', false, 'Jika ada mata kuliah pilihan yang dihapus dari transkrip.'],
+  ['yud_pem', 'PEM'], ['yud_toefl', 'TOEFL'], ['yud_bebas_pustaka', 'SKET BEBAS PUSTAKA'], ['yud_repository', 'SKET REPOSITORY'],
+  ['yud_bebas_alat_lab', 'Bebas Pinjam Alat Laboratorium'], ['yud_foto_warna', 'Foto Warna'], ['yud_foto_bw', 'Foto BW'],
+  ['yud_bebas_fasilitas', 'Bebas Pinjam Fasilitas Universitas'], ['yud_bebas_plagiasi', 'Bebas Plagiasi'],
+  ['yud_form_fpi', 'Form Pengumpulan Draft Publikasi'], ['yud_artikel', 'Artikel Ilmiah'],
+].map(([kode, label, wajib = true, keterangan = ''], i) => ({ kode, label, keterangan, wajib, urut: i + 1, info_url: null, templat_url: null }))
+  .concat([{ kode: 'yud_bukti_tambahan', label: 'Bukti tambahan', keterangan: '', wajib: false, urut: 99, info_url: null, templat_url: null }]);
+
+/** Nama berkas yudisium (258, pemilik 2026-12-04): <Label>_<Nama Lengkap>_<NIM>.<ext>; Bukti tambahan ke-n: "Bukti tambahan n".
+ *  Sama dengan Apps Script namaBerkasYud_ (saat diunggah dan saat disalin ke folder fakultas). */
+export function namaBerkasYudisium(label, nama, nim, ext = '', nomor = 0){
+  const aman = s => String(s ?? '').replace(/[\\/:*?"<>|\r\n\t]+/g, '_').replace(/\s+/g, ' ').trim();
+  const dasar = `${aman(label || 'Berkas')}${nomor ? ' ' + nomor : ''}_${aman(nama)}_${aman(nim)}`;
+  return dasar.slice(0, 180) + (ext ? '.' + String(ext).toLowerCase() : '');
+}
 // 257: tanpa tombol Kirim; berkas pertama masuk antrean admin, tiap berkas diperiksa, lengkap otomatis.
 export const NAMA_TAHAP_YUDISIUM = ['Unggah berkas yudisium', 'Berkas masuk antrean admin prodi', 'Diperiksa admin prodi per berkas',
   'Semua berkas wajib benar (lengkap)'];
