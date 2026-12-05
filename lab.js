@@ -133,6 +133,32 @@ export function periksaLayanan(x = {}){
 export const bolehLayanan = ({ adminDosen = false, labSaya = [] } = {}, labId) =>
   labId != null && (!!adminDosen || labSaya.map(Number).includes(Number(labId)));
 
+// Pengalaman/klien dan sertifikat lab (267-patch-lab-klien-sertifikat.sql, pemilik 2026-12-04, tahap 2). Penyunting sama dengan
+// layanan (bolehLayanan). Klien tampil di situs hanya bila boleh_tampil (izin klien); sertifikat hanya yang masih berlaku.
+const panjang = (x, k) => String(x[k] ?? '').trim().length;
+/** Isian satu pekerjaan/klien -> pesan galat pertama, atau '' (batas sama dengan check tabel lab_klien). */
+export function periksaKlien(x = {}){
+  if (panjang(x, 'instansi') < 2) return 'Isi nama instansi/klien (minimal 2 huruf).';
+  if (panjang(x, 'instansi') > 200) return 'Nama instansi paling banyak 200 huruf.';
+  if (panjang(x, 'pekerjaan') < 2) return 'Isi pekerjaan (minimal 2 huruf).';
+  if (panjang(x, 'pekerjaan') > 300) return 'Pekerjaan paling banyak 300 huruf.';
+  if (!(Number.isInteger(x.tahun) && x.tahun >= 1990 && x.tahun <= 2100)) return 'Tahun harus bilangan bulat 1990-2100.';
+  if (panjang(x, 'keterangan') > 500) return 'Keterangan paling banyak 500 huruf.';
+  return '';
+}
+/** Isian satu sertifikat -> pesan galat pertama, atau '' (batas sama dengan check tabel lab_sertifikat). */
+export function periksaSertifikat(x = {}){
+  if (panjang(x, 'nama') < 2) return 'Isi nama sertifikat/akreditasi (minimal 2 huruf).';
+  if (panjang(x, 'nama') > 200) return 'Nama sertifikat paling banyak 200 huruf.';
+  if (panjang(x, 'penerbit') > 120) return 'Penerbit paling banyak 120 huruf.';
+  if (panjang(x, 'nomor') > 80) return 'Nomor paling banyak 80 huruf.';
+  if (panjang(x, 'ruang_lingkup') > 500) return 'Ruang lingkup paling banyak 500 huruf.';
+  if (x.berlaku_sampai && !/^\d{4}-\d{2}-\d{2}$/.test(String(x.berlaku_sampai))) return 'Berlaku sampai harus tanggal.';
+  const t = String(x.tautan ?? '').trim();
+  if (t && (!/^https:\/\/\S+$/.test(t) || t.length > 500)) return 'Tautan harus alamat https:// (paling banyak 500 huruf).';
+  return '';
+}
+
 // Permintaan pengujian dari publik (244-patch-lab-permintaan.sql, pemilik 2026-12-02).
 export const STATUS_PERMINTAAN = { baru: 'Baru', diproses: 'Diproses', selesai: 'Selesai', ditolak: 'Ditolak', batal: 'Batal' };
 /** Isian formulir publik -> pesan galat pertama, atau '' (sama dengan pemeriksaan ajukan_permintaan_uji). hariIni: YYYY-MM-DD. */

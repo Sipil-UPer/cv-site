@@ -3,7 +3,7 @@
 // (1 September s.d. 31 Agustus). Pengaduan dan nilai layanan memakai rekap publik (tanpa isi dan identitas).
 import { rekapUjian } from './ujian.js?v=f1b4b201';
 import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';
-import { rekapLab } from './lab.js?v=6cee8ebd';
+import { rekapLab } from './lab.js?v=61a242aa';
 import { rekapMasukan, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
 
 const angka = v => (v == null ? '—' : String(Math.round(+v * 100) / 100).replace('.', ','));

@@ -49,7 +49,7 @@ export const TABEL_RUJUKAN = ['karya', 'karya_bukti', 'butir_bukti', 'dokumen', 
   // Rencana pengembangan dosen/tendik (198-patch-rencana-pengembangan-sdm.sql, 2026-11-27): bukti_url sertifikat/SK.
   'sdm_rencana',
   // Inventaris dan K3 laboratorium (199-patch-inventaris-k3-lab.sql, 2026-11-27): bukti_url.
-  'lab_alat', 'lab_perawatan', 'lab_induksi_k3',
+  'lab_alat', 'lab_perawatan', 'lab_induksi_k3', 'lab_sertifikat',   // 267: tautan bukti sertifikat bisa berkas Drive
   // Forum pemangku (200-patch-forum-pemangku.sql, 2026-11-27): bukti_url masukan.
   'pemangku_masukan',
   // Surat dan SK prodi (201-patch-surat-sk-prodi.sql, 2026-11-28): lampiran_url (konsep) dan arsip_url (berkas bertanda tangan).

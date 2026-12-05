@@ -27,8 +27,8 @@
        (1.1), tim penyusun (1.2, Narasi LED › Tim), CPL kurikulum terbaru (4.1, sama
        dengan LKPS E.4.1), rujukan matriks ke LKPS Tabel E.4.2.
    ===================================================================== */
-import { nilaiIdentitas, KOTA_PT, ISIAN_IDENTITAS } from './led-narasi.js?v=cc244c2f';
-import { anggotaTim } from './led-isi.js?v=6dcca57d';
+import { nilaiIdentitas, KOTA_PT, ISIAN_IDENTITAS } from './led-narasi.js?v=15a46433';
+import { anggotaTim } from './led-isi.js?v=16688e3a';
 import { cplTerbaru } from './lkps-lamdepilar.js?v=063ee65f';
 
 const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';

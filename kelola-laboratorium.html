@@ -53,13 +53,14 @@
   .gulir{overflow-x:auto}
   details.impor > summary{cursor:pointer;font-weight:600;color:var(--biru)}
   details.impor ol{margin:6px 0;padding-left:20px;font-size:13.5px}
+  .kartu h3{font-size:15px;margin:14px 0 2px;color:var(--ink)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=cbfe9b70">
-<link rel="modulepreload" href="lab.js?v=6cee8ebd">
+<link rel="modulepreload" href="lab.js?v=61a242aa">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="impor-lab.js?v=13824299">
+<link rel="modulepreload" href="impor-lab.js?v=e9e9a695">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -99,15 +100,17 @@ addEventListener('error', function (e) {
 // Layanan pengujian dan tarif (243-patch-lab-layanan.sql, pemilik 2026-12-02): kartu tersendiri, satu baris per jenis uji,
 // disunting kepala lab untuk lab miliknya dan admin yang dosen (admin non-dosen hanya melihat). Tanpa tabel lab_layanan
 // (patch belum dijalankan) isian teks lama laboratorium.layanan tetap dipakai.
+// Pengalaman/klien dan sertifikat lab (267-patch-lab-klien-sertifikat.sql, pemilik 2026-12-04, tahap 2): kartu tersendiri,
+// penyunting sama dengan layanan; klien tampil di situs hanya bila boleh_tampil, sertifikat hanya yang masih berlaku.
 // Tampil di laboratorium.html (dibangun bangun.py tiap jam, foto disalin dari Drive). Daftar alat diambil dari
 // Data prodi > Prasarana & alat (LKPS 5.a) dengan nama prasarana yang dipilih di sini; penelitian terkait hanya
 // yang terverifikasi.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang, adminNonDosen } from './menu.js?v=cbfe9b70';
-import { rupiah, bacaTarif, periksaLayanan, bolehLayanan } from './lab.js?v=6cee8ebd';
+import { rupiah, bacaTarif, periksaLayanan, bolehLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=61a242aa';
 import { punya } from './koordinator.js?v=462902c1';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { KOLOM, kunciNama, bacaBukuLab, rencanaImporLab, jumlahRencana } from './impor-lab.js?v=13824299';
+import { KOLOM, LEMBAR, JENIS, kunciNama, labelBaris, bacaBukuLab, rencanaImporLab, jumlahRencana } from './impor-lab.js?v=e9e9a695';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -123,6 +126,7 @@ let DOSEN = [], MK = [], KARYA = [], RUANG = [], ALAT = [];
 let BIDANG = [], ADA147 = false;
 const MAKS_BIDANG = 5;
 let ADA243 = false, LAYANAN = [], ADMIN_DOSEN = false;
+let ADA267 = false, KLIEN = [], SERTI = [];   // 267: pengalaman/klien dan sertifikat lab
 
 const keB64 = f => new Promise((ok, gagal) => {
   const r = new FileReader();
@@ -187,6 +191,13 @@ function kerangka(){
       <div id="layDaftar"></div>
       <div class="aksi" id="layAksi"><button class="b" type="button" id="layTambah">Tambah layanan</button></div>
     </div>
+    <div class="kartu" id="kPs" hidden><h2 id="psJudul">Sertifikat dan pengalaman</h2>
+      <p class="ket" id="psKet"></p>
+      <h3>Sertifikat dan akreditasi</h3><div id="sfDaftar"></div>
+      <div class="aksi" data-ps-aksi><button class="b" type="button" data-tambah="sf">Tambah sertifikat</button></div>
+      <h3>Pengalaman pekerjaan (klien)</h3><div id="klDaftar"></div>
+      <div class="aksi" data-ps-aksi><button class="b" type="button" data-tambah="kl">Tambah pengalaman</button></div>
+    </div>
     <div class="kartu" id="kImpor"></div>
     <div class="kartu"><h2>Semua laboratorium</h2><div id="daftar"></div></div>`;
   gambarImpor();
@@ -237,7 +248,7 @@ function isiForm(r){
   centang('fRs', KARYA.map(k => [k.id, `${esc(k.judul)} <span class="ket">${JENIS_KARYA[k.kategori] || ''} ${esc(k.tahun)}</span>`]),
     new Set((r?.penelitian || []).map(String)));
   $('fBatal').hidden = !r; tulis('', ''); gambarFoto();
-  $('fLBlok').hidden = ADA243; gambarLayanan();
+  $('fLBlok').hidden = ADA243; gambarLayanan(); gambarPs();
 }
 
 // ---- Layanan pengujian dan tarif (243) ----
@@ -325,6 +336,111 @@ async function hapusLay(el){
   el.remove(); await muatLayanan(); gambarDaftar();
 }
 
+// ---- Sertifikat dan pengalaman/klien (267) ----
+const cek = (k, nyala, teks) => `<label class="lebar cek"><input type="checkbox" data-k="${k}"${nyala ? ' checked' : ''}> ${teks}</label>`;
+function htmlSf(x){
+  return `<div class="lay" data-baris="sf" data-id="${x ? esc(x.id) : ''}"><div class="grid">
+      <label class="lebar">Nama sertifikat / akreditasi<input data-k="nama" maxlength="200" value="${nilai(x?.nama)}" placeholder="Akreditasi SNI ISO/IEC 17025:2017"></label>
+      <label>Penerbit (opsional)<input data-k="penerbit" maxlength="120" value="${nilai(x?.penerbit)}" placeholder="Komite Akreditasi Nasional (KAN)"></label>
+      <label>Nomor (opsional)<input data-k="nomor" maxlength="80" value="${nilai(x?.nomor)}"></label>
+      <label>Berlaku sampai (kosong = tanpa batas)<input data-k="berlaku_sampai" type="date" value="${nilai(x?.berlaku_sampai)}"></label>
+      <label class="lebar">Ruang lingkup (opsional)<input data-k="ruang_lingkup" maxlength="500" value="${nilai(x?.ruang_lingkup)}" placeholder="Pengujian yang dicakup"></label>
+      <label class="lebar">Tautan bukti, https (opsional)<input data-k="tautan" maxlength="500" value="${nilai(x?.tautan)}" placeholder="https://..."></label>
+      ${cek('tampil', x?.tampil !== false, 'Tampil di situs publik (hanya selama masih berlaku)')}</div>
+    <div class="aksi"><button class="b" type="button" data-simpan>Simpan</button>
+      <button class="b bahaya" type="button" data-buang>${x ? 'Hapus' : 'Batal'}</button><span class="msg"></span>
+      ${x?.berlaku_sampai && x.berlaku_sampai < hariIniLokal() ? '<span class="msg buruk">Kedaluwarsa: tidak tampil di situs. Perbarui tanggal bila sudah diperpanjang.</span>' : ''}</div></div>`;
+}
+const hariIniLokal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+function htmlKl(x){
+  return `<div class="lay" data-baris="kl" data-id="${x ? esc(x.id) : ''}"><div class="grid">
+      <label>Instansi / klien<input data-k="instansi" maxlength="200" value="${nilai(x?.instansi)}" placeholder="PT Contoh Konstruksi"></label>
+      <label>Tahun<input data-k="tahun" type="number" min="1990" max="2100" value="${nilai(x?.tahun ?? new Date().getFullYear())}"></label>
+      <label class="lebar">Pekerjaan<input data-k="pekerjaan" maxlength="300" value="${nilai(x?.pekerjaan)}" placeholder="Uji sondir 12 titik untuk gedung kantor"></label>
+      <label class="lebar">Keterangan internal (tidak pernah tampil di situs)<input data-k="keterangan" maxlength="500" value="${nilai(x?.keterangan)}" placeholder="Mis. nomor kontrak"></label>
+      ${cek('boleh_tampil', x?.boleh_tampil === true, 'Klien mengizinkan namanya tampil di situs publik')}</div>
+    <div class="aksi"><button class="b" type="button" data-simpan>Simpan</button>
+      <button class="b bahaya" type="button" data-buang>${x ? 'Hapus' : 'Batal'}</button><span class="msg"></span></div></div>`;
+}
+const tglId = t => t ? new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'tanpa batas';
+// Satu aturan simpan/hapus untuk kedua tabel: isian dibaca dari data-k, diperiksa dengan aturan lab.js (sama dengan check SQL).
+const BARIS_PS = {
+  sf: { tabel: 'lab_sertifikat', html: htmlSf, daftar: () => SERTI, periksa: periksaSertifikat, nama: x => x.nama,
+        kembar: 'Sertifikat bernama sama sudah ada di laboratorium ini.',
+        isi: v => ({ nama: v('nama'), penerbit: v('penerbit') || null, nomor: v('nomor') || null, berlaku_sampai: v('berlaku_sampai') || null,
+                     ruang_lingkup: v('ruang_lingkup') || null, tautan: v('tautan') || null, tampil: v('tampil') }) },
+  kl: { tabel: 'lab_klien', html: htmlKl, daftar: () => KLIEN, periksa: periksaKlien, nama: x => `${x.instansi} (${x.tahun})`,
+        kembar: 'Pengalaman dengan instansi, pekerjaan, dan tahun yang sama sudah ada.',
+        isi: v => ({ instansi: v('instansi'), pekerjaan: v('pekerjaan'), tahun: v('tahun') === '' ? null : Number(v('tahun')),
+                     keterangan: v('keterangan') || null, boleh_tampil: v('boleh_tampil') }) },
+};
+function htmlPsBaca(){
+  const sf = SERTI.filter(x => x.laboratorium_id === SUNTING.id), kl = KLIEN.filter(x => x.laboratorium_id === SUNTING.id);
+  $('sfDaftar').innerHTML = sf.length ? `<table class="tbl"><thead><tr><th>Sertifikat</th><th>Nomor</th><th>Berlaku sampai</th><th>Situs</th></tr></thead><tbody>${sf.map(x =>
+    `<tr><td>${esc(x.nama)}${x.penerbit ? `<div class="ket">${esc(x.penerbit)}</div>` : ''}</td><td>${esc(x.nomor || '')}</td>
+      <td>${esc(tglId(x.berlaku_sampai))}</td><td>${x.tampil === false ? 'tidak tampil'
+        : x.berlaku_sampai && x.berlaku_sampai < hariIniLokal() ? 'kedaluwarsa' : 'tampil'}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="kosong">Belum ada sertifikat.</p>';
+  $('klDaftar').innerHTML = kl.length ? `<table class="tbl"><thead><tr><th>Tahun</th><th>Instansi</th><th>Pekerjaan</th><th>Situs</th></tr></thead><tbody>${kl.map(x =>
+    `<tr><td>${esc(x.tahun)}</td><td>${esc(x.instansi)}</td><td>${esc(x.pekerjaan)}</td><td>${x.boleh_tampil ? 'tampil' : 'tidak tampil'}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="kosong">Belum ada pengalaman.</p>';
+}
+function gambarPs(){
+  $('kPs').hidden = !(ADA267 && SUNTING);
+  if (!ADA267 || !SUNTING) return;
+  const r = SUNTING, boleh = bolehLayanan({ adminDosen: ADMIN_DOSEN, labSaya: SAYA.koordinatorLab || [] }, r.id);
+  $('psJudul').textContent = `Sertifikat dan pengalaman — ${r.nama}`;
+  $('psKet').textContent = boleh
+    ? 'Tiap baris disimpan sendiri. Sertifikat tampil di halaman publik lab selama masih berlaku. Pengalaman tampil hanya bila '
+      + 'klien mengizinkan namanya ditampilkan; keterangan internal tidak pernah tampil. Halaman publik berubah paling lambat sejam setelah disimpan.'
+    : 'Hanya kepala laboratorium ini dan admin yang dosen yang dapat mengubah sertifikat dan pengalaman.';
+  document.querySelectorAll('[data-ps-aksi]').forEach(a => { a.hidden = !boleh; });
+  if (!boleh) return htmlPsBaca();
+  for (const j of ['sf', 'kl']) {
+    const xs = BARIS_PS[j].daftar().filter(x => x.laboratorium_id === r.id);
+    $(j + 'Daftar').innerHTML = xs.map(BARIS_PS[j].html).join('') || `<p class="kosong">Belum ada. Tekan Tambah ${j === 'sf' ? 'sertifikat' : 'pengalaman'}.</p>`;
+  }
+}
+async function muatPs(){
+  const [k, s] = await Promise.all([sb.from('lab_klien').select('*').order('tahun', { ascending: false }).order('instansi'),
+    sb.from('lab_sertifikat').select('*').order('nama')]);
+  if (k.error || s.error) throw new Error((k.error || s.error).message);
+  KLIEN = k.data || []; SERTI = s.data || [];
+}
+async function simpanPs(el, tombol){
+  const c = BARIS_PS[el.dataset.baris], m = el.querySelector('.msg'), lapor = (k, t) => { m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = t; };
+  const v = k => { const i = el.querySelector(`[data-k="${k}"]`); return i.type === 'checkbox' ? i.checked : i.value.trim(); };
+  const isi = c.isi(v), g = c.periksa(isi);
+  if (g) return lapor('buruk', g);
+  tombol.disabled = true;
+  try {
+    const id = el.dataset.id;
+    const { data, error } = await (id ? sb.from(c.tabel).update(isi).eq('id', id).select('id')
+                                      : sb.from(c.tabel).insert({ ...isi, laboratorium_id: SUNTING.id }).select('id'));
+    if (error) throw new Error(/duplicate|unique/i.test(error.message) ? c.kembar
+      : /row-level security/i.test(error.message) ? 'Anda tidak berhak mengubah data laboratorium ini.' : error.message);
+    if (!data?.length) throw new Error('Tidak tersimpan: Anda tidak berhak mengubah data laboratorium ini.');
+    el.dataset.id = data[0].id; el.querySelector('[data-buang]').textContent = 'Hapus';
+    await muatPs(); gambarDaftar(); lapor('ok', 'Tersimpan.');
+  } catch (e) { lapor('buruk', 'Gagal: ' + (e.message || e)); }
+  finally { tombol.disabled = false; }
+}
+async function hapusPs(el){
+  const c = BARIS_PS[el.dataset.baris];
+  if (!el.dataset.id) { el.remove(); return; }   // baris baru yang belum disimpan
+  const x = c.daftar().find(y => String(y.id) === el.dataset.id) || {};
+  if (!confirm(`Hapus "${c.nama(x)}" dari laboratorium ini? Halaman publik ikut berubah paling lambat sejam lagi.`)) return;
+  const { error } = await sb.from(c.tabel).delete().eq('id', el.dataset.id);
+  if (error) return alert('Gagal: ' + error.message);
+  el.remove(); await muatPs(); gambarDaftar();
+}
+function tambahPs(j){
+  const d = $(j + 'Daftar');
+  d.querySelector(':scope > .kosong')?.remove();
+  d.insertAdjacentHTML('beforeend', BARIS_PS[j].html(null));
+  d.lastElementChild.querySelector('input').focus();
+}
+
 async function unggah(){
   const f = [...$('fF').files], nama = $('fN').value.trim();
   if (!f.length) return tulis('buruk', 'Pilih foto dulu.');
@@ -369,6 +485,10 @@ async function klik(ev){
   const lay = t.closest('.lay');
   if (lay && t.dataset.laySimpan != null) return simpanLay(lay, t);
   if (lay && t.dataset.layHapus != null) return hapusLay(lay);
+  if (t.dataset.tambah) return tambahPs(t.dataset.tambah);
+  const ps = t.closest('[data-baris]');
+  if (ps && t.dataset.simpan != null) return simpanPs(ps, t);
+  if (ps && t.dataset.buang != null) return hapusPs(ps);
   const r = DATA.find(x => String(x.id) === (t.dataset.ubah || t.dataset.hapus));
   if (!r) return;
   if (t.dataset.ubah) { isiForm(r); $('fJudul').scrollIntoView({ behavior: 'smooth' }); }
@@ -386,7 +506,7 @@ function htmlItem(r){
   return `<div class="item${r.tampil === false ? ' sembunyi' : ''}"><div class="kepala">
       <span>${r.tampil === false ? 'Tidak tampil' : 'Tampil'} · urutan ${esc(r.urutan)}</span>
       <span>${ALAT.filter(a => a.prasarana === ruang && a.alat).length} alat</span><span>${(r.mata_kuliah || []).length} MK</span>
-      <span>${ADA243 ? LAYANAN.filter(x => x.laboratorium_id === r.id).length : (r.layanan || []).length} layanan</span><span>${(r.penelitian || []).length} penelitian</span><span>${(r.foto || []).length} foto</span></div>
+      <span>${ADA243 ? LAYANAN.filter(x => x.laboratorium_id === r.id).length : (r.layanan || []).length} layanan</span><span>${(r.penelitian || []).length} penelitian</span><span>${(r.foto || []).length} foto</span>${ADA267 ? `<span>${SERTI.filter(x => x.laboratorium_id === r.id).length} sertifikat</span><span>${KLIEN.filter(x => x.laboratorium_id === r.id).length} pengalaman</span>` : ''}</div>
     <div class="judul">${esc(r.nama)}</div>${kepala ? `<div class="ket">Koordinator: ${esc(kepala)}</div>` : ''}
     ${(r.bidang || []).length ? `<div class="ket">Bidang: ${esc(r.bidang.map(k => BIDANG.find(b => b.kode === k)?.nama || k).join(', '))}</div>` : ''}
     <div class="isi">${esc(r.ringkasan)}</div>
@@ -399,13 +519,13 @@ function htmlItem(r){
 //  sendiri-sendiri: yang gagal (mis. RLS) dilaporkan per nama, yang lain tetap tersimpan.
 // ---------------------------------------------------------------------
 let XLSX = null, RENCANA_LAB = null;
-const NAMA_LEMBAR = { lab: 'Laboratorium', layanan: 'Layanan', alat: 'Alat' };
+const NAMA_LEMBAR = LEMBAR;
 const labelKolom = (jenis, k) => (KOLOM[jenis].find(x => x[0] === k) || [k, k])[1];
 
 function gambarImpor(){
-  $('kImpor').innerHTML = `<details class="impor"><summary>Impor dari Excel (profil lab, jenis uji dan tarif, daftar alat)</summary>
+  $('kImpor').innerHTML = `<details class="impor"><summary>Impor dari Excel (profil lab, jenis uji dan tarif, alat, sertifikat, pengalaman)</summary>
     <ol><li>Unduh <a href="Templat_Laboratorium.xlsx" download>templat Excel laboratorium</a>.</li>
-      <li>Isi lembar Laboratorium, Layanan, dan/atau Alat (kolom kuning wajib; arti kolom dan contoh di lembar Petunjuk).
+      <li>Isi lembar Laboratorium, Layanan, Alat, Klien, dan/atau Sertifikat (kolom kuning wajib; arti kolom dan contoh di lembar Petunjuk).
         Lembar yang tidak dipakai boleh dibiarkan kosong.</li>
       <li>Unggah di sini, periksa pratinjau, lalu tekan Simpan.</li></ol>
     <p class="ket">Baris yang sudah ada di situs dicocokkan menurut nama lalu diperbarui; sel kosong tidak menghapus isian lama.
@@ -434,23 +554,32 @@ const tabelImpor = (judul, xs) => `<div class="gulir"><table class="tbl"><thead>
 async function rencanakanImpor(hasil){
   const pv = $('iPratinjau');
   if (hasil.hilang.length) { pv.innerHTML = `<p class="msg buruk">${esc(hasil.hilang.join('; '))}. Pakai templat Excel di atas.</p>`; return; }
-  if (hasil.kosong) { pv.innerHTML = '<p class="msg buruk">Tidak ada baris isian di lembar Laboratorium, Layanan, atau Alat.</p>'; return; }
-  const [l, y, a] = await Promise.all([
+  if (hasil.kosong) { pv.innerHTML = `<p class="msg buruk">Tidak ada baris isian di lembar ${Object.values(LEMBAR).join(', ')}.</p>`; return; }
+  const kosongkan = Promise.resolve({ data: [] });
+  const [l, y, a, kl, sf] = await Promise.all([
     sb.from('laboratorium').select('id,nama,ringkasan,kontak_layanan,mata_kuliah,urutan'),
-    ADA243 ? sb.from('lab_layanan').select('*') : Promise.resolve({ data: [] }),
-    sb.from('lab_alat').select('*')]);
+    ADA243 ? sb.from('lab_layanan').select('*') : kosongkan,
+    sb.from('lab_alat').select('*'),
+    ADA267 ? sb.from('lab_klien').select('*') : kosongkan,
+    ADA267 ? sb.from('lab_sertifikat').select('*') : kosongkan]);
   if (l.error) throw new Error(l.error.message);
   const catatan = [];
   if (!ADA243 && hasil.layanan.length) { catatan.push('Lembar Layanan diabaikan: tabel lab_layanan belum ada (patch 243).'); hasil.layanan = []; }
   if (a.error && hasil.alat.length) { catatan.push(`Lembar Alat diabaikan: ${a.error.message}`); hasil.alat = []; }
-  const r = rencanaImporLab(hasil, { lab: l.data || [], layanan: y.data || [], alat: a.data || [] },
+  for (const [k, q] of [['klien', kl], ['sertifikat', sf]]) {
+    if (!hasil[k].length) continue;
+    if (!ADA267) { catatan.push(`Lembar ${LEMBAR[k]} diabaikan: tabel belum ada (patch 267).`); hasil[k] = []; }
+    else if (q.error) { catatan.push(`Lembar ${LEMBAR[k]} diabaikan: ${q.error.message}`); hasil[k] = []; }
+  }
+  const r = rencanaImporLab(hasil, { lab: l.data || [], layanan: y.data || [], alat: a.data || [], klien: kl.data || [], sertifikat: sf.data || [] },
     { admin: SAYA.peran === 'admin', adminDosen: ADMIN_DOSEN, kaprodi: punya(SAYA, 'kaprodi'), labSaya: SAYA.koordinatorLab || [] });
   RENCANA_LAB = { r, labId: new Map((l.data || []).map(x => [kunciNama(x.nama), x.id])) };
   const n = jumlahRencana(r);
-  const rencana = ['lab', 'layanan', 'alat'].flatMap(k => [
-    ...r[k].baru.map(x => [NAMA_LEMBAR[k], x.lab || '', x.nama, 'baru']),
+  const rencana = JENIS.flatMap(k => [
+    ...r[k].baru.map(x => [NAMA_LEMBAR[k], x.lab || '', labelBaris(k, x), 'baru']),
     ...r[k].ubah.map(x => [NAMA_LEMBAR[k], x.lab || '', x.nama, 'diperbarui: ' + Object.keys(x.isi).map(c => labelKolom(k, c)).join(', ')])]);
-  pv.innerHTML = `<p class="ket">${['lab', 'layanan', 'alat'].map(k => `${NAMA_LEMBAR[k]}: <b>${r[k].baru.length}</b> baru, <b>${r[k].ubah.length}</b> diperbarui`).join(' · ')}
+  pv.innerHTML = `<p class="ket">${JENIS.filter(k => k === 'lab' || r[k].baru.length || r[k].ubah.length || hasil[k].length)
+      .map(k => `${NAMA_LEMBAR[k]}: <b>${r[k].baru.length}</b> baru, <b>${r[k].ubah.length}</b> diperbarui`).join(' · ')}
       · ${r.sama} tanpa perubahan · <b>${r.lewat.length}</b> dilewati · <b>${r.galat.length}</b> baris bergalat (tidak disimpan)</p>
     ${catatan.map(c => `<p class="msg buruk">${esc(c)}</p>`).join('')}
     ${r.galat.length ? '<p class="ket"><b>Baris bergalat</b>: perbaiki di Excel lalu unggah ulang.</p>'
@@ -486,14 +615,16 @@ async function simpanImpor(){
     if (d) labId.set(kunciNama(x.nama), d.id);
   }
   for (const x of r.lab.ubah) await jalan('Laboratorium', x.nama, () => sb.from('laboratorium').update({ ...x.isi, ...jejak() }).eq('id', x.id).select('id'));
-  // 2. Layanan dan alat. Bawaan baru sama dengan formulir: layanan urutan 100 dan tampil; alat 1 unit, kondisi baik.
-  const bawaan = { layanan: { urutan: 100, tampil: true }, alat: { jumlah: 1, kondisi: 'baik', kalibrasi_perlu: false } };
-  const tabel = { layanan: 'lab_layanan', alat: 'lab_alat' };
-  for (const k of ['layanan', 'alat']) {
+  // 2. Lembar lain. Bawaan baru sama dengan formulir: layanan urutan 100 dan tampil; alat 1 unit, kondisi baik;
+  //    klien tidak tampil sampai diizinkan; sertifikat tampil (267).
+  const bawaan = { layanan: { urutan: 100, tampil: true }, alat: { jumlah: 1, kondisi: 'baik', kalibrasi_perlu: false },
+                   klien: { boleh_tampil: false }, sertifikat: { tampil: true } };
+  const tabel = { layanan: 'lab_layanan', alat: 'lab_alat', klien: 'lab_klien', sertifikat: 'lab_sertifikat' };
+  for (const k of JENIS.slice(1)) {
     for (const { lab, ...x } of r[k].baru) {
-      const id = labId.get(kunciNama(lab));
-      if (!id) { ke++; gagal.push(`${NAMA_LEMBAR[k]} "${x.nama}": laboratorium "${lab}" belum tersimpan`); continue; }
-      await jalan(NAMA_LEMBAR[k], x.nama, () => sb.from(tabel[k]).insert({ ...bawaan[k], ...x, laboratorium_id: id }).select('id'));
+      const id = labId.get(kunciNama(lab)), nama = labelBaris(k, x);
+      if (!id) { ke++; gagal.push(`${NAMA_LEMBAR[k]} "${nama}": laboratorium "${lab}" belum tersimpan`); continue; }
+      await jalan(NAMA_LEMBAR[k], nama, () => sb.from(tabel[k]).insert({ ...bawaan[k], ...x, laboratorium_id: id }).select('id'));
     }
     for (const x of r[k].ubah) await jalan(NAMA_LEMBAR[k], x.nama, () => sb.from(tabel[k]).update(x.isi).eq('id', x.id).select('id'));
   }
@@ -509,7 +640,7 @@ async function simpanImpor(){
 
 async function muatPilihan(){
   // Kecepatan (2026-12-03, tahap 2): pemeriksaan patch dan data.json ikut dimuat bersamaan (dulu berurutan sesudahnya).
-  const [d, m, k, p, b147, l243, bidang] = await Promise.all([
+  const [d, m, k, p, b147, l243, bidang, l267] = await Promise.all([
     sb.from('dosen').select('nidn,nama,peran,dtps').order('nama'),
     sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks_praktikum').order('kurikulum', { ascending: false }).order('kode'),
     sb.from('karya').select('id,judul,tahun,kategori').in('kategori', ['penelitian', 'pkm']).eq('status', 'terverifikasi')
@@ -517,7 +648,8 @@ async function muatPilihan(){
     sb.from('lkps_prasarana').select('prasarana,alat').order('prasarana'),
     sb.from('laboratorium').select('bidang').limit(1),
     sb.from('lab_layanan').select('id').limit(1),
-    fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(D => (D.situs?.kelompok_keahlian || []).filter(b => b.kode && b.nama)).catch(() => [])]);
+    fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(D => (D.situs?.kelompok_keahlian || []).filter(b => b.kode && b.nama)).catch(() => []),
+    sb.from('lab_sertifikat').select('id').limit(1)]);
   // Sama dengan Data prodi: tanpa admin/asesor yang bukan DTPS (staf/tendik bukan dosen).
   DOSEN = (d.data || []).filter(x => x.nidn && (x.dtps || ['dosen', 'pimpinan'].includes(x.peran)));
   MK = m.data || [];
@@ -526,12 +658,13 @@ async function muatPilihan(){
   RUANG = [...new Set(ALAT.map(x => x.prasarana).filter(Boolean))];
   ADA147 = !b147.error;
   ADA243 = !l243.error;
+  ADA267 = !l267.error;
   BIDANG = bidang;
 }
 
 async function muat(){
   const [{ data, error }] = await Promise.all([sb.from('laboratorium').select('*').order('urutan').order('nama'),
-    ADA243 && muatLayanan()]);   // bersamaan (tahap 2 kecepatan)
+    ADA243 && muatLayanan(), ADA267 && muatPs()]);   // bersamaan (tahap 2 kecepatan)
   if (error) throw new Error(/laboratorium/.test(error.message) ? 'Tabel laboratorium belum ada: jalankan supabase/82-patch-laboratorium.sql.' : error.message);
   DATA = (data || []).filter(r => !KEPALA || KEPALA.includes(r.id));
   gambarDaftar();
