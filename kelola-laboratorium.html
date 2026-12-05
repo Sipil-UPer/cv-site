@@ -50,19 +50,26 @@
   .tbl{width:100%;border-collapse:collapse;font-size:14px}
   .tbl th, .tbl td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
   .tbl th{font-size:12.5px;color:var(--muted);font-weight:500}
+  .gulir{overflow-x:auto}
+  details.impor > summary{cursor:pointer;font-weight:600;color:var(--biru)}
+  details.impor ol{margin:6px 0;padding-left:20px;font-size:13.5px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=cbfe9b70">
 <link rel="modulepreload" href="lab.js?v=6cee8ebd">
-<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
+<link rel="modulepreload" href="impor-lab.js?v=13824299">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="impor-kerjasama.js?v=23b34d0a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -98,6 +105,9 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang, adminNonDosen } from './menu.js?v=cbfe9b70';
 import { rupiah, bacaTarif, periksaLayanan, bolehLayanan } from './lab.js?v=6cee8ebd';
+import { punya } from './koordinator.js?v=462902c1';
+import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
+import { KOLOM, kunciNama, bacaBukuLab, rencanaImporLab, jumlahRencana } from './impor-lab.js?v=13824299';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -177,7 +187,9 @@ function kerangka(){
       <div id="layDaftar"></div>
       <div class="aksi" id="layAksi"><button class="b" type="button" id="layTambah">Tambah layanan</button></div>
     </div>
+    <div class="kartu" id="kImpor"></div>
     <div class="kartu"><h2>Semua laboratorium</h2><div id="daftar"></div></div>`;
+  gambarImpor();
   $('fK').innerHTML = '<option value="">(belum ditentukan)</option>'
     + DOSEN.map(d => `<option value="${esc(d.nidn)}">${esc(d.nama)}</option>`).join('');
   $('fUnggah').onclick = unggah;
@@ -379,6 +391,120 @@ function htmlItem(r){
     ${(r.bidang || []).length ? `<div class="ket">Bidang: ${esc(r.bidang.map(k => BIDANG.find(b => b.kode === k)?.nama || k).join(', '))}</div>` : ''}
     <div class="isi">${esc(r.ringkasan)}</div>
     <div class="aksi"><button class="b" data-ubah="${r.id}">Ubah</button>${KEPALA ? '' : `<button class="b bahaya" data-hapus="${r.id}">Hapus</button>`}</div></div>`;
+}
+
+// ---------------------------------------------------------------------
+//  Impor dari Excel (pemilik 2026-12-04, tahap 3 halaman lab publik; site/impor-lab.js, templat dari
+//  tools/buat_templat_lab.py). Baris dicocokkan menurut nama; sel kosong tidak menghapus isian lama. Tiap baris disimpan
+//  sendiri-sendiri: yang gagal (mis. RLS) dilaporkan per nama, yang lain tetap tersimpan.
+// ---------------------------------------------------------------------
+let XLSX = null, RENCANA_LAB = null;
+const NAMA_LEMBAR = { lab: 'Laboratorium', layanan: 'Layanan', alat: 'Alat' };
+const labelKolom = (jenis, k) => (KOLOM[jenis].find(x => x[0] === k) || [k, k])[1];
+
+function gambarImpor(){
+  $('kImpor').innerHTML = `<details class="impor"><summary>Impor dari Excel (profil lab, jenis uji dan tarif, daftar alat)</summary>
+    <ol><li>Unduh <a href="Templat_Laboratorium.xlsx" download>templat Excel laboratorium</a>.</li>
+      <li>Isi lembar Laboratorium, Layanan, dan/atau Alat (kolom kuning wajib; arti kolom dan contoh di lembar Petunjuk).
+        Lembar yang tidak dipakai boleh dibiarkan kosong.</li>
+      <li>Unggah di sini, periksa pratinjau, lalu tekan Simpan.</li></ol>
+    <p class="ket">Baris yang sudah ada di situs dicocokkan menurut nama lalu diperbarui; sel kosong tidak menghapus isian lama.
+      ${KEPALA ? 'Anda hanya dapat mengubah laboratorium yang Anda kelola.' : 'Lab baru hanya dapat dibuat admin.'}
+      Foto, prasarana, kepala lab, dan penelitian terkait tetap diisi lewat formulir di atas.</p>
+    <div class="aksi"><input type="file" id="iBerkas" accept=".xlsx"></div>
+    <div id="iPratinjau"></div></details>`;
+  $('iBerkas').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const pv = $('iPratinjau');
+    pv.innerHTML = '<p class="ket">Membaca berkas…</p>';
+    RENCANA_LAB = null;
+    try {
+      XLSX = XLSX || await import(SHEETJS);
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+      const buku = Object.fromEntries(wb.SheetNames.map(n => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null })]));
+      await rencanakanImpor(bacaBukuLab(buku, { mk: MK.map(m => m.kode) }));
+    } catch (err) { pv.innerHTML = `<p class="msg buruk">Berkas tidak terbaca: ${esc(err.message)}</p>`; }
+  };
+}
+
+const tabelImpor = (judul, xs) => `<div class="gulir"><table class="tbl"><thead><tr>${judul.map(j => `<th>${esc(j)}</th>`).join('')}</tr></thead>
+  <tbody>${xs.map(b => `<tr>${b.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+async function rencanakanImpor(hasil){
+  const pv = $('iPratinjau');
+  if (hasil.hilang.length) { pv.innerHTML = `<p class="msg buruk">${esc(hasil.hilang.join('; '))}. Pakai templat Excel di atas.</p>`; return; }
+  if (hasil.kosong) { pv.innerHTML = '<p class="msg buruk">Tidak ada baris isian di lembar Laboratorium, Layanan, atau Alat.</p>'; return; }
+  const [l, y, a] = await Promise.all([
+    sb.from('laboratorium').select('id,nama,ringkasan,kontak_layanan,mata_kuliah,urutan'),
+    ADA243 ? sb.from('lab_layanan').select('*') : Promise.resolve({ data: [] }),
+    sb.from('lab_alat').select('*')]);
+  if (l.error) throw new Error(l.error.message);
+  const catatan = [];
+  if (!ADA243 && hasil.layanan.length) { catatan.push('Lembar Layanan diabaikan: tabel lab_layanan belum ada (patch 243).'); hasil.layanan = []; }
+  if (a.error && hasil.alat.length) { catatan.push(`Lembar Alat diabaikan: ${a.error.message}`); hasil.alat = []; }
+  const r = rencanaImporLab(hasil, { lab: l.data || [], layanan: y.data || [], alat: a.data || [] },
+    { admin: SAYA.peran === 'admin', adminDosen: ADMIN_DOSEN, kaprodi: punya(SAYA, 'kaprodi'), labSaya: SAYA.koordinatorLab || [] });
+  RENCANA_LAB = { r, labId: new Map((l.data || []).map(x => [kunciNama(x.nama), x.id])) };
+  const n = jumlahRencana(r);
+  const rencana = ['lab', 'layanan', 'alat'].flatMap(k => [
+    ...r[k].baru.map(x => [NAMA_LEMBAR[k], x.lab || '', x.nama, 'baru']),
+    ...r[k].ubah.map(x => [NAMA_LEMBAR[k], x.lab || '', x.nama, 'diperbarui: ' + Object.keys(x.isi).map(c => labelKolom(k, c)).join(', ')])]);
+  pv.innerHTML = `<p class="ket">${['lab', 'layanan', 'alat'].map(k => `${NAMA_LEMBAR[k]}: <b>${r[k].baru.length}</b> baru, <b>${r[k].ubah.length}</b> diperbarui`).join(' · ')}
+      · ${r.sama} tanpa perubahan · <b>${r.lewat.length}</b> dilewati · <b>${r.galat.length}</b> baris bergalat (tidak disimpan)</p>
+    ${catatan.map(c => `<p class="msg buruk">${esc(c)}</p>`).join('')}
+    ${r.galat.length ? '<p class="ket"><b>Baris bergalat</b>: perbaiki di Excel lalu unggah ulang.</p>'
+      + tabelImpor(['Lembar', 'Baris', 'Nama', 'Galat'], r.galat.map(g => [g.lembar, g.no, g.nama || '—', g.galat.join('; ')])) : ''}
+    ${r.lewat.length ? '<p class="ket"><b>Dilewati</b></p>' + tabelImpor(['Lembar', 'Baris', 'Nama', 'Alasan'], r.lewat.map(x => [x.lembar, x.no, x.nama || '—', x.alasan])) : ''}
+    ${rencana.length ? '<p class="ket"><b>Akan disimpan</b></p>' + tabelImpor(['Lembar', 'Laboratorium', 'Nama', 'Perubahan'], rencana) : ''}
+    <div class="aksi"><button class="b utama" type="button" id="iSimpan"${n ? '' : ' disabled'}>Simpan ${n} perubahan</button>
+      <span class="msg" id="iMsg"></span></div>`;
+  $('iSimpan').onclick = simpanImpor;
+}
+
+const pesanSimpan = e => !e ? 'tidak tersimpan: Anda tidak berhak mengubahnya'
+  : /duplicate|unique/i.test(e.message) ? 'nama sudah ada' : /row-level security/i.test(e.message) ? 'Anda tidak berhak mengubahnya' : e.message;
+
+async function simpanImpor(){
+  const { r, labId } = RENCANA_LAB || {};
+  if (!r) return;
+  const m = $('iMsg'), lapor = (k, t) => { m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = t; };
+  $('iSimpan').disabled = true; $('iBerkas').disabled = true;
+  const total = jumlahRencana(r), gagal = [];
+  let ok = 0, ke = 0;
+  const jalan = async (lembar, nama, kerja) => {
+    lapor('', `Menyimpan ${++ke} dari ${total}…`);
+    const { data, error } = await kerja();
+    if (error || !data?.length) { gagal.push(`${lembar} "${nama}": ${pesanSimpan(error)}`); return null; }
+    ok++; return data[0];
+  };
+  const jejak = () => ({ oleh: SAYA.email, diperbarui: new Date().toISOString() });
+  // 1. Lab baru dulu: id-nya dipakai layanan/alat baru di lab itu. Bawaan sama dengan formulir (urutan 100, tampil).
+  for (const x of r.lab.baru) {
+    const d = await jalan('Laboratorium', x.nama, () => sb.from('laboratorium')
+      .insert({ urutan: 100, mata_kuliah: [], foto: [], penelitian: [], tampil: true, ...x, ...jejak() }).select('id'));
+    if (d) labId.set(kunciNama(x.nama), d.id);
+  }
+  for (const x of r.lab.ubah) await jalan('Laboratorium', x.nama, () => sb.from('laboratorium').update({ ...x.isi, ...jejak() }).eq('id', x.id).select('id'));
+  // 2. Layanan dan alat. Bawaan baru sama dengan formulir: layanan urutan 100 dan tampil; alat 1 unit, kondisi baik.
+  const bawaan = { layanan: { urutan: 100, tampil: true }, alat: { jumlah: 1, kondisi: 'baik', kalibrasi_perlu: false } };
+  const tabel = { layanan: 'lab_layanan', alat: 'lab_alat' };
+  for (const k of ['layanan', 'alat']) {
+    for (const { lab, ...x } of r[k].baru) {
+      const id = labId.get(kunciNama(lab));
+      if (!id) { ke++; gagal.push(`${NAMA_LEMBAR[k]} "${x.nama}": laboratorium "${lab}" belum tersimpan`); continue; }
+      await jalan(NAMA_LEMBAR[k], x.nama, () => sb.from(tabel[k]).insert({ ...bawaan[k], ...x, laboratorium_id: id }).select('id'));
+    }
+    for (const x of r[k].ubah) await jalan(NAMA_LEMBAR[k], x.nama, () => sb.from(tabel[k]).update(x.isi).eq('id', x.id).select('id'));
+  }
+  RENCANA_LAB = null;
+  $('iBerkas').disabled = false; $('iBerkas').value = '';
+  const idSunting = SUNTING?.id;
+  await muat();   // memuat ulang lab dan layanan
+  isiForm(DATA.find(d => d.id === idSunting) || (KEPALA ? DATA[0] : null) || null);
+  $('iPratinjau').innerHTML = `<p class="msg ${gagal.length ? 'buruk' : 'ok'}">${ok} dari ${total} perubahan tersimpan; halaman publik
+      ikut berubah paling lambat sejam lagi.${r.galat.length ? ` ${r.galat.length} baris bergalat belum disimpan: perbaiki di Excel lalu unggah ulang.` : ''}</p>
+    ${gagal.length ? `<p class="ket">Gagal disimpan:</p><ul class="ket">${gagal.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}`;
 }
 
 async function muatPilihan(){
