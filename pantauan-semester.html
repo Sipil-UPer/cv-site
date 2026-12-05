@@ -44,7 +44,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=cbfe9b70">
+<link rel="modulepreload" href="menu.js?v=47d09ba3">
 <link rel="modulepreload" href="rps-word.js?v=3547e461">
 <link rel="modulepreload" href="waktu-layanan.js?v=2411a230">
 <link rel="modulepreload" href="laporan-semester.js?v=1b5cfb99">
@@ -97,7 +97,7 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=cbfe9b70';
+import { gerbang } from './menu.js?v=47d09ba3';
 import { pngQr } from './rps-word.js?v=3547e461';
 import { episodeLayanan, rekapWaktuLayanan, TARGET_BAWAAN } from './waktu-layanan.js?v=2411a230';
 import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=1b5cfb99';

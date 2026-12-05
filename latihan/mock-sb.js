@@ -1647,6 +1647,9 @@ const ttdKaprodi = () => (DB.koordinator || []).find(k => k.jabatan === 'kaprodi
 const ttdOrang = id => { const d = (DB.dosen || []).find(x => x.id === id); return d ? { nama: d.nama_gelar || d.nama, email: d.email } : null; };
 const ttdHari = () => +((DB.pengaturan || []).find(x => x.kunci === 'ttd_dokumen_simpan_hari')?.nilai ?? 30);
 const ttdUrl = () => `https://drive.google.com/file/d/contohttd${baru()}abcdefghij/view`;
+// 268: tiruan RLS ttd_dokumen_baca (admin, Kaprodi aktif, pemutus, pengaju) dan ttd_boleh_ajukan (admin, dosen aktif bukan asesor/pimpinan).
+const ttdBolehBaca = r => { const s = ttdSaya(); return !!s && (s.peran === 'admin' || ttdKaprodi() === s.id || r.diputuskan_oleh === s.id || r.diajukan_oleh === s.id); };
+const ttdBolehAjukan = s => !!s && (s.peran === 'admin' || (s.aktif !== false && !['asesor', 'pimpinan'].includes(s.peran)));
 function emailTtd(ke, subjek, mendesak = false){
   console.log(`[coba] email ke ${ke?.email}: ${subjek}`);
   if (typeof document === 'undefined') return;
@@ -1672,13 +1675,11 @@ function ttdRpc(nama, a){
     return ok(+a.p_hari);
   }
   if (nama === 'ttd_dokumen_batalkan') {
-    if (!admin) return gagal('Ajuan dibatalkan admin prodi.');
-    if (r?.status !== 'menunggu') return gagal('Hanya ajuan yang masih menunggu yang bisa dibatalkan.');
+    if (r?.status !== 'menunggu' || !(admin || r.diajukan_oleh === saya?.id)) return gagal('Hanya ajuan Anda yang masih menunggu yang bisa dibatalkan.');   // 268
     Object.assign(r, { status: 'dibatalkan', diputuskan: new Date().toISOString(), diputuskan_oleh: saya.id }); return ok('dibatalkan');
   }
   if (nama === 'ttd_dokumen_diunduh') {
-    if (!admin) return ok('bukan admin');
-    if (r?.status !== 'ditandatangani' || r.diunduh) return ok('tidak');
+    if (r?.status !== 'ditandatangani' || r.diunduh || !(admin || r.diajukan_oleh === saya?.id)) return ok('tidak');   // 268: pengaju atau admin
     Object.assign(r, { diunduh: new Date().toISOString(), diunduh_oleh: saya.id }); return ok('dicatat');
   }
   return gagal('mock-sb: RPC ' + nama + ' tidak ditiru.');
@@ -1720,7 +1721,7 @@ function ttdAppsScript(q){
   if (q.kind === 'ttd_ajukan') {
     if (!pdf(q.data)) return tolak('Berkas bukan PDF.');
     if (String(q.data).length > 2.8e6) return tolak('Situs coba: PDF paling besar 2 MB.');
-    if (!admin) return tolak('Dokumen diajukan admin prodi.');
+    if (!ttdBolehAjukan(saya)) return tolak('Dokumen diajukan dosen atau admin prodi yang sudah masuk.');   // 268
     const pj = ttdKaprodi(); if (!pj) return tolak('Belum ada Kaprodi aktif (Penugasan koordinator).');
     const judul = String(q.judul || '').trim(); if (judul.length < 3) return tolak('Tulis judul dokumen (paling sedikit 3 huruf).');
     const r = { id: baru(), judul, catatan: String(q.catatan || '').trim() || null, jabatan: 'kaprodi', nama_berkas: q.filename || 'dokumen.pdf',
@@ -1731,15 +1732,15 @@ function ttdAppsScript(q){
     return { ok: true, id: r.id, kabar: r.mendesak ? 'seketika' : 'antre' };
   }
   const r = TTD().find(x => x.id === +q.id);
-  const baca = !!r && (admin || kaprodi || r.diputuskan_oleh === saya.id);
+  const baca = !!r && ttdBolehBaca(r);   // 268: pengaju juga
   if (q.kind === 'ttd_buka') {
     if (!baca) return tolak('Dokumen tidak ditemukan, atau Anda tidak berhak membukanya.');
     if (!r.url) return tolak('Berkas ini sudah dihapus dari Drive prodi.');
     return ISI['ttd:' + r.id] ? { ok: true, name: r.nama_berkas, mime: 'application/pdf', data: ISI['ttd:' + r.id] } : tolak('Situs coba: isi PDF tidak tersimpan.');
   }
-  if (q.kind === 'ttd_hapus') {   // 255: admin menghapus berkas sekarang; ajuan menunggu ikut dibatalkan
-    if (!admin) return tolak('Berkas dihapus admin prodi.');
+  if (q.kind === 'ttd_hapus') {   // 255: hapus berkas sekarang; ajuan menunggu ikut dibatalkan; 268: pengaju atau admin
     if (!r) return tolak('Dokumen tidak ditemukan.');
+    if (!(admin || r.diajukan_oleh === saya.id)) return tolak('Berkas dihapus pengajunya atau admin prodi.');
     if (!r.url) return tolak('Berkas ini sudah dihapus.');
     Object.assign(r, { url: null, dihapus: kini, dihapus_oleh: saya.id, status: r.status === 'menunggu' ? 'dibatalkan' : r.status,
       diputuskan: r.diputuskan || kini, diputuskan_oleh: r.diputuskan_oleh || saya.id });
@@ -1750,7 +1751,7 @@ function ttdAppsScript(q){
     if (!kaprodi) return tolak('Dokumen ini ditandatangani Kaprodi yang sedang menjabat.');
     if (r.status !== 'menunggu') return tolak('Dokumen ini tidak sedang menunggu tanda tangan.');
     if (q.kind === 'ttd_kembalikan') {
-      const c = String(q.catatan || '').trim(); if (c.length < 5) return tolak('Tulis alasan dikembalikan untuk admin (paling sedikit 5 huruf).');
+      const c = String(q.catatan || '').trim(); if (c.length < 5) return tolak('Tulis alasan dikembalikan untuk pengaju (paling sedikit 5 huruf).');
       Object.assign(r, { status: 'dikembalikan', diputuskan: kini, diputuskan_oleh: saya.id, catatan_penanda: c }); simpan();
       emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen dikembalikan: ' + r.judul, r.mendesak); return { ok: true, kabar: r.mendesak ? 'seketika' : 'antre' };
     }
@@ -1873,6 +1874,7 @@ function q(t){
       let data = null, count = null;
       if (op === 'baca') {
         let xs = DB[t].filter(cocok).map(r => lengkapi(t, r, rel));
+        if (t === 'ttd_dokumen') xs = xs.filter(ttdBolehBaca);   // 268
         for (const [c, v] of anak) { const [a, k] = c.split('.'); xs = xs.filter(r => (r[a] || []).some(y => y[k] === v)); }
         for (const [c, naik] of [...urut].reverse()) xs = [...xs].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (naik ? 1 : -1));
         count = xs.length;

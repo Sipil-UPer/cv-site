@@ -32,17 +32,17 @@ export function periksaSpesimen(berkas){
 }
 
 /**
- * Tugas saya: penanda tangan aktif -> ajuan menunggu; admin -> hasil yang belum diunduh dan ajuan yang dikembalikan
+ * Tugas saya: penanda tangan aktif -> ajuan menunggu; pengaju (dosen/admin, 268) -> hasil yang belum diunduh dan ajuan yang dikembalikan
  * (HARI_TTD_KEMBALI hari terakhir). Hasil [{ judul, rinci, href }].
  */
-// pengaju = id admin yang membuka Ruang kerja: tugas unduh/dikembalikan hanya untuk admin yang mengajukan (pemilik 2026-12-03, 255).
+// pengaju = id yang membuka Ruang kerja: tugas unduh/dikembalikan hanya untuk yang mengajukan (pemilik 2026-12-03, 255; dosen juga, 268).
 export function tugasTtd(xs, { penanda = false, pengaju = null } = {}, kini = new Date()){
   const out = [];
   for (const r of xs || []) {
     const milik = pengaju != null && r.diajukan_oleh === pengaju;
     const d = r.mendesak ? 'MENDESAK: ' : '';   // 262
     if (penanda && r.status === 'menunggu')
-      out.push({ judul: `${d}Tanda tangani dokumen: ${r.judul}`, rinci: 'Diajukan admin prodi; bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
+      out.push({ judul: `${d}Tanda tangani dokumen: ${r.judul}`, rinci: 'Bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
     if (milik && r.status === 'ditandatangani' && r.url && !r.diunduh)
       out.push({ judul: `${d}Unduh dokumen bertanda tangan: ${r.judul}`, rinci: 'Sudah ditandatangani; unduh untuk langkah berikutnya.', href: 'tanda-tangan-dokumen.html#ditandatangani' });
     if (milik && r.status === 'dikembalikan' && Date.parse(r.diputuskan || '') >= kini - HARI_TTD_KEMBALI * 864e5)

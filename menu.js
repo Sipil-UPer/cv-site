@@ -43,6 +43,8 @@ const isiKarya = s => s.peran !== 'asesor' && !hanyaBaca(s);
 const punyaJ = (s, ...js) => (s.koordinator || []).some(j => js.includes(j));
 const kaprodi = s => punyaJ(s, 'kaprodi');
 const pengelola = s => admin(s) || kaprodi(s) || s.peran === 'pimpinan';
+// Tanda tangan Kaprodi (268): satu aturan untuk kedua entri; bolehBuka memakai entri pertama dengan nama berkas yang sama.
+const bolehTtd = s => admin(s) || kaprodi(s) || s.peran === 'dosen';
 const pemantau = s => pengelola(s) || mutu(s) || s.peran === 'asesor';
 const akreditasi = s => pemantau(s) || penyusun(s);
 const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
@@ -80,6 +82,9 @@ export const MODUL = [
     // Surat dan SK yang menyebut dosen (201, pemilik 2026-11-28); pengelola membuka halaman yang sama dari Pengelolaan.
     { href: 'surat.html#saya', judul: 'Surat dan SK saya', boleh: s => s.peran !== 'asesor', tampil: s => !(pengelola(s) || punyaJ(s, 'dekan')),
       ket: 'SK prodi dan surat tugas yang menyebut nama Anda, dengan Word bertanda tangan elektronik (QR) untuk BKD/SISTER.' },
+    // Tanda tangan Kaprodi (268, pemilik 2026-12-05): dosen mengajukan PDF dan mengunduh hasilnya; admin/Kaprodi lewat Pengelolaan.
+    { href: 'tanda-tangan-dokumen.html#menunggu', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
+      ket: 'Unggah PDF yang perlu ditandatangani Kaprodi; unduh hasilnya setelah ditandatangani.' },
     // Jadwal berhalangan (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20): dosen mengisi slot yang tidak bisa; pengatur jadwal mencari slot kosong.
     { href: 'jadwal-berhalangan.html', judul: 'Jadwal berhalangan', boleh: isiKarya,
       ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
@@ -277,9 +282,12 @@ export const MODUL = [
     // Surat dan SK prodi (201, pemilik 2026-11-28): admin/Kaprodi menyusun; SK disahkan Dekan, lainnya Kaprodi; nomor otomatis, QR.
     { href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || punyaJ(s, 'dekan'),
       ket: 'Agenda surat prodi: susun, ajukan, tanda tangan elektronik ber-QR (SK oleh Dekan, surat lain oleh Kaprodi), nomor otomatis, arsip.' },
-    // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): admin mengajukan, Kaprodi aktif menandatangani dengan spesimennya.
-    { href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan dokumen', boleh: s => admin(s) || kaprodi(s),
-      ket: 'Admin mengajukan PDF; Kaprodi membubuhkan tanda tangan dan paraf dari spesimennya; admin mengunduh hasilnya; berkas dihapus otomatis.' },
+    // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): Kaprodi aktif menandatangani dengan spesimennya.
+    // 268 (pemilik 2026-12-05): dosen juga mengajukan, bukan hanya admin.
+    // Dosen membukanya dari Data saya (pola surat.html#saya); di sini hanya untuk admin dan Kaprodi.
+    { href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
+      tampil: s => admin(s) || kaprodi(s),
+      ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan dan paraf dari spesimennya; pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
     // Berkas yudisium per berkas (257, pemilik 2026-12-03): periode, periksa benar/tolak, daftar untuk fakultas, salin ke Drive fakultas.
     { sub: 'Bimbingan', href: 'yudisium.html', judul: 'Berkas yudisium', boleh: admin,
       ket: 'Periode yudisium, periksa berkas mahasiswa satu per satu (benar/tolak), unduh kelengkapan untuk fakultas, salin berkas ke folder Drive fakultas.' },
@@ -347,7 +355,7 @@ export const PINTASAN = [
   { label: 'Pembina kemahasiswaan', cocok: jab('pembina_kemahasiswaan'), href: ['pengajuan-mahasiswa.html', 'kelola-layanan-mahasiswa.html', 'data-prodi.html'] },
   { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'kelola-permintaan-uji.html', 'lab-inventaris.html', 'kelola-karier.html'] },
   { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
-  { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html'] },
+  { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html', 'tanda-tangan-dokumen.html#menunggu'] },
 ];
 
 /** Kelompok pintasan untuk `saya`: [{label, halaman: [{href, judul, ket}]}]; hanya halaman yang boleh dan aktif. */

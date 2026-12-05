@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex, nofollow">
-<title>Tanda tangan dokumen — Ruang kerja</title>
+<title>Tanda tangan Kaprodi — Ruang kerja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
@@ -57,10 +57,10 @@
   @media(max-width:640px){.item dl, .isian{grid-template-columns:1fr}.kembali{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=cbfe9b70">
+<link rel="modulepreload" href="menu.js?v=47d09ba3">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
-<link rel="modulepreload" href="tanda-tangan.js?v=8d92e533">
+<link rel="modulepreload" href="tanda-tangan.js?v=d3b35992">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -75,7 +75,7 @@
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <div class="hero-inst" data-identitas></div>
-  <h1>Tanda tangan dokumen</h1>
+  <h1>Tanda tangan Kaprodi</h1>
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
@@ -95,15 +95,16 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-// Tanda tangan dokumen (254-patch-tanda-tangan-dokumen.sql, pemilik 2026-12-03). Admin prodi mengajukan PDF (judul, catatan);
+// Tanda tangan Kaprodi (254-patch-tanda-tangan-dokumen.sql, pemilik 2026-12-03; 268 pemilik 2026-12-05: dosen juga mengajukan).
+// Dosen atau admin prodi mengajukan PDF (judul, catatan); dosen melihat ajuannya sendiri, admin semua ajuan;
 // Kaprodi aktif menerima email, membubuhkan tanda tangan dan paraf dari spesimennya (Drive privat prodi, hanya ia yang
-// mengambilnya) di peramban; hasil menimpa PDF ajuan; admin menerima email dan mengunduhnya untuk langkah di luar sistem.
+// mengambilnya) di peramban; hasil menimpa PDF ajuan; pengaju menerima email dan mengunduhnya untuk langkah di luar sistem.
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=cbfe9b70';
+import { gerbang } from './menu.js?v=47d09ba3';
 import { appsScript } from './pengajuan-mhs.js?v=4e4fe27d';
 import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=8d92e533';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=d3b35992';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -115,15 +116,17 @@ const keB64 = berkas => new Promise((ok, no) => { const r = new FileReader();
   r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(berkas); });
 const TAB = [['menunggu', 'Menunggu'], ['ditandatangani', 'Sudah ditandatangani'], ['dikembalikan', 'Dikembalikan'], ['dibatalkan', 'Dibatalkan'], ['', 'Semua']];
 
-let SAYA = null, ADMIN = false, PENANDA = false, DATA = [], ORANG = new Map(), HARI = SIMPAN_HARI_AWAL, SPES = null, KAPRODI = null;
+let SAYA = null, ADMIN = false, PENANDA = false, PENGAJU = false, DATA = [], ORANG = new Map(), HARI = SIMPAN_HARI_AWAL, SPES = null, KAPRODI = null;
 // #menunggu, #ditandatangani, ... (tautan email dan Tugas saya); #semua = tab Semua (kunci '').
 const hashAwal = location.hash.slice(1) === 'semua' ? '' : location.hash.slice(1);
 let tab = TAB.some(([k]) => k === hashAwal) ? hashAwal : 'menunggu';
 const nama = id => ORANG.get(id) || '—';
+// 268: pengaju (dosen atau admin) mengelola ajuannya sendiri; admin mengelola semua.
+const kelola = r => ADMIN || (SAYA && r.diajukan_oleh === SAYA.id);
 
 function kerangka(){
   $('isi').innerHTML = `
-    ${ADMIN ? `<div class="kartu"><h2>Ajukan dokumen untuk ditandatangani</h2>
+    ${PENGAJU ? `<div class="kartu"><h2>Ajukan dokumen untuk ditandatangani</h2>
       <p class="ket">PDF diunggah ke Drive prodi (privat) dan ${KAPRODI ? `<b>${esc(KAPRODI)}</b> (Kaprodi aktif)` : 'Kaprodi aktif'} melihatnya di Tugas saya.
         Setelah ditandatangani, unduh PDF-nya di sini. Email kabar dikirim hanya bila penerima belum membuka ruang kerja dalam 4 jam (jam kerja). Berkas dihapus otomatis ${HARI} hari setelah ditandatangani,
         dikembalikan, atau dibatalkan.</p>
@@ -144,7 +147,7 @@ function kerangka(){
         <input type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="${j === 'ttd' ? 'Gambar tanda tangan' : 'Gambar paraf'}" data-k="berkas">
         <div><button class="b utama" type="button" data-k="unggah">Unggah</button><button class="b" type="button" data-k="buka">Lihat</button>
           ${j === 'paraf' ? '<button class="b" type="button" data-k="buang">Buang paraf</button>' : ''}<span class="msg" data-k="msg" role="status"></span></div></div>`).join('')}</div></div>` : ''}
-    <div class="kartu"><h2>Dokumen</h2>
+    <div class="kartu"><h2>${ADMIN || PENANDA ? 'Dokumen' : 'Ajuan saya'}</h2>
       <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} <span data-n="${k}"></span></button>`).join('')}</div>
       <div id="daftar"></div></div>
     ${ADMIN ? `<div class="kartu"><h2>Lama simpan berkas</h2>
@@ -155,7 +158,8 @@ function kerangka(){
         <button class="b" type="button" id="hariSimpan">Simpan</button><span class="msg" id="hariMsg" role="status"></span></div></div>` : ''}`;
   $('isi').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + (tab || 'semua')); gambar(); }; });
   $('daftar').addEventListener('click', klik);
-  if (ADMIN) { $('aKirim').onclick = ajukan; $('hariSimpan').onclick = aturHari; }
+  if (PENGAJU) $('aKirim').onclick = ajukan;
+  if (ADMIN) $('hariSimpan').onclick = aturHari;
   if (PENANDA) { $('isi').querySelectorAll('[data-spes]').forEach(k => { k.addEventListener('click', e => spesimen(e, k)); }); gambarSpes(); }
 }
 
@@ -204,11 +208,11 @@ async function muatSpes(){
 function htmlItem(r){
   const hapus = tanggalHapus(r, HARI);
   const baris = [['Berkas', esc(r.nama_berkas)], ['Diajukan', `${waktu(r.diajukan)} oleh ${esc(nama(r.diajukan_oleh))}`],
-    r.catatan ? ['Catatan admin', esc(r.catatan)] : null,
+    r.catatan ? ['Catatan pengaju', esc(r.catatan)] : null,
     r.diputuskan ? [STATUS_TTD[r.status] || r.status, `${waktu(r.diputuskan)} oleh ${esc(nama(r.diputuskan_oleh))}`
       + (r.status === 'ditandatangani' ? ` (${r.jumlah_ttd || 0} tanda tangan, ${r.jumlah_paraf || 0} paraf)` : '')] : null,
     r.catatan_penanda ? ['Alasan dikembalikan', esc(r.catatan_penanda)] : null,
-    r.status === 'ditandatangani' ? ['Diunduh admin', r.diunduh ? waktu(r.diunduh) : 'belum'] : null,
+    r.status === 'ditandatangani' ? ['Diunduh pengaju', r.diunduh ? waktu(r.diunduh) : 'belum'] : null,
     r.dihapus ? ['Berkas', r.dihapus_oleh ? `dihapus ${waktu(r.dihapus)} oleh ${esc(nama(r.dihapus_oleh))}` : `dihapus otomatis ${waktu(r.dihapus)}`]
       : hapus ? ['Dihapus otomatis', tgl(hapus)] : null].filter(Boolean);
   const tanda = PENANDA && r.status === 'menunggu';
@@ -217,11 +221,11 @@ function htmlItem(r){
     <div class="judul">${esc(r.judul)}</div>
     <dl>${baris.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div>${tanda ? '<button class="b utama" type="button" data-aksi="tanda">Tanda tangani</button>' : ''}
-      ${r.url ? `<button class="b${ADMIN && r.status === 'ditandatangani' ? ' utama' : ''}" type="button" data-aksi="unduh">${r.status === 'ditandatangani' ? 'Unduh PDF bertanda tangan' : 'Unduh PDF'}</button>` : ''}
-      ${ADMIN && r.status === 'menunggu' ? '<button class="b" type="button" data-aksi="batal">Batalkan ajuan</button>' : ''}
-      ${ADMIN && r.url ? '<button class="b" type="button" data-aksi="hapus">Hapus berkas</button>' : ''}</div>
+      ${r.url ? `<button class="b${kelola(r) && r.status === 'ditandatangani' ? ' utama' : ''}" type="button" data-aksi="unduh">${r.status === 'ditandatangani' ? 'Unduh PDF bertanda tangan' : 'Unduh PDF'}</button>` : ''}
+      ${kelola(r) && r.status === 'menunggu' ? '<button class="b" type="button" data-aksi="batal">Batalkan ajuan</button>' : ''}
+      ${kelola(r) && r.url ? '<button class="b" type="button" data-aksi="hapus">Hapus berkas</button>' : ''}</div>
     ${tanda ? `<div class="kembali"><textarea data-k="catatan" maxlength="2000" aria-label="Alasan dikembalikan"
-        placeholder="Kembalikan tanpa menandatangani: tulis alasannya untuk admin (mis. lampiran kurang)"></textarea>
+        placeholder="Kembalikan tanpa menandatangani: tulis alasannya untuk pengaju (mis. lampiran kurang)"></textarea>
       <button class="b" type="button" data-aksi="kembali">Kembalikan</button></div>` : ''}
     <span class="msg" role="status"></span></div>`;
 }
@@ -253,7 +257,7 @@ async function klik(ev){
       lapor('', 'Mengunduh…');
       const x = await appsScript({ kind: 'ttd_buka', token: await sesi(), id: r.id });
       unduhB64(x, r.nama_berkas);
-      if (ADMIN && r.status === 'ditandatangani' && !r.diunduh) { await sb.rpc('ttd_dokumen_diunduh', { p_id: r.id }); await muat(); return; }
+      if (kelola(r) && r.status === 'ditandatangani' && !r.diunduh) { await sb.rpc('ttd_dokumen_diunduh', { p_id: r.id }); await muat(); return; }
       lapor('ok', 'Terunduh.');
     } else if (t.dataset.aksi === 'batal') {
       if (!confirm(`Batalkan ajuan "${r.judul}"? Berkasnya dihapus otomatis ${HARI} hari lagi.`)) return;
@@ -268,7 +272,7 @@ async function klik(ev){
       await muat();
     } else if (t.dataset.aksi === 'kembali') {
       const catatan = el.querySelector('[data-k=catatan]').value.trim();
-      if (catatan.length < 5) throw new Error('Tulis alasan dikembalikan untuk admin (paling sedikit 5 huruf).');
+      if (catatan.length < 5) throw new Error('Tulis alasan dikembalikan untuk pengaju (paling sedikit 5 huruf).');
       lapor('', 'Mengembalikan…');
       await appsScript({ kind: 'ttd_kembalikan', token: await sesi(), id: r.id, catatan });
       await muat();
@@ -280,7 +284,7 @@ async function klik(ev){
       const [ttd, paraf] = await Promise.all([appsScript({ kind: 'ttd_spesimen_buka', token, jenis: 'ttd' }),
         SPES.paraf_url ? appsScript({ kind: 'ttd_spesimen_buka', token, jenis: 'paraf' }) : null]);
       lapor('', '');
-      const ok = await bubuhkanGambar({ judul: `Tanda tangani: ${r.judul}`, ket: r.catatan ? `Catatan admin: ${r.catatan}.` : '',
+      const ok = await bubuhkanGambar({ judul: `Tanda tangani: ${r.judul}`, ket: r.catatan ? `Catatan pengaju: ${r.catatan}.` : '',
         spesimen: { ttd, paraf }, ambil: () => appsScript({ kind: 'ttd_buka', token, id: r.id }),
         simpan: async (data, n) => { await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: n.paraf }); } });
       if (ok) { tab = 'ditandatangani'; await muat(); }
@@ -333,7 +337,8 @@ async function mulai(){
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   ADMIN = SAYA.peran === 'admin';
   PENANDA = (SAYA.koordinator || []).includes('kaprodi');
-  const [h, k] = await Promise.all([sb.rpc('ttd_simpan_hari'), ADMIN ? sb.rpc('pejabat_aktif', { p_jabatan: 'kaprodi' }) : null,
+  PENGAJU = ADMIN || PENANDA || SAYA.peran === 'dosen';   // 268: dosen juga mengajukan (pemilik 2026-12-05)
+  const [h, k] = await Promise.all([sb.rpc('ttd_simpan_hari'), PENGAJU ? sb.rpc('pejabat_aktif', { p_jabatan: 'kaprodi' }) : null,
     PENANDA ? muatSpes() : null]);
   if (!h.error && h.data) HARI = +h.data;
   if (k?.data) { const { data: d } = await sb.from('dosen').select('nama,nama_gelar').eq('id', k.data); KAPRODI = d?.[0] ? d[0].nama_gelar || d[0].nama : null; }

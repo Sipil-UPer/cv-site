@@ -43,7 +43,7 @@
   @media(max-width:640px){.item dl{grid-template-columns:1fr}.tanggap{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=cbfe9b70">
+<link rel="modulepreload" href="menu.js?v=47d09ba3">
 <link rel="modulepreload" href="lab.js?v=61a242aa">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -83,7 +83,7 @@ addEventListener('error', function (e) {
 // kabar ke kepala lab dikirim Apps Script (jam kerja). Terbaca: kepala lab (labnya), admin, Kaprodi. Menanggapi (status, catatan
 // untuk pemohon): kepala lab labnya dan admin yang dosen (lab_layanan_kelola, 243); yang lain hanya melihat. Tidak ada hapus.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang, adminNonDosen } from './menu.js?v=cbfe9b70';
+import { gerbang, adminNonDosen } from './menu.js?v=47d09ba3';
 import { STATUS_PERMINTAAN, periksaTanggapan, bolehLayanan, csvPermintaan } from './lab.js?v=61a242aa';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
