@@ -736,7 +736,7 @@ function gambar(d){
         return `<a class="kartu b2" href="${tuju(b)}">${ds.length ? '' : '<span class="arah">Arah pengembangan</span>'}
           <span class="ik-b" aria-hidden="true">${ikonBidang(x.kode)}</span>
           <h3>${esc(b.nama)}</h3><p>${esc(bersih(b.cakupan))}</p>
-          ${x.kaitan ? `<div class="kait"><b>Sektor energi:</b> ${esc(x.kaitan)}</div>` : ''}
+          ${x.kaitan ? `<div class="kait"><b>Penerapan di sektor energi:</b> ${esc(x.kaitan)}</div>` : ''}
           ${ds.length ? `<p class="dsn">${esc(ds.join(', '))}</p>` : ''}</a>`; };
       $('bidang').classList.remove('grid', 'g4', 'bidang');
       $('bidang').innerHTML = tema.map((t, i) => `<div class="tema${i === 0 ? ' utama' : ''}">
