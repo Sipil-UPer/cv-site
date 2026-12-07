@@ -10013,6 +10013,33 @@
   "luaran": []
  },
  "arsip_ta": [],
- "laboratorium": [],
+ "laboratorium": [
+  {
+   "id": 1,
+   "nama": "Laboratorium Mekanika Tanah",
+   "berkas": "lab-1-mekanika-tanah.html",
+   "ringkasan": "Laboratorium Mekanika Tanah Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Geoteknik. Laboratorium ini menjadi tempat Praktikum Mekanika Tanah 1 dan 2. Di sini mahasiswa menguji sendiri contoh tanah untuk mengenali sifat fisik, klasifikasi, kepadatan, permeabilitas, konsolidasi, dan kuat geser tanah, sebagai bekal merancang fondasi, lereng, dan timbunan.\n\nSelain praktikum, laboratorium mendukung mata kuliah Mekanika Tanah, Mekanika Tanah Lanjut, Perbaikan Tanah, serta Rekayasa Gempa dalam Geoteknik. Laboratorium juga dipakai untuk penelitian tugas akhir dan penelitian dosen pada topik mekanika tanah, stabilisasi dan perbaikan tanah, serta geoteknik kegempaan dan likuifaksi. Bagi pihak luar, seperti instansi pemerintah, konsultan, dan kontraktor, laboratorium melayani pengujian tanah sesuai jenis uji yang tersedia.",
+   "kepala": {
+    "nama": "Dr. Eng. Arlyn Aristo",
+    "slug": "arlyn-aristo"
+   },
+   "mk": [
+    {
+     "kode": "41303",
+     "nama": "Praktikum Fisika Dasar 1"
+    }
+   ],
+   "alat": [],
+   "bidang": [
+    "GEO"
+   ],
+   "layanan": [],
+   "kontak": "",
+   "minta": false,
+   "klien": [],
+   "sertifikat": [],
+   "penelitian": []
+  }
+ ],
  "tendik": []
 }
