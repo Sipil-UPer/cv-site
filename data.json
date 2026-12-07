@@ -96,7 +96,24 @@
    "sinta_id": "6798506",
    "scopus_id": "60216450500",
    "orcid": "0009-0009-2518-951X",
-   "kelompok": "MRK"
+   "kata_kunci": [
+    "MFA"
+   ],
+   "bidang_keahlian": "Manajemen Konstruksi",
+   "topik_keahlian": [
+    "MRK08",
+    "MRK01",
+    "MRK02",
+    "MRK03",
+    "MRK04",
+    "MRK05",
+    "MRK06",
+    "MRK07"
+   ],
+   "kelompok": "MRK",
+   "nip": "122012",
+   "nama_gelar": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
+   "foto": "foto-profil/1nVdeygUtGum5QKWoJsGf6N5HyjBWQQBz.jpg"
   },
   {
    "nama": "Nurul Fajar Januriyadi",
@@ -148,7 +165,7 @@
    "kunci": "b091f44e4f83",
    "sinta_id": "6926173",
    "scopus_id": "58902592000",
-   "orcid": "0000-0002-3831-107X",
+   "orcid": "0009-0009-7680-2556",
    "kata_kunci": [
     "transportasi",
     "manajemen konstruksi"
@@ -1679,6 +1696,87 @@
    ]
   },
   {
+   "judul": "Manajemen Kualitas Dalam Proyek Konstruksi",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "dari_kegiatan": null,
+   "jenis": "buku",
+   "terbitan": null,
+   "tingkat": "nasional",
+   "volume": null,
+   "nomor": null,
+   "halaman": null,
+   "indeksasi": null,
+   "doi": null,
+   "url": null,
+   "mitra": [],
+   "mahasiswa": 0,
+   "sdgs": [],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "penulis_pertama",
+     "korespondensi": false
+    }
+   ]
+  },
+  {
+   "judul": "Manajemen Proyek Konstruksi: Prinsip dan Praktik",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "dari_kegiatan": null,
+   "jenis": "buku",
+   "terbitan": null,
+   "tingkat": "nasional",
+   "volume": null,
+   "nomor": null,
+   "halaman": null,
+   "indeksasi": null,
+   "doi": null,
+   "url": null,
+   "mitra": [],
+   "mahasiswa": 0,
+   "sdgs": [],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "penulis_pertama",
+     "korespondensi": true
+    }
+   ]
+  },
+  {
+   "judul": "Metodologi Penjadwalan Proyek Teori dan Software",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "dari_kegiatan": null,
+   "jenis": "buku",
+   "terbitan": null,
+   "tingkat": "nasional",
+   "volume": null,
+   "nomor": null,
+   "halaman": null,
+   "indeksasi": null,
+   "doi": null,
+   "url": null,
+   "mitra": [],
+   "mahasiswa": 0,
+   "sdgs": [],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "penulis_pertama",
+     "korespondensi": false
+    }
+   ]
+  },
+  {
    "judul": "UPer-RRM Versi 0.0.1: Model Hujan-Limpasan Berbasis Python",
    "tahun": 2024,
    "tahun_ts": 2025,
@@ -2326,6 +2424,33 @@
      "nama": "Nurul Fajar Januriyadi",
      "slug": "nurul-fajar-januriyadi",
      "peran": "anggota",
+     "korespondensi": false
+    }
+   ]
+  },
+  {
+   "judul": "Energi Untuk Kemandirian : Pemikiran dan Refleksi Pengalaman Satu Dekade untuk Sektor Hilir Migas Indonesia",
+   "tahun": 2021,
+   "tahun_ts": 2021,
+   "dari_kegiatan": null,
+   "jenis": "buku",
+   "terbitan": null,
+   "tingkat": "nasional",
+   "volume": null,
+   "nomor": null,
+   "halaman": null,
+   "indeksasi": null,
+   "doi": null,
+   "url": null,
+   "mitra": [],
+   "mahasiswa": 0,
+   "sdgs": [],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "penulis_pertama",
      "korespondensi": false
     }
    ]
@@ -8717,7 +8842,7 @@
    ],
    "penguji": [
     {
-     "nama": "M Fanshurullah Asa",
+     "nama": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
      "slug": "m-fanshurullah-asa"
     },
     {
@@ -8725,7 +8850,7 @@
      "slug": "vani-arliani"
     }
    ],
-   "status": "terjadwal"
+   "status": "selesai"
   }
  ],
  "tempat_kp": [
