@@ -103,7 +103,7 @@ export function csvAlat(alat = [], lab = [], kini = new Date()){
 }
 
 // Layanan pengujian dan tarif (243-patch-lab-layanan.sql, pemilik 2026-12-02): tarif rupiah bulat, boleh kosong
-// (situs publik menulis "hubungi lab"). Penyunting: kepala lab untuk lab miliknya dan admin yang dosen.
+// (situs publik menulis "hubungi lab"). Penyunting: kepala lab untuk lab miliknya dan semua admin (269, bolehDataLab).
 /** 350000 -> 'Rp 350.000' (titik pemisah ribuan, sama dengan halaman_publik.rupiah). */
 export const rupiah = n => 'Rp ' + String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const MAKS_TARIF = 999999999999;   // batas check tarif di patch 243
@@ -128,10 +128,14 @@ export function periksaLayanan(x = {}){
   if (x.tarif != null && !(Number.isInteger(x.tarif) && x.tarif >= 0 && x.tarif <= MAKS_TARIF)) return 'Tarif tidak sah.';
   return '';
 }
-/** Boleh mengubah layanan lab labId (sama dengan lab_layanan_kelola, 243): admin yang dosen, atau kepala lab lab itu.
+/** Boleh memproses permintaan pengujian lab labId (lab_permintaan, 244): admin yang dosen, atau kepala lab lab itu.
  *  adminDosen dihitung halaman dari menu.js adminNonDosen; labSaya = SAYA.koordinatorLab. */
 export const bolehLayanan = ({ adminDosen = false, labSaya = [] } = {}, labId) =>
   labId != null && (!!adminDosen || labSaya.map(Number).includes(Number(labId)));
+/** Boleh mengubah data lab labId: layanan dan tarif, pengalaman/klien, sertifikat (lab_layanan_kelola, 269; pemilik 2026-12-07
+ *  "pengelola prodi atau admin"): semua admin (Pengelola prodi dan Admin prodi), atau kepala lab lab itu. */
+export const bolehDataLab = ({ admin = false, labSaya = [] } = {}, labId) =>
+  labId != null && (!!admin || labSaya.map(Number).includes(Number(labId)));
 
 // Pengalaman/klien dan sertifikat lab (267-patch-lab-klien-sertifikat.sql, pemilik 2026-12-04, tahap 2). Penyunting sama dengan
 // layanan (bolehLayanan). Klien tampil di situs hanya bila boleh_tampil (izin klien); sertifikat hanya yang masih berlaku.

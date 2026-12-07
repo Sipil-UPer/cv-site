@@ -4,10 +4,10 @@
 // lab_sertifikat (267, tahap 2).
 // Aturan sama dengan formulir: ringkasan 20-1500 huruf, periksaLayanan/bacaTarif (lab.js), alat seperti lab-inventaris.html.
 // Baris yang sudah ada dicocokkan menurut nama (tanpa beda huruf besar-kecil/spasi): sel kosong TIDAK menghapus isian lama.
-// Hak mengikuti RLS: lab baru hanya admin; layanan, klien, dan sertifikat admin-dosen atau kepala lab itu; alat admin, Kaprodi,
+// Hak mengikuti RLS: lab baru hanya admin; layanan, klien, dan sertifikat admin atau kepala lab itu (269); alat admin, Kaprodi,
 // atau kepala lab itu. Klien dicocokkan menurut instansi + pekerjaan + tahun; lainnya menurut nama.
 // Logika murni, diuji di tests/js/impor-lab.test.mjs.
-import { KONDISI_ALAT, bacaTarif, periksaLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=61a242aa';
+import { KONDISI_ALAT, bacaTarif, periksaLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=a4b9b40f';
 import { pilihan, tanggalSel } from './impor-kerjasama.js?v=23b34d0a';
 
 export const YA_TIDAK = [['ya', 'Ya'], ['tidak', 'Tidak']];
@@ -229,7 +229,7 @@ const ubahan = (isi, lama) => Object.fromEntries(Object.entries(isi).filter(([k,
 
 /**
  * Rencana impor. hasil = bacaBukuLab(...); ada = { lab, layanan, alat, klien, sertifikat } baris tersimpan (dengan id);
- * hak = { admin, adminDosen, kaprodi, labSaya: [id] }.
+ * hak = { admin, kaprodi, labSaya: [id] }.
  * -> { <jenis>: {baru, ubah} untuk tiap JENIS, lewat: [{lembar, no, nama, alasan}], galat: [{lembar, no, nama, galat}], sama: n }.
  * baru: data siap insert (selain lab membawa `lab` = nama lab; id lab diisi saat menyimpan, karena lab baru belum ber-id).
  * ubah: { id, nama, isi } (hanya kolom yang berubah; nama = labelBaris).
@@ -239,7 +239,7 @@ export function rencanaImporLab(hasil, ada = {}, hak = {}){
   const labAda = new Map((ada.lab || []).map(l => [kunciNama(l.nama), l]));
   const milik = id => (hak.labSaya || []).map(Number).includes(Number(id));
   const bolehLab = id => !!hak.admin || milik(id);
-  const bolehLayanan = id => !!hak.adminDosen || milik(id);
+  const bolehLayanan = id => !!hak.admin || milik(id);   // layanan, klien, sertifikat: semua admin atau kepala lab (269)
   const bolehAlat = id => !!hak.admin || !!hak.kaprodi || milik(id);
   const labBaru = new Set();
   const jenisDari = lembar => JENIS.find(j => LEMBAR[j] === lembar);

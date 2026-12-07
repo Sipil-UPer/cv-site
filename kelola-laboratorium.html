@@ -57,10 +57,10 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=47d09ba3">
-<link rel="modulepreload" href="lab.js?v=61a242aa">
+<link rel="modulepreload" href="lab.js?v=a4b9b40f">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="impor-lab.js?v=e9e9a695">
+<link rel="modulepreload" href="impor-lab.js?v=98d8473b">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -98,7 +98,7 @@ addEventListener('error', function (e) {
 <script type="module">
 // Profil laboratorium untuk situs publik (pemilik 2026-11-16; 82-patch-laboratorium.sql), admin dan kepala lab (98).
 // Layanan pengujian dan tarif (243-patch-lab-layanan.sql, pemilik 2026-12-02): kartu tersendiri, satu baris per jenis uji,
-// disunting kepala lab untuk lab miliknya dan admin yang dosen (admin non-dosen hanya melihat). Tanpa tabel lab_layanan
+// disunting kepala lab untuk lab miliknya dan semua admin (269, pemilik 2026-12-07). Tanpa tabel lab_layanan
 // (patch belum dijalankan) isian teks lama laboratorium.layanan tetap dipakai.
 // Pengalaman/klien dan sertifikat lab (267-patch-lab-klien-sertifikat.sql, pemilik 2026-12-04, tahap 2): kartu tersendiri,
 // penyunting sama dengan layanan; klien tampil di situs hanya bila boleh_tampil, sertifikat hanya yang masih berlaku.
@@ -106,11 +106,11 @@ addEventListener('error', function (e) {
 // Data prodi > Prasarana & alat (LKPS 5.a) dengan nama prasarana yang dipilih di sini; penelitian terkait hanya
 // yang terverifikasi.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang, adminNonDosen } from './menu.js?v=47d09ba3';
-import { rupiah, bacaTarif, periksaLayanan, bolehLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=61a242aa';
+import { gerbang } from './menu.js?v=47d09ba3';
+import { rupiah, bacaTarif, periksaLayanan, bolehDataLab, periksaKlien, periksaSertifikat } from './lab.js?v=a4b9b40f';
 import { punya } from './koordinator.js?v=462902c1';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { KOLOM, LEMBAR, JENIS, kunciNama, labelBaris, bacaBukuLab, rencanaImporLab, jumlahRencana } from './impor-lab.js?v=e9e9a695';
+import { KOLOM, LEMBAR, JENIS, kunciNama, labelBaris, bacaBukuLab, rencanaImporLab, jumlahRencana } from './impor-lab.js?v=98d8473b';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -120,12 +120,12 @@ const MAKS_FOTO = 6;
 const JENIS_KARYA = { penelitian: 'Penelitian', pkm: 'PkM' };
 
 let SAYA = null, DATA = [], SUNTING = null, FOTO = [], KEPALA = null;   // KEPALA: id lab milik kepala lab (98)
-let DOSEN = [], MK = [], KARYA = [], RUANG = [], ALAT = [];
+let DOSEN = [], KEPALA_PILIH = [], MK = [], KARYA = [], RUANG = [], ALAT = [];
 // Bidang keahlian lab (147-patch-laboratorium-bidang.sql, pemilik 2026-11-22): kelompok dari config lewat data.json;
 // pilihan hanya tampil bila kolom bidang sudah ada (ADA147).
 let BIDANG = [], ADA147 = false;
 const MAKS_BIDANG = 5;
-let ADA243 = false, LAYANAN = [], ADMIN_DOSEN = false;
+let ADA243 = false, LAYANAN = [], ADMIN_LAB = false;
 let ADA267 = false, KLIEN = [], SERTI = [];   // 267: pengalaman/klien dan sertifikat lab
 
 const keB64 = f => new Promise((ok, gagal) => {
@@ -201,8 +201,6 @@ function kerangka(){
     <div class="kartu" id="kImpor"></div>
     <div class="kartu"><h2>Semua laboratorium</h2><div id="daftar"></div></div>`;
   gambarImpor();
-  $('fK').innerHTML = '<option value="">(belum ditentukan)</option>'
-    + DOSEN.map(d => `<option value="${esc(d.nidn)}">${esc(d.nama)}</option>`).join('');
   $('fUnggah').onclick = unggah;
   $('fSimpan').onclick = simpan;
   $('fBatal').onclick = () => isiForm(null);
@@ -230,7 +228,7 @@ function isiForm(r){
   SUNTING = r; FOTO = r ? [...(r.foto || [])] : [];
   $('fJudul').textContent = r ? 'Ubah laboratorium' : 'Laboratorium baru';
   $('fN').value = r?.nama || ''; $('fR').value = r?.ringkasan || ''; $('fU').value = r?.urutan ?? 100;
-  $('fK').value = r?.kepala_nidn || ''; $('fL').value = (r?.layanan || []).join('\n'); $('fKt').value = r?.kontak_layanan || '';
+  opsiKepala(r?.kepala_nidn); $('fK').value = r?.kepala_nidn || ''; $('fL').value = (r?.layanan || []).join('\n'); $('fKt').value = r?.kontak_layanan || '';
   $('fT').checked = r ? r.tampil !== false : true;
   // Prasarana: nama yang ada di LKPS 5.a; nilai tersimpan yang tidak lagi ada tetap bisa dipilih.
   const ruang = [...new Set([...RUANG, ...(r?.prasarana ? [r.prasarana] : [])])];
@@ -286,13 +284,13 @@ function gambarLayanan(){
     $('layKet').textContent = 'Tekan Ubah pada salah satu laboratorium di bawah untuk mengatur layanan pengujian dan tarifnya.';
     $('layDaftar').innerHTML = ''; $('layAksi').hidden = true; return;
   }
-  const boleh = bolehLayanan({ adminDosen: ADMIN_DOSEN, labSaya: SAYA.koordinatorLab || [] }, r.id);
+  const boleh = bolehDataLab({ admin: ADMIN_LAB, labSaya: SAYA.koordinatorLab || [] }, r.id);
   const xs = LAYANAN.filter(x => x.laboratorium_id === r.id);
   $('layJudul').textContent = `Layanan pengujian dan tarif — ${r.nama}`;
   $('layKet').textContent = boleh
     ? 'Satu baris per jenis uji untuk pihak luar; tiap baris disimpan sendiri. Tarif boleh dikosongkan (situs menulis "hubungi lab"). '
       + 'Tampil di halaman publik Laboratorium paling lambat sejam setelah disimpan; perubahan tarif tercatat di jejak.'
-    : 'Hanya kepala laboratorium ini dan admin yang dosen yang dapat mengubah layanan dan tarif.';
+    : 'Hanya kepala laboratorium ini dan admin prodi yang dapat mengubah layanan dan tarif.';
   $('layAksi').hidden = !boleh;
   $('layDaftar').innerHTML = boleh ? (xs.map(htmlLay).join('') || '<p class="kosong">Belum ada layanan. Tekan Tambah layanan.</p>')
                                    : htmlLayBaca(xs);
@@ -388,12 +386,12 @@ function htmlPsBaca(){
 function gambarPs(){
   $('kPs').hidden = !(ADA267 && SUNTING);
   if (!ADA267 || !SUNTING) return;
-  const r = SUNTING, boleh = bolehLayanan({ adminDosen: ADMIN_DOSEN, labSaya: SAYA.koordinatorLab || [] }, r.id);
+  const r = SUNTING, boleh = bolehDataLab({ admin: ADMIN_LAB, labSaya: SAYA.koordinatorLab || [] }, r.id);
   $('psJudul').textContent = `Sertifikat dan pengalaman — ${r.nama}`;
   $('psKet').textContent = boleh
     ? 'Tiap baris disimpan sendiri. Sertifikat tampil di halaman publik lab selama masih berlaku. Pengalaman tampil hanya bila '
       + 'klien mengizinkan namanya ditampilkan; keterangan internal tidak pernah tampil. Halaman publik berubah paling lambat sejam setelah disimpan.'
-    : 'Hanya kepala laboratorium ini dan admin yang dosen yang dapat mengubah sertifikat dan pengalaman.';
+    : 'Hanya kepala laboratorium ini dan admin prodi yang dapat mengubah sertifikat dan pengalaman.';
   document.querySelectorAll('[data-ps-aksi]').forEach(a => { a.hidden = !boleh; });
   if (!boleh) return htmlPsBaca();
   for (const j of ['sf', 'kl']) {
@@ -500,6 +498,15 @@ async function klik(ev){
   }
 }
 
+// Pilihan kepala lab: DTPS aktif; kepala tersimpan yang bukan DTPS tetap ada (ditandai) supaya tidak terhapus saat disimpan.
+function opsiKepala(kini){
+  const xs = [...KEPALA_PILIH];
+  const lama = kini && !xs.some(d => d.nidn === kini) && DOSEN.find(d => d.nidn === kini);
+  $('fK').innerHTML = '<option value="">(belum ditentukan)</option>'
+    + (lama ? `<option value="${esc(lama.nidn)}">${esc(lama.nama)} (bukan DTPS)</option>` : '')
+    + xs.map(d => `<option value="${esc(d.nidn)}">${esc(d.nama)}</option>`).join('');
+}
+
 function htmlItem(r){
   const ruang = r.prasarana || r.nama;
   const kepala = DOSEN.find(d => d.nidn === r.kepala_nidn)?.nama;
@@ -572,7 +579,7 @@ async function rencanakanImpor(hasil){
     else if (q.error) { catatan.push(`Lembar ${LEMBAR[k]} diabaikan: ${q.error.message}`); hasil[k] = []; }
   }
   const r = rencanaImporLab(hasil, { lab: l.data || [], layanan: y.data || [], alat: a.data || [], klien: kl.data || [], sertifikat: sf.data || [] },
-    { admin: SAYA.peran === 'admin', adminDosen: ADMIN_DOSEN, kaprodi: punya(SAYA, 'kaprodi'), labSaya: SAYA.koordinatorLab || [] });
+    { admin: SAYA.peran === 'admin', kaprodi: punya(SAYA, 'kaprodi'), labSaya: SAYA.koordinatorLab || [] });
   RENCANA_LAB = { r, labId: new Map((l.data || []).map(x => [kunciNama(x.nama), x.id])) };
   const n = jumlahRencana(r);
   const rencana = JENIS.flatMap(k => [
@@ -641,7 +648,7 @@ async function simpanImpor(){
 async function muatPilihan(){
   // Kecepatan (2026-12-03, tahap 2): pemeriksaan patch dan data.json ikut dimuat bersamaan (dulu berurutan sesudahnya).
   const [d, m, k, p, b147, l243, bidang, l267] = await Promise.all([
-    sb.from('dosen').select('nidn,nama,peran,dtps').order('nama'),
+    sb.from('dosen').select('nidn,nama,peran,dtps,aktif').order('nama'),
     sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks_praktikum').order('kurikulum', { ascending: false }).order('kode'),
     sb.from('karya').select('id,judul,tahun,kategori').in('kategori', ['penelitian', 'pkm']).eq('status', 'terverifikasi')
       .order('tahun', { ascending: false }).order('judul'),
@@ -650,8 +657,10 @@ async function muatPilihan(){
     sb.from('lab_layanan').select('id').limit(1),
     fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(D => (D.situs?.kelompok_keahlian || []).filter(b => b.kode && b.nama)).catch(() => []),
     sb.from('lab_sertifikat').select('id').limit(1)]);
-  // Sama dengan Data prodi: tanpa admin/asesor yang bukan DTPS (staf/tendik bukan dosen).
-  DOSEN = (d.data || []).filter(x => x.nidn && (x.dtps || ['dosen', 'pimpinan'].includes(x.peran)));
+  // DOSEN: semua yang ber-NIDN, untuk menampilkan nama kepala yang tersimpan. Pilihan kepala lab hanya DTPS aktif
+  // (pemilik 2026-12-07: dosen luar prodi/non-DTPS tidak muncul).
+  DOSEN = (d.data || []).filter(x => x.nidn);
+  KEPALA_PILIH = DOSEN.filter(x => x.dtps && x.aktif !== false);
   MK = m.data || [];
   KARYA = k.data || [];
   ALAT = (p.data || []).map(x => ({ prasarana: (x.prasarana || '').trim(), alat: (x.alat || '').trim() }));
@@ -677,7 +686,7 @@ async function mulai(){
   SAYA = await gerbang(sb);
   if (!SAYA) return;
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
-  ADMIN_DOSEN = SAYA.peran === 'admin' && !adminNonDosen(SAYA);
+  ADMIN_LAB = SAYA.peran === 'admin';   // 269 (pemilik 2026-12-07): Pengelola prodi dan Admin prodi mengisi data lab
   // Kepala lab (98-patch-koordinator-mutu-lab.sql): hanya lab miliknya, tanpa membuat atau menghapus lab.
   if (SAYA.peran !== 'admin') {
     KEPALA = SAYA.koordinatorLab || [];
