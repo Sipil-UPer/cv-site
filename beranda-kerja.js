@@ -47,21 +47,54 @@ const P = {
   message: '<path d="M4 5h16v11H9l-5 4z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  // 2026-12-07 (pemilik: "icon dibuat yang bagus dan menarik"): satu ikon bermakna per halaman, tidak lagi kisi bersama.
+  pen: '<path d="M14.5 4.5 19 9l-8.5 8.5H6V13z"/><path d="M3 21c2.5 0 3.5-2 6-2s3 2 5.5 2 3.5-1.5 6.5-1.5"/>',
+  diploma: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 8h10M7 11h5"/><circle cx="16" cy="13.5" r="2.5"/><path d="m14.6 15.6-.9 5 2.3-1.3 2.3 1.3-.9-5"/>',
+  swap: '<path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/>',
+  calx: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m10 13 4 4M14 13l-4 4"/>',
+  table: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9.5h18M3 15h18M9 9.5V21M15 9.5V21"/>',
+  door: '<path d="M3 21h18M6 21V4h9v17M15 6h3v15"/><path d="M12 12.5h.01"/>',
+  usercog: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6 1.4 0 2.6.3 3.6.8"/><circle cx="18" cy="17" r="2.5"/><path d="M18 12.8v1.7M18 19.5v1.7M13.8 17h1.7M20.5 17h1.7"/>',
+  idcard: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 3v3h4V3"/><circle cx="12" cy="11" r="2.5"/><path d="M8 17.5c.8-2 2.2-3 4-3s3.2 1 4 3"/>',
+  gauge: '<path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="m12 17 4.5-6"/><circle cx="12" cy="17" r="1.3"/><path d="M3 20.5h18"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  bookopen: '<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/>',
+  filesearch: '<path d="M14 3H6v18h5"/><path d="M14 3v4h4v3"/><circle cx="16" cy="16" r="3"/><path d="m18.2 18.2 2.8 2.8"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  star: '<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 3 1-6.2L3 9.7l6.2-.9z"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  cycle: '<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/>',
+  inbox: '<path d="M3 13 6 5h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
 };
-// Halaman -> ikon (nama berkas tanpa ?/#). Yang tidak terdaftar: kisi.
+// Halaman -> [ikon, warna] (nama berkas tanpa ?/#). Warna = jenis pekerjaan (pemilik 2026-12-07): layanan (biru), mhs
+// (mahasiswa/TA/lab, teal), jadwal (kuning tua), dosen (ungu), kurikulum (hijau), pantau (pemantauan dan mutu, merah bata).
+// Yang tidak terdaftar: kisi, biru.
 const IKON = [
-  [/^profil\.html$/, 'user'], [/^karya\.html$/, 'award'], [/^mk-saya\.html$/, 'book'], [/^(rps|silabus|cpmk|rps-kurikulum|tinjauan-rps)\.html$/, 'file'],
-  [/^nilai-cpl\.html$/, 'upload'], [/^(pengajuan-mahasiswa|kelola-layanan-mahasiswa)\.html$/, 'clipboard'], [/^(ruang-ta|penilaian-ta|rekap-ta)\.html$/, 'cap'],
-  [/^(bimbingan-ta|bimbingan-saya|perwalian|kelola-dosen|koordinator|koordinator-mk|daftar-mahasiswa)\.html$/, 'users'],
-  [/^kalender\.html$/, 'calendar'], [/^(jadwal-berhalangan|jadwal-kuliah|kelas)\.html$/, 'clock'], [/^verifikasi\.html$/, 'check'],
-  [/^data-prodi\.html$/, 'db'], [/^pengingat\.html$/, 'bell'], [/^(dasbor|monitoring|pantauan-semester|pemakaian|skor|pjp|mutu-data|siklus-ppepp)\.html$/, 'chart'],
-  [/^kelola-laboratorium\.html$/, 'flask'], [/^lab-inventaris\.html$/, 'tool'], [/^kelola-karier\.html$/, 'briefcase'], [/^rekap-kp\.html$/, 'list'],
-  [/^(ujian|evaluasi-pembelajaran|kelola-survei)\.html$/, 'edit'], [/^(rapat|kabar-kegiatan)\.html$/, 'message'],
+  [/^profil\.html$/, 'user', 'dosen'], [/^karya\.html$/, 'award', 'dosen'], [/^kelola-dosen\.html$/, 'usercog', 'dosen'],
+  [/^koordinator\.html$/, 'idcard', 'dosen'], [/^(koordinator-mk|bimbingan-ta|bimbingan-saya|perwalian)\.html$/, 'users', 'dosen'],
+  [/^mk-saya\.html$/, 'book', 'kurikulum'], [/^silabus\.html$/, 'bookopen', 'kurikulum'], [/^(rps|cpmk)\.html$/, 'file', 'kurikulum'],
+  [/^tinjauan-rps\.html$/, 'filesearch', 'kurikulum'], [/^rps-kurikulum\.html$/, 'layers', 'kurikulum'], [/^ekuivalensi\.html$/, 'swap', 'kurikulum'],
+  [/^nilai-cpl\.html$/, 'upload', 'kurikulum'], [/^(ujian|evaluasi-pembelajaran)\.html$/, 'edit', 'kurikulum'],
+  [/^(pengajuan-mahasiswa|kelola-layanan-mahasiswa)\.html$/, 'clipboard', 'layanan'], [/^verifikasi\.html$/, 'check', 'layanan'],
+  [/^tanda-tangan-dokumen\.html$/, 'pen', 'layanan'], [/^pengingat\.html$/, 'bell', 'layanan'], [/^data-prodi\.html$/, 'db', 'layanan'],
+  [/^kelola-permintaan-uji\.html$/, 'inbox', 'layanan'], [/^(rapat|kabar-kegiatan)\.html$/, 'message', 'layanan'], [/^kelola-survei\.html$/, 'chat', 'layanan'],
+  [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
+  [/^rekap-kp\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],
+  [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^kelas\.html$/, 'door', 'jadwal'],
+  [/^dasbor\.html$/, 'gauge', 'pantau'], [/^monitoring\.html$/, 'trend', 'pantau'], [/^pantauan-semester\.html$/, 'eye', 'pantau'], [/^pjp\.html$/, 'target', 'pantau'],
+  [/^pemakaian\.html$/, 'pulse', 'pantau'], [/^skor\.html$/, 'star', 'pantau'], [/^mutu-data\.html$/, 'shield', 'pantau'], [/^siklus-ppepp\.html$/, 'cycle', 'pantau'],
+  [/^(rincian|portofolio)\.html$/, 'file', 'pantau'],
 ];
+const cariIkon = href => { const b = String(href).split(/[?#]/)[0].split('/').pop(); return IKON.find(([re]) => re.test(b)) || [null, 'grid', 'layanan']; };
+/** Kelompok warna pintasan untuk halaman: layanan | mhs | jadwal | dosen | kurikulum | pantau. */
+export const warnaHalaman = (href = '') => cariIkon(href)[2];
 /** SVG ikon untuk halaman (dekoratif, aria-hidden). */
 export function ikonHalaman(href = ''){
-  const b = String(href).split(/[?#]/)[0].split('/').pop();
-  const n = (IKON.find(([re]) => re.test(b)) || [null, 'grid'])[1];
+  const n = cariIkon(href)[1];
   return `<svg class="ikon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 }
 

@@ -53,7 +53,7 @@
   @media(max-width:640px){ul.butir > li{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=47d09ba3">
+<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="yudisium.js?v=37efaa3e">
@@ -65,7 +65,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -97,7 +97,7 @@ addEventListener('error', function (e) {
 // ditolak dengan alasan; semua wajib benar = lengkap otomatis. Daftar kelengkapan diunduh (CSV/Excel) untuk fakultas, dan
 // berkas benar disalin ke folder Drive fakultas (<NIM>_<Nama>/<urut>_<label>), sekali per berkas.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=47d09ba3';
+import { gerbang } from './menu.js?v=7eb9ce9b';
 import { appsScript, bukaBerkas, BERKAS_YUDISIUM_BAWAAN, tglIndo } from './pengajuan-mhs.js?v=4e4fe27d';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 import { folderIdDrive, rekapYudisium, SARING_YUD, saringYudisium, lembarKelengkapan, csvDari, formDaftarSiap } from './yudisium.js?v=37efaa3e';

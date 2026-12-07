@@ -78,7 +78,7 @@
   .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=47d09ba3">
+<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
@@ -100,7 +100,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
 <link rel="modulepreload" href="cari-waktu.js?v=364e326c">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="ta-koordinasi.js?v=feadabbf">
@@ -135,7 +135,7 @@ addEventListener('error', function (e) {
 // Berkas privat dibuka lewat Apps Script (mhs_buka_prodi); surat pengantar KP diunggah admin (mhs_unggah_prodi);
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=47d09ba3';
+import { gerbang } from './menu.js?v=7eb9ce9b';
 import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=462902c1';
 import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,

@@ -57,7 +57,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=90d20de6';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=7f1fd4f6';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -344,9 +344,12 @@ export function bolehBuka(saya, href){
 const jab = j => s => (s.koordinator || []).includes(j);
 export const PINTASAN = [
   // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
-  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'mahasiswa-ta.html', 'data-prodi.html', 'pengingat.html', 'dasbor.html', 'kelola-dosen.html',
-    'koordinator.html', 'jadwal-berhalangan.html', 'jadwal-kuliah.html', 'kalender.html', 'tanda-tangan-dokumen.html', 'yudisium.html'] },
-  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['dasbor.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html', 'rps-kurikulum.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'tanda-tangan-dokumen.html'] },
+  // 2026-12-07 (pemilik: "susunannya dibuat bagus"): urut alur kerja, sejenis berdampingan (warna ikon beranda-kerja.js):
+  // layanan -> mahasiswa -> jadwal -> dosen -> pantauan. Isi tidak berubah.
+  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
+    'mahasiswa-ta.html', 'yudisium.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
+  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
+    'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
   { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'bimbingan-saya.html', 'rekap-kp.html', 'jadwal-berhalangan.html',

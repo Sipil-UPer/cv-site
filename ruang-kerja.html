@@ -103,7 +103,20 @@
   aside.pintasan .p-isi{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
   aside.pintasan .p-isi a{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border-left-width:1px;
     padding:10px 6px;font-size:12.5px;line-height:1.3;font-weight:600}
-  aside.pintasan .ikon{color:var(--biru)}
+  /* Ikon dalam lingkaran berwarna per jenis pekerjaan (pemilik 2026-12-07): warna lembut, ikon gelap (kontras >= 4.5:1). */
+  aside.pintasan .p-isi a{border:1px solid var(--line);border-radius:8px;transition:border-color .15s,box-shadow .15s,transform .15s}
+  aside.pintasan .p-isi a:hover,aside.pintasan .p-isi a:focus-visible{border-color:var(--ik);box-shadow:0 4px 12px rgba(10,40,90,.10);transform:translateY(-1px)}
+  /* 2026-12-07 (b) "lebih bagus dan menarik": ubin membulat bergradasi, ikon dua nada (bentuk diisi tipis), menyala saat disorot. */
+  aside.pintasan .ik{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:var(--ik);
+    background:linear-gradient(145deg,#fff 0%,var(--ik-bg) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ik) 18%,transparent),0 2px 6px color-mix(in srgb,var(--ik) 14%,transparent);
+    transition:background .15s,color .15s,transform .15s}
+  aside.pintasan .ik .ikon{width:24px;height:24px;stroke-width:1.9}
+  aside.pintasan .ik .ikon :is(rect,circle,ellipse,path:first-child){fill:currentColor;fill-opacity:.13}
+  aside.pintasan .p-isi a:hover .ik,aside.pintasan .p-isi a:focus-visible .ik{background:var(--ik);color:#fff;transform:scale(1.06)}
+  aside.pintasan .p-isi a:hover .ik .ikon :is(rect,circle,ellipse,path:first-child){fill-opacity:.25}
+  aside.pintasan .w-layanan{--ik:#0B4EA2;--ik-bg:#E6EEFA} aside.pintasan .w-mhs{--ik:#0E6E6E;--ik-bg:#DFF3F2}
+  aside.pintasan .w-jadwal{--ik:#8A5A00;--ik-bg:#FCEFD6} aside.pintasan .w-dosen{--ik:#5B3B9E;--ik-bg:#EEE8FA}
+  aside.pintasan .w-kurikulum{--ik:#1E6E36;--ik-bg:#E3F3E7} aside.pintasan .w-pantau{--ik:#A12A3F;--ik-bg:#FAE6EA}
   details.semua{margin-top:24px}
   .kanan{display:flex;flex-direction:column;gap:16px}
   .lama-info{color:var(--muted);font-style:italic}
@@ -141,14 +154,14 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=47d09ba3">
+<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=90d20de6">
+<link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -242,14 +255,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=47d09ba3';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=7eb9ce9b';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=90d20de6';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=7f1fd4f6';
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
@@ -712,7 +725,7 @@ function gambarPintasan(){
     const grup = (PIN_SAYA?.length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : []).length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : PIN_BAWAAN;
     el.innerHTML = `<div class="p-kepala"><h2 id="jPin">Pintasan untuk Anda</h2>${atur}</div>`
       + (grup.length ? grup.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
-          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}">${ikonHalaman(h.href)}<span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')
+          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}" class="w-${warnaHalaman(h.href)}"><span class="ik">${ikonHalaman(h.href)}</span><span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')
         : '<p class="hint">Belum ada pintasan.</p>');
   } else {
     const judul = new Map(SEMUA_HAL.map(h => [h.href, h.judul])), ada = new Set(DRAF);
