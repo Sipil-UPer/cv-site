@@ -137,6 +137,7 @@
   .tag.pkm{background:var(--merah-m3);color:var(--merah)}
   .tag.int{background:var(--aksen);color:var(--biru-gelap)}
   .bidang .kartu{border-top:3px solid var(--aksen)}
+  .bidang .kartu .dsn{margin-top:8px;font-size:13px;color:var(--biru-2)}
   @media(prefers-reduced-motion:reduce){.kartu,.baris{transition:none}a.kartu:hover,a.baris:hover{transform:none}}
 
   /* Tentang program studi: foto kiri berbingkai aksen, ringkasan kanan (sambutan, visi, fakta dari data.json) */
@@ -675,14 +676,19 @@ function gambar(d){
   const namaBidang = kb ? Object.fromEntries(kb.bidang.map(b => [b.kode, b])) : {};
   const bidangDosen = x => x.bidang_keahlian || [...new Set((x.topik_keahlian || []).map(k => bidangTopik[k]).filter(Boolean))]
     .map(k => namaBidang[k]?.nama).filter(Boolean).slice(0, 2).join(' · ');
+  // Pemilik 2026-12-07: tiap kartu menampilkan dosen yang MENCENTANG topik di bidang itu (bukan kelompok admin atau
+  // cocokan karya); semua bidang yang dicentang tampil (tanpa batas 8); klik membuka Peta topik tersaring ke bidang itu.
   if (kb) {
     const dipakai = {};
-    for (const x of d.dosen || []) for (const b of new Set((x.topik_keahlian || []).map(k => bidangTopik[k]).filter(Boolean))) dipakai[b] = (dipakai[b] || 0) + 1;
+    for (const x of d.dosen || []) for (const b of new Set((x.topik_keahlian || []).map(k => bidangTopik[k]).filter(Boolean)))
+      (dipakai[b] ||= []).push(x.nama);
     const bersih = s => String(s || '').replace(/\s*\([^)]*ditambahkan[^)]*\)/gi, '');
-    const xs = kb.bidang.filter(b => dipakai[b.kode]).sort((a, b) => dipakai[b.kode] - dipakai[a.kode]).slice(0, 8);
+    const xs = kb.bidang.filter(b => dipakai[b.kode]).sort((a, b) => dipakai[b.kode].length - dipakai[a.kode].length);
+    const tuju = b => halamanAktif('keahlian.html') ? `keahlian.html?tab=peta&bidang=${encodeURIComponent(b.kode)}` : 'daftar.html?jenis=dosen';
     if (xs.length) {
-      $('bidang').innerHTML = xs.map(b => `<a class="kartu" href="${halamanAktif('keahlian.html') ? 'keahlian.html' : 'daftar.html?jenis=dosen'}">
-        <h3>${esc(b.nama)}</h3><p>${esc(bersih(b.cakupan))}</p></a>`).join('');
+      $('bidang').innerHTML = xs.map(b => `<a class="kartu" href="${tuju(b)}">
+        <h3>${esc(b.nama)}</h3><p>${esc(bersih(b.cakupan))}</p>
+        <p class="dsn">${esc(dipakai[b.kode].sort((p, q) => p.localeCompare(q)).join(', '))}</p></a>`).join('');
       $('bBidang').hidden = false;
     }
   }

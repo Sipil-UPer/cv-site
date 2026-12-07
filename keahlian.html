@@ -61,7 +61,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=02902b4e">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
-<link rel="modulepreload" href="keahlian.js?v=bf2c8c96">
+<link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -99,13 +99,15 @@ pasangKerangka({ aktif: 'dosen', muat: true });
 // publikasi, dan judul karya terverifikasi.
 import { jagaHalaman } from './fitur.js?v=ac298345';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
-import { profilKeahlian, cariPakar, petaTopik, usulanTA, normal, daftarBaku, petaBaku, matriksBaku } from './keahlian.js?v=bf2c8c96';
+import { profilKeahlian, cariPakar, petaTopik, usulanTA, normal, daftarBaku, petaBaku, matriksBaku } from './keahlian.js?v=c6d79755';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 // B = daftar keahlian baku (61-patch-keahlian-baku.sql); null sebelum patch dijalankan.
 // Nama dengan gelar bila diisi (pemilik 2026-11-19), dicari lewat slug.
 const namaGelar = x => (D?.dosen || []).find(d => d.slug === x.slug)?.nama_gelar || x.nama;
 let D = null, P = [], B = null, TAB = new URLSearchParams(location.search).get('tab') || 'cari';
+// ?bidang=KODE (kartu bidang di beranda, 2026-12-07): Peta topik langsung tersaring ke bidang itu.
+const BIDANG = new URLSearchParams(location.search).get('bidang') || '';
 const namaTopik = k => B?.perKode.get(k)?.nama || k;
 const unduhCSVBaris = (baris, nama) => {
   const sel = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
@@ -157,16 +159,16 @@ function htmlDosen(){
 // Peta dengan daftar baku (patch 61): per bidang, tiap topik dengan dosen yang memilih (★) dan berkarya.
 function htmlPetaBaku(){
   const m = petaBaku(P, B);
-  return `<p class="ket">Setiap topik keahlian prodi dengan dosen yang <b>memilihnya</b> (★) dan dosen yang <b>berkarya</b> di topik itu
-      (angka = jumlah karya). Topik dengan <span class="tunggal">1 dosen</span> rawan hilang bila dosen itu pindah atau studi lanjut;
-      topik tanpa dosen adalah celah keahlian prodi.</p>
+  return `<p class="ket">Setiap topik keahlian prodi dengan dosen yang <b>memilihnya</b> di profil (dihitung), dan terpisah dosen yang
+      <b>berkarya</b> di topik itu tetapi belum memilihnya (angka = jumlah karya). Topik dengan <span class="tunggal">1 dosen</span> rawan
+      hilang bila dosen itu pindah atau studi lanjut; topik tanpa dosen adalah celah keahlian prodi.</p>
     <div class="gulir"><table><thead><tr><th>Bidang</th><th class="num">Topik</th><th class="num">Dosen</th><th class="num">Karya</th>
       <th class="num">Topik 1 dosen</th><th class="num">Topik tanpa dosen</th></tr></thead><tbody>${m.bidang.map(b => `<tr>
       <td>${esc(b.nama)}<br><span class="ket">${esc(b.nama_en)}</span></td><td class="num">${b.topik}</td><td class="num">${b.dosen}</td>
       <td class="num">${b.nKarya}</td><td class="num${b.tunggal ? ' tunggal' : ''}">${b.tunggal}</td><td class="num">${b.kosong}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="saring"><label>Bidang <select id="pBidang"><option value="">semua</option>${B.bidang.map(b =>
-        `<option value="${esc(b.kode)}">${esc(b.nama)}</option>`).join('')}</select></label>
+        `<option value="${esc(b.kode)}"${b.kode === BIDANG ? ' selected' : ''}>${esc(b.nama)}</option>`).join('')}</select></label>
       <label><input type="checkbox" id="pTunggal"> hanya 1 dosen</label>
       <label><input type="checkbox" id="pKosong"> hanya tanpa dosen</label>
       <button type="button" class="b ghost" id="pCsv">Unduh matriks (CSV)</button></div>
@@ -175,13 +177,15 @@ function htmlPetaBaku(){
 function gambarPetaBaku(){
   const m = petaBaku(P, B), bd = $('pBidang').value;
   const xs = m.baris.filter(r => (!bd || r.bidang === bd) && (!$('pTunggal').checked || r.tunggal) && (!$('pKosong').checked || r.kosong));
-  const sel = r => r.dosen.map(n => `${esc(n)}${r.pilih.includes(n) ? ' ★' : ''}${r.karya.get(n) ? ` <span class="ket">(${r.karya.get(n)})</span>` : ''}`).join(', ') || '<span class="ket">belum ada</span>';
+  const nm = (r, n) => `${esc(n)}${r.karya.get(n) ? ` <span class="ket">(${r.karya.get(n)})</span>` : ''}`;
+  const sel = r => r.pilih.map(n => nm(r, n)).join(', ') || '<span class="ket">belum ada</span>';
+  const selLain = r => r.lain.map(n => nm(r, n)).join(', ');
   let bidangLalu = '';
-  $('tPeta').innerHTML = xs.length ? `<table><thead><tr><th>Topik</th><th class="num">Dosen</th><th>Dosen (★ memilih; angka = karya)</th>
-      <th class="num">Karya</th></tr></thead><tbody>${xs.map(r => {
-        const b = r.bidang !== bidangLalu ? (bidangLalu = r.bidang, `<tr><td colspan="4"><b>${esc(B.bidang.find(x => x.kode === r.bidang)?.nama || r.bidang)}</b></td></tr>`) : '';
+  $('tPeta').innerHTML = xs.length ? `<table><thead><tr><th>Topik</th><th class="num">Dosen</th><th>Dosen yang memilih (angka = karya)</th>
+      <th>Berkarya, belum memilih</th><th class="num">Karya</th></tr></thead><tbody>${xs.map(r => {
+        const b = r.bidang !== bidangLalu ? (bidangLalu = r.bidang, `<tr><td colspan="5"><b>${esc(B.bidang.find(x => x.kode === r.bidang)?.nama || r.bidang)}</b></td></tr>`) : '';
         return `${b}<tr><td>${esc(r.nama)}<br><span class="ket">${esc(r.nama_en)}</span></td>
-          <td class="num${r.tunggal ? ' tunggal' : ''}">${r.dosen.length}</td><td>${sel(r)}</td><td class="num">${r.nKarya}</td></tr>`;
+          <td class="num${r.tunggal ? ' tunggal' : ''}">${r.pilih.length}</td><td>${sel(r)}</td><td class="ket">${selLain(r)}</td><td class="num">${r.nKarya}</td></tr>`;
       }).join('')}</tbody></table>` : '<p class="kosong">Tidak ada topik yang cocok dengan saringan.</p>';
 }
 
