@@ -91,9 +91,13 @@ export const KOLOM_BEBAN = ['kp', 'ta', 'uji', 'lomba'];
 const rataDari = xs => (xs.length ? xs.reduce((a, v) => a + v, 0) / xs.length : 0);
 const bulat = v => Math.round(v * 10) / 10;
 const tinggiDari = (v, rata) => v > Math.max(2, 1.5 * rata);
-export function ringkasBeban(rows = [], kk = []){
+// bukanDtps = Set dosen_id non-DTPS (pemilik 2026-12-07): dosen non-DTPS tanpa bimbingan sama sekali tidak ditampilkan
+// dan tidak ikut rata-rata; yang punya angka tetap tampil.
+const ANGKA_BEBAN = ['kp', 'kp_selesai', 'ta', 'ta_lulus', 'uji', 'lomba'];
+export function ringkasBeban(rows = [], kk = [], bukanDtps = new Set()){
   const xs = rows.map(r => ({ ...r, kp: +r.kp || 0, kp_selesai: +r.kp_selesai || 0, ta: +r.ta || 0, ta_lulus: +r.ta_lulus || 0,
-    uji: +r.uji || 0, lomba: +r.lomba || 0, kp_kuota: r.kp_kuota == null ? null : +r.kp_kuota }));
+    uji: +r.uji || 0, lomba: +r.lomba || 0, kp_kuota: r.kp_kuota == null ? null : +r.kp_kuota }))
+    .filter(r => !bukanDtps.has(r.dosen_id) || ANGKA_BEBAN.some(k => r[k] > 0));
   const rata = Object.fromEntries(KOLOM_BEBAN.map(k => [k, rataDari(xs.map(r => r[k]))]));
   const urut = new Map(kk.map((x, i) => [x.kode, i])), nama = new Map(kk.map(x => [x.kode, x.nama]));
   const kodeKK = r => (urut.has(r.kk) ? r.kk : '');

@@ -248,14 +248,15 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
   // KP (107): mahasiswa mengusulkan; koordinator KP menetapkan sesuai kuota. Lapor selesai: pembimbing yang membimbing.
   const usulKP = jenis === 'kp' && d.susulan !== 'selesai';
   // 217: KP dan TA dari daftar DTPS; KP boleh "Pembimbing lain" (nama diketik).
-  const daftarPb = jenis === 'kp' || jenis === 'ta' ? pembimbingDTPS(DOSEN, pembimbing) : DOSEN;
+  // Luaran/karya mahasiswa juga dari daftar DTPS (pemilik 2026-12-07).
+  const daftarPb = jenis === 'kp' || jenis === 'ta' || jenis === 'luaran' ? pembimbingDTPS(DOSEN, pembimbing) : DOSEN;
   const lainKP = jenis === 'kp' && !pembimbing && !!d.pembimbing_lain;
   const pb = `<div class="fld"><label for="f_pb">${usulKP ? 'Usulan dosen pembimbing KP' : `Dosen pembimbing ${jenis === 'kp' ? 'KP' : jenis === 'ta' ? 'TA' : 'lomba'}`}</label>
     <select id="f_pb"${d._pbTetap ? ' disabled' : ''}><option value="">(pilih)</option>${daftarPb.map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}${
       jenis === 'kp' ? `<option value="${PB_LAIN}"${lainKP ? ' selected' : ''}>Pembimbing lain (tulis nama)</option>` : ''}</select>
     ${jenis === 'kp' ? `<input id="f_pb_lain" maxlength="120" aria-label="Nama pembimbing lain" placeholder="Nama dan gelar dosen pembimbing"
       value="${esc(d.pembimbing_lain)}"${lainKP ? '' : ' hidden'}>` : ''}
-    <small>${d._pbTetap ? '<b>Dosen pembimbing sudah ditetapkan koordinator KP;</b> hubungi koordinator KP bila perlu diganti. ' : ''}${jenis === 'kp' || jenis === 'ta' ? 'Daftar berisi dosen tetap prodi (DTPS). ' : ''}${jenis === 'kp' ? 'Pembimbing Anda tidak ada di daftar? Pilih "Pembimbing lain" dan tulis namanya. ' : ''}${usulKP ? 'Usulan Anda; koordinator KP menetapkan dosen pembimbing sesuai kuota.'
+    <small>${d._pbTetap ? '<b>Dosen pembimbing sudah ditetapkan koordinator KP;</b> hubungi koordinator KP bila perlu diganti. ' : ''}${jenis === 'kp' || jenis === 'ta' || jenis === 'luaran' ? 'Daftar berisi dosen tetap prodi (DTPS). ' : ''}${jenis === 'kp' ? 'Pembimbing Anda tidak ada di daftar? Pilih "Pembimbing lain" dan tulis namanya. ' : ''}${usulKP ? 'Usulan Anda; koordinator KP menetapkan dosen pembimbing sesuai kuota.'
       : jenis === 'kp' ? 'Dosen ini memeriksa laporan selesai Anda lebih dulu, lalu koordinator KP atau admin prodi.'
       : jenis === 'lomba' ? 'Disahkan dosen ini atau pembina kemahasiswaan (siapa pun lebih dulu).'
       : 'Dosen ini memeriksa pengajuan Anda lebih dulu, lalu admin prodi.'}</small></div>`;
