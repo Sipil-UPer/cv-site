@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Program Studi Teknik Sipil — Universitas Pertamina (UPer)</title>
+<title>Teknik Sipil Universitas Pertamina (UPer) — Program Studi</title>
 <meta name="description" content="Program Studi Teknik Sipil Universitas Pertamina (UPer), terakreditasi Baik Sekali (LAM Teknik). Rekayasa teknik sipil yang inovatif untuk infrastruktur berkelanjutan, khususnya di bidang energi.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Program Studi Teknik Sipil — Universitas Pertamina">
@@ -315,9 +315,10 @@
         <div class="lencana" id="hLencana" hidden></div>
         <!-- data-nosnippet di h1 (pemilik 2026-11-29): judul besar sama dengan <title>; Google memakai tagline atau deskripsi
              sebagai cuplikan, bukan "Teknik SipilProgram Studi". Spasi di h1 supaya teksnya tidak menempel. Label hInst dibiarkan
-             tanpa atribut: tools/make_package.py mengganti isinya dengan pola tetap. -->
-        <div class="eyebrow" id="hInst">Universitas Pertamina</div>
-        <h1 data-nosnippet><b id="hProdi" style="font-weight:700">Teknik Sipil</b> <span>Program Studi</span></h1>
+             tanpa atribut: tools/make_package.py mengganti isinya dengan pola tetap.
+             2026-12-07 (pemilik, pencarian "teknik sipil universitas pertamina"): h1 = prodi + institusi, label kecil "Program Studi". -->
+        <div class="eyebrow">Program Studi</div>
+        <h1 data-nosnippet><b id="hProdi" style="font-weight:700">Teknik Sipil</b> <span id="hInst">Universitas Pertamina</span></h1>
         <p class="lead" id="hLead">Rekayasa teknik sipil yang inovatif untuk infrastruktur berkelanjutan, khususnya di bidang energi.</p>
         <div class="tombol" id="hTombol">
           <!-- Tiga tombol bergaya sama (pemilik 2026-11-16); tidak mengulang isi Akses cepat. -->
@@ -517,13 +518,15 @@ function pasangFoto(img, src, siap){
 
 function gambar(d){
   isiKerangka(d);
-  if (d.prodi) {
-    $('hProdi').textContent = d.prodi;
-    document.title = ['Program Studi ' + d.prodi, d.institusi].filter(Boolean).join(' ');
-  }
   // Singkatan institusi (config public_site institution_short, pemilik 2026-11-30): "Universitas Pertamina (UPer)".
   const skInst = d.situs?.singkatan && !d.institusi?.toLowerCase().includes(String(d.situs.singkatan).toLowerCase()) ? d.situs.singkatan : '';
-  if (d.institusi) $('hInst').textContent = d.institusi + (skInst ? ` (${skInst})` : '');
+  const inst = d.institusi ? d.institusi + (skInst ? ` (${skInst})` : '') : '';
+  if (inst) $('hInst').textContent = inst;
+  // Judul sama dengan yang ditulis bangun.py --beranda (2026-12-07): "Teknik Sipil Universitas Pertamina (UPer) — Program Studi".
+  if (d.prodi) {
+    $('hProdi').textContent = d.prodi;
+    document.title = [d.prodi, inst].filter(Boolean).join(' ') + ' — Program Studi';
+  }
   const situs = d.situs || {};
   if (situs.tagline) $('hLead').textContent = situs.tagline;
   if (!halamanAktif('keahlian.html')) $('lKepakaran').remove();

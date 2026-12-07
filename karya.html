@@ -519,7 +519,7 @@ function tampilForm(key, ubah = null){
   const pilihAtasNama = saya.peran === 'admin' && (!ubah || olehAdmin);
   // 247 (pemilik 2026-12-03): rekan yang dicentang hanya DTPS; dosen lain/dari luar diketik di "Penulis dari
   // luar prodi". Penulis yang sudah tercatat dan dosen "atas nama" tetap ada supaya tidak terhapus diam-diam.
-  // Pilihan "atas nama" (admin) tetap memakai daftar lengkap.
+  // Pilihan "atas nama" (admin) memakai daftar yang sama (pemilik 2026-12-07: daftar lengkap terlalu panjang).
   const tercatat = new Set((ubah?.k.karya_penulis || []).map(p => p.dosen_id));
   const calonRekan = rekanList.filter(d => d.dtps === true || tercatat.has(d.id) || d.id === awal);
   document.getElementById('isi').innerHTML = `
@@ -533,7 +533,7 @@ function tampilForm(key, ubah = null){
     <p class="hint">${htmlTautanButir(BUTIR_TAB[key], null, 'Isian tab ini dapat dipakai di')}</p>
     ${htmlSaran(key)}
     <form id="frm" class="grid">
-      ${pilihAtasNama ? htmlAtasNama(rekanList, awal, !!ubah) : ''}
+      ${pilihAtasNama ? htmlAtasNama(calonRekan, awal, !!ubah) : ''}
       ${F.f.map(fieldHTML).join('')}
       ${key === 'publikasi' ? htmlSitasi() : ''}
 
