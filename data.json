@@ -10039,6 +10039,58 @@
    "klien": [],
    "sertifikat": [],
    "penelitian": []
+  },
+  {
+   "id": 2,
+   "nama": "Laboratorium Rekayasa Transportasi",
+   "berkas": "lab-2-rekayasa-transportasi.html",
+   "ringkasan": "Laboratorium Rekayasa Transportasi Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Transportasi. Laboratorium ini menjadi tempat Praktikum Bahan Perkerasan Jalan. Di sini mahasiswa menguji sendiri agregat dan aspal serta merancang campuran beraspal, sebagai bekal merencanakan perkerasan jalan yang kuat dan awet.",
+   "kepala": {
+    "nama": "Dr. Eng. Arlyn Aristo",
+    "slug": "arlyn-aristo"
+   },
+   "mk": [
+    {
+     "kode": "41344",
+     "nama": "Praktikum Bahan Perkerasan Jalan"
+    }
+   ],
+   "alat": [],
+   "bidang": [
+    "TRN"
+   ],
+   "layanan": [],
+   "kontak": "",
+   "minta": false,
+   "klien": [],
+   "sertifikat": [],
+   "penelitian": []
+  },
+  {
+   "id": 3,
+   "nama": "Laboratorium Teknologi Bahan",
+   "berkas": "lab-3-teknologi-bahan.html",
+   "ringkasan": "Laboratorium Teknologi Bahan Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Struktur dan Material. Laboratorium ini menjadi tempat Praktikum Teknologi Bahan. Di sini mahasiswa menguji sendiri sifat agregat, semen, dan beton segar maupun keras, serta merancang campuran beton, sebagai bekal memilih dan mengendalikan mutu bahan konstruksi.",
+   "kepala": {
+    "nama": "Dr. Eng. Arlyn Aristo",
+    "slug": "arlyn-aristo"
+   },
+   "mk": [
+    {
+     "kode": "41205",
+     "nama": "Praktikum Teknologi Bahan"
+    }
+   ],
+   "alat": [],
+   "bidang": [
+    "STR"
+   ],
+   "layanan": [],
+   "kontak": "",
+   "minta": false,
+   "klien": [],
+   "sertifikat": [],
+   "penelitian": []
   }
  ],
  "tendik": []
