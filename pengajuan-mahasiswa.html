@@ -80,13 +80,13 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=7eb9ce9b">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rekap-kp.js?v=cc676e58">
+<link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=99514880">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=dc6c6e9b">
 <link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
@@ -142,13 +142,13 @@ import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksA
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
          labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
-         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=4e4fe27d';
+         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=5a84f3eb';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=cc676e58';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=be8e5bf0';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=99514880';
+import { isiTA } from './ta-jadwal-isi.js?v=dc6c6e9b';
 import { bubuhkanQR } from './stempel-pdf.js?v=a9124252';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
@@ -352,7 +352,7 @@ function ringkas(p){
     ['Pembimbing lapangan', [s.pembimbing_lapangan, s.jabatan_lapangan].filter(Boolean).join(', ')], ['Kontak lapangan', s.kontak_lapangan],
     ['Bagian/proyek', s.divisi], ['Ringkasan kegiatan', s.ringkasan]] : [];
   return [['Mahasiswa', `${p.nama} (${p.nim})`], ['Email', p.email], p.jenis === 'kabar' ? ['Dosen pendamping', p.dosen?.nama || 'tidak ada']
-    : ['Pembimbing', JENIS[p.jenis]?.tanpaPembimbing ? '' : p.dosen?.nama || '—'],
+    : ['Pembimbing', JENIS[p.jenis]?.tanpaPembimbing ? '' : p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—'],   // 270
     ...xs, ['Mahasiswa Sipil', catatanSipil(p, SIPIL?.ids.has(p.id) ? SIPIL.kenal : null)], ...selesai].filter(([, v]) => v);
 }
 
@@ -373,7 +373,7 @@ function kartu(p){
     <summary><span class="lencana jenis j-${esc(p.jenis)}">${esc(labelJenisKartu(p))}</span>
       <span class="judul">${esc(judulPengajuan(p))}</span><span class="meta">${esc(p.nama)} · ${esc(p.nim)} · ${layanan(p) ? (p.dosen?.nama ? 'dosen wali ' + esc(p.dosen.nama) : p.jenis === 'cuti' ? 'dosen wali belum ditentukan' : 'ke Kaprodi')
         : JENIS[p.jenis]?.tanpaPembimbing ? 'tanpa pembimbing'
-        : p.jenis === 'kabar' && !p.dosen?.nama ? 'tanpa dosen pendamping' : esc(p.dosen?.nama || '—')}</span>
+        : p.jenis === 'kabar' && !p.dosen?.nama ? 'tanpa dosen pendamping' : esc(p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—')}</span>
       <span class="lencana${saya ? ' saya' : ''}">${esc(labelStatus(p))}${saya ? ' · menunggu Anda' : ''}</span>
       <span class="meta">${esc(tgl(p.diperbarui))}</span></summary>
     <div class="badan">

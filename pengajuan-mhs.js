@@ -368,9 +368,9 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
   const g = [];
   if (nim !== undefined && !/^\d{6,15}$/.test(String(nim).trim())) g.push('NIM harus angka 6–15 digit.');
   if (String(nama || '').trim().length < 2) g.push('Isi nama lengkap.');
-  const lainKP = jenis === 'kp' && String(data.pembimbing_lain || '').trim().length >= 3;   // 217
+  const lainKP = (jenis === 'kp' || jenis === 'lomba') && String(data.pembimbing_lain || '').trim().length >= 3;   // 217, lomba 270
   if (!pembimbing && !lainKP && !JENIS[jenis]?.tanpaPembimbing && !JENIS[jenis]?.pembimbingOpsional)
-    g.push(jenis === 'kp' ? 'Pilih dosen pembimbing, atau pilih "Pembimbing lain" dan tulis namanya (minimal 3 huruf).' : 'Pilih dosen pembimbing.');
+    g.push(jenis === 'kp' || jenis === 'lomba' ? 'Pilih dosen pembimbing, atau pilih "Pembimbing lain" dan tulis namanya (minimal 3 huruf).' : 'Pilih dosen pembimbing.');
   if (jenis === 'kp' && !String(data.instansi || '').trim()) g.push('Isi nama instansi tujuan KP.');
   if (jenis === 'lomba') {
     if (!String(data.nama_kegiatan || '').trim()) g.push('Isi nama kegiatan/lomba.');

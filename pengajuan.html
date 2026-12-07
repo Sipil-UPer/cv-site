@@ -116,8 +116,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=02902b4e">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=4e4fe27d">
-<link rel="modulepreload" href="rekap-kp.js?v=cc676e58">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
+<link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -188,8 +188,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=4e4fe27d';
-import { saranInstansi } from './rekap-kp.js?v=cc676e58';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=5a84f3eb';
+import { saranInstansi } from './rekap-kp.js?v=be8e5bf0';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -249,16 +249,19 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
   const usulKP = jenis === 'kp' && d.susulan !== 'selesai';
   // 217: KP dan TA dari daftar DTPS; KP boleh "Pembimbing lain" (nama diketik).
   // Luaran/karya mahasiswa juga dari daftar DTPS (pemilik 2026-12-07).
-  const daftarPb = jenis === 'kp' || jenis === 'ta' || jenis === 'luaran' ? pembimbingDTPS(DOSEN, pembimbing) : DOSEN;
-  const lainKP = jenis === 'kp' && !pembimbing && !!d.pembimbing_lain;
+  // Lomba juga DTPS + "Pembimbing lain" untuk pembimbing dari luar (pemilik 2026-12-07, patch 270).
+  const daftarPb = ['kp', 'ta', 'luaran', 'lomba'].includes(jenis) ? pembimbingDTPS(DOSEN, pembimbing) : DOSEN;
+  const bolehLain = jenis === 'kp' || jenis === 'lomba';
+  const lainKP = bolehLain && !pembimbing && !!d.pembimbing_lain;
   const pb = `<div class="fld"><label for="f_pb">${usulKP ? 'Usulan dosen pembimbing KP' : `Dosen pembimbing ${jenis === 'kp' ? 'KP' : jenis === 'ta' ? 'TA' : 'lomba'}`}</label>
     <select id="f_pb"${d._pbTetap ? ' disabled' : ''}><option value="">(pilih)</option>${daftarPb.map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}${
-      jenis === 'kp' ? `<option value="${PB_LAIN}"${lainKP ? ' selected' : ''}>Pembimbing lain (tulis nama)</option>` : ''}</select>
-    ${jenis === 'kp' ? `<input id="f_pb_lain" maxlength="120" aria-label="Nama pembimbing lain" placeholder="Nama dan gelar dosen pembimbing"
+      bolehLain ? `<option value="${PB_LAIN}"${lainKP ? ' selected' : ''}>Pembimbing lain (tulis nama)</option>` : ''}</select>
+    ${bolehLain ? `<input id="f_pb_lain" maxlength="120" aria-label="Nama pembimbing lain" placeholder="${jenis === 'lomba'
+      ? 'Nama, gelar, dan instansi pembimbing' : 'Nama dan gelar dosen pembimbing'}"
       value="${esc(d.pembimbing_lain)}"${lainKP ? '' : ' hidden'}>` : ''}
-    <small>${d._pbTetap ? '<b>Dosen pembimbing sudah ditetapkan koordinator KP;</b> hubungi koordinator KP bila perlu diganti. ' : ''}${jenis === 'kp' || jenis === 'ta' || jenis === 'luaran' ? 'Daftar berisi dosen tetap prodi (DTPS). ' : ''}${jenis === 'kp' ? 'Pembimbing Anda tidak ada di daftar? Pilih "Pembimbing lain" dan tulis namanya. ' : ''}${usulKP ? 'Usulan Anda; koordinator KP menetapkan dosen pembimbing sesuai kuota.'
+    <small>${d._pbTetap ? '<b>Dosen pembimbing sudah ditetapkan koordinator KP;</b> hubungi koordinator KP bila perlu diganti. ' : ''}${['kp', 'ta', 'luaran', 'lomba'].includes(jenis) ? 'Daftar berisi dosen tetap prodi (DTPS). ' : ''}${bolehLain ? 'Pembimbing Anda tidak ada di daftar? Pilih "Pembimbing lain" dan tulis namanya. ' : ''}${usulKP ? 'Usulan Anda; koordinator KP menetapkan dosen pembimbing sesuai kuota.'
       : jenis === 'kp' ? 'Dosen ini memeriksa laporan selesai Anda lebih dulu, lalu koordinator KP atau admin prodi.'
-      : jenis === 'lomba' ? 'Disahkan dosen ini atau pembina kemahasiswaan (siapa pun lebih dulu).'
+      : jenis === 'lomba' ? 'Disahkan dosen ini atau pembina kemahasiswaan (siapa pun lebih dulu); pembimbing dari luar: pembina kemahasiswaan.'
       : 'Dosen ini memeriksa pengajuan Anda lebih dulu, lalu admin prodi.'}</small></div>`;
   const nm = `<div class="fld"><label for="f_nama">Nama lengkap</label><input id="f_nama" maxlength="120" autocomplete="name" value="${esc(nama)}"></div>`;
   // Kabar kegiatan (144): dosen pendamping opsional; disahkan satu orang lalu terbit di kabar.html dan beranda.
@@ -492,7 +495,8 @@ function bacaIsian(jenis){
         rencana_mulai: v('f_mulai'), rencana_selesai: v('f_selesai'), susulan: v('f_susulan'),
         ...(v('f_pb') === PB_LAIN ? { pembimbing_lain: v('f_pb_lain') } : {}) }   // 217
     : { nama_kegiatan: v('f_keg'), penyelenggara: v('f_peny'), tanggal: v('f_tgl'), tingkat: v('f_tingkat'), bidang: v('f_bid'),
-        capaian: v('f_capaian'), anggota: bacaAnggota($('f_anggota').value), cerita: v('f_cerita'), tampil_nama: $('f_tampil').checked };
+        capaian: v('f_capaian'), anggota: bacaAnggota($('f_anggota').value), cerita: v('f_cerita'), tampil_nama: $('f_tampil').checked,
+        ...(v('f_pb') === PB_LAIN ? { pembimbing_lain: v('f_pb_lain') } : {}) };   // 270
   // 217: "Pembimbing lain" = tanpa dosen di sistem (null; '' bukan uuid).
   return { nama: v('f_nama'), pembimbing: v('f_pb') === PB_LAIN ? null : v('f_pb'), data };
 }

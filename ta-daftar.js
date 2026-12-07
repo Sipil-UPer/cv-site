@@ -1,7 +1,7 @@
 // Daftar mahasiswa TA (pemilik 2026-12-03): mahasiswa yang pembimbing TA-nya sudah disahkan (pengajuan penetapan_pembimbing
 // disetujui, 110/229), tahapan seminar/sidangnya, dan siapa yang ditunggu. Muncul di tiap semester sejak disahkan sampai
 // lulus sidang akhir ("aktif di semester itu", pilihan pemilik 2026-12-03). Fungsi murni untuk mahasiswa-ta.html dan uji.
-import { semesterTA, pengujiLengkap, HASIL_TA, tglIndo } from './pengajuan-mhs.js?v=4e4fe27d';
+import { semesterTA, pengujiLengkap, HASIL_TA, tglIndo } from './pengajuan-mhs.js?v=5a84f3eb';
 
 export const TAHAP_UJI = [['seminar_proposal', 'Seminar proposal'], ['seminar_kemajuan', 'Seminar kemajuan'], ['sidang_akhir', 'Sidang akhir']];
 const LULUS = h => h === 'lulus' || h === 'lulus_revisi';
