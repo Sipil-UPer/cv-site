@@ -138,6 +138,31 @@
   .tag.int{background:var(--aksen);color:var(--biru-gelap)}
   .bidang .kartu{border-top:3px solid var(--aksen)}
   .bidang .kartu .dsn{margin-top:8px;font-size:13px;color:var(--biru-2)}
+  /* Bidang menurut visi-misi (pemilik 2026-12-07): tema berjudul, ikon bidang, baris kaitan energi; tema pertama menonjol. */
+  .tema{margin-top:34px}
+  .tema:first-of-type{margin-top:6px}
+  .tema-kepala{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .tema-kepala h3{margin:0;font-family:var(--judul);font-size:20px;color:var(--biru-gelap)}
+  .tema-kepala p{margin:0;font-size:13.5px;color:var(--muted)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:560px){.g2{grid-template-columns:1fr}}
+  .bidang .kartu.b2{display:flex;flex-direction:column;gap:2px;border-radius:10px;border-top:1px solid var(--line);padding:20px 22px 18px;position:relative}
+  .bidang .kartu.b2:hover,.bidang .kartu.b2:focus-visible{box-shadow:0 10px 24px rgba(8,73,153,.12);transform:translateY(-3px);border-color:var(--biru-4)}
+  .b2 .ik-b{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;margin-bottom:10px;color:#fff;
+    background:linear-gradient(140deg,var(--biru-3),var(--biru-gelap));box-shadow:0 4px 10px rgba(8,73,153,.25)}
+  .b2 .ik-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .b2 .kait{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--biru-m7);font-size:13px;color:var(--ink);line-height:1.45}
+  .b2 .kait b{color:var(--biru-gelap);font-weight:600}
+  .b2 .arah{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 8px;border-radius:99px;background:#FFF4D6;color:#7A4B00}
+  /* Tema kekhasan: kartu biru penuh, teks putih */
+  .tema.utama .kartu.b2{background:linear-gradient(135deg,var(--biru) 0%,var(--biru-gelap) 100%);border-color:transparent;color:#fff}
+  .tema.utama .kartu.b2 h3{color:#fff;font-size:20px}
+  .tema.utama .kartu.b2 p{color:rgba(255,255,255,.88)}
+  .tema.utama .kartu.b2 .dsn{color:#fff}
+  .tema.utama .b2 .ik-b{background:var(--aksen);color:var(--biru-gelap);box-shadow:none}
+  .tema.utama .b2 .kait{background:rgba(255,255,255,.12);color:#fff}
+  .tema.utama .b2 .kait b{color:var(--aksen)}
   @media(prefers-reduced-motion:reduce){.kartu,.baris{transition:none}a.kartu:hover,a.baris:hover{transform:none}}
 
   /* Tentang program studi: foto kiri berbingkai aksen, ringkasan kanan (sambutan, visi, fakta dari data.json) */
@@ -274,6 +299,14 @@
     .bidang .kartu{padding:7px 12px;border-top-width:1px;border-left:3px solid var(--aksen)}
     .bidang .kartu h3{font-size:14.5px;margin:0}
     .bidang .kartu p{display:none}
+    .bidang .kartu.b2{flex-direction:row;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;border-left-width:1px}
+    .tema.utama .kartu.b2 h3{font-size:14.5px}
+    .tema{margin-top:22px}
+    .b2 .ik-b{width:28px;height:28px;border-radius:99px;margin:0}
+    .b2 .ik-b svg{width:16px;height:16px}
+    .b2 .kait,.b2 .arah{display:none}
+    .tema-kepala{justify-content:center;text-align:center}
+    .tema-kepala h3{font-size:16px}
     #lab{display:flex;flex-wrap:wrap;gap:6px}
     #lab li{padding:4px 10px;border:1px solid var(--line);border-radius:2px}
     #lab li::before{display:none}
@@ -400,7 +433,7 @@
     <div class="kotak">
       <section aria-labelledby="jBidang">
         <div class="kepala-bag tengah"><div class="eyebrow">Bidang keahlian</div><h2 id="jBidang">Bidang yang kami tekuni</h2>
-          <p>Bidang keahlian dosen program studi.</p>
+          <p id="pBidang">Bidang keahlian dosen program studi.</p>
           <a class="lagi" href="keahlian.html" id="lKepakaran">Kepakaran dosen &rarr;</a></div>
         <div class="grid g4 bidang" id="bidang"></div>
       </section>
@@ -669,6 +702,13 @@ function gambar(d){
   $('bKarier').hidden = !(situs.karier?.length || labs.length);
   if (situs.berita) { $('lBerita').href = situs.berita; $('bBerita').hidden = false; }
 
+  // Ikon garis per kode bidang keahlian baku (pemilik 2026-12-07); kode lain = lingkaran.
+  const IKON_BIDANG = { ENR: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', LNG: '<path d="M5 20c0-9 6-15 15-15 0 9-6 15-15 15zM5 20l8-8"/>',
+    STR: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5M9 11h.01M15 11h.01"/>', MAT: '<path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+    GEO: '<path d="M2 20 8 9l4 6 3-4 7 9zM2 20h20"/>', AIR: '<path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/>',
+    TRN: '<path d="M8 3 4 21M16 3l4 18M12 5v3M12 11v3M12 17v3"/>', MRK: '<path d="M4 15a8 8 0 0 1 16 0zM2 15h20M12 7V4M10 4h4"/>',
+    GMD: '<path d="M4 20h16M4 4v16M7 15l4-5 3 3 5-7"/>', BCN: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM12 8v5M12 16v.5"/>' };
+  const ikonBidang = k => `<svg viewBox="0 0 24 24">${IKON_BIDANG[k] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
   // Bidang keahlian dari topik baku yang dipilih dosen (kode topik -> bidang); tanpa jumlah dosen
   // karena belum semua dosen memilih topik (2026-11-16).
   const kb = d.keahlian_baku;
@@ -685,7 +725,27 @@ function gambar(d){
     const bersih = s => String(s || '').replace(/\s*\([^)]*ditambahkan[^)]*\)/gi, '');
     const xs = kb.bidang.filter(b => dipakai[b.kode]).sort((a, b) => dipakai[b.kode].length - dipakai[a.kode].length);
     const tuju = b => halamanAktif('keahlian.html') ? `keahlian.html?tab=peta&bidang=${encodeURIComponent(b.kode)}` : 'daftar.html?jenis=dosen';
-    if (xs.length) {
+    const tema = (situs.tema_bidang || []).map(t => ({ ...t, bidang: t.bidang.filter(x => namaBidang[x.kode]) })).filter(t => t.bidang.length);
+    if (tema.length) {
+      // Pemilik 2026-12-07: bidang disusun menurut visi-misi (config public_site.field_themes). Bidang tema tanpa dosen
+      // tetap tampil sebagai "Arah pengembangan"; bidang berdosen di luar tema masuk "Bidang lain".
+      const diTema = new Set(tema.flatMap(t => t.bidang.map(x => x.kode)));
+      const lain = xs.filter(b => !diTema.has(b.kode)).map(b => ({ kode: b.kode }));
+      if (lain.length) tema.push({ judul: 'Bidang lain', bidang: lain });
+      const kartu = x => { const b = namaBidang[x.kode], ds = (dipakai[x.kode] || []).sort((p, q) => p.localeCompare(q));
+        return `<a class="kartu b2" href="${tuju(b)}">${ds.length ? '' : '<span class="arah">Arah pengembangan</span>'}
+          <span class="ik-b" aria-hidden="true">${ikonBidang(x.kode)}</span>
+          <h3>${esc(b.nama)}</h3><p>${esc(bersih(b.cakupan))}</p>
+          ${x.kaitan ? `<div class="kait"><b>Sektor energi:</b> ${esc(x.kaitan)}</div>` : ''}
+          ${ds.length ? `<p class="dsn">${esc(ds.join(', '))}</p>` : ''}</a>`; };
+      $('bidang').classList.remove('grid', 'g4', 'bidang');
+      $('bidang').innerHTML = tema.map((t, i) => `<div class="tema${i === 0 ? ' utama' : ''}">
+        <div class="tema-kepala"><h3>${esc(t.judul)}</h3>${t.visi ? `<p>${esc(t.visi)}</p>` : ''}</div>
+        <div class="grid ${t.bidang.length % 3 === 0 ? 'g3' : t.bidang.length <= 2 ? 'g2' : 'g4'} bidang">${t.bidang.map(kartu).join('')}</div></div>`).join('');
+      const visi = d.vmts?.ps?.visi;
+      if (visi) $('pBidang').textContent = 'Disusun mengikuti visi program studi: ' + visi;
+      $('bBidang').hidden = false;
+    } else if (xs.length) {
       $('bidang').innerHTML = xs.map(b => `<a class="kartu" href="${tuju(b)}">
         <h3>${esc(b.nama)}</h3><p>${esc(bersih(b.cakupan))}</p>
         <p class="dsn">${esc(dipakai[b.kode].sort((p, q) => p.localeCompare(q)).join(', '))}</p></a>`).join('');

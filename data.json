@@ -8275,6 +8275,65 @@
    "Laboratorium Mekanika Tanah",
    "Laboratorium Struktur (Bahan dan Konstruksi)"
   ],
+  "tema_bidang": [
+   {
+    "judul": "Kekhasan: infrastruktur pendukung sektor energi",
+    "visi": "Visi: infrastruktur berkelanjutan, khususnya pendukung sektor energi (Misi 1 dan 4)",
+    "bidang": [
+     {
+      "kode": "ENR"
+     },
+     {
+      "kode": "LNG",
+      "kaitan": "Infrastruktur rendah karbon, energi terbarukan, dan adaptasi perubahan iklim"
+     }
+    ]
+   },
+   {
+    "judul": "Rekayasa sipil inti",
+    "visi": "Ilmu dan teknologi rekayasa sipil yang inovatif (Visi; Misi 1 dan 2)",
+    "bidang": [
+     {
+      "kode": "STR",
+      "kaitan": "Struktur fasilitas energi: kilang, menara transmisi, bangunan lepas pantai"
+     },
+     {
+      "kode": "MAT",
+      "kaitan": "Beton dan material tahan korosi untuk lingkungan industri energi"
+     },
+     {
+      "kode": "GEO",
+      "kaitan": "Fondasi fasilitas energi dan kestabilan lereng jalur pipa"
+     },
+     {
+      "kode": "AIR",
+      "kaitan": "Bendungan dan tenaga air (PLTA), air untuk industri energi"
+     },
+     {
+      "kode": "TRN",
+      "kaitan": "Akses dan logistik kawasan industri energi"
+     },
+     {
+      "kode": "MRK",
+      "kaitan": "Manajemen proyek infrastruktur energi, K3, dan risiko"
+     }
+    ]
+   },
+   {
+    "judul": "Penguat lintas bidang",
+    "visi": "Inovasi dan ketangguhan infrastruktur (Visi; Misi 2 dan 4)",
+    "bidang": [
+     {
+      "kode": "GMD",
+      "kaitan": "Pemodelan numerik, data, dan pemantauan aset infrastruktur energi"
+     },
+     {
+      "kode": "BCN",
+      "kaitan": "Ketangguhan aset energi terhadap banjir, gempa, dan longsor"
+     }
+    ]
+   }
+  ],
   "alur_lab": [
    {
     "judul": "Ajukan permintaan",
