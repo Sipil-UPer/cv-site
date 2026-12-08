@@ -67,27 +67,26 @@ function svgQR(m){
     <rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d.join('')}" fill="#000"/></svg>`;
 }
 
-// Lebar QR tanda tangan dan paraf: pemilik 2026-12-08, uji cetak: QR berisi alamat pendek (v.html, 33 modul) terbaca mulai 15 mm.
-export const QR_MM = 15;
-export const QR_PT = QR_MM * 72 / 25.4;
+// Lebar QR (pemilik 2026-12-08, uji cetak QR alamat pendek v.html, 33 modul): 15 mm terbaca tetapi perlu zoom.
+// Tanda tangan 20 mm (dipindai pemeriksa); paraf 15 mm (diklik Kaprodi, mis. di samping tanda tangan Dekan).
+export const QR_TTD_MM = 20, QR_PARAF_MM = 15;
+export const QR_TTD_PT = QR_TTD_MM * 72 / 25.4;
 
-/** Catatan kaki di setiap halaman PDF (272: pengganti paraf). L = modul pdf-lib; teks(i, n) -> string.
- *  qr = matriks QR (opsional): paraf QR selebar QR_MM di pojok kanan bawah setiap halaman. */
-export async function bubuhkanKaki(pdf, L, teks, qr = null){
-  const f = await pdf.embedFont(L.StandardFonts.Helvetica), n = pdf.getPageCount(), uk = 7, tepi = 14;
+/** Catatan kaki di setiap halaman PDF (272: kode verifikasi + nomor halaman). L = modul pdf-lib; teks(i, n) -> string. */
+export async function bubuhkanKaki(pdf, L, teks){
+  const f = await pdf.embedFont(L.StandardFonts.Helvetica), n = pdf.getPageCount(), uk = 7;
   pdf.getPages().forEach((p, i) => {
     const t = teks(i + 1, n), w = f.widthOfTextAtSize(t, uk), b = p.getCropBox();
     const x = b.x + (b.width - w) / 2, y = b.y + 7;
     p.drawRectangle({ x: x - 3, y: y - 2, width: w + 6, height: uk + 3, color: L.rgb(1, 1, 1) });
     p.drawText(t, { x, y, size: uk, font: f, color: L.rgb(0.3, 0.3, 0.3) });
-    if (qr) gambarQR(p, qr, b.x + b.width - tepi - QR_PT, b.y + tepi, QR_PT, L.rgb);
   });
 }
 
 /** Gambar PNG tanda tangan QR (peramban): QR di kiri, baris teks di kanannya (baris kedua tebal), supaya teks tetap terbaca
- *  walau QR hanya QR_MM. Hasil { data: base64, mime, porsiQR } dengan porsiQR = lebar QR / lebar gambar. */
+ *  walau QR kecil (tinggi baris = sepertiga QR). Hasil { data: base64, mime, porsiQR } dengan porsiQR = lebar QR / lebar gambar. */
 export function pngTandaTangan(m, baris){
-  const sel = 10, qr = (m.length + 2) * sel, lh = Math.floor(qr / Math.max(baris.length, 1)), uk = Math.floor(lh * 0.5), jarak = 24;   // QR 15 mm: huruf ~7 pt
+  const sel = 10, qr = (m.length + 2) * sel, lh = Math.floor(qr / Math.max(baris.length, 3)), uk = Math.floor(lh * 0.5), jarak = 24;   // QR 15-20 mm: huruf ~7-9 pt
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const huruf = i => `${i === 1 ? 'bold ' : ''}${uk}px Helvetica, Arial, sans-serif`;
   const teks = Math.max(0, ...baris.map((t, i) => { g.font = huruf(i); return g.measureText(t).width; }));
@@ -263,7 +262,7 @@ export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tomb
   dlg.setAttribute('aria-label', judul);
   dlg.innerHTML = `<div class="sq-kepala"><h2>${esc(judul)}</h2><p>${ket ? esc(ket) + ' ' : ''}${adaParaf ? `Pilih Tanda tangan atau Paraf, lalu klik
       tempatnya pada dokumen; boleh berkali-kali dan di halaman mana pun.` : `Klik tempat tanda tangan pada dokumen; boleh lebih dari satu dan di
-      halaman mana pun. Kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman sebagai pengganti paraf.`}
+      halaman mana pun. Kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman.`}
       Geser kotak untuk memindahkan, klik kotak lalu atur lebarnya, × untuk membuang.</p></div>
     <div class="sq-alat"><span><button type="button" data-sq="sebelum" aria-label="Halaman sebelumnya">◀</button>
       <span data-sq="hal">Halaman –</span> <button type="button" data-sq="sesudah" aria-label="Halaman berikutnya">▶</button></span>

@@ -53,9 +53,9 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="stempel-pdf.js?v=eeae8c24">
+<link rel="modulepreload" href="stempel-pdf.js?v=f9953f94">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
-<link rel="modulepreload" href="tanda-tangan.js?v=d1daac32">
+<link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -94,14 +94,15 @@ addEventListener('error', function (e) {
 // Dosen atau admin prodi mengajukan PDF (judul, catatan); dosen melihat ajuannya sendiri, admin semua ajuan;
 // Kaprodi aktif menerima email, membubuhkan tanda tangan di peramban; hasil menimpa PDF ajuan; pengaju menerima email dan
 // mengunduhnya untuk langkah di luar sistem. 272 (pemilik 2026-12-08): tanda tangan = QR (verifikasi-ttd.html) dengan nama dan
-// tanggal di bawahnya; paraf = kode verifikasi + nomor halaman di kaki setiap halaman. Spesimen gambar tidak dipakai lagi.
+// tanggal di sampingnya; kode verifikasi + nomor halaman di kaki setiap halaman. Spesimen gambar tidak dipakai lagi.
+// Pemilik 2026-12-08: QR tanda tangan 20 mm; paraf = QR 15 mm yang diklik Kaprodi (mis. di samping tanda tangan Dekan).
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=928a7c01';
 import { appsScript } from './pengajuan-mhs.js?v=5a84f3eb';
-import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=eeae8c24';
+import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_TTD_MM, QR_PARAF_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=f9953f94';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, barisQR, teksKaki, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=d1daac32';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, barisQR, teksKaki, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=c556f218';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -136,9 +137,10 @@ function kerangka(){
         <span></span><span><button class="b utama" type="button" id="aKirim">Ajukan ke Kaprodi</button> <span class="msg" id="aMsg" role="status"></span></span>
       </div></div>` : ''}
     ${PENANDA ? `<div class="kartu"><h2>Tanda tangan QR</h2>
-      <p class="ket">Sesuai kesepakatan dosen, tanda tangan berupa QR. Tekan <b>Tanda tangani</b> pada dokumen, lalu klik tempatnya (boleh lebih dari satu).
-        QR membuka halaman verifikasi berisi nama Anda, jabatan, tanggal dan jam tanda tangan, serta judul dokumen; di bawah QR tercetak nama dan tanggal.
-        Sebagai pengganti paraf, kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman. Tidak perlu mengunggah gambar tanda tangan.</p></div>` : ''}
+      <p class="ket">Sesuai kesepakatan dosen, tanda tangan dan paraf berupa QR. Tekan <b>Tanda tangani</b> pada dokumen, pilih <b>Tanda tangan</b> atau
+        <b>Paraf</b>, lalu klik tempatnya (boleh lebih dari satu). Paraf dipakai bila dokumen ditandatangani pejabat lain, misalnya di samping tanda tangan Dekan.
+        QR membuka halaman verifikasi berisi nama Anda, jabatan, tanggal dan jam, judul dokumen, dan bentuknya (tanda tangan atau paraf).
+        Kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman. Tidak perlu mengunggah gambar tanda tangan.</p></div>` : ''}
     <div class="kartu"><h2>${ADMIN || PENANDA ? 'Dokumen' : 'Ajuan saya'}</h2>
       <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} <span data-n="${k}"></span></button>`).join('')}</div>
       <div id="daftar"></div></div>
@@ -231,18 +233,19 @@ async function klik(ev){
       const { data: q, error } = await sb.rpc('ttd_dokumen_kode', { p_id: r.id });
       if (error) throw new Error(/ttd_dokumen_kode|schema cache/.test(error.message) ? 'Patch 272 (tanda tangan QR) belum dijalankan di Supabase.' : error.message);
       const mq = await matriksQR(isiQrTtd(q.kode, location.href), ECC_QR_TTD);
-      const ttd = pngTandaTangan(mq, barisQR(q.nama, new Date().toISOString()));
-      // QR di gambar tanda tangan paling kecil QR_MM (15 mm, uji cetak pemilik 2026-12-08); lebar awal = tepat 15 mm.
-      const awal = Math.round(QR_MM / 10 / ttd.porsiQR * 10) / 10;
-      const ukuran = { ...UKURAN_GAMBAR, ttd: { min: awal, max: Math.max(awal * 2, UKURAN_GAMBAR.ttd.max), awal } };
+      const kini = new Date().toISOString();
+      const ttd = pngTandaTangan(mq, barisQR(q.nama, kini)), paraf = pngTandaTangan(mq, ['Paraf', q.nama]);
+      // Lebar awal = QR tepat QR_TTD_MM / QR_PARAF_MM (uji cetak pemilik 2026-12-08); tidak bisa dikecilkan di bawahnya.
+      const ukur = (mm, g, maks) => { const awal = Math.round(mm / 10 / g.porsiQR * 10) / 10; return { min: awal, max: Math.max(awal * 2, maks), awal }; };
+      const ukuran = { ttd: ukur(QR_TTD_MM, ttd, UKURAN_GAMBAR.ttd.max), paraf: ukur(QR_PARAF_MM, paraf, UKURAN_GAMBAR.paraf.max) };
       const token = await sesi();
       lapor('', '');
       const ok = await bubuhkanGambar({ judul: `Tanda tangani: ${r.judul}`, ket: r.catatan ? `Catatan pengaju: ${r.catatan}.` : '',
-        spesimen: { ttd }, paraf: false, ukuran, tombol: 'Simpan dokumen bertanda tangan QR',
-        olah: (pdf, L) => bubuhkanKaki(pdf, L, (i, n) => teksKaki(q.kode, i, n), mq),   // paraf: kode + hal. + QR 15 mm
+        spesimen: { ttd, paraf }, ukuran, tombol: 'Simpan dokumen bertanda tangan QR',
+        olah: (pdf, L) => bubuhkanKaki(pdf, L, (i, n) => teksKaki(q.kode, i, n)),   // kode verifikasi + nomor halaman
         ambil: () => appsScript({ kind: 'ttd_buka', token, id: r.id }),
         simpan: async (data, n) => { await catatSidik(sb, 'ttd', q.kode, b64KeBytes(data));   // 273
-          await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: 0 }); } });
+          await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: n.paraf }); } });
       if (ok) { tab = 'ditandatangani'; await muat(); }
     }
   } catch (e) { lapor('buruk', e.message || String(e)); }

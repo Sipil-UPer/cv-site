@@ -1701,6 +1701,12 @@ function sidikRpc(nama, a){
   if (!S.some(y => y.sidik === sidik)) S.push({ sidik, sumber: a.p_sumber, kode, ket, dibuat: new Date().toISOString() });
   simpan(); return { data: { ok: true, ket }, error: null };
 }
+// 274: bentuk bubuhan dokumen Kaprodi (tanda tangan / paraf / keduanya); insentif = null.
+function bentukQr(x){
+  if (x.jenis !== 'dokumen') return null;
+  const d = TTD().find(y => y.id === x.ref_id), t = +(d?.jumlah_ttd || 0), p = +(d?.jumlah_paraf || 0);
+  return t && p ? 'ttd_paraf' : p ? 'paraf' : 'ttd';
+}
 function ttdRpc(nama, a){
   const saya = ttdSaya(), admin = saya?.peran === 'admin', r = TTD().find(x => x.id === +a.p_id);
   const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
@@ -1708,7 +1714,7 @@ function ttdRpc(nama, a){
   if (nama === 'ttd_qr_cek') {   // 272: publik; hanya kode yang sudah sah
     const x = QR().find(y => y.kode === String(a.p_kode || '').toLowerCase() && y.ditandatangani);
     return { data: x ? { ditemukan: true, jenis: x.jenis, judul: x.judul, nama: x.nama, peran: x.peran, waktu: x.ditandatangani,
-      berlaku: !x.dicabut, dicabut: x.dicabut || null, alasan: x.alasan_cabut || null } : { ditemukan: false }, error: null };
+      berlaku: !x.dicabut, dicabut: x.dicabut || null, alasan: x.alasan_cabut || null, bentuk: bentukQr(x) } : { ditemukan: false }, error: null };
   }
   const namaSaya = () => saya.nama_gelar || saya.nama;
   if (nama === 'ttd_insentif') {   // 272

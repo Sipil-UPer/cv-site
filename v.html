@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="tema.css?v=53967002">
 <style>body{margin:0;padding:40px 20px;font-family:var(--sans);color:var(--ink);background:var(--bg)} a{color:var(--biru-2)}</style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="tanda-tangan.js?v=d1daac32">
+<link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -33,7 +33,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { kodeDariQr } from './tanda-tangan.js?v=d1daac32';
+import { kodeDariQr } from './tanda-tangan.js?v=c556f218';
 const kode = kodeDariQr(new URLSearchParams(location.search).get('k'));
 if (kode) location.replace('verifikasi-ttd.html?k=' + kode);
 else document.getElementById('isi').innerHTML = '<h1>Kode tidak dikenali</h1><p>Pindai kode QR pada dokumen, atau buka '

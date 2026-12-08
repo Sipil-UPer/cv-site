@@ -26,7 +26,7 @@ export function tanggalTtd(iso){
 }
 /** Teks di bawah QR: tiga baris. */
 export const barisQR = (nama, iso) => ['Ditandatangani secara elektronik', nama || '', tanggalTtd(iso)];
-/** Catatan kaki pengganti paraf di halaman i dari n; tanpa kode = belum ditandatangani. */
+/** Catatan kaki (kode verifikasi + nomor halaman) di halaman i dari n; tanpa kode = belum ditandatangani. */
 export const teksKaki = (kode, i, n, awalan = '') =>
   `${awalan ? awalan + ' · ' : ''}${kode ? 'Kode verifikasi ' + kodePendek(kode) : 'Belum ditandatangani'} · hal. ${i}/${n}`;
 
