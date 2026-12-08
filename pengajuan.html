@@ -121,9 +121,13 @@
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
+<link rel="modulepreload" href="ta-ubah.js?v=3de3c930">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="stempel-pdf.js?v=f9953f94">
+<link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -193,6 +197,7 @@ import { saranInstansi } from './rekap-kp.js?v=be8e5bf0';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
+import { pasangUbahMhs } from './ta-ubah.js?v=3de3c930';   // 276
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -1128,6 +1133,7 @@ function halamanSaya(){
       ${J.tanpaPembimbing ? '' : (p.jenis === 'kabar' ? '· dosen pendamping ' : '· pembimbing ') + esc(namaPembimbing(p) || '—')}</div>
     ${TOKEN ? '<div id="nilaiLayanan"></div>' : ''}
     ${p.jenis === 'ta' && KEM ? htmlKemajuan() : ''}
+    ${p.jenis === 'ta' && KEM && TOKEN ? '<div id="taUbah"></div>' : ''}
     ${sus === 'selesai' ? '<p class="ket">KP dilaporkan setelah selesai: tahap pengajuan dan surat pengantar dilewati.</p>'
       : `${p.jenis === 'kp' ? '<h3 class="sub-h">Pengajuan KP</h3>' : p.jenis === 'ta' && KEM ? '<h3 class="sub-h">Proses pendaftaran ini</h3>' : ''}${htmlJalur(jalurTahap(p, 'pengajuan'))}`}
     ${adaSelesai && (bukaSelesai || p.tahap === 'selesai') ? `<h3 class="sub-h">Pelaporan selesai KP</h3>${htmlJalur(jalurTahap(p, 'selesai'))}` : ''}
@@ -1221,6 +1227,7 @@ function halamanSaya(){
   document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(+b.dataset.buka, b); });
   document.querySelectorAll('[data-pindah]').forEach(b => { b.onclick = () => pindah(+b.dataset.pindah, b); });
   document.querySelectorAll('[data-daftar-ta]').forEach(b => { b.onclick = () => daftarTA(b.dataset.daftarTa, b); });   // 229
+  if ($('taUbah')) pasangUbahMhs($('taUbah'), sb, TOKEN, DOSEN_TA || []).catch(() => {});   // 276
   document.querySelectorAll('[data-buang]').forEach(b => { b.onclick = () => buang(+b.dataset.buang, b); });
   if (ubah) $('b_unggah').onclick = unggah;
   if (ubah && $('b_tautan')) $('b_tautan').onclick = tempelTautan;

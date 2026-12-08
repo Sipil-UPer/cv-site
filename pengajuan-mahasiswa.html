@@ -95,6 +95,7 @@
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
+<link rel="modulepreload" href="ta-ubah.js?v=3de3c930">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -105,6 +106,8 @@
 <link rel="modulepreload" href="cari-waktu.js?v=364e326c">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="ta-koordinasi.js?v=feadabbf">
+<link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -158,6 +161,7 @@ import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, 
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
 import { hakPembimbing, sejakTahapPembimbing, teksHak } from './pengganti-pembimbing.js?v=5e4ce079';
 import { periksaWaktu } from './jadwal-sidang.js?v=9df2969a';
+import { pasangUbahDosen } from './ta-ubah.js?v=3de3c930';   // 276
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -1146,6 +1150,7 @@ async function mulai(){
     <p class="ket">Sosialisasi: <a class="b" href="pengajuan.html?latihan=1" target="_blank" rel="noopener">Buka mode latihan</a>
       alur mahasiswa lengkap dengan data fiktif (email tiruan berisi tautan pribadi, unggah, kirim, pesan merah); tidak tersimpan di
       prodi dan tidak mengirim email. Mahasiswa bisa mencobanya di HP lewat alamat <code>pengajuan.html?latihan=1</code> situs ini.</p>
+    <div id="taUbah"></div>
     <details class="kotak-rekap" id="rekap"><summary>Rekap dan unduhan per periode</summary><div id="rekapIsi"></div></details>
     <details class="kotak-rekap" id="bukanDtps" hidden><summary id="bukanDtpsJudul"></summary><div id="bukanDtpsIsi"></div></details>
     <div class="tab" id="tab" role="group" aria-label="Kelompok"></div>
@@ -1156,6 +1161,7 @@ async function mulai(){
     <p class="msg ok" id="mAtas" role="status"></p>
     <div id="daftar"></div>`;
   gambarRekap();
+  pasangUbahDosen($('taUbah'), sb, SAYA, koorTA()).catch(() => {});   // 276: formulir ganti pembimbing / ubah judul TA
   $('fJenis').onchange = gambar;
   $('fCari').oninput = gambar;
   if (!DATA.some(p => p.jenis !== 'yudisium' && menungguSaya(p))) TAB = 'proses';

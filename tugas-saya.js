@@ -24,6 +24,7 @@ import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=c556f218';
+import { tugasUbahTa } from './ta-ubah.js?v=3de3c930';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
@@ -230,6 +231,8 @@ export function tugasSaya(d, kini = new Date()){
     tambah('bimbingan_ta', `Konfirmasi ${n} catatan bimbingan TA`, bim.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bim.length > 3 ? ', …' : ''),
       'bimbingan-ta.html#menunggu-konfirmasi', 14 - Math.floor((+kini - tertua) / 864e5));
   }
+  // Formulir ganti pembimbing / ubah judul TA (276): persetujuan saya sebagai pembimbing, atau pengesahan Koordinator TA.
+  for (const a of tugasUbahTa(d.ubahTa)) tambah('ubah_ta', a.judul, a.rinci, a.href);
   // Catatan bimbingan KP (226): sama dengan TA; dikonfirmasi di kartu KP halaman Pengajuan mahasiswa.
   const bkp = d.bimbinganKp || [];
   if (bkp.length) {

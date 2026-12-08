@@ -164,7 +164,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=46336126">
+<link rel="modulepreload" href="tugas-saya.js?v=a46387ca">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -197,6 +197,7 @@
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
 <link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
+<link rel="modulepreload" href="ta-ubah.js?v=3de3c930">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
@@ -209,6 +210,8 @@
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
+<link rel="modulepreload" href="stempel-pdf.js?v=f9953f94">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
@@ -265,7 +268,7 @@ import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni,
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=46336126';
+import { tugasSaya } from './tugas-saya.js?v=a46387ca';
 import { fiturAktif, halamanAktif } from './fitur.js?v=ac298345';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -440,6 +443,7 @@ async function muatTugas(saya){
       .eq('hasil', 'lulus_revisi').is('revisi_selesai', null).limit(500)),
     nilaiTa: sb.rpc('ta_nilai_tugas').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
     bimbinganTa: sb.rpc('ta_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
+    ubahTa: sb.rpc('ta_ubah_tugas').then(r => (Array.isArray(r.data) ? r.data : []), () => []),   // 276
     bimbinganKp: sb.rpc('kp_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
     // 259: form yudisium (penghapusan MK, draft publikasi) yang menunggu persetujuan saya; tanpa patch = kosong.
     formYudisium: sb.rpc('yudisium_form_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
@@ -644,7 +648,7 @@ async function muatTugas(saya){
   // Penilaian seminar/sidang TA (173-patch-penilaian-ta.sql); tanpa patch = kosong.
   const nilaiTa = await P.nilaiTa;
   // Catatan bimbingan TA menunggu konfirmasi saya (175-patch-bimbingan-ta.sql); tanpa patch = kosong.
-  const bimbinganTa = await P.bimbinganTa;
+  const bimbinganTa = await P.bimbinganTa, ubahTa = await P.ubahTa;
   // Catatan bimbingan KP menunggu konfirmasi saya (226); tanpa patch = kosong.
   const bimbinganKp = await P.bimbinganKp;
   // Seminar KP (227); null = patch belum dijalankan (tugas tidak tampil).
@@ -697,7 +701,7 @@ async function muatTugas(saya){
   const { dataLaporan } = await bLaporan;
   const rekrutmenAsisten = (await P.rekrutmen).filter(r => (r.lamaran || []).length);
   return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
-                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
+                     evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, ubahTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
 

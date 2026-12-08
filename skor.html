@@ -130,6 +130,8 @@
   .pt-btn:hover{border-color:var(--biru);color:var(--biru)}
   table.potret td{vertical-align:top}
   table.tren td:first-child{text-align:left;font-family:var(--sans)}
+  .ringkas i.nb{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+  .ringkas i.nb em{font-style:normal;font-weight:600;color:var(--ink)}
   .ringkas span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
                 text-transform:uppercase;color:var(--muted);display:block;margin-top:8px}
 
@@ -518,7 +520,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-08-bb0efe';
+const VERSI = '2026-12-08-34ca2c';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -2130,7 +2132,7 @@ function render(){
     const kls = !ada ? 'kos' : n >= 3.5 ? 'hij' : n >= 2 ? 'kun' : 'mer';
     return `<a class="${kls} ke-butir" href="#butir-${x.no}" data-no="${x.no}"
       data-n="${ada ? n : 0}" data-b="${bobotButir(x.no)}" title="${ada ? 'Klik: kartu butir dan buktinya' : 'Klik untuk kartu butir. Belum ada nilai — dihitung 0'}">
-      <b>${f2(ada ? n : 0)}</b><span>Butir ${x.no}${ada ? '' : ' \u00b7 kosong'}</span></a>`;
+      <b>${f2(ada ? n : 0)}</b><i class="nb" title="Nilai × bobot butir = sumbangan ke NA">× ${f2(bobotButir(x.no))} = <em>${f2((ada ? n : 0) * bobotButir(x.no))}</em></i><span>Butir ${x.no}${ada ? '' : ' \u00b7 kosong'}</span></a>`;
   }).join('');
   const kosong = daftar.length - semuaSkor.length;
   // Butir kosong punya DUA sebab yang berbeda penanganannya:
