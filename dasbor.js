@@ -2,6 +2,7 @@
 // (koordinator aktif) dan antrean/keterlambatan, dengan tautan ke halaman kerjanya. Dipakai dasbor.html.
 import { statusTindak, petaRps } from './tinjauan-rps.js?v=cd1785ab';
 import { aktifPada, labelJabatan } from './koordinator.js?v=462902c1';
+import { normal } from './keahlian.js?v=c6d79755';
 
 export const HARI_ANTRE = 7;     // pengajuan yang menunggu lebih dari ini = terlambat
 export const HARI_SK = 30;       // penugasan berakhir dalam sekian hari = perlu diperpanjang
@@ -113,6 +114,71 @@ export function ringkasBeban(rows = [], kk = [], bukanDtps = new Set()){
   const kelompok = [...new Set(baris.map(r => r.kk))].map(k => ({ kode: k, nama: nama.get(k) || 'Kelompok keahlian belum diisi',
     n: baris.filter(r => r.kk === k).length, rata_ta: bulat(k ? rataTA.get(k) : rata.ta) }));
   return { baris, kelompok, rata: Object.fromEntries(KOLOM_BEBAN.map(k => [k, bulat(rata[k])])) };
+}
+
+// Benang energi (Peta Jalan Benang Energi 2026-2028, pemilik 2026-12-08: kata kunci di config, bukan centang manual).
+// Karya terverifikasi dari data.json (publikasi, kegiatan penelitian/PkM, luaran_dosen) dan TA (pengajuan_mahasiswa
+// jenis 'ta' bukan draf/ditolak) dihitung bertema energi bila judulnya memuat frasa situs.kata_energi (config.yaml
+// public_site.energy_keywords) secara utuh. KK karya = KK para dosen penulisnya (satu karya dihitung sekali per KK);
+// KK TA = kk_ta pengajuan pembimbing TA, kalau kosong KK pembimbing 1. TA dihitung per mahasiswa per TS (NIM, kalau
+// kosong nama; sama dengan beban_bimbingan, 109), judul dari pengajuan terbaru. TS TA dari tanggal pengajuan (WIB).
+export const JENIS_ENERGI = { publikasi: 'Publikasi', penelitian: 'Penelitian', pkm: 'PkM', luaran: 'Luaran', ta: 'TA' };
+export const tsTanggal = iso => {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return 0;
+  const d = new Date(t + 7 * 36e5);   // WIB
+  return d.getUTCMonth() >= 8 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
+};
+export function cocokEnergi(kata, judul){
+  const t = ` ${normal(judul)} `;
+  return kata.some(f => t.includes(` ${f} `));
+}
+// D = data.json; ta = [{nim, nama, dibuat, pembimbing_id, judul, kk_ta}]; kkDosen = Map(dosen_id -> kode KK);
+// tsList = TS yang ditampilkan (terbaru dulu). Hasil null bila kata kunci kosong, selain itu
+// { ts, baris: [{ kode, nama, per: {ts: {n, jenis: {jenis: n}}}, dosen: [nama dengan topik ENR] }], item: [...] }.
+export function ringkasEnergi(D, ta = [], kkDosen = new Map(), tsList = []){
+  const kata = [...new Set((D?.situs?.kata_energi || []).map(normal).filter(Boolean))];
+  if (!kata.length) return null;
+  const kk = D?.situs?.kelompok_keahlian || [], dosen = D?.dosen || [];
+  const perSlug = new Map(dosen.map(x => [x.slug, x.kelompok || ''])), perNama = new Map(dosen.map(x => [normal(x.nama), x.kelompok || '']));
+  const boleh = new Set(tsList), item = [];
+  const tambah = (jenis, judul, ts, kks) => {
+    if (!judul || !boleh.has(+ts) || !cocokEnergi(kata, judul)) return;
+    item.push({ jenis, judul: String(judul), ts: +ts, kk: [...new Set(kks.length ? kks : [''])] });
+  };
+  const dariSlug = xs => (xs || []).filter(a => perSlug.has(a?.slug)).map(a => perSlug.get(a.slug));
+  for (const p of D?.publikasi || []) tambah('publikasi', p.judul, p.tahun_ts, dariSlug(p.penulis));
+  for (const k of D?.kegiatan || []) if (k.kategori === 'penelitian' || k.kategori === 'pkm') tambah(k.kategori, k.judul, k.tahun_ts, dariSlug(k.penulis));
+  for (const l of D?.luaran_dosen || []) tambah('luaran', l.judul, l.tahun_ts, (l.dosen || []).map(n => perNama.get(normal(n))).filter(k => k !== undefined));
+  // TA: satu per mahasiswa per TS, judul pengajuan terbaru; kk_ta dari pengajuan mana pun milik mahasiswa itu.
+  const mhs = r => String(r.nim || '').trim() || normal(r.nama);
+  const kkMhs = new Map(), terbaru = new Map();
+  for (const r of ta) {
+    const m = mhs(r);
+    if (!m) continue;
+    if (r.kk_ta && !kkMhs.has(m)) kkMhs.set(m, r.kk_ta);
+    if (!String(r.judul || '').trim()) continue;
+    const kunci = `${m}|${tsTanggal(r.dibuat)}`, lama = terbaru.get(kunci);
+    if (!lama || String(r.dibuat) > String(lama.dibuat)) terbaru.set(kunci, r);
+  }
+  for (const r of terbaru.values())
+    tambah('ta', r.judul, tsTanggal(r.dibuat), [kkMhs.get(mhs(r)) || kkDosen.get(r.pembimbing_id) || '']);
+  // Dosen yang mencentang topik baku bidang ENR di Kepakaran.
+  const enr = new Set((D?.keahlian_baku?.topik || []).filter(t => t.bidang === 'ENR').map(t => t.kode));
+  const kode = [...kk.map(x => x.kode), ...(item.some(i => i.kk.some(k => !kk.some(x => x.kode === k))) ? [''] : [])];
+  const baris = kode.map(k => {
+    const xs = item.filter(i => k ? i.kk.includes(k) : i.kk.some(c => !kk.some(x => x.kode === c)));
+    const per = Object.fromEntries(tsList.map(ts => {
+      const ys = xs.filter(i => i.ts === ts), jenis = {};
+      for (const i of ys) jenis[i.jenis] = (jenis[i.jenis] || 0) + 1;
+      return [ts, { n: ys.length, jenis }];
+    }));
+    return { kode: k, nama: kk.find(x => x.kode === k)?.nama || 'Kelompok keahlian belum diisi', per,
+      dosen: k ? dosen.filter(x => x.kelompok === k && (x.topik_keahlian || []).some(t => enr.has(t))).map(x => x.nama) : [] };
+  });
+  item.sort((a, b) => b.ts - a.ts || Object.keys(JENIS_ENERGI).indexOf(a.jenis) - Object.keys(JENIS_ENERGI).indexOf(b.jenis)
+    || a.judul.localeCompare(b.judul, 'id'));
+  return { ts: tsList, baris, item };
 }
 
 // Kesehatan sistem (125-patch-kesehatan-sistem.sql, pemilik 2026-11-20): hasil sistem_kesehatan() -> baris panel.

@@ -58,7 +58,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=7eb9ce9b">
-<link rel="modulepreload" href="dasbor.js?v=d25b26f4">
+<link rel="modulepreload" href="dasbor.js?v=a73334af">
 <link rel="modulepreload" href="versi-apps-script.js?v=119fd4e6">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -70,6 +70,7 @@
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
+<link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -100,7 +101,7 @@ addEventListener('error', function (e) {
 // menunggu/terlambat. Hanya membaca; tindakan dilakukan di halaman kerja masing-masing (tautan di tiap baris).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=7eb9ce9b';
-import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan, namaPeramban, ringkasGalat } from './dasbor.js?v=d25b26f4';
+import { ringkasDasbor, HARI_ANTRE, ringkasBeban, ringkasKesehatan, namaPeramban, ringkasGalat, ringkasEnergi, JENIS_ENERGI } from './dasbor.js?v=a73334af';
 import { VERSI_APPS_SCRIPT } from './versi-apps-script.js?v=119fd4e6';   // 184: versi Code.gs di repo
 import { tsBerjalan } from './sdgs-unduh.js?v=c577e082';
 import { labelPeran } from './koordinator.js?v=462902c1';
@@ -151,10 +152,12 @@ async function mulai(){
     }).join('')}</div>
     <section class="sehat" id="kesehatan" hidden></section>
     <section class="sehat" id="galat" hidden></section>
-    <section class="beban" id="beban"><h2>Beban bimbingan per dosen</h2><p class="kosong">Memuat…</p></section>`;
+    <section class="beban" id="beban"><h2>Beban bimbingan per dosen</h2><p class="kosong">Memuat…</p></section>
+    <section class="beban" id="energi" hidden></section>`;
   muatKesehatan();
   muatGalat();
   await siapkanBeban();
+  await muatEnergi();
 }
 
 // Kesehatan sistem (125-patch-kesehatan-sistem.sql, pemilik 2026-11-20): kapan tiap pekerjaan otomatis terakhir berjalan,
@@ -207,9 +210,9 @@ async function muatGalat(){
 // TA dibandingkan dengan dosen se-KK (pembimbing TA sebidang/mendekati); KP, menguji, lomba dengan semua dosen.
 const labelTS = ts => `${ts - 1}/${ts}`;
 const angka = v => String(v).replace('.', ',');   // desimal Indonesia
-let KK = [];
+let KK = [], DATA = null;
 async function siapkanBeban(){
-  const D = await fetch('data.json', {cache: 'no-cache'}).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const D = DATA = await fetch('data.json', {cache: 'no-cache'}).then(r => (r.ok ? r.json() : null)).catch(() => null);
   KK = D?.situs?.kelompok_keahlian || [];
   const kini = tsBerjalan();
   $('beban').innerHTML = `<h2>Beban bimbingan per dosen</h2>
@@ -248,6 +251,41 @@ async function gambarBeban(ts){
       <tfoot><tr><td>Rata-rata semua dosen</td><td>${angka(B.rata.kp)}</td><td></td><td>${angka(B.rata.ta)}</td><td></td><td>${angka(B.rata.uji)}</td><td>${angka(B.rata.lomba)}</td></tr></tfoot>
     </table></div>
     <p class="ket">Kuota KP diatur di Rekap KP. Kelompok keahlian dosen diisi admin di Kelola dosen.</p>`;
+}
+// Benang energi (pemilik 2026-12-08, Peta Jalan Benang Energi 2026-2028): karya terverifikasi dan TA bertema energi
+// per KK untuk TS berjalan dan dua TS sebelumnya; dikenali dari kata kunci config.yaml public_site.energy_keywords.
+async function muatEnergi(){
+  if (!(DATA?.situs?.kata_energi || []).length) return;
+  const kini = tsBerjalan(), tsList = [kini, kini - 1, kini - 2];
+  const [ta, ds] = await Promise.all([
+    baca(sb.from('pengajuan_mahasiswa').select('nim,nama,dibuat,pembimbing_id,judul:data->>judul,kk_ta:data->>kk_ta')
+      .eq('jenis', 'ta').not('status', 'in', '(draf,ditolak)').limit(3000)),
+    baca(sb.from('dosen').select('id,kelompok_keahlian'))]);
+  const E = ringkasEnergi(DATA, ta, new Map(ds.map(x => [x.id, x.kelompok_keahlian || ''])), tsList);
+  if (!E) return;
+  const rinci = c => Object.entries(c.jenis).map(([j, n]) => `${JENIS_ENERGI[j]} ${n}`).join(' · ');
+  const kosongKini = E.baris.filter(r => r.kode && !r.per[kini].n).length;
+  const el = $('energi');
+  el.innerHTML = `<h2>Benang energi per kelompok keahlian</h2>
+    <p class="ket">Karya dosen terverifikasi (publikasi, penelitian, PkM, luaran) dan TA mahasiswa yang judulnya memuat kata
+      kunci energi, per TS. Prinsip peta jalan: tiap KK punya karya bertema energi setiap tahun. Satu karya dengan penulis
+      dari beberapa KK dihitung di tiap KK itu. ${kosongKini ? `<b>${kosongKini} KK</b> belum punya karya bertema energi pada TS
+      ${labelTS(kini)}.` : `Semua KK sudah punya karya bertema energi pada TS ${labelTS(kini)}.`}</p>
+    <div class="gulir"><table>
+      <thead><tr><th>Kelompok keahlian</th>${tsList.map(t => `<th>TS ${labelTS(t)}${t === kini ? ' (berjalan)' : ''}</th>`).join('')}
+        <th>Dosen dengan topik energi</th></tr></thead>
+      <tbody>${E.baris.map(r => `<tr><td>${esc(r.nama)}</td>${tsList.map(t => {
+          const c = r.per[t];
+          return `<td class="${r.kode && !c.n && t === kini ? 'tinggi' : ''}" title="${esc(rinci(c))}">${c.n}${c.n ? `<div class="ket">${esc(rinci(c))}</div>` : ''}</td>`;
+        }).join('')}<td>${r.kode ? (r.dosen.length ? esc(r.dosen.join(', ')) : '—') : ''}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <details><summary class="ket">Judul yang terhitung (${E.item.length}); periksa bila ada yang tidak bertema energi</summary>
+      ${E.item.length ? `<div class="gulir"><table><tbody>${E.item.map(i => `<tr><td>${esc(i.judul)}<div class="ket">${esc(JENIS_ENERGI[i.jenis])}
+        · ${esc(i.kk.map(k => KK.find(x => x.kode === k)?.nama || 'KK belum diisi').join(', '))}</div></td><td>TS ${labelTS(i.ts)}</td></tr>`).join('')}
+      </tbody></table></div>` : '<p class="kosong">Belum ada judul yang cocok.</p>'}</details>
+    <p class="ket">Kata kunci diatur di config.yaml (public_site.energy_keywords). "Dosen dengan topik energi" = dosen KK itu yang
+      mencentang topik bidang Infrastruktur Energi dan Lepas Pantai di Kepakaran.</p>`;
+  el.hidden = false;
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>
