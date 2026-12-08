@@ -34,7 +34,8 @@
    "orcid": "0000-0002-2892-3494",
    "kelompok": "STR",
    "nip": "116038",
-   "nama_gelar": "Dr. Arianta, S.T., M.T"
+   "nama_gelar": "Dr. Ir. Arianta, IPM",
+   "foto": "foto-profil/1SEsrPiUxVC45Jp-sE1VfVee3Vm2nXBB4.jpg"
   },
   {
    "nama": "Arlyn Aristo",
@@ -1860,6 +1861,61 @@
    ]
   },
   {
+   "judul": "Analisis Kehilangan Biaya Akibat Kemacetan Pada Kendaraan Pribadi (LCGC, SUV, dan MPV) di Ruas Jalan MH. Thamrin, Jakarta",
+   "tahun": 2023,
+   "tahun_ts": 2024,
+   "dari_kegiatan": null,
+   "jenis": "jurnal",
+   "terbitan": "Ge-STRAM: Jurnal Perencanaan dan Rekayasa Sipil",
+   "tingkat": "nasional",
+   "volume": "6",
+   "nomor": "2",
+   "halaman": "92-99",
+   "indeksasi": "sinta_3_4",
+   "doi": "https://doi.org/10.25139/jprs.v6i2.6102",
+   "url": "https://ejournal.unitomo.ac.id/index.php/gestram/article/view/6102",
+   "mitra": [
+    {
+     "nama": "Badan Riset dan Inovasi Nasional",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    }
+   ],
+   "mahasiswa": 1,
+   "sdgs": [
+    11
+   ],
+   "topik": [
+    {
+     "t": "Transportation Planning and Optimization",
+     "s": "Transportation"
+    },
+    {
+     "t": "Traffic control and management",
+     "s": "Control and Systems Engineering"
+    },
+    {
+     "t": "Road Transport and Highway Systems",
+     "s": "Civil and Structural Engineering"
+    }
+   ],
+   "penulis": [
+    {
+     "nama": "Adita Utami",
+     "slug": "adita-utami",
+     "peran": "penulis_pertama",
+     "korespondensi": true
+    },
+    {
+     "nama": "Asep Yayat Nurhidayat",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    }
+   ]
+  },
+  {
    "judul": "Analisis Kinerja Simpang Bersinyal Pusat Grosir Cililitan (PGC) Jalan Dewi Sartika - Jalan Raya Bogor Dengan Metode PKJI 2014 Dan Pemodelan Menggunakan PTV VISSIM",
    "tahun": 2023,
    "tahun_ts": 2024,
@@ -3076,6 +3132,50 @@
    "ember_dana": "pt_mandiri",
    "sdgs": [
     7,
+    11
+   ]
+  },
+  {
+   "judul": "Pengembangan Behavioral Risk Indicator pada Perlintasan Sebidang sebagai Dasar Penentuan Prioritas Penanganan Keselamatan",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "kategori": "penelitian",
+   "tingkat": "nasional",
+   "skema": "",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [
+    {
+     "nama": "Institut Teknologi Sepuluh Nopember Surabaya",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    }
+   ],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "Adita Utami",
+     "slug": "adita-utami",
+     "peran": "anggota",
+     "korespondensi": false
+    },
+    {
+     "nama": "Prof. Ir. Hera Widyastuti, M.T., Ph.D.",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Dr. Ir. Wahju Herijanto, M.T.",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": [
     11
    ]
   },
@@ -9288,7 +9388,7 @@
   ],
   "kaprodi_riwayat": [
    {
-    "nama": "Dr. Arianta, S.T., M.T",
+    "nama": "Dr. Ir. Arianta, IPM",
     "slug": "arianta",
     "mulai": "2016-07-01",
     "selesai": "2026-11-30",
@@ -9468,8 +9568,8 @@
    "tahun": 2023,
    "tahun_ts": 2024,
    "kategori": "publikasi",
-   "keterlibatan": 3,
-   "mahasiswa_unik": 3
+   "keterlibatan": 4,
+   "mahasiswa_unik": 4
   }
  ],
  "dtps": {
@@ -10007,7 +10107,7 @@
    {
     "tahun": 2026,
     "internasional": 0,
-    "nasional": 11,
+    "nasional": 12,
     "wilayah": 1,
     "tanpa_tingkat": 0,
     "pendidikan": 0
@@ -10023,7 +10123,7 @@
    {
     "tahun": 2024,
     "internasional": 0,
-    "nasional": 6,
+    "nasional": 7,
     "wilayah": 1,
     "tanpa_tingkat": 0,
     "pendidikan": 0
@@ -10073,7 +10173,7 @@
    {
     "tahun": 2026,
     "kategori": "penelitian",
-    "total": 2,
+    "total": 3,
     "dengan_mahasiswa": 2
    },
    {
@@ -10124,7 +10224,7 @@
     "tahun": 2026,
     "kategori": "penelitian",
     "luar_negeri": 0,
-    "dalam_negeri": 1,
+    "dalam_negeri": 2,
     "pt_mandiri": 1,
     "tanpa_sumber": 0
    },
@@ -10253,7 +10353,7 @@
    {
     "tahun": 2024,
     "na1": 0,
-    "na2": 7,
+    "na2": 8,
     "na3": 0,
     "na4": 3,
     "nb1": 0,
