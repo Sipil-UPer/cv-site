@@ -20,7 +20,10 @@
     "TRN06",
     "TRN07"
    ],
-   "kelompok": "TRN"
+   "kelompok": "TRN",
+   "nip": "119022",
+   "nama_gelar": "Ir. Adita Utami, S.T., M.T.",
+   "foto": "foto-profil/1ywaCtjC_Z7RQxeu4L3OHXKMFnAZw5AMp.jpg"
   },
   {
    "nama": "Arianta",
@@ -59,6 +62,7 @@
    "sinta_id": "6733296",
    "scopus_id": "57221132574",
    "orcid": "0009-0004-4490-0235",
+   "bidang_keahlian": "Teknik",
    "topik_keahlian": [
     "AIR06"
    ],
@@ -8965,7 +8969,7 @@
    ],
    "pembimbing": [
     {
-     "nama": "Adita Utami",
+     "nama": "Ir. Adita Utami, S.T., M.T.",
      "slug": "adita-utami"
     }
    ],
@@ -9011,6 +9015,14 @@
    "bidang": [
     "HSE"
    ],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
+   "instansi": "PT. KARYA BAKTI INTICON",
+   "kp": 1,
+   "magang": 0,
+   "bidang": [],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
