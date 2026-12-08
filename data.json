@@ -67,7 +67,7 @@
     "AIR06"
    ],
    "kelompok": "AIR",
-   "nip": "0306029002",
+   "nip": "118003",
    "nama_gelar": "Fera Dwi Setyani, M.T.",
    "foto": "foto-profil/1a1YVJ_JaRE7H2KKsUVsiFYMFm3CdqgEe.jpg"
   },
@@ -1056,7 +1056,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Disaster Management and Resilience",
+     "s": "Sociology and Political Science"
+    },
+    {
+     "t": "Earthquake and Disaster Impact Studies",
+     "s": "Geography, Planning and Development"
+    },
+    {
+     "t": "Risk Perception and Management",
+     "s": "Sociology and Political Science"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -1468,7 +1481,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Disaster Management and Resilience",
+     "s": "Sociology and Political Science"
+    },
+    {
+     "t": "Cultural and Religious Practices in Indonesia",
+     "s": "Cultural Studies"
+    },
+    {
+     "t": "Folklore, Mythology, and Literature Studies",
+     "s": "Literature and Literary Theory"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -1643,7 +1669,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Synthetic Aperture Radar (SAR) Applications and Techniques",
+     "s": "Geophysics"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -1877,7 +1916,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Earthquake and Tsunami Effects",
+     "s": "Civil and Structural Engineering"
+    },
+    {
+     "t": "Earthquake and Disaster Impact Studies",
+     "s": "Geography, Planning and Development"
+    },
+    {
+     "t": "Disaster Management and Resilience",
+     "s": "Sociology and Political Science"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -1955,7 +2007,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    },
+    {
+     "t": "Climate variability and models",
+     "s": "Global and Planetary Change"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2033,7 +2098,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2060,7 +2138,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Landslides and related hazards",
+     "s": "Management, Monitoring, Policy and Law"
+    },
+    {
+     "t": "Soil erosion and sediment transport",
+     "s": "Soil Science"
+    },
+    {
+     "t": "Geotechnical Engineering and Analysis",
+     "s": "Civil and Structural Engineering"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2257,7 +2348,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Earthquake and Tsunami Effects",
+     "s": "Civil and Structural Engineering"
+    },
+    {
+     "t": "Fluid Dynamics Simulations and Interactions",
+     "s": "Computational Mechanics"
+    },
+    {
+     "t": "Coastal and Marine Dynamics",
+     "s": "Earth-Surface Processes"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2284,7 +2388,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Earthquake and Tsunami Effects",
+     "s": "Civil and Structural Engineering"
+    },
+    {
+     "t": "earthquake and tectonic studies",
+     "s": "Geophysics"
+    },
+    {
+     "t": "Earthquake and Disaster Impact Studies",
+     "s": "Geography, Planning and Development"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2371,7 +2488,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Hydrology and Drought Analysis",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Climate variability and models",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Climate change impacts on agriculture",
+     "s": "Agronomy and Crop Science"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2422,7 +2552,20 @@
     11,
     13
    ],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2478,7 +2621,20 @@
    "sdgs": [
     11
    ],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Precipitation Measurement and Analysis",
+     "s": "Atmospheric Science"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2505,7 +2661,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2658,7 +2827,20 @@
    "sdgs": [
     11
    ],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -2712,7 +2894,20 @@
    "mitra": [],
    "mahasiswa": 0,
    "sdgs": [],
-   "topik": [],
+   "topik": [
+    {
+     "t": "Flood Risk Assessment and Management",
+     "s": "Global and Planetary Change"
+    },
+    {
+     "t": "Hydrology and Watershed Management Studies",
+     "s": "Water Science and Technology"
+    },
+    {
+     "t": "Urban Stormwater Management Solutions",
+     "s": "Environmental Engineering"
+    }
+   ],
    "penulis": [
     {
      "nama": "Nurul Fajar Januriyadi",
@@ -8704,6 +8899,33 @@
  },
  "prestasi": [
   {
+   "id": 15,
+   "kegiatan": "Concrete Innovation Competition",
+   "penyelenggara": "Institut Teknologi Sepuluh Nopember (ITS)",
+   "bidang": "akademik",
+   "tingkat": "nasional",
+   "capaian": "Juara 1",
+   "tahun": 2026,
+   "bulan": 11,
+   "cerita": "Tim Halo Stelar (Alfath, Amogasida, dan Hafidz) meraih Juara 1 Concrete Innovation Competition di ITS, mengungguli Universitas Sebelas Maret (Juara 2) dan Universitas Negeri Jember (Juara 3). Tim mengusung inovasi fly ash sebagai substitusi semen pada beton Self-Compacting Concrete (SCC) dengan optimasi metode MAA untuk menghasilkan beton yang lebih ramah lingkungan. Capaian ini lahir dari trial and error di laboratorium, konsultasi dengan asisten laboratorium dan dosen pembimbing, hingga latihan presentasi sebelum naik podium.",
+   "mahasiswa": [
+    "Muhammad Alfath Kurniawan",
+    "Amogasida Adventus Hartono",
+    "Ahmad Hafidz Maulana"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
+     "slug": "gati-annisa-hayu"
+    }
+   ],
+   "foto": [
+    "prestasi/1t5Crf1LbOULPqGAkGQsBsUHDYoFkbDCN.jpg",
+    "prestasi/1JycSum-iEyndjihsR62J1HJ1zQo5FYK_.jpg",
+    "prestasi/10uwpYnr4oVTaHoKVIMpBP-UAUXqmyJwH.jpg"
+   ]
+  },
+  {
    "id": 7,
    "kegiatan": "Civil National Expo 2026",
    "penyelenggara": "Universitas Tarumanegara",
@@ -9086,6 +9308,13 @@
  "prestasi_agregat": [
   {
    "tahun": 2026,
+   "tahun_ts": 2027,
+   "tingkat": "nasional",
+   "bidang": "akademik",
+   "jumlah": 1
+  },
+  {
+   "tahun": 2026,
    "tahun_ts": 2026,
    "tingkat": "nasional",
    "bidang": "akademik",
@@ -9096,6 +9325,20 @@
    "tahun_ts": 2026,
    "tingkat": "nasional",
    "bidang": "non_akademik",
+   "jumlah": 1
+  },
+  {
+   "tahun": 2025,
+   "tahun_ts": 2026,
+   "tingkat": "nasional",
+   "bidang": "akademik",
+   "jumlah": 5
+  },
+  {
+   "tahun": 2025,
+   "tahun_ts": 2025,
+   "tingkat": "nasional",
+   "bidang": "akademik",
    "jumlah": 1
   },
   {
@@ -9106,18 +9349,11 @@
    "jumlah": 1
   },
   {
-   "tahun": 2025,
-   "tahun_ts": 2025,
+   "tahun": 2024,
+   "tahun_ts": 2024,
    "tingkat": "nasional",
-   "bidang": "akademik",
+   "bidang": "non_akademik",
    "jumlah": 1
-  },
-  {
-   "tahun": 2025,
-   "tahun_ts": 2026,
-   "tingkat": "nasional",
-   "bidang": "akademik",
-   "jumlah": 5
   },
   {
    "tahun": 2024,
@@ -9129,26 +9365,26 @@
   {
    "tahun": 2024,
    "tahun_ts": 2025,
-   "tingkat": "wilayah_lokal",
-   "bidang": "non_akademik",
-   "jumlah": 1
-  },
-  {
-   "tahun": 2024,
-   "tahun_ts": 2024,
    "tingkat": "nasional",
-   "bidang": "non_akademik",
+   "bidang": "akademik",
    "jumlah": 1
   },
   {
    "tahun": 2024,
    "tahun_ts": 2025,
-   "tingkat": "nasional",
-   "bidang": "akademik",
+   "tingkat": "wilayah_lokal",
+   "bidang": "non_akademik",
    "jumlah": 1
   }
  ],
  "prestasi_pembimbing": [
+  {
+   "slug": "gati-annisa-hayu",
+   "nama": "Gati Annisa Hayu",
+   "tahun": 2026,
+   "tingkat": "nasional",
+   "jumlah": 1
+  },
   {
    "slug": "vani-arliani",
    "nama": "Vani Arliani",
