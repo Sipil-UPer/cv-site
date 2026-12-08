@@ -32,6 +32,19 @@
    "sinta_id": "6733873",
    "scopus_id": "58317389400",
    "orcid": "0000-0002-2892-3494",
+   "topik_keahlian": [
+    "STR01",
+    "STR02",
+    "STR03",
+    "STR05",
+    "STR06",
+    "STR07",
+    "STR08",
+    "ENR01",
+    "ENR02",
+    "ENR03",
+    "ENR04"
+   ],
    "kelompok": "STR",
    "nip": "116038",
    "nama_gelar": "Dr. Ir. Arianta, IPM",
@@ -91,6 +104,7 @@
     "MAT07"
    ],
    "kelompok": "STR",
+   "nip": "119023",
    "nama_gelar": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
    "foto": "foto-profil/1OFLzKgyGTM__gfbVWEc66eCghfWo3mxZ.jpg"
   },
