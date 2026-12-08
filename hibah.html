@@ -47,7 +47,7 @@
   .tim label{display:flex;gap:5px;align-items:center;color:var(--ink)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="hibah.js?v=ff6261ad">
@@ -96,7 +96,7 @@ addEventListener('error', function (e) {
 // timnya; admin dan pimpinan melihat semua. Didanai -> "Jadikan karya" membuat
 // karya berstatus draf dengan tim sebagai penulis (41-patch-draf-karya.sql).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7eb9ce9b';
+import { gerbang } from './menu.js?v=928a7c01';
 import { profilKeahlian, cariPakar, normal, daftarBaku } from './keahlian.js?v=c6d79755';
 import { selisihHari } from './masa-berlaku.js?v=f752e66d';
 import { STATUS, KATEGORI, juta, tglID, teksHari, tenggatBerikut, timUrut, panggilanTerbuka, karyaDariHibah, judulNorm, HARI_PENGINGAT } from './hibah.js?v=ff6261ad';

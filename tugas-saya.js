@@ -8,7 +8,7 @@ import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=373667
 import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { bolehPengajuan } from './koordinator.js?v=462902c1';
 import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=f5f97ffa';
-import { tugasInsentif } from './insentif.js?v=06bfda00';
+import { tugasInsentif } from './insentif.js?v=5971c2f7';
 import { tugasMK } from './tugas-mk.js?v=a76aab29';
 import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
 import { halamanAktif } from './fitur.js?v=ac298345';
@@ -23,7 +23,7 @@ import { tugasLaporan } from './laporan-semester.js?v=84f205de';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
-import { tugasTtd } from './tanda-tangan.js?v=d3b35992';
+import { tugasTtd } from './tanda-tangan.js?v=e133a909';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=797d11e8';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.

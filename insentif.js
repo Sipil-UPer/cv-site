@@ -54,7 +54,7 @@ export function langkahPengklaim(klaim, karya, bukti = []){
 
 /**
  * Tugas saya. d = { saya: {id}, klaim: insentif_publikasi yang terbaca, karya: Map id -> {judul, status, karya_penulis}, bukti: Map karya_id -> [{jenis}],
- * pengelola: boolean (admin/Kaprodi aktif) }. Hasil [{ jenis, judul, rinci, href }].
+ * pengelola: boolean (admin/Kaprodi aktif), ttd: Set id klaim bertanda tangan QR milik pengguna (272) }. Hasil [{ jenis, judul, rinci, href }].
  */
 export function tugasInsentif(d){
   const out = [], milik = (d.klaim || []).filter(k => k.pengklaim_id === d.saya?.id);
@@ -71,6 +71,15 @@ export function tugasInsentif(d){
   if (form.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: formulir ${form.length} klaim belum lengkap`,
     rinci: form.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${kurangFormulir(k.formulir).join(', ')})`).join('; ') + '.',
     href: 'insentif.html' });
+  // 272 (pemilik 2026-12-08): klaim = tanda tangan QR. Klaim tanpa tanda tangan berlaku = dicabut karena isian diubah pemeriksa.
+  // d.ttd = Set id klaim bertanda tangan berlaku milik pengguna ini; tidak ada (patch 272 belum dijalankan) = tanpa pengingat.
+  if (d.ttd) {
+    const belum = milik.filter(k => ['diklaim', 'dikembalikan', 'siap', 'diajukan'].includes(k.status) && !d.ttd.has(k.id));
+    if (belum.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: tandatangani ulang formulir ${belum.length} klaim`,
+      rinci: belum.map(k => d.karya?.get(k.karya_id)?.judul || 'Publikasi').join('; ')
+        + '. Tanda tangan QR dicabut karena isian formulir diubah pemeriksa: periksa isiannya, lalu tombol Tandatangani ulang.',
+      href: 'insentif.html' });
+  }
   if (d.pengelola) {
     const periksa = (d.klaim || []).filter(k => k.status === 'diklaim');
     if (periksa.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: ${periksa.length} klaim menunggu pemeriksaan`,

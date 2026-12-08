@@ -4,6 +4,8 @@
 // pemanggil (diunggah lewat Apps Script). Tidak ada berkas yang dikirim ke layanan lain.
 //
 // 254: bubuhkanGambar (tanda tangan dan paraf bergambar, banyak letak), di bagian bawah berkas.
+// 272 (pemilik 2026-12-08, semua tanda tangan = QR): pngTandaTangan (QR + nama + tanggal sebagai gambar untuk bubuhkanGambar,
+// paraf: false) dan bubuhkanKaki (paraf = kode verifikasi + nomor halaman di kaki setiap halaman).
 //
 // bubuhkanQR({ judul, ket, isiQR, ambil, simpan }) -> Promise<boolean> (true = tersimpan, false = dibatalkan)
 //   ambil: async () => ({ data: base64 PDF, name })     simpan: async (base64PDF) => void
@@ -60,6 +62,33 @@ function svgQR(m){
   m.forEach((baris, r) => baris.forEach((v, c) => { if (v) d.push(`M${c + 1} ${r + 1}h1v1h-1z`); }));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2} ${n + 2}" shape-rendering="crispEdges" width="100%" height="100%">
     <rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d.join('')}" fill="#000"/></svg>`;
+}
+
+/** Catatan kaki di setiap halaman PDF (272: pengganti paraf). L = modul pdf-lib; teks(i, n) -> string. */
+export async function bubuhkanKaki(pdf, L, teks){
+  const f = await pdf.embedFont(L.StandardFonts.Helvetica), n = pdf.getPageCount(), uk = 7;
+  pdf.getPages().forEach((p, i) => {
+    const t = teks(i + 1, n), w = f.widthOfTextAtSize(t, uk), b = p.getCropBox();
+    const x = b.x + (b.width - w) / 2, y = b.y + 7;
+    p.drawRectangle({ x: x - 3, y: y - 2, width: w + 6, height: uk + 3, color: L.rgb(1, 1, 1) });
+    p.drawText(t, { x, y, size: uk, font: f, color: L.rgb(0.3, 0.3, 0.3) });
+  });
+}
+
+/** Gambar PNG tanda tangan QR (peramban): QR di atas, baris teks di bawahnya (baris kedua tebal). Hasil { data: base64, mime }. */
+export function pngTandaTangan(m, baris){
+  const sel = 10, qr = (m.length + 2) * sel, uk = 26, lh = 34;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const huruf = i => `${i === 1 ? 'bold ' : ''}${uk}px Helvetica, Arial, sans-serif`;
+  const lebar = Math.max(qr, ...baris.map((t, i) => { g.font = huruf(i); return g.measureText(t).width + 16; }));
+  c.width = Math.ceil(lebar); c.height = qr + baris.length * lh + 10;
+  const x0 = Math.round((c.width - qr) / 2);
+  g.fillStyle = '#fff'; g.fillRect(x0, 0, qr, qr);
+  g.fillStyle = '#000';
+  m.forEach((b, r) => b.forEach((v, k) => { if (v) g.fillRect(x0 + (k + 1) * sel, (r + 1) * sel, sel, sel); }));
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  baris.forEach((t, i) => { g.font = huruf(i); g.fillText(t, c.width / 2, qr + 6 + i * lh); });
+  return { data: c.toDataURL('image/png').split(',')[1], mime: 'image/png' };
 }
 
 const GAYA = `
@@ -210,25 +239,28 @@ const GAYA_GAMBAR = `
 const muatGambar = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Gambar spesimen gagal dimuat.')); i.src = src; });
 
 /**
- * bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol }) -> Promise<boolean>
+ * bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol, paraf, olah }) -> Promise<boolean>
  *   ambil: async () => ({ data: base64 PDF })        spesimen: { ttd: {data, mime}, paraf: {data, mime} | null }
  *   simpan: async (base64PDF, { ttd, paraf }) => void
+ *   paraf: false = hanya tanda tangan (272: tanda tangan QR; paraf diganti catatan kaki dari olah)
+ *   olah: async (pdfDoc, modulPdfLib) => void, dijalankan sesudah gambar dibubuhkan dan sebelum disimpan (272: bubuhkanKaki)
  */
-export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol = 'Simpan dokumen bertanda tangan' }){
+export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol = 'Simpan dokumen bertanda tangan', paraf: adaParaf = true, olah = null }){
   if (!document.getElementById('sq-gaya')) document.head.append(Object.assign(document.createElement('style'), { id: 'sq-gaya', textContent: GAYA }));
   if (!document.getElementById('sg-gaya')) document.head.append(Object.assign(document.createElement('style'), { id: 'sg-gaya', textContent: GAYA_GAMBAR }));
   const dlg = document.createElement('dialog');
   dlg.className = 'sq-dlg';
   dlg.setAttribute('aria-label', judul);
-  dlg.innerHTML = `<div class="sq-kepala"><h2>${esc(judul)}</h2><p>${ket ? esc(ket) + ' ' : ''}Pilih Tanda tangan atau Paraf, lalu klik
-      tempatnya pada dokumen; boleh berkali-kali dan di halaman mana pun. Geser kotak untuk memindahkan, klik kotak lalu atur lebarnya,
-      × untuk membuang.</p></div>
+  dlg.innerHTML = `<div class="sq-kepala"><h2>${esc(judul)}</h2><p>${ket ? esc(ket) + ' ' : ''}${adaParaf ? `Pilih Tanda tangan atau Paraf, lalu klik
+      tempatnya pada dokumen; boleh berkali-kali dan di halaman mana pun.` : `Klik tempat tanda tangan pada dokumen; boleh lebih dari satu dan di
+      halaman mana pun. Kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman sebagai pengganti paraf.`}
+      Geser kotak untuk memindahkan, klik kotak lalu atur lebarnya, × untuk membuang.</p></div>
     <div class="sq-alat"><span><button type="button" data-sq="sebelum" aria-label="Halaman sebelumnya">◀</button>
       <span data-sq="hal">Halaman –</span> <button type="button" data-sq="sesudah" aria-label="Halaman berikutnya">▶</button></span>
-      <span class="mode" role="radiogroup" aria-label="Yang dibubuhkan"><label><input type="radio" name="sg-mode" value="ttd" checked> Tanda tangan</label>
+      <span class="mode" role="radiogroup" aria-label="Yang dibubuhkan"${adaParaf ? '' : ' hidden'}><label><input type="radio" name="sg-mode" value="ttd" checked> Tanda tangan</label>
         <label><input type="radio" name="sg-mode" value="paraf"> Paraf</label></span>
       <label>Lebar <input type="range" data-sq="ukuran" step="0.1"> <span data-sq="cm"></span></label>
-      <button type="button" data-sq="salin" disabled title="Paraf yang dipilih (atau paraf terakhir di halaman ini) disalin ke posisi yang sama di semua halaman">Salin paraf ke semua halaman</button>
+      <button type="button" data-sq="salin" disabled${adaParaf ? '' : ' hidden'} title="Paraf yang dipilih (atau paraf terakhir di halaman ini) disalin ke posisi yang sama di semua halaman">Salin paraf ke semua halaman</button>
       <label>Perbesar <input type="range" data-sq="zoom" min="0.6" max="2" step="0.1" value="1"></label></div>
     <div class="sq-gulir"><div class="sq-halaman" data-sq="kertas"><canvas></canvas></div></div>
     <div class="sq-kaki"><button type="button" class="utama" data-sq="simpan" disabled>${esc(tombol)}</button>
@@ -270,8 +302,8 @@ export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tomb
     const n = hitungBubuhan(xs);
     q('simpan').disabled = !(n.ttd + n.paraf);
     q('salin').disabled = doc.numPages < 2 || !xs.some(x => x.jenis === 'paraf' && x.hal === hal);
-    pesan(n.ttd + n.paraf ? `${n.ttd} tanda tangan, ${n.paraf} paraf. Periksa letaknya di tiap halaman, lalu simpan.`
-      : 'Klik tempat tanda tangan atau paraf pada dokumen.');
+    pesan(n.ttd + n.paraf ? `${n.ttd} tanda tangan${adaParaf ? `, ${n.paraf} paraf` : ''}. Periksa letaknya di tiap halaman, lalu simpan.`
+      : adaParaf ? 'Klik tempat tanda tangan atau paraf pada dokumen.' : 'Klik tempat tanda tangan pada dokumen.');
   }
   function gambarItem(){
     kertas.querySelectorAll('.sg-item').forEach(e => e.remove());
@@ -361,8 +393,8 @@ export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tomb
     const b = q('simpan'); b.disabled = true; b.dataset.sibuk = '1'; q('batal').disabled = true;
     try {
       pesan('Membubuhkan tanda tangan…');
-      const { PDFDocument } = await import(PDFLIB);
-      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+      const L = await import(PDFLIB);
+      const pdf = await L.PDFDocument.load(bytes, { ignoreEncryption: true });
       const benam = async s => /jpe?g/i.test(s.mime || '') ? pdf.embedJpg(dariB64(s.data)) : pdf.embedPng(dariB64(s.data));
       const img = { ttd: await benam(sp.ttd) };
       img.paraf = sp.paraf === sp.ttd ? img.ttd : await benam(sp.paraf);
@@ -370,6 +402,7 @@ export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tomb
         const k = kotakGambar(x.cx, x.cy, x.lebar * PT_PER_CM, gb[x.jenis].rasio);
         pdf.getPage(x.hal - 1).drawImage(img[x.jenis], k);
       }
+      if (olah) await olah(pdf, L);
       const keluar = await pdf.save();
       pesan('Menyimpan dokumen…');
       await simpan(keB64(keluar), hitungBubuhan(xs));

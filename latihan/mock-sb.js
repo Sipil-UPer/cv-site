@@ -664,12 +664,12 @@ function pmRpc(nama, a){
       if (i && i.pengklaim_id !== saya.id) return pmGagal('Publikasi ini sudah diklaim penulis lain (satu klaim per publikasi).');
       if (i) { if (i.status === 'dikembalikan') Object.assign(i, { status: 'diklaim', diperbarui: kini }); simpan(); return { data: i.id, error: null }; }
       const n = { id: baru(), karya_id: k.id, pengklaim_id: saya.id, status: 'diklaim', catatan: null, pengajuan_id: null, diklaim_pada: kini, diperbarui: kini, formulir: {} };
-      KL.push(n); simpan(); return { data: n.id, error: null };
+      KL.push(n); qrInsentif(n, kini, 'Klaim dibuat ulang'); simpan(); return { data: n.id, error: null };   // 272: klaim = tanda tangan
     }
     if (nama === 'insentif_batal') {
       const i = KL.find(x => x.karya_id === a.p_karya); if (!i) return { data: null, error: null };
       if (!['diklaim', 'dikembalikan'].includes(i.status)) return pmGagal(`Klaim berstatus ${i.status} tidak bisa dibatalkan; hubungi admin prodi.`);
-      DB.insentif_publikasi = KL.filter(x => x !== i); simpan(); return { data: null, error: null };
+      DB.insentif_publikasi = KL.filter(x => x !== i); cabutQr(i.id, 'Klaim insentif dibatalkan'); simpan(); return { data: null, error: null };   // 272
     }
     // 264: isian formulir pengajuan (lampiran memo); pengklaim sebelum diajukan, atau pengelola sebelum cair.
     if (nama === 'insentif_formulir_simpan') {
@@ -677,7 +677,12 @@ function pmRpc(nama, a){
       if (!((i.pengklaim_id === saya?.id && ['diklaim', 'dikembalikan', 'siap'].includes(i.status)) || (pengelola && i.status !== 'cair')))
         return pmGagal('Formulir diisi pengklaim sebelum diajukan, atau admin prodi / Kaprodi.');
       const KUNCI = ['jenis', 'kuartil', 'sinta', 'issn', 'institusi_penerbit', 'nama_buku', 'isbn', 'penerbit', 'jumlah_halaman', 'hibah', 'nama_hibah', 'prodi_mahasiswa'];
+      const lama = JSON.stringify(i.formulir || {});
       i.formulir = Object.fromEntries(Object.entries(a.p_formulir || {}).filter(([k]) => KUNCI.includes(k)));
+      if (JSON.stringify(i.formulir) !== lama) {   // 272: diubah pengklaim -> diperbarui; diubah pemeriksa -> dicabut
+        if (i.pengklaim_id === saya?.id) qrInsentif(i, kini, 'Isian formulir diperbarui pengaju');
+        else cabutQr(i.id, 'Isian formulir diubah pemeriksa sesudah ditandatangani');
+      }
       i.diperbarui = kini; simpan(); return { data: i.formulir, error: null };
     }
     if (!pengelola) return pmGagal('Klaim insentif diperiksa admin prodi atau Kaprodi aktif.');
@@ -1663,10 +1668,48 @@ function emailTtd(ke, subjek, mendesak = false){
     : `EMAIL TIRUAN, ditunda 4 jam dan dilewati bila ${ke?.email || '-'} sudah membuka ruang kerja: ${subjek}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
 }
+// 272: tanda tangan QR (tiruan supabase/272): ttd_qr; insentif ditandatangani pengklaim, dokumen dengan kode yang disiapkan Kaprodi.
+const QR = () => (DB.ttd_qr ||= []);
+const uuidCoba = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+function cabutQr(ref, alasan, jenis = 'insentif'){
+  for (const x of QR()) if (x.jenis === jenis && x.ref_id === ref && !x.dicabut) Object.assign(x, { dicabut: new Date().toISOString(), alasan_cabut: alasan });
+}
+// Padanan ttd_qr_insentif_buat: cabut yang berlaku, lalu tanda tangan baru atas nama pengklaim.
+function qrInsentif(k, waktu, alasan){
+  cabutQr(k.id, alasan);
+  const d = yudDosen(k.pengklaim_id), judul = (DB.karya || []).find(x => x.id === k.karya_id)?.judul || 'publikasi';
+  const x = { kode: uuidCoba(), jenis: 'insentif', ref_id: k.id, penanda_id: k.pengklaim_id, nama: d ? (d.nama_gelar || d.nama) : '-', peran: 'Pengaju',
+    judul: 'Formulir Pengajuan Insentif Publikasi Dosen: ' + judul, dibuat: new Date().toISOString(), ditandatangani: waktu, dicabut: null, alasan_cabut: null };
+  QR().push(x); return x;
+}
 function ttdRpc(nama, a){
   const saya = ttdSaya(), admin = saya?.peran === 'admin', r = TTD().find(x => x.id === +a.p_id);
   const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
   if (nama === 'ttd_simpan_hari') return { data: ttdHari(), error: null };
+  if (nama === 'ttd_qr_cek') {   // 272: publik; hanya kode yang sudah sah
+    const x = QR().find(y => y.kode === String(a.p_kode || '').toLowerCase() && y.ditandatangani);
+    return { data: x ? { ditemukan: true, jenis: x.jenis, judul: x.judul, nama: x.nama, peran: x.peran, waktu: x.ditandatangani,
+      berlaku: !x.dicabut, dicabut: x.dicabut || null, alasan: x.alasan_cabut || null } : { ditemukan: false }, error: null };
+  }
+  const namaSaya = () => saya.nama_gelar || saya.nama;
+  if (nama === 'ttd_insentif') {   // 272
+    const k = (DB.insentif_publikasi || []).find(x => x.id === +a.p_id);
+    if (!k) return gagal('Klaim insentif tidak ditemukan.');
+    if (!saya || k.pengklaim_id !== saya.id) return gagal('Formulir ditandatangani pengklaimnya sendiri.');
+    if (k.status === 'cair') return gagal('Insentif klaim ini sudah cair; formulirnya tidak ditandatangani ulang.');
+    const x = qrInsentif(k, new Date().toISOString(), 'Ditandatangani ulang');
+    return ok({ kode: x.kode, nama: x.nama, peran: x.peran, waktu: x.ditandatangani });
+  }
+  if (nama === 'ttd_dokumen_kode') {   // 272
+    if (!r) return gagal('Dokumen tidak ditemukan.');
+    if (!saya || ttdKaprodi() !== saya.id) return gagal('Dokumen ini ditandatangani Kaprodi yang sedang menjabat.');
+    if (r.status !== 'menunggu') return gagal('Dokumen ini tidak sedang menunggu tanda tangan.');
+    DB.ttd_qr = QR().filter(y => !(y.jenis === 'dokumen' && y.ref_id === r.id && !y.ditandatangani && y.penanda_id !== saya.id));
+    let x = QR().find(y => y.jenis === 'dokumen' && y.ref_id === r.id && !y.ditandatangani);
+    if (!x) QR().push(x = { kode: uuidCoba(), jenis: 'dokumen', ref_id: r.id, penanda_id: saya.id, nama: namaSaya(), peran: 'Ketua Program Studi',
+      judul: r.judul, dibuat: new Date().toISOString(), ditandatangani: null, dicabut: null, alasan_cabut: null });
+    return ok({ kode: x.kode, nama: x.nama, peran: x.peran });
+  }
   if (nama === 'ttd_atur_simpan') {
     if (!admin) return gagal('Lama simpan diatur admin.');
     if (!(+a.p_hari >= 7 && +a.p_hari <= 365)) return gagal('Lama simpan: 7 sampai 365 hari.');
@@ -1757,6 +1800,9 @@ function ttdAppsScript(q){
     }
     if (!pdf(q.data)) return tolak('Berkas bukan PDF.');
     if (+q.ttd + +q.paraf < 1) return tolak('Bubuhkan paling sedikit satu tanda tangan atau paraf.');
+    const kq = QR().find(y => y.jenis === 'dokumen' && y.ref_id === r.id && y.penanda_id === saya.id && !y.ditandatangani);   // 272
+    if (!kq) return tolak('Kode tanda tangan QR belum disiapkan. Muat ulang halaman (Ctrl+Shift+R), lalu tanda tangani lagi.');
+    kq.ditandatangani = kini;
     ISI['ttd:' + r.id] = q.data;
     Object.assign(r, { url: ttdUrl(), status: 'ditandatangani', diputuskan: kini, diputuskan_oleh: saya.id, jumlah_ttd: +q.ttd, jumlah_paraf: +q.paraf });
     simpan(); emailTtd(ttdOrang(r.diajukan_oleh), 'Dokumen sudah ditandatangani: ' + r.judul, r.mendesak);

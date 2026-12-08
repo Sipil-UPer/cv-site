@@ -153,7 +153,7 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
@@ -164,7 +164,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=7d3028a6">
+<link rel="modulepreload" href="tugas-saya.js?v=12c061dd">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -184,7 +184,7 @@
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
 <link rel="modulepreload" href="hibah.js?v=ff6261ad">
 <link rel="modulepreload" href="temuan-ami.js?v=3736677c">
-<link rel="modulepreload" href="insentif.js?v=06bfda00">
+<link rel="modulepreload" href="insentif.js?v=5971c2f7">
 <link rel="modulepreload" href="tugas-mk.js?v=a76aab29">
 <link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
@@ -196,7 +196,7 @@
 <link rel="modulepreload" href="laporan-semester.js?v=84f205de">
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
 <link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
-<link rel="modulepreload" href="tanda-tangan.js?v=d3b35992">
+<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
 <link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
@@ -254,7 +254,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=7eb9ce9b';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=928a7c01';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
@@ -265,7 +265,7 @@ import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni,
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=7d3028a6';
+import { tugasSaya } from './tugas-saya.js?v=12c061dd';
 import { fiturAktif, halamanAktif } from './fitur.js?v=ac298345';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -536,10 +536,13 @@ async function muatTugas(saya){
     let insentif = null;
     if (klaimIns.length) {
       const idsK = [...new Set(klaimIns.map(x => x.karya_id))];
-      const [kj, kb] = await Promise.all([baca(sb.from('karya').select('id,judul,status,karya_penulis(dosen_id,korespondensi)').in('id', idsK)),   // 266: wajib korespondensi
-        baca(sb.from('karya_bukti').select('karya_id,jenis').in('karya_id', idsK))]);
+      const [kj, kb, tq] = await Promise.all([baca(sb.from('karya').select('id,judul,status,karya_penulis(dosen_id,korespondensi)').in('id', idsK)),   // 266: wajib korespondensi
+        baca(sb.from('karya_bukti').select('karya_id,jenis').in('karya_id', idsK)),
+        // 272: tanda tangan QR berlaku milik saya; galat (patch belum dijalankan) = null, tanpa pengingat tanda tangan.
+        sb.from('ttd_qr').select('ref_id').eq('jenis', 'insentif').eq('penanda_id', saya.id).is('dicabut', null).not('ditandatangani', 'is', null)
+          .then(r => (r.error ? null : new Set((r.data || []).map(x => Number(x.ref_id)))), () => null)]);
       const bukti = new Map(); for (const b of kb) { if (!bukti.has(b.karya_id)) bukti.set(b.karya_id, []); bukti.get(b.karya_id).push(b); }
-      insentif = { klaim: klaimIns, karya: new Map(kj.map(x => [x.id, x])), bukti,
+      insentif = { klaim: klaimIns, karya: new Map(kj.map(x => [x.id, x])), bukti, ttd: tq,
         pengelola: saya.peran === 'admin' || (saya.koordinator || []).includes('kaprodi') };
     }
     return { insentif };

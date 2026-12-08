@@ -40,7 +40,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="waktu-layanan.js?v=8e9321d9">
 <link rel="modulepreload" href="pemakaian.js?v=e19768fa">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -81,7 +81,7 @@ addEventListener('error', function (e) {
 // Pemakaian ruang kerja (133-patch-pemakaian-halaman.sql, pemilik 2026-11-20): rekap tanpa data per orang; halaman menu yang
 // tidak pernah dibuka tampil paling atas sebagai calon dibuang. Logika: pemakaian.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang, MODUL } from './menu.js?v=7eb9ce9b';
+import { gerbang, MODUL } from './menu.js?v=928a7c01';
 import { episodeTerbuka, targetUntuk, TARGET_BAWAAN } from './waktu-layanan.js?v=8e9321d9';
 import { gabungPemakaian, STATUS_PAKAI, keterlibatanDosen } from './pemakaian.js?v=e19768fa';
 const $ = id => document.getElementById(id);

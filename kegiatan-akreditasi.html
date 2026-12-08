@@ -48,7 +48,7 @@
   @media(max-width:760px){.bulan{grid-template-columns:repeat(6,1fr)}thead{display:none}tr{display:block;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:4px 10px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -88,7 +88,7 @@ addEventListener('error', function (e) {
 // dan berkas bukti. Bukti pendukung, bukan dasar skor. Agenda suasana akademik per bulan untuk butir 21
 // (skor 4 meminta mimbar akademik terjadwal setiap 1-2 bulan).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7eb9ce9b';
+import { gerbang } from './menu.js?v=928a7c01';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

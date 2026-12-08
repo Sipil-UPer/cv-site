@@ -1,6 +1,25 @@
 // Tanda tangan dokumen (254-patch-tanda-tangan-dokumen.sql, pemilik 2026-12-03): aturan murni untuk tanda-tangan-dokumen.html
-// dan Tugas saya. Admin prodi mengajukan PDF; Kaprodi aktif membubuhkan tanda tangan dan paraf (stempel-pdf.js bubuhkanGambar);
+// dan Tugas saya. Admin prodi mengajukan PDF; Kaprodi aktif membubuhkan tanda tangan (stempel-pdf.js bubuhkanGambar);
 // admin mengunduh hasilnya untuk langkah di luar sistem; berkas dihapus otomatis setelah lama simpan.
+// 272 (pemilik 2026-12-08): "seluruh tanda tangan berupa QR" berisi penanda tangan dan tanggal: QR = alamat verifikasi-ttd.html
+// dengan kode acak (ttd_qr); paraf = catatan kaki di setiap halaman "Kode verifikasi XXXXXXXX · hal. n/N". Dipakai juga lampiran insentif.
+
+const BULAN_TTD = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+/** Alamat verifikasi yang dimuat QR. */
+export const urlVerifikasiTtd = (kode, dasar) => new URL(`verifikasi-ttd.html?k=${encodeURIComponent(kode)}`, dasar).href;
+/** Kode pendek untuk dicetak (8 huruf pertama, kapital); kode lengkap ada di QR. */
+export const kodePendek = kode => String(kode || '').replace(/-/g, '').slice(0, 8).toUpperCase();
+/** Tanggal tanda tangan WIB, mis. '8 Desember 2026'. */
+export function tanggalTtd(iso){
+  const t = Date.parse(iso || ''); if (Number.isNaN(t)) return '';
+  const d = new Date(t + 7 * 3600e3);
+  return `${d.getUTCDate()} ${BULAN_TTD[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+/** Teks di bawah QR: tiga baris. */
+export const barisQR = (nama, iso) => ['Ditandatangani secara elektronik', nama || '', tanggalTtd(iso)];
+/** Catatan kaki pengganti paraf di halaman i dari n; tanpa kode = belum ditandatangani. */
+export const teksKaki = (kode, i, n, awalan = '') =>
+  `${awalan ? awalan + ' · ' : ''}${kode ? 'Kode verifikasi ' + kodePendek(kode) : 'Belum ditandatangani'} · hal. ${i}/${n}`;
 
 export const STATUS_TTD = { menunggu: 'Menunggu tanda tangan', ditandatangani: 'Sudah ditandatangani', dikembalikan: 'Dikembalikan',
   dibatalkan: 'Dibatalkan' };
@@ -42,7 +61,7 @@ export function tugasTtd(xs, { penanda = false, pengaju = null } = {}, kini = ne
     const milik = pengaju != null && r.diajukan_oleh === pengaju;
     const d = r.mendesak ? 'MENDESAK: ' : '';   // 262
     if (penanda && r.status === 'menunggu')
-      out.push({ judul: `${d}Tanda tangani dokumen: ${r.judul}`, rinci: 'Bubuhkan tanda tangan dan paraf Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
+      out.push({ judul: `${d}Tanda tangani dokumen: ${r.judul}`, rinci: 'Bubuhkan tanda tangan QR Anda.', href: 'tanda-tangan-dokumen.html#menunggu' });
     if (milik && r.status === 'ditandatangani' && r.url && !r.diunduh)
       out.push({ judul: `${d}Unduh dokumen bertanda tangan: ${r.judul}`, rinci: 'Sudah ditandatangani; unduh untuk langkah berikutnya.', href: 'tanda-tangan-dokumen.html#ditandatangani' });
     if (milik && r.status === 'dikembalikan' && Date.parse(r.diputuskan || '') >= kini - HARI_TTD_KEMBALI * 864e5)

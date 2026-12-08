@@ -282,12 +282,12 @@ export const MODUL = [
     // Surat dan SK prodi (201, pemilik 2026-11-28): admin/Kaprodi menyusun; SK disahkan Dekan, lainnya Kaprodi; nomor otomatis, QR.
     { href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || punyaJ(s, 'dekan'),
       ket: 'Agenda surat prodi: susun, ajukan, tanda tangan elektronik ber-QR (SK oleh Dekan, surat lain oleh Kaprodi), nomor otomatis, arsip.' },
-    // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): Kaprodi aktif menandatangani dengan spesimennya.
+    // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): Kaprodi aktif menandatangani; 272 (2026-12-08): tanda tangan QR.
     // 268 (pemilik 2026-12-05): dosen juga mengajukan, bukan hanya admin.
     // Dosen membukanya dari Data saya (pola surat.html#saya); di sini hanya untuk admin dan Kaprodi.
     { href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
       tampil: s => admin(s) || kaprodi(s),
-      ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan dan paraf dari spesimennya; pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
+      ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
     // Berkas yudisium per berkas (257, pemilik 2026-12-03): periode, periksa benar/tolak, daftar untuk fakultas, salin ke Drive fakultas.
     { sub: 'Bimbingan', href: 'yudisium.html', judul: 'Berkas yudisium', boleh: admin,
       ket: 'Periode yudisium, periksa berkas mahasiswa satu per satu (benar/tolak), unduh kelengkapan untuk fakultas, salin berkas ke folder Drive fakultas.' },

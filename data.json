@@ -9591,6 +9591,40 @@
     }
    ],
    "status": "selesai"
+  },
+  {
+   "id": 154,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-14",
+   "jam": "11.00-12.00",
+   "ruang": "Ruang Rapat Dosen 8204",
+   "daring": false,
+   "judul": "ANALISIS BIAYA KEMACETAN PADA RUAS JALAN CENDRAWASIH RAYA DAN JALAN TEGAL ROTAN RAYA KOTA TANGERANG SELATAN",
+   "mahasiswa": [
+    "Arvi Ramadhan Roesli"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Nurul Fajar Januriyadi, Ph.D",
+     "slug": "nurul-fajar-januriyadi"
+    },
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    },
+    {
+     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
+     "slug": "teuku-mahlil"
+    }
+   ],
+   "status": "terjadwal"
   }
  ],
  "tempat_kp": [

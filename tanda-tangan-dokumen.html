@@ -30,12 +30,6 @@
   textarea{width:100%;min-height:54px;resize:vertical}
   .isian{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:start;font-size:14px}
   .isian input[type=text]{width:100%}
-  .spes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-  .spes .kotak{border:1px solid var(--line-soft);padding:10px 12px;background:var(--bg)}
-  .spes h3{font-size:14.5px;margin:0 0 4px}
-  .spes .pratinjau{height:90px;margin:6px 0;display:flex;align-items:center;justify-content:center;
-    background:repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0/16px 16px;border:1px dashed var(--line)}
-  .spes .pratinjau img{max-height:84px;max-width:100%}
   .tab{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
   .tab button{font:13px/1.4 var(--sans);padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
   .tab button[aria-pressed=true]{background:var(--biru);color:#fff;border-color:var(--biru)}
@@ -57,10 +51,10 @@
   @media(max-width:640px){.item dl, .isian{grid-template-columns:1fr}.kembali{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="stempel-pdf.js?v=a9124252">
-<link rel="modulepreload" href="tanda-tangan.js?v=d3b35992">
+<link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
+<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -97,14 +91,15 @@ addEventListener('error', function (e) {
 <script type="module">
 // Tanda tangan Kaprodi (254-patch-tanda-tangan-dokumen.sql, pemilik 2026-12-03; 268 pemilik 2026-12-05: dosen juga mengajukan).
 // Dosen atau admin prodi mengajukan PDF (judul, catatan); dosen melihat ajuannya sendiri, admin semua ajuan;
-// Kaprodi aktif menerima email, membubuhkan tanda tangan dan paraf dari spesimennya (Drive privat prodi, hanya ia yang
-// mengambilnya) di peramban; hasil menimpa PDF ajuan; pengaju menerima email dan mengunduhnya untuk langkah di luar sistem.
+// Kaprodi aktif menerima email, membubuhkan tanda tangan di peramban; hasil menimpa PDF ajuan; pengaju menerima email dan
+// mengunduhnya untuk langkah di luar sistem. 272 (pemilik 2026-12-08): tanda tangan = QR (verifikasi-ttd.html) dengan nama dan
+// tanggal di bawahnya; paraf = kode verifikasi + nomor halaman di kaki setiap halaman. Spesimen gambar tidak dipakai lagi.
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7eb9ce9b';
+import { gerbang } from './menu.js?v=928a7c01';
 import { appsScript } from './pengajuan-mhs.js?v=5a84f3eb';
-import { bubuhkanGambar } from './stempel-pdf.js?v=a9124252';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, periksaSpesimen } from './tanda-tangan.js?v=d3b35992';
+import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan } from './stempel-pdf.js?v=565f27f3';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, urlVerifikasiTtd, barisQR, teksKaki } from './tanda-tangan.js?v=e133a909';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -116,7 +111,7 @@ const keB64 = berkas => new Promise((ok, no) => { const r = new FileReader();
   r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(berkas); });
 const TAB = [['menunggu', 'Menunggu'], ['ditandatangani', 'Sudah ditandatangani'], ['dikembalikan', 'Dikembalikan'], ['dibatalkan', 'Dibatalkan'], ['', 'Semua']];
 
-let SAYA = null, ADMIN = false, PENANDA = false, PENGAJU = false, DATA = [], ORANG = new Map(), HARI = SIMPAN_HARI_AWAL, SPES = null, KAPRODI = null;
+let SAYA = null, ADMIN = false, PENANDA = false, PENGAJU = false, DATA = [], ORANG = new Map(), HARI = SIMPAN_HARI_AWAL, KAPRODI = null;
 // #menunggu, #ditandatangani, ... (tautan email dan Tugas saya); #semua = tab Semua (kunci '').
 const hashAwal = location.hash.slice(1) === 'semua' ? '' : location.hash.slice(1);
 let tab = TAB.some(([k]) => k === hashAwal) ? hashAwal : 'menunggu';
@@ -132,21 +127,16 @@ function kerangka(){
         dikembalikan, atau dibatalkan.</p>
       <div class="isian">
         <label for="aJudul">Judul</label><input type="text" id="aJudul" maxlength="200" placeholder="mis. Surat tugas penelitian Dr. X">
-        <label for="aCatatan">Catatan untuk Kaprodi</label><textarea id="aCatatan" maxlength="2000" placeholder="Opsional, mis. paraf di tiap halaman, tanda tangan di halaman 3"></textarea>
+        <label for="aCatatan">Catatan untuk Kaprodi</label><textarea id="aCatatan" maxlength="2000" placeholder="Opsional, mis. tanda tangan di halaman 3 di atas nama Kaprodi"></textarea>
         <label for="aBerkas">Berkas PDF</label><input type="file" id="aBerkas" accept="application/pdf,.pdf">
         <span>Mendesak</span><label class="desak"><input type="checkbox" id="aDesak"> Email ke Kaprodi dikirim seketika (juga di luar jam kerja), dan email hasilnya ke Anda juga seketika.
           Tanpa centang: email hanya bila Kaprodi belum membuka ruang kerja dalam 4 jam (jam kerja).</label>
         <span></span><span><button class="b utama" type="button" id="aKirim">Ajukan ke Kaprodi</button> <span class="msg" id="aMsg" role="status"></span></span>
       </div></div>` : ''}
-    ${PENANDA ? `<div class="kartu"><h2>Spesimen tanda tangan dan paraf saya</h2>
-      <p class="ket">Gambar PNG berlatar transparan (disarankan) atau JPG, paling besar 2 MB, disimpan di Drive prodi yang privat; hanya Anda yang bisa
-        mengambilnya saat menandatangani. Paraf boleh tidak diunggah: tanda tangan yang sama dipakai dengan ukuran lebih kecil. Saran: unggah paraf
-        tersendiri bila paraf Anda berbeda dari tanda tangan, karena tanda tangan yang diperkecil sering sulit dibaca.</p>
-      <div class="spes">${['ttd', 'paraf'].map(j => `<div class="kotak" data-spes="${j}"><h3>${j === 'ttd' ? 'Tanda tangan' : 'Paraf (opsional)'}</h3>
-        <div class="ket" data-k="status"></div><div class="pratinjau" data-k="lihat" hidden></div>
-        <input type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="${j === 'ttd' ? 'Gambar tanda tangan' : 'Gambar paraf'}" data-k="berkas">
-        <div><button class="b utama" type="button" data-k="unggah">Unggah</button><button class="b" type="button" data-k="buka">Lihat</button>
-          ${j === 'paraf' ? '<button class="b" type="button" data-k="buang">Buang paraf</button>' : ''}<span class="msg" data-k="msg" role="status"></span></div></div>`).join('')}</div></div>` : ''}
+    ${PENANDA ? `<div class="kartu"><h2>Tanda tangan QR</h2>
+      <p class="ket">Sesuai kesepakatan dosen, tanda tangan berupa QR. Tekan <b>Tanda tangani</b> pada dokumen, lalu klik tempatnya (boleh lebih dari satu).
+        QR membuka halaman verifikasi berisi nama Anda, jabatan, tanggal dan jam tanda tangan, serta judul dokumen; di bawah QR tercetak nama dan tanggal.
+        Sebagai pengganti paraf, kode verifikasi dan nomor halaman dicetak otomatis di kaki setiap halaman. Tidak perlu mengunggah gambar tanda tangan.</p></div>` : ''}
     <div class="kartu"><h2>${ADMIN || PENANDA ? 'Dokumen' : 'Ajuan saya'}</h2>
       <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} <span data-n="${k}"></span></button>`).join('')}</div>
       <div id="daftar"></div></div>
@@ -160,49 +150,6 @@ function kerangka(){
   $('daftar').addEventListener('click', klik);
   if (PENGAJU) $('aKirim').onclick = ajukan;
   if (ADMIN) $('hariSimpan').onclick = aturHari;
-  if (PENANDA) { $('isi').querySelectorAll('[data-spes]').forEach(k => { k.addEventListener('click', e => spesimen(e, k)); }); gambarSpes(); }
-}
-
-function gambarSpes(){
-  for (const j of ['ttd', 'paraf']) {
-    const k = $('isi').querySelector(`[data-spes="${j}"]`), url = SPES?.[j + '_url'];
-    k.querySelector('[data-k=status]').textContent = url ? `Sudah diunggah${SPES.diperbarui ? `, diperbarui ${waktu(SPES.diperbarui)}` : ''}.`
-      : j === 'ttd' ? 'Belum diunggah. Unggah dulu sebelum menandatangani.' : 'Belum diunggah: tanda tangan dipakai dengan ukuran lebih kecil.';
-    k.querySelector('[data-k=buka]').disabled = !url;
-    k.querySelector('[data-k=buang]')?.toggleAttribute('disabled', !url);
-    k.querySelector('[data-k=unggah]').textContent = url ? 'Ganti' : 'Unggah';
-  }
-}
-
-async function spesimen(e, k){
-  const b = e.target.closest('button'); if (!b) return;
-  const j = k.dataset.spes, m = k.querySelector('[data-k=msg]');
-  const lapor = (c, s) => { m.className = 'msg' + (c ? ' ' + c : ''); m.textContent = s; };
-  b.disabled = true;
-  try {
-    if (b.dataset.k === 'buka') {
-      lapor('', 'Memuat…');
-      const x = await appsScript({ kind: 'ttd_spesimen_buka', token: await sesi(), jenis: j });
-      const v = k.querySelector('[data-k=lihat]'); v.hidden = false;
-      v.innerHTML = `<img alt="${j === 'ttd' ? 'Spesimen tanda tangan' : 'Spesimen paraf'}" src="data:${esc(x.mime)};base64,${x.data}">`;
-      lapor('', '');
-    } else {
-      const berkas = k.querySelector('[data-k=berkas]').files[0];
-      if (b.dataset.k === 'unggah') { const g = periksaSpesimen(berkas); if (g) throw new Error(g); }
-      lapor('', b.dataset.k === 'buang' ? 'Membuang…' : 'Mengunggah…');
-      await appsScript(b.dataset.k === 'buang' ? { kind: 'ttd_spesimen_unggah', token: await sesi(), jenis: j, buang: true }
-        : { kind: 'ttd_spesimen_unggah', token: await sesi(), jenis: j, filename: berkas.name, data: await keB64(berkas) });
-      await muatSpes(); gambarSpes();
-      k.querySelector('[data-k=berkas]').value = ''; k.querySelector('[data-k=lihat]').hidden = true;
-      lapor('ok', b.dataset.k === 'buang' ? 'Paraf dibuang.' : 'Tersimpan.');
-    }
-  } catch (err) { lapor('buruk', err.message || String(err)); }
-  finally { gambarSpes(); }
-}
-
-async function muatSpes(){
-  const { data } = await sb.from('ttd_spesimen').select('ttd_url,paraf_url,diperbarui').eq('dosen_id', SAYA.id);
-  SPES = data?.[0] || null;
 }
 
 function htmlItem(r){
@@ -210,7 +157,7 @@ function htmlItem(r){
   const baris = [['Berkas', esc(r.nama_berkas)], ['Diajukan', `${waktu(r.diajukan)} oleh ${esc(nama(r.diajukan_oleh))}`],
     r.catatan ? ['Catatan pengaju', esc(r.catatan)] : null,
     r.diputuskan ? [STATUS_TTD[r.status] || r.status, `${waktu(r.diputuskan)} oleh ${esc(nama(r.diputuskan_oleh))}`
-      + (r.status === 'ditandatangani' ? ` (${r.jumlah_ttd || 0} tanda tangan, ${r.jumlah_paraf || 0} paraf)` : '')] : null,
+      + (r.status === 'ditandatangani' ? ` (${r.jumlah_ttd || 0} tanda tangan${r.jumlah_paraf ? `, ${r.jumlah_paraf} paraf` : ''})` : '')] : null,
     r.catatan_penanda ? ['Alasan dikembalikan', esc(r.catatan_penanda)] : null,
     r.status === 'ditandatangani' ? ['Diunduh pengaju', r.diunduh ? waktu(r.diunduh) : 'belum'] : null,
     r.dihapus ? ['Berkas', r.dihapus_oleh ? `dihapus ${waktu(r.dihapus)} oleh ${esc(nama(r.dihapus_oleh))}` : `dihapus otomatis ${waktu(r.dihapus)}`]
@@ -277,16 +224,18 @@ async function klik(ev){
       await appsScript({ kind: 'ttd_kembalikan', token: await sesi(), id: r.id, catatan });
       await muat();
     } else if (t.dataset.aksi === 'tanda') {
-      await muatSpes();
-      if (!SPES?.ttd_url) throw new Error('Unggah spesimen tanda tangan Anda dulu (bagian Spesimen di atas).');
-      lapor('', 'Memuat spesimen…');
+      // 272: kode disiapkan dulu (QR memuat alamat verifikasinya); sah saat ttd_simpan -> ttd_dokumen_tandai.
+      lapor('', 'Menyiapkan tanda tangan QR…');
+      const { data: q, error } = await sb.rpc('ttd_dokumen_kode', { p_id: r.id });
+      if (error) throw new Error(/ttd_dokumen_kode|schema cache/.test(error.message) ? 'Patch 272 (tanda tangan QR) belum dijalankan di Supabase.' : error.message);
+      const ttd = pngTandaTangan(await matriksQR(urlVerifikasiTtd(q.kode, location.href)), barisQR(q.nama, new Date().toISOString()));
       const token = await sesi();
-      const [ttd, paraf] = await Promise.all([appsScript({ kind: 'ttd_spesimen_buka', token, jenis: 'ttd' }),
-        SPES.paraf_url ? appsScript({ kind: 'ttd_spesimen_buka', token, jenis: 'paraf' }) : null]);
       lapor('', '');
       const ok = await bubuhkanGambar({ judul: `Tanda tangani: ${r.judul}`, ket: r.catatan ? `Catatan pengaju: ${r.catatan}.` : '',
-        spesimen: { ttd, paraf }, ambil: () => appsScript({ kind: 'ttd_buka', token, id: r.id }),
-        simpan: async (data, n) => { await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: n.paraf }); } });
+        spesimen: { ttd }, paraf: false, tombol: 'Simpan dokumen bertanda tangan QR',
+        olah: (pdf, L) => bubuhkanKaki(pdf, L, (i, n) => teksKaki(q.kode, i, n)),
+        ambil: () => appsScript({ kind: 'ttd_buka', token, id: r.id }),
+        simpan: async (data, n) => { await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: 0 }); } });
       if (ok) { tab = 'ditandatangani'; await muat(); }
     }
   } catch (e) { lapor('buruk', e.message || String(e)); }
@@ -338,8 +287,7 @@ async function mulai(){
   ADMIN = SAYA.peran === 'admin';
   PENANDA = (SAYA.koordinator || []).includes('kaprodi');
   PENGAJU = ADMIN || PENANDA || SAYA.peran === 'dosen';   // 268: dosen juga mengajukan (pemilik 2026-12-05)
-  const [h, k] = await Promise.all([sb.rpc('ttd_simpan_hari'), PENGAJU ? sb.rpc('pejabat_aktif', { p_jabatan: 'kaprodi' }) : null,
-    PENANDA ? muatSpes() : null]);
+  const [h, k] = await Promise.all([sb.rpc('ttd_simpan_hari'), PENGAJU ? sb.rpc('pejabat_aktif', { p_jabatan: 'kaprodi' }) : null]);
   if (!h.error && h.data) HARI = +h.data;
   if (k?.data) { const { data: d } = await sb.from('dosen').select('nama,nama_gelar').eq('id', k.data); KAPRODI = d?.[0] ? d[0].nama_gelar || d[0].nama : null; }
   kerangka();

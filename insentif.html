@@ -43,13 +43,14 @@
   .formulir .pilih{font-weight:400;display:inline;margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7eb9ce9b">
-<link rel="modulepreload" href="insentif.js?v=06bfda00">
+<link rel="modulepreload" href="menu.js?v=928a7c01">
+<link rel="modulepreload" href="insentif.js?v=5971c2f7">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
-<link rel="modulepreload" href="insentif-pdf.js?v=047ea750">
-<link rel="modulepreload" href="tanda-tangan.js?v=d3b35992">
+<link rel="modulepreload" href="insentif-pdf.js?v=92938f25">
+<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
+<link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -91,13 +92,14 @@ addEventListener('error', function (e) {
 // umum; format fakultas menyusul), catat hasilnya (disetujui / ditolak / cair / tarik kembali). Semua perubahan lewat fungsi
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7eb9ce9b';
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=06bfda00';
+import { gerbang } from './menu.js?v=928a7c01';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=5971c2f7';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=f4f243d5';
-import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=047ea750';
-import { periksaSpesimen } from './tanda-tangan.js?v=d3b35992';
+import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=92938f25';
+import { urlVerifikasiTtd, tanggalTtd } from './tanda-tangan.js?v=e133a909';
+import { matriksQR } from './stempel-pdf.js?v=565f27f3';
 import { KOP_BAWAAN } from './form-yudisium.js?v=93a1fe35';
 
 const $ = id => document.getElementById(id);
@@ -110,8 +112,9 @@ const lencana = s => `<span class="st ${WARNA[s] || ''}">${esc(STATUS_INSENTIF[s
 let SAYA = null, PENGELOLA = false, KLAIM = [], KARYA = new Map(), BUKTI = new Map(), DOSEN = new Map(), PENGAJUAN = [], PESAN = '';
 // 264 (pemilik 2026-12-04): formulir pengajuan = lampiran memo ke Dekan (memonya dibuat di Andin). MHS: karya_id -> penulis mahasiswa.
 let MHS = new Map(), PRODI = { prodi: '', institusi: '' }, BUKA_FORM = null, ADA264 = true;
-// 266: spesimen tanda tangan pengguna ini (ttd_spesimen, 254) untuk formulir di lampiran PDF; null = belum ada, undefined = tabel tidak ada.
-let SPES;
+// 272 (pemilik 2026-12-08): tanda tangan QR yang berlaku per klaim (ttd_qr jenis 'insentif'): id klaim -> {kode, nama, ditandatangani};
+// undefined = patch 272 belum dijalankan.
+let TTD;
 const korKlaim = k => korespPengklaim(KARYA.get(k.karya_id), k.pengklaim_id);
 const kurangKlaim = k => berkasKurang(BUKTI.get(k.karya_id) || [], korKlaim(k));
 
@@ -134,8 +137,9 @@ async function muat(){
   for (const b of bk.data) { if (!BUKTI.has(b.karya_id)) BUKTI.set(b.karya_id, []); BUKTI.get(b.karya_id).push(b); }
   DOSEN = new Map(ds.data.map(d => [d.id, d]));
   PENGAJUAN = pj.data;
-  const sp = await baca(sb.from('ttd_spesimen').select('ttd_url,diperbarui').eq('dosen_id', SAYA.id));
-  SPES = sp.error ? undefined : sp.data[0] || null;
+  const tq = await baca(sb.from('ttd_qr').select('kode,ref_id,nama,ditandatangani').eq('jenis', 'insentif').is('dicabut', null)
+    .not('ditandatangani', 'is', null));
+  TTD = tq.error ? undefined : new Map(tq.data.map(t => [Number(t.ref_id), t]));
 }
 
 // Satu baris klaim: publikasi, pengklaim, berkas (tautan per jenis), status publikasi, status klaim.
@@ -165,14 +169,13 @@ function gambar(){
       tombol di bawah publikasinya). Satu klaim per publikasi; co-author yang bukan penulis korespondensi (mis. kerja sama dengan pihak luar)
       juga boleh mengklaim. Berkas wajib diunggah sebagai bukti karya: <b>artikel (PDF)</b>, ditambah <b>bukti korespondensi</b> bila pengklaim
       penulis korespondensi. Admin prodi atau Kaprodi memeriksa, lalu mengajukan ke fakultas.
-      ${ADA264 ? 'Klaim langsung membuat <b>Formulir Pengajuan Insentif Publikasi Dosen</b>; pengklaim melengkapi isiannya. <b>Unduh lampiran (PDF)</b> memberi satu PDF untuk memo Kaprodi ke Dekan (memonya dibuat di Andin): formulir bertanda tangan spesimen pengklaim, artikel, dan bukti korespondensi bila ada.' : ''}</p>
+      ${ADA264 ? 'Klaim langsung membuat <b>Formulir Pengajuan Insentif Publikasi Dosen</b>; pengklaim melengkapi isiannya. <b>Unduh lampiran (PDF)</b> memberi satu PDF untuk memo Kaprodi ke Dekan (memonya dibuat di Andin): formulir bertanda tangan QR pengklaim, artikel, dan bukti korespondensi bila ada; kode verifikasi dan nomor halaman tercetak di kaki setiap halaman. Klaim sekaligus tanda tangan: begitu mengklaim, formulir bertanda tangan QR pengklaim dengan tanggal klaim; mengubah isian sendiri memperbarui tanda tangan itu. Bila isian diubah pemeriksa, tanda tangan dicabut dan pengklaim menekan <b>Tandatangani ulang</b>.' : ''}</p>
     ${PESAN ? `<p class="msg ok">${esc(PESAN)}</p>` : ''}
     <h2>Klaim saya</h2>
     ${milik.length ? `<div class="gulir"><table class="t"><thead><tr><th>Publikasi</th><th>Status</th><th>Langkah berikut</th><th>Formulir pengajuan</th></tr></thead><tbody>
       ${milik.map(k => { const p = KARYA.get(k.karya_id) || {}; return `<tr><td>${aTautan(urlPublikasi(p), p.judul || 'Publikasi')}</td><td>${lencana(k.status)}</td>
         <td class="ket">${esc(langkahPengklaim(k, p, BUKTI.get(k.karya_id) || []) || '—')}</td><td>${tandaFormulir(k)}${tombolFormulir(k)}</td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="kosong">Belum ada klaim. Klaim dibuat di Karya saya.</p>'}
-    ${milik.length && ADA264 && SPES !== undefined ? htmlSpesimen() : ''}
     ${BUKA_FORM ? editorFormulir(KLAIM.find(k => k.id === BUKA_FORM)) : ''}
     ${PENGELOLA ? `
     <h2>Perlu diperiksa (${periksa.length})</h2>
@@ -204,7 +207,7 @@ function gambar(){
     $('formulir')?.scrollIntoView({ block: 'center' }); }; });
   document.querySelectorAll('[data-unduh-form]').forEach(b => { b.onclick = () => unduhFormulir(KLAIM.find(k => k.id === +b.dataset.unduhForm)); });
   document.querySelectorAll('[data-lampiran]').forEach(b => { b.onclick = () => unduhLampiran(KLAIM.find(k => k.id === +b.dataset.lampiran), b); });
-  if ($('spesUnggah')) $('spesUnggah').onclick = unggahSpesimen;
+  document.querySelectorAll('[data-ttd]').forEach(b => { b.onclick = () => tandatangani(KLAIM.find(k => k.id === +b.dataset.ttd), b); });
   pasangEditor();
   if ($('ajukan')) $('ajukan').onclick = async () => {
     const ids = [...document.querySelectorAll('[data-pilih]:checked')].map(c => +c.dataset.pilih), judul = $('judulAju').value.trim();
@@ -221,30 +224,27 @@ const bolehUbahForm = k => ADA264 && ((k.pengklaim_id === SAYA.id && ['diklaim',
 function tandaFormulir(k){
   if (!ADA264) return '';
   const kurang = kurangFormulir(k.formulir || {}, MHS.get(k.karya_id) || []);
-  return kurang.length ? `<div class="ket kurang">formulir kurang: ${esc(kurang.join(', '))}</div>` : '<div class="ket">formulir lengkap</div>';
+  const t = TTD?.get(k.id);
+  const ttd = TTD === undefined ? '' : t ? `<div class="ket">ditandatangani QR ${esc(tanggalTtd(t.ditandatangani))}</div>`
+    : '<div class="ket kurang">tanda tangan QR dicabut (isian diubah pemeriksa); pengklaim perlu menandatangani ulang</div>';
+  return (kurang.length ? `<div class="ket kurang">formulir kurang: ${esc(kurang.join(', '))}</div>` : '<div class="ket">formulir lengkap</div>') + ttd;
 }
+// 272 (pemilik 2026-12-08): klaim = tanda tangan QR. Tombol hanya untuk menandatangani ulang sesudah dicabut pemeriksa.
+const bolehTtd = k => TTD !== undefined && !TTD.get(k.id) && k.pengklaim_id === SAYA.id && k.status !== 'cair';
 const tombolFormulir = k => !ADA264 ? '' : (bolehUbahForm(k) ? `<button class="b" data-form="${k.id}">Formulir</button>` : '')
+  + (bolehTtd(k) ? `<button class="b utama" data-ttd="${k.id}">Tandatangani ulang</button>` : '')
   + `<button class="b" data-unduh-form="${k.id}">Formulir (Word)</button>`
   + (PENGELOLA || k.pengklaim_id === SAYA.id ? `<button class="b" data-lampiran="${k.id}">Unduh lampiran (PDF)</button>` : '');
 
-// 266: spesimen tanda tangan pengklaim (sama dengan fitur tanda tangan dokumen, 254), dipakai pada formulir di lampiran PDF.
-function htmlSpesimen(){
-  return `<div class="formulir" id="spes"><b>Spesimen tanda tangan</b>
-    <p class="ket">${SPES?.ttd_url ? 'Sudah ada; dibubuhkan pada formulir di lampiran PDF klaim Anda.' : '<b>Belum ada.</b> Unggah agar formulir di lampiran PDF bertanda tangan.'}
-      Gambar PNG berlatar transparan (disarankan) atau JPG, paling besar 2 MB; spesimen yang sama dipakai fitur tanda tangan dokumen.</p>
-    <input type="file" id="spesBerkas" accept="image/png,image/jpeg"> <button class="b" id="spesUnggah">${SPES?.ttd_url ? 'Ganti spesimen' : 'Unggah spesimen'}</button>
-    <span class="msg" id="spesPesan"></span></div>`;
-}
-async function unggahSpesimen(){
-  const m = $('spesPesan'), berkas = $('spesBerkas').files[0], g = periksaSpesimen(berkas);
-  if (g) { m.className = 'msg buruk'; m.textContent = g; return; }
-  $('spesUnggah').disabled = true; m.className = 'msg'; m.textContent = 'Mengunggah…';
-  try {
-    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]);
-      r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(berkas); });
-    await appsScript({ kind: 'ttd_spesimen_unggah', token: await sesi(), jenis: 'ttd', filename: berkas.name, data });
-    await muat(); PESAN = 'Spesimen tanda tangan tersimpan.'; gambar();
-  } catch (e) { $('spesUnggah').disabled = false; m.className = 'msg buruk'; m.textContent = e.message; }
+// 272: tanda tangan ulang QR pengklaim (ttd_insentif) sesudah dicabut karena isian diubah pemeriksa.
+async function tandatangani(k, tombol){
+  if (!k) return;
+  if (!confirm('Tandatangani ulang formulir klaim ini dengan QR? Periksa dulu isian yang diubah pemeriksa (tombol Formulir). '
+    + 'QR membuka halaman verifikasi berisi nama Anda, tanggal dan jam tanda tangan, serta judul publikasinya.')) return;
+  tombol.disabled = true;
+  const { error } = await sb.rpc('ttd_insentif', { p_id: k.id });
+  if (error) { tombol.disabled = false; alert(/ttd_insentif|schema cache/.test(error.message) ? 'Patch 272 (tanda tangan QR) belum dijalankan.' : error.message); return; }
+  await muat(); PESAN = 'Formulir ditandatangani ulang (QR). Unduh lampiran (PDF) untuk melihatnya.'; gambar();
 }
 const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
 async function appsScript(isi){
@@ -309,8 +309,12 @@ function pasangEditor(){
     const m = $('fPesan'); m.className = 'msg'; m.textContent = 'Menyimpan…';
     const { error } = await sb.rpc('insentif_formulir_simpan', { p_id: k.id, p_formulir: nilai() });
     if (error) { m.className = 'msg buruk'; m.textContent = /insentif_formulir_simpan/.test(error.message) ? 'Patch 264 belum dijalankan.' : error.message; return; }
+    const ttdLama = TTD?.get(k.id)?.kode;
     await muat(); const kk = KLAIM.find(x => x.id === k.id), kurang = kurangFormulir(kk.formulir || {}, MHS.get(kk.karya_id) || []);
     PESAN = kurang.length ? `Formulir disimpan; masih kurang: ${kurang.join(', ')}.` : 'Formulir disimpan dan lengkap.';
+    const ttdBaru = TTD?.get(k.id)?.kode;
+    if (ttdLama && !ttdBaru) PESAN += ' Isian berubah, jadi tanda tangan QR pengklaim dicabut; pengklaim perlu menandatangani ulang.';
+    else if (ttdLama && ttdBaru !== ttdLama) PESAN += ' Tanda tangan QR Anda diperbarui dengan tanggal hari ini.';
     if (!kurang.length) BUKA_FORM = null;
     gambar();
     if (unduhJuga) unduhFormulir(kk);
@@ -322,11 +326,11 @@ function pasangEditor(){
 
 const simpanBlob = (blob, nama) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-// Data formulir satu klaim (Word dan PDF memakai data yang sama).
+// Data formulir satu klaim (Word dan PDF memakai data yang sama). 272: formulir bertanda tangan bertanggal hari tanda tangan.
 function dataFormulir(k){
-  const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
+  const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {}, t = TTD?.get(k.id);
   return { dosen: { nama: d.nama, nip: d.nip }, prodi: PRODI.prodi, institusi: PRODI.institusi, kota: KOP_BAWAAN.kota,
-    tanggal: tanggalFormulir(), karya: p, korespondensi: korKlaim(k), mahasiswa: MHS.get(k.karya_id) || [], f: k.formulir || {} };
+    tanggal: t ? tanggalTtd(t.ditandatangani) : tanggalFormulir(), karya: p, korespondensi: korKlaim(k), mahasiswa: MHS.get(k.karya_id) || [], f: k.formulir || {} };
 }
 const blobFormulir = k => buatFormulir(dataFormulir(k));
 async function unduhFormulir(k){
@@ -334,7 +338,7 @@ async function unduhFormulir(k){
   simpanBlob(await blobFormulir(k), namaBerkasFormulir(DOSEN.get(k.pengklaim_id)?.nama, KARYA.get(k.karya_id)?.judul));
 }
 
-// 266: lampiran PDF = formulir bertanda tangan spesimen + artikel (+ bukti korespondensi). Isi berkas dari Drive prodi lewat Apps
+// 266: lampiran PDF = formulir bertanda tangan + artikel (+ bukti korespondensi); 272: tanda tangan QR + kode di kaki tiap halaman. Isi berkas dari Drive prodi lewat Apps
 // Script insentif_lampiran (265; izin dan daftar tautan dari insentif_lampiran_url, 266); PDF dirangkai di peramban (pdf-lib).
 async function unduhLampiran(k, tombol){
   if (!k) return;
@@ -348,12 +352,13 @@ async function unduhLampiran(k, tombol){
         : /tidak dikenal|unknown/i.test(e.message) ? 'Apps Script belum di-deploy ulang untuk lampiran insentif.' : e.message);
     }
     const p = KARYA.get(k.karya_id) || {}, d = DOSEN.get(k.pengklaim_id) || {};
-    const s = susunLampiranPdf(out.berkas || [], kurangKlaim(k));
-    if (!s.ttd && !confirm(k.pengklaim_id === SAYA.id
-      ? 'Spesimen tanda tangan Anda belum ada (bagian Spesimen tanda tangan di halaman ini), jadi formulir tidak bertanda tangan. Lanjutkan?'
-      : 'Pengklaim belum mengunggah spesimen tanda tangan, jadi formulir tidak bertanda tangan. Lanjutkan?')) return;
+    const s = susunLampiranPdf(out.berkas || [], kurangKlaim(k)), t = TTD?.get(k.id);
+    if (!t && !confirm(k.pengklaim_id === SAYA.id
+      ? 'Tanda tangan QR Anda dicabut karena isian diubah pemeriksa (tombol Tandatangani ulang), jadi lampiran tanpa tanda tangan. Lanjutkan?'
+      : 'Tanda tangan QR pengklaim dicabut karena isian diubah pemeriksa, jadi lampiran tanpa tanda tangan sampai pengklaim menandatangani ulang. Lanjutkan?')) return;
+    const ttd = t ? { kode: t.kode, nama: t.nama, waktu: t.ditandatangani, matriks: await matriksQR(urlVerifikasiTtd(t.kode, location.href)) } : null;
     const L = await import(PDFLIB);
-    const bytes = await buatLampiranPdf(L, modelFormulir(dataFormulir(k)), s);
+    const bytes = await buatLampiranPdf(L, modelFormulir(dataFormulir(k)), s, ttd);
     simpanBlob(new Blob([bytes], { type: 'application/pdf' }), namaPdfLampiran(d.nama, p.judul));
     const lepas = s.bagian.filter(b => !b.jenis || b.alasan).map(b => b.label).concat(s.kurang);
     if (lepas.length) alert(`Lampiran diunduh. Tidak ikut digabung (diganti halaman berisi tautannya): ${lepas.join(', ')}.`);
