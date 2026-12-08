@@ -3028,6 +3028,28 @@
  ],
  "kegiatan": [
   {
+   "judul": "Evaluation of ISO 9001:2015 Quality Management System Implementation in the BSD Hospital Construction Project",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "kategori": "penelitian",
+   "tingkat": "nasional",
+   "skema": "Mandiri / biaya sendiri",
+   "kelompok": "Mandiri / biaya sendiri",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
    "judul": "Integrasi Data Satelit, Pemodelan Hidrologi, dan Machine Learning untuk Peringatan Dini Banjir JABODETABEK",
    "tahun": 2026,
    "tahun_ts": 2026,
@@ -9040,6 +9062,33 @@
    ]
   },
   {
+   "id": 16,
+   "kegiatan": "The International Concrete Competition",
+   "penyelenggara": "Universitas Sebelas Maret (UNS) Surakarta",
+   "bidang": "akademik",
+   "tingkat": "internasional",
+   "capaian": "Juara 3",
+   "tahun": 2026,
+   "bulan": 11,
+   "cerita": "Tim Stelar HDV (Hurul, Dimas, dan Via) meraih Juara 3 The International Concrete Competition yang diselenggarakan Universitas Sebelas Maret (UNS), bersaing dengan Universitas Muhammadiyah Surakarta (Juara 1) dan ITS (Juara 2). Tim mengusung inovasi AGROVOLC Concrete yang memadukan abu sekam padi, abu sawit, abu ampas tebu, abu vulkanik, dan metakaolin untuk menghasilkan beton yang lebih hemat sumber daya. Capaian ini lahir dari trial and error di laboratorium, konsultasi dengan dosen pembimbing, dan latihan presentasi.",
+   "mahasiswa": [
+    "Hurul Wilda Abdul Majid",
+    "Dimas Jati Admojo",
+    "Haniah Jihan Viadisti"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
+     "slug": "gati-annisa-hayu"
+    }
+   ],
+   "foto": [
+    "prestasi/1tfATz0ks2Y32e6g51yAtCRBkJ-03BeMv.jpg",
+    "prestasi/1iQSMES6DYtLMB84N15Okn39Fdpc9ZVbB.jpg",
+    "prestasi/1ArO13HZ6pPvb8mdjqctVlq5uBpeeMOHt.jpg"
+   ]
+  },
+  {
    "id": 7,
    "kegiatan": "Civil National Expo 2026",
    "penyelenggara": "Universitas Tarumanegara",
@@ -9355,6 +9404,14 @@
    "tahun_akhir": 2026
   },
   {
+   "instansi": "PT. Horse Teknologi Indonesia",
+   "kp": 1,
+   "magang": 0,
+   "bidang": [],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
    "instansi": "PT. KARYA BAKTI INTICON",
    "kp": 1,
    "magang": 0,
@@ -9422,6 +9479,13 @@
  "prestasi_agregat": [
   {
    "tahun": 2026,
+   "tahun_ts": 2026,
+   "tingkat": "nasional",
+   "bidang": "akademik",
+   "jumlah": 1
+  },
+  {
+   "tahun": 2026,
    "tahun_ts": 2027,
    "tingkat": "nasional",
    "bidang": "akademik",
@@ -9429,16 +9493,16 @@
   },
   {
    "tahun": 2026,
-   "tahun_ts": 2026,
-   "tingkat": "nasional",
+   "tahun_ts": 2027,
+   "tingkat": "internasional",
    "bidang": "akademik",
    "jumlah": 1
   },
   {
    "tahun": 2025,
-   "tahun_ts": 2026,
+   "tahun_ts": 2025,
    "tingkat": "nasional",
-   "bidang": "non_akademik",
+   "bidang": "akademik",
    "jumlah": 1
   },
   {
@@ -9450,9 +9514,9 @@
   },
   {
    "tahun": 2025,
-   "tahun_ts": 2025,
+   "tahun_ts": 2026,
    "tingkat": "nasional",
-   "bidang": "akademik",
+   "bidang": "non_akademik",
    "jumlah": 1
   },
   {
@@ -9460,6 +9524,13 @@
    "tahun_ts": 2025,
    "tingkat": "internasional",
    "bidang": "non_akademik",
+   "jumlah": 1
+  },
+  {
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "tingkat": "nasional",
+   "bidang": "akademik",
    "jumlah": 1
   },
   {
@@ -9479,19 +9550,19 @@
   {
    "tahun": 2024,
    "tahun_ts": 2025,
-   "tingkat": "nasional",
-   "bidang": "akademik",
-   "jumlah": 1
-  },
-  {
-   "tahun": 2024,
-   "tahun_ts": 2025,
    "tingkat": "wilayah_lokal",
    "bidang": "non_akademik",
    "jumlah": 1
   }
  ],
  "prestasi_pembimbing": [
+  {
+   "slug": "gati-annisa-hayu",
+   "nama": "Gati Annisa Hayu",
+   "tahun": 2026,
+   "tingkat": "internasional",
+   "jumlah": 1
+  },
   {
    "slug": "gati-annisa-hayu",
    "nama": "Gati Annisa Hayu",
@@ -10187,7 +10258,7 @@
    {
     "tahun": 2026,
     "kategori": "penelitian",
-    "total": 3,
+    "total": 4,
     "dengan_mahasiswa": 2
    },
    {
@@ -10239,7 +10310,7 @@
     "kategori": "penelitian",
     "luar_negeri": 0,
     "dalam_negeri": 2,
-    "pt_mandiri": 1,
+    "pt_mandiri": 2,
     "tanpa_sumber": 0
    },
    {
