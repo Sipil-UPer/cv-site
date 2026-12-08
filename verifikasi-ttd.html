@@ -37,6 +37,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
+<link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -71,6 +72,7 @@ addEventListener('error', function (e) {
 // NIP, email, dan isi dokumen TIDAK ditampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { kodePendek } from './tanda-tangan.js?v=e133a909';
+import { pasangPeriksaBerkas } from './sidik-pdf.js?v=18055785';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '');
 const JENIS = { insentif: 'Formulir pengajuan insentif publikasi dosen', dokumen: 'Dokumen yang ditandatangani Ketua Program Studi' };
@@ -102,6 +104,7 @@ async function mulai(){
     </table>
     <p class="ket">Kode verifikasi yang sama tercetak di kaki setiap halaman dokumen bersama nomor halamannya (pengganti paraf).
       Halaman dengan kode lain, atau nomor halaman yang meloncat, bukan bagian dokumen yang ditandatangani. Isi dokumen tidak ditampilkan di sini.</p></div>`;
+  pasangPeriksaBerkas($('isi'), sb, kode);   // 273
 }
 mulai().catch(e => { $('isi').innerHTML = `<div class="hasil tidak"><h2>Gagal memeriksa</h2><p>${esc(e.message)}</p></div>`; });
 </script>

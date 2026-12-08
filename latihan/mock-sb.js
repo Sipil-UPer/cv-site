@@ -1682,6 +1682,25 @@ function qrInsentif(k, waktu, alasan){
     judul: 'Formulir Pengajuan Insentif Publikasi Dosen: ' + judul, dibuat: new Date().toISOString(), ditandatangani: waktu, dicabut: null, alasan_cabut: null };
   QR().push(x); return x;
 }
+// 273: sidik SHA-256 berkas PDF (tiruan supabase/273; hak akses disederhanakan: cukup masuk).
+function sidikRpc(nama, a){
+  const S = (DB.sidik_pdf ||= []), kode = String(a.p_kode || '').toLowerCase(), sidik = String(a.p_sidik || '').toLowerCase();
+  if (nama === 'sidik_cek') {
+    const x = S.find(y => y.kode === kode && y.sidik === sidik);
+    return { data: { ada: S.some(y => y.kode === kode), cocok: !!x, ket: x?.ket || null, dibuat: x?.dibuat || null }, error: null };
+  }
+  const gagal = message => ({ data: null, error: { message } });
+  if (!ttdSaya()) return gagal('Masuk dulu.');
+  if (!/^[0-9a-f]{64}$/.test(sidik)) return gagal('Sidik berkas tidak sah.');
+  let ket = null;
+  if (a.p_sumber === 'ttd') ket = QR().find(y => y.kode === kode && !y.dicabut)?.jenis || null;
+  else if (a.p_sumber === 'mhs') { const p = (DB.pengajuan_mahasiswa || []).find(y => y.data?.kode_verifikasi === kode); ket = p ? (p.status === 'pembimbing' ? 'wali' : 'kaprodi') : null; }
+  else if (a.p_sumber === 'yudisium') { const p = (DB.pengajuan_mahasiswa || []).find(y => ['hapus_mk', 'fpi'].some(f => y.data?.[f]?.kode === kode));
+    ket = p ? ['hapus_mk', 'fpi'].find(f => p.data[f]?.kode === kode) : null; }
+  if (!ket) return gagal('Sidik berkas dicatat yang berhak membuat berkas itu.');
+  if (!S.some(y => y.sidik === sidik)) S.push({ sidik, sumber: a.p_sumber, kode, ket, dibuat: new Date().toISOString() });
+  simpan(); return { data: { ok: true, ket }, error: null };
+}
 function ttdRpc(nama, a){
   const saya = ttdSaya(), admin = saya?.peran === 'admin', r = TTD().find(x => x.id === +a.p_id);
   const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
@@ -2359,6 +2378,7 @@ function klienAsli(){
       if (nama === 'kegiatan_rapat_sinkron') return Promise.resolve(kegiatanRapatSinkron(a || {}));   // 252
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
+      if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);
       if (KARIER_LAB.has(nama)) return Promise.resolve(karierLabRpc(nama, a || {}));   // 202, 204, 103 (mode coba 2026-11-29)

@@ -88,6 +88,7 @@
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
 <link rel="modulepreload" href="ta-jadwal-isi.js?v=dc6c6e9b">
 <link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
+<link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
@@ -150,6 +151,7 @@ import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
 import { isiTA } from './ta-jadwal-isi.js?v=dc6c6e9b';
 import { bubuhkanQR } from './stempel-pdf.js?v=565f27f3';
+import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
 import { calonTA } from './dosen-hitung.js?v=882cfc5f';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=9845e320';
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
@@ -1040,7 +1042,8 @@ async function stempelDulu(id){
     ket: `${p.nama} (${p.nim}).`,
     isiQR: new URL('formulir-mahasiswa.html?k=' + encodeURIComponent(s.kode), location.href).href,
     ambil: async () => appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: s.berkas }),
-    simpan: async data => { await appsScript({ kind: 'mhs_stempel', token: await sesi(), berkas: s.berkas, data }); },
+    simpan: async data => { await catatSidik(sb, 'mhs', s.kode, b64KeBytes(data));   // 273: sidik versi ber-QR ini
+      await appsScript({ kind: 'mhs_stempel', token: await sesi(), berkas: s.berkas, data }); },
   });
 }
 

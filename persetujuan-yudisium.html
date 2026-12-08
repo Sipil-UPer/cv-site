@@ -43,6 +43,7 @@
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
+<link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -87,6 +88,7 @@ import { gerbang } from './menu.js?v=928a7c01';
 import { appsScript, bukaBerkas } from './pengajuan-mhs.js?v=5a84f3eb';
 import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=93a1fe35';
 import { matriksQR, gambarQR } from './stempel-pdf.js?v=565f27f3';
+import { catatSidik } from './sidik-pdf.js?v=18055785';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -153,6 +155,7 @@ async function simpanPdf(x){
   const url = new URL('verifikasi-yudisium.html?k=' + encodeURIComponent(x.isi.kode), location.href).href;
   const bytes = await buatPdfForm(x.form, { ...KOP, nama: x.nama, nim: x.nim, isi: x.isi, judul_ta: x.judul_ta, ttd_mhs: x.ttd_mhs,
     qr: { url, matriks: matriksQR, gambar: gambarQR } });
+  await catatSidik(sb, 'yudisium', x.isi.kode, bytes);   // 273
   const out = await appsScript({ kind: 'yud_form_simpan', token: await sesi(), id: x.id, form: x.form, data: keB64Pdf(bytes) });
   return out;
 }
