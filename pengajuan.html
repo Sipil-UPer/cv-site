@@ -278,8 +278,8 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
     <div class="fld"><label for="f_taut">Tautan <span>(opsional, mis. unggahan Instagram himpunan)</span></label>
       <input id="f_taut" type="url" maxlength="300" value="${esc(d.tautan)}" placeholder="https://…"></div>
     <div class="fld"><label for="f_pb">Dosen pendamping <span>(opsional)</span></label>
-      <select id="f_pb"><option value="">(tidak ada)</option>${DOSEN.map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
-      <small>Diverifikasi dosen ini, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu). Tanpa dosen pendamping:
+      <select id="f_pb"><option value="">(tidak ada)</option>${pembimbingDTPS(DOSEN, pembimbing).map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
+      <small>Daftar berisi dosen tetap prodi (DTPS). Diverifikasi dosen ini, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu). Tanpa dosen pendamping:
         pembina kemahasiswaan atau admin prodi.</small></div>`;
   if (jenis === 'yudisium') return `${nm}${PERIODE_YUD ? `
     <div class="fld"><label for="f_periode">Periode yudisium</label>${PERIODE_YUD.length
