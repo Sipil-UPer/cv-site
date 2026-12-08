@@ -36,7 +36,7 @@
   .kode{font-family:var(--mono);font-size:17px;font-weight:500;letter-spacing:.08em}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
+<link rel="modulepreload" href="tanda-tangan.js?v=d1daac32">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <!-- /muat-awal -->
 </head>
@@ -71,7 +71,7 @@ addEventListener('error', function (e) {
 // halaman ini (?k=<kode>). Data dari ttd_qr_cek (fungsi publik, hanya baca): nama, peran, waktu, judul dokumen, status.
 // NIP, email, dan isi dokumen TIDAK ditampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { kodePendek } from './tanda-tangan.js?v=e133a909';
+import { kodePendek } from './tanda-tangan.js?v=d1daac32';
 import { pasangPeriksaBerkas } from './sidik-pdf.js?v=18055785';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '');

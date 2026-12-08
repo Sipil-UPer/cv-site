@@ -7,6 +7,15 @@
 const BULAN_TTD = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 /** Alamat verifikasi yang dimuat QR. */
 export const urlVerifikasiTtd = (kode, dasar) => new URL(`verifikasi-ttd.html?k=${encodeURIComponent(kode)}`, dasar).href;
+/** Isi QR tanda tangan/paraf (pemilik 2026-12-08, uji cetak 15 mm): alamat pendek v.html (Byte) + kode 32 huruf kapital tanpa
+ *  tanda hubung (Alphanumeric), koreksi galat L: 33 modul. v.html meneruskan ke verifikasi-ttd.html. Pakai: matriksQR(isiQrTtd(..), ECC_QR_TTD). */
+export const ECC_QR_TTD = 'L';
+export const isiQrTtd = (kode, dasar) => [[new URL('v.html?k=', dasar).href, 'Byte'], [String(kode || '').replace(/-/g, '').toUpperCase(), 'Alphanumeric']];
+/** Kode dari alamat v.html (32 heksadesimal, atau uuid) -> uuid huruf kecil; null bila tidak sah. */
+export function kodeDariQr(k){
+  const h = String(k || '').replace(/-/g, '').toLowerCase();
+  return /^[0-9a-f]{32}$/.test(h) ? `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}` : null;
+}
 /** Kode pendek untuk dicetak (8 huruf pertama, kapital); kode lengkap ada di QR. */
 export const kodePendek = kode => String(kode || '').replace(/-/g, '').slice(0, 8).toUpperCase();
 /** Tanggal tanda tangan WIB, mis. '8 Desember 2026'. */

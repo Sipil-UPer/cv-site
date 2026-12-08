@@ -36,9 +36,12 @@ async function pdfjs(){
 }
 
 /** Matriks QR (benar = gelap) untuk teks; dipakai untuk pratinjau dan untuk menggambar di PDF. */
-export async function matriksQR(teks){
+// isi = teks, atau [[teks, mode], ...] dengan mode 'Byte' | 'Alphanumeric' (QR lebih ringkas); ecc = 'L' | 'M' | 'Q' | 'H'.
+export async function matriksQR(isi, ecc = 'M'){
   const { default: qrcode } = await import(QRGEN);
-  const q = qrcode(0, 'M'); q.addData(teks); q.make();
+  const q = qrcode(0, ecc);
+  for (const [t, m] of Array.isArray(isi) ? isi : [[isi]]) q.addData(t, m);
+  q.make();
   const n = q.getModuleCount();
   return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => q.isDark(r, c)));
 }
@@ -64,31 +67,37 @@ function svgQR(m){
     <rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d.join('')}" fill="#000"/></svg>`;
 }
 
-/** Catatan kaki di setiap halaman PDF (272: pengganti paraf). L = modul pdf-lib; teks(i, n) -> string. */
-export async function bubuhkanKaki(pdf, L, teks){
-  const f = await pdf.embedFont(L.StandardFonts.Helvetica), n = pdf.getPageCount(), uk = 7;
+// Lebar QR tanda tangan dan paraf: pemilik 2026-12-08, uji cetak: QR berisi alamat pendek (v.html, 33 modul) terbaca mulai 15 mm.
+export const QR_MM = 15;
+export const QR_PT = QR_MM * 72 / 25.4;
+
+/** Catatan kaki di setiap halaman PDF (272: pengganti paraf). L = modul pdf-lib; teks(i, n) -> string.
+ *  qr = matriks QR (opsional): paraf QR selebar QR_MM di pojok kanan bawah setiap halaman. */
+export async function bubuhkanKaki(pdf, L, teks, qr = null){
+  const f = await pdf.embedFont(L.StandardFonts.Helvetica), n = pdf.getPageCount(), uk = 7, tepi = 14;
   pdf.getPages().forEach((p, i) => {
     const t = teks(i + 1, n), w = f.widthOfTextAtSize(t, uk), b = p.getCropBox();
     const x = b.x + (b.width - w) / 2, y = b.y + 7;
     p.drawRectangle({ x: x - 3, y: y - 2, width: w + 6, height: uk + 3, color: L.rgb(1, 1, 1) });
     p.drawText(t, { x, y, size: uk, font: f, color: L.rgb(0.3, 0.3, 0.3) });
+    if (qr) gambarQR(p, qr, b.x + b.width - tepi - QR_PT, b.y + tepi, QR_PT, L.rgb);
   });
 }
 
-/** Gambar PNG tanda tangan QR (peramban): QR di atas, baris teks di bawahnya (baris kedua tebal). Hasil { data: base64, mime }. */
+/** Gambar PNG tanda tangan QR (peramban): QR di kiri, baris teks di kanannya (baris kedua tebal), supaya teks tetap terbaca
+ *  walau QR hanya QR_MM. Hasil { data: base64, mime, porsiQR } dengan porsiQR = lebar QR / lebar gambar. */
 export function pngTandaTangan(m, baris){
-  const sel = 10, qr = (m.length + 2) * sel, uk = 26, lh = 34;
+  const sel = 10, qr = (m.length + 2) * sel, lh = Math.floor(qr / Math.max(baris.length, 1)), uk = Math.floor(lh * 0.5), jarak = 24;   // QR 15 mm: huruf ~7 pt
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const huruf = i => `${i === 1 ? 'bold ' : ''}${uk}px Helvetica, Arial, sans-serif`;
-  const lebar = Math.max(qr, ...baris.map((t, i) => { g.font = huruf(i); return g.measureText(t).width + 16; }));
-  c.width = Math.ceil(lebar); c.height = qr + baris.length * lh + 10;
-  const x0 = Math.round((c.width - qr) / 2);
-  g.fillStyle = '#fff'; g.fillRect(x0, 0, qr, qr);
+  const teks = Math.max(0, ...baris.map((t, i) => { g.font = huruf(i); return g.measureText(t).width; }));
+  c.width = Math.ceil(qr + jarak + teks + 8); c.height = qr;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, qr, qr);
   g.fillStyle = '#000';
-  m.forEach((b, r) => b.forEach((v, k) => { if (v) g.fillRect(x0 + (k + 1) * sel, (r + 1) * sel, sel, sel); }));
-  g.textAlign = 'center'; g.textBaseline = 'top';
-  baris.forEach((t, i) => { g.font = huruf(i); g.fillText(t, c.width / 2, qr + 6 + i * lh); });
-  return { data: c.toDataURL('image/png').split(',')[1], mime: 'image/png' };
+  m.forEach((b, r) => b.forEach((v, k) => { if (v) g.fillRect((k + 1) * sel, (r + 1) * sel, sel, sel); }));
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  baris.forEach((t, i) => { g.font = huruf(i); g.fillText(t, qr + jarak, lh * (i + 0.5) + (qr - lh * baris.length) / 2); });
+  return { data: c.toDataURL('image/png').split(',')[1], mime: 'image/png', porsiQR: qr / c.width };
 }
 
 const GAYA = `
@@ -245,7 +254,8 @@ const muatGambar = src => new Promise((ok, no) => { const i = new Image(); i.onl
  *   paraf: false = hanya tanda tangan (272: tanda tangan QR; paraf diganti catatan kaki dari olah)
  *   olah: async (pdfDoc, modulPdfLib) => void, dijalankan sesudah gambar dibubuhkan dan sebelum disimpan (272: bubuhkanKaki)
  */
-export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol = 'Simpan dokumen bertanda tangan', paraf: adaParaf = true, olah = null }){
+export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tombol = 'Simpan dokumen bertanda tangan', paraf: adaParaf = true, olah = null,
+  ukuran = UKURAN_GAMBAR }){
   if (!document.getElementById('sq-gaya')) document.head.append(Object.assign(document.createElement('style'), { id: 'sq-gaya', textContent: GAYA }));
   if (!document.getElementById('sg-gaya')) document.head.append(Object.assign(document.createElement('style'), { id: 'sg-gaya', textContent: GAYA_GAMBAR }));
   const dlg = document.createElement('dialog');
@@ -292,11 +302,11 @@ export async function bubuhkanGambar({ judul, ket, ambil, spesimen, simpan, tomb
 
   const mode = () => dlg.querySelector('input[name="sg-mode"]:checked').value;
   function aturSlider(jenis, lebarCm){
-    const u = UKURAN_GAMBAR[jenis], r = q('ukuran');
+    const u = ukuran[jenis], r = q('ukuran');
     Object.assign(r, { min: u.min, max: u.max }); r.value = lebarCm ?? u.awal;
     q('cm').textContent = String((+r.value).toFixed(1)).replace('.', ',') + ' cm';
   }
-  const lebarBaru = { ttd: UKURAN_GAMBAR.ttd.awal, paraf: UKURAN_GAMBAR.paraf.awal };
+  const lebarBaru = { ttd: ukuran.ttd.awal, paraf: ukuran.paraf.awal };
   aturSlider('ttd');
   function ringkas(){
     const n = hitungBubuhan(xs);

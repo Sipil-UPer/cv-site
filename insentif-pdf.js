@@ -7,8 +7,8 @@
 // 272 (pemilik 2026-12-08, semua tanda tangan = QR): tanda tangan pengaju = QR ke verifikasi-ttd.html (ttd_insentif) dengan nama dan
 // tanggal; paraf = "Kode verifikasi XXXXXXXX · hal. n/N" di kaki setiap halaman lampiran. Spesimen gambar (baris 'ttd') diabaikan.
 import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
-import { gambarQR, bubuhkanKaki } from './stempel-pdf.js?v=565f27f3';
-import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=e133a909';
+import { gambarQR, bubuhkanKaki, QR_PT } from './stempel-pdf.js?v=eeae8c24';
+import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=d1daac32';
 import { namaBerkasFormulir } from './insentif-formulir.js?v=f4f243d5';
 
 export const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
@@ -123,9 +123,9 @@ function gambarFormulir(K, model, ttd){
   const kanan = LEBAR - M, nama = `( ${model.pengaju || '..............................'} )`, wN = K.lebar(nama);
   K.y -= 28; K.teks(model.tempat, kanan - K.lebar(model.tempat), K.y);
   K.y -= LH; K.teks('Pengaju', kanan - K.lebar('Pengaju'), K.y);
-  const tinggiTtd = ttd ? 66 : 58, dasarNama = K.y - tinggiTtd - LH;
+  const tinggiTtd = ttd ? QR_PT + 4 : 58, dasarNama = K.y - tinggiTtd - LH;   // QR 15 mm (pemilik 2026-12-08)
   if (ttd) {
-    const s = tinggiTtd - 4;
+    const s = QR_PT;
     gambarQR(K.hal, ttd.matriks, kanan - wN / 2 - s / 2, dasarNama + LH - 3, s, K.L.rgb);
   }
   K.y = dasarNama; K.teks(nama, kanan - wN, K.y);
@@ -173,6 +173,6 @@ export async function buatLampiranPdf(L, model, s, ttd = null){
     halamanPengganti(K, sebut, [`Berkas ini tidak ikut digabung: ${b.alasan}.`, b.url ? `Buka berkas: ${b.url}` : ''].filter(Boolean));
   }
   for (const k of s.kurang) halamanPengganti(K, `Lampiran: ${k}`, ['Belum diunggah di bukti karya.']);
-  await bubuhkanKaki(doc, L, (i, n) => teksKaki(ttd?.kode, i, n, AWALAN_KAKI));   // 272: pengganti paraf
+  await bubuhkanKaki(doc, L, (i, n) => teksKaki(ttd?.kode, i, n, AWALAN_KAKI), ttd?.matriks);   // 272: paraf = kode + hal.; paraf QR 15 mm
   return doc.save();
 }

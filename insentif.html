@@ -48,9 +48,9 @@
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
-<link rel="modulepreload" href="insentif-pdf.js?v=92938f25">
-<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
-<link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
+<link rel="modulepreload" href="insentif-pdf.js?v=7792e066">
+<link rel="modulepreload" href="tanda-tangan.js?v=d1daac32">
+<link rel="modulepreload" href="stempel-pdf.js?v=eeae8c24">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -98,9 +98,9 @@ import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, baris
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
 import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=f4f243d5';
-import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=92938f25';
-import { urlVerifikasiTtd, tanggalTtd } from './tanda-tangan.js?v=e133a909';
-import { matriksQR } from './stempel-pdf.js?v=565f27f3';
+import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=7792e066';
+import { tanggalTtd, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=d1daac32';
+import { matriksQR } from './stempel-pdf.js?v=eeae8c24';
 import { catatSidik } from './sidik-pdf.js?v=18055785';
 import { KOP_BAWAAN } from './form-yudisium.js?v=93a1fe35';
 
@@ -358,7 +358,7 @@ async function unduhLampiran(k, tombol){
     if (!t && !confirm(k.pengklaim_id === SAYA.id
       ? 'Tanda tangan QR Anda dicabut karena isian diubah pemeriksa (tombol Tandatangani ulang), jadi lampiran tanpa tanda tangan. Lanjutkan?'
       : 'Tanda tangan QR pengklaim dicabut karena isian diubah pemeriksa, jadi lampiran tanpa tanda tangan sampai pengklaim menandatangani ulang. Lanjutkan?')) return;
-    const ttd = t ? { kode: t.kode, nama: t.nama, waktu: t.ditandatangani, matriks: await matriksQR(urlVerifikasiTtd(t.kode, location.href)) } : null;
+    const ttd = t ? { kode: t.kode, nama: t.nama, waktu: t.ditandatangani, matriks: await matriksQR(isiQrTtd(t.kode, location.href), ECC_QR_TTD) } : null;
     const L = await import(PDFLIB);
     const bytes = await buatLampiranPdf(L, modelFormulir(dataFormulir(k)), s, ttd);
     if (t) await catatSidik(sb, 'ttd', t.kode, bytes);   // 273: berkas ini bisa diperiksa di halaman verifikasi

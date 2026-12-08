@@ -53,9 +53,9 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="stempel-pdf.js?v=565f27f3">
+<link rel="modulepreload" href="stempel-pdf.js?v=eeae8c24">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
-<link rel="modulepreload" href="tanda-tangan.js?v=e133a909">
+<link rel="modulepreload" href="tanda-tangan.js?v=d1daac32">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
@@ -99,9 +99,9 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=928a7c01';
 import { appsScript } from './pengajuan-mhs.js?v=5a84f3eb';
-import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan } from './stempel-pdf.js?v=565f27f3';
+import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=eeae8c24';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
-import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, urlVerifikasiTtd, barisQR, teksKaki } from './tanda-tangan.js?v=e133a909';
+import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, barisQR, teksKaki, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=d1daac32';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -230,12 +230,16 @@ async function klik(ev){
       lapor('', 'Menyiapkan tanda tangan QR…');
       const { data: q, error } = await sb.rpc('ttd_dokumen_kode', { p_id: r.id });
       if (error) throw new Error(/ttd_dokumen_kode|schema cache/.test(error.message) ? 'Patch 272 (tanda tangan QR) belum dijalankan di Supabase.' : error.message);
-      const ttd = pngTandaTangan(await matriksQR(urlVerifikasiTtd(q.kode, location.href)), barisQR(q.nama, new Date().toISOString()));
+      const mq = await matriksQR(isiQrTtd(q.kode, location.href), ECC_QR_TTD);
+      const ttd = pngTandaTangan(mq, barisQR(q.nama, new Date().toISOString()));
+      // QR di gambar tanda tangan paling kecil QR_MM (15 mm, uji cetak pemilik 2026-12-08); lebar awal = tepat 15 mm.
+      const awal = Math.round(QR_MM / 10 / ttd.porsiQR * 10) / 10;
+      const ukuran = { ...UKURAN_GAMBAR, ttd: { min: awal, max: Math.max(awal * 2, UKURAN_GAMBAR.ttd.max), awal } };
       const token = await sesi();
       lapor('', '');
       const ok = await bubuhkanGambar({ judul: `Tanda tangani: ${r.judul}`, ket: r.catatan ? `Catatan pengaju: ${r.catatan}.` : '',
-        spesimen: { ttd }, paraf: false, tombol: 'Simpan dokumen bertanda tangan QR',
-        olah: (pdf, L) => bubuhkanKaki(pdf, L, (i, n) => teksKaki(q.kode, i, n)),
+        spesimen: { ttd }, paraf: false, ukuran, tombol: 'Simpan dokumen bertanda tangan QR',
+        olah: (pdf, L) => bubuhkanKaki(pdf, L, (i, n) => teksKaki(q.kode, i, n), mq),   // paraf: kode + hal. + QR 15 mm
         ambil: () => appsScript({ kind: 'ttd_buka', token, id: r.id }),
         simpan: async (data, n) => { await catatSidik(sb, 'ttd', q.kode, b64KeBytes(data));   // 273
           await appsScript({ kind: 'ttd_simpan', token, id: r.id, data, ttd: n.ttd, paraf: 0 }); } });
