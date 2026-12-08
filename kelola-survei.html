@@ -53,7 +53,7 @@
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="survei-mutu.js?v=b1f52851">
 <link rel="modulepreload" href="survei-laporan.js?v=75d9abcd">
-<link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
+<link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
@@ -104,11 +104,11 @@ import { drafDariAgenda } from './survei-agenda.js?v=9c90f44a';
 import { bolehMutu } from './koordinator.js?v=462902c1';
 import { persenRespons, ujiInstrumen, htmlMutuSurvei, muatPopulasi as muatPopulasiMutu, targetSurvei as targetSurveiMutu } from './survei-mutu.js?v=b1f52851';
 import { buatLaporanSurvei, namaBerkasLaporanSurvei } from './survei-laporan.js?v=75d9abcd';
-import { labelAspek } from './survei-kepuasan.js?v=59f4911c';
+import { labelAspek } from './survei-kepuasan.js?v=a9538eb4';
 import { KELOMPOK_SURVEI, labelKelompok, templatSurvei, cekPertanyaan, hitungDariJawaban, rekapSurvei,
   komentarSurvei, keTabel62, csvJawaban, htmlRekap, CSS_SURVEI, JENIS_PERTANYAAN, IDENTITAS, teksOpsi, bacaOpsi,
   teksSyarat, bacaSyarat, ringkasLain, htmlLain, aspekTindakLanjut, temuanDariAspek, kodeTemuanSurvei,
-  masukanKurikulum, csvKurikulum, identitasBawaan, keTabelTracer, undanganPengguna, butirSurvei, BAGIAN, labelBagian, ringkasJawaban, pasangCPL, cplTanpaEn, kesenjanganCPL, htmlKesenjangan, SISI_CPL, templatKurikulum, KELOMPOK_KURIKULUM } from './survei-kepuasan.js?v=59f4911c';
+  masukanKurikulum, csvKurikulum, identitasBawaan, keTabelTracer, undanganPengguna, butirSurvei, BAGIAN, labelBagian, ringkasJawaban, pasangCPL, cplTanpaEn, kesenjanganCPL, htmlKesenjangan, SISI_CPL, templatKurikulum, KELOMPOK_KURIKULUM, pesanUndanganSurvei } from './survei-kepuasan.js?v=a9538eb4';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -573,15 +573,43 @@ function pasangHapusJawaban(s, rows){
     `Hapus SEMUA ${rows.length} jawaban survei "${s.judul}" (mis. hasil uji coba)? Survei dan pertanyaannya tetap; tautan tetap bisa diisi lagi.`);
 }
 
+// Salin tautan lalu tampilkan pesan undangan siap kirim di bawah baris survei (pemilik 2026-12-08):
+// salin ke grup WA, buka WhatsApp, atau buka email (penerima dipilih sendiri).
+let PENGIRIM = null;
+const namaPengirim = async () => PENGIRIM ??= await fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))
+  .then(d => [d.prodi, d.institusi].filter(Boolean).join(' ') || 'Program Studi');
+async function salinTautan(b, id, en){
+  const s = SURVEI.find(x => x.id === id), u = urlSurvei(s.token, en);
+  let ok = true;
+  try { await navigator.clipboard.writeText(u); } catch { ok = false; }
+  const prodi = await namaPengirim(), wa = pesanUndanganSurvei(s, u, { en, wa: true, prodi }), em = pesanUndanganSurvei(s, u, { en, prodi });
+  document.getElementById('pesan_baris')?.remove();
+  b.closest('tr').insertAdjacentHTML('afterend', `<tr id="pesan_baris"><td colspan="6"><div class="rinci">
+    <p class="ket">${ok ? `<b>Tautan${en ? ' EN' : ''} tersalin.</b> ` : ''}Pesan di bawah boleh disunting dulu, lalu salin ke grup WhatsApp atau kirim lewat email
+      (penerima dipilih sendiri; tanda <code>*…*</code> = huruf tebal di WhatsApp).</p>
+    <textarea id="pesan_isi" style="width:100%;min-height:190px">${esc(wa.isi)}</textarea>
+    <p><button class="b" id="pesan_salin">Salin pesan</button>
+      <a class="b" id="pesan_wa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+      <a class="b" id="pesan_email">Kirim lewat email</a>
+      <button class="b" id="pesan_tutup">Tutup</button> <span class="msg" id="pesan_msg"></span></p></div></td></tr>`);
+  const ta = $('pesan_isi'), segar = () => {
+    $('pesan_wa').href = 'https://wa.me/?text=' + encodeURIComponent(ta.value);
+    // Email tanpa *tebal* WhatsApp; isi mengikuti suntingan.
+    const isi = ta.value === wa.isi ? em.isi : ta.value.replace(/\*([^*\n]+)\*/g, '$1');
+    $('pesan_email').href = `mailto:?subject=${encodeURIComponent(em.subjek)}&body=${encodeURIComponent(isi)}`;
+  };
+  ta.oninput = segar; segar();
+  $('pesan_salin').onclick = async () => {
+    const m = $('pesan_msg');
+    try { await navigator.clipboard.writeText(ta.value); m.className = 'msg ok'; m.textContent = 'Pesan tersalin; tempel di WhatsApp.'; }
+    catch { ta.select(); m.className = 'msg'; m.textContent = 'Tekan Ctrl+C untuk menyalin.'; }
+  };
+  $('pesan_tutup').onclick = () => $('pesan_baris').remove();
+}
+
 function pasang(){
-  document.querySelectorAll('[data-salin-en]').forEach(b => b.onclick = async () => {
-    const s = SURVEI.find(x => x.id === +b.dataset.salinEn), u = urlSurvei(s.token, true);
-    try { await navigator.clipboard.writeText(u); b.textContent = 'Tersalin'; } catch { prompt('Copy this link:', u); }
-  });
-  document.querySelectorAll('[data-salin]').forEach(b => b.onclick = async () => {
-    const s = SURVEI.find(x => x.id === +b.dataset.salin), u = urlSurvei(s.token);
-    try { await navigator.clipboard.writeText(u); b.textContent = 'Tersalin'; } catch { prompt('Salin tautan ini:', u); }
-  });
+  document.querySelectorAll('[data-salin-en]').forEach(b => b.onclick = () => salinTautan(b, +b.dataset.salinEn, true));
+  document.querySelectorAll('[data-salin]').forEach(b => b.onclick = () => salinTautan(b, +b.dataset.salin, false));
   document.querySelectorAll('[data-hasil]').forEach(b => b.onclick = () => { BUKA = BUKA === +b.dataset.hasil ? null : +b.dataset.hasil; gambar(); });
   document.querySelectorAll('[data-draf]').forEach(b => b.onclick = async () => {
     const x = drafAgenda()[+b.dataset.draf], m = $('draf_msg');

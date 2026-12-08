@@ -200,7 +200,7 @@ async function unduhRTM(){
     const baca = q => q.then(r => r.error ? [] : (r.data || []), () => []);
     // Survei kepuasan (54-patch): admin membaca semua survei dan jawabannya; pimpinan memakai rekap agregat survei publik.
     const muatSurvei = async () => {
-      const sk = await import('./survei-kepuasan.js?v=59f4911c');
+      const sk = await import('./survei-kepuasan.js?v=a9538eb4');
       if (!ADMIN) { const r = await sb.rpc('survei_rekap'); return r.error ? null : (r.data || []); }
       const [sv, jw] = await Promise.all([sb.from('survei').select('id,judul,kelompok,tahun_ts,pertanyaan'),
         sb.from('survei_jawaban').select('survei_id,jawaban').limit(50000)]);
@@ -214,7 +214,7 @@ async function unduhRTM(){
       sb.rpc('rekap_evaluasi').then(r => r.error ? [] : (r.data || []), () => []),
       baca(sb.from('dosen').select('id,nama')),
       fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).catch(() => ({})),
-      import('./bahan-rtm.js?v=4c15e1ed'), muatSurvei().catch(() => null)]);
+      import('./bahan-rtm.js?v=66e910c7'), muatSurvei().catch(() => null)]);
     const nama = new Map(ds.map(d => [d.id, d.nama]));
     const blob = await mod.buatBahanRTM({ ...X, ts: TS, prodi: ['Program Studi', dj.prodi, dj.institusi].filter(Boolean).join(' '),
       target: ADMIN ? X.target : null, tindakRapat: tr, tindakEval: te, rekapEval: rk, survei, namaDosen: id => nama.get(id) || '' });

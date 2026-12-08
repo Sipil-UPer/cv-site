@@ -780,3 +780,24 @@ export const CSS_SURVEI = `
   .sv-leg{display:inline-flex;gap:10px;margin-left:8px;flex-wrap:wrap}
   .sv-leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:middle;border-radius:2px}
   .gulir{overflow-x:auto}`;
+
+// Pesan undangan siap kirim saat admin menyalin tautan survei (kelola-survei.html, pemilik 2026-12-08):
+// wa = true memakai *tebal* WhatsApp untuk judul; email tanpa tanda bintang.
+const SAPAAN = { mahasiswa: ['Halo rekan-rekan mahasiswa,', 'Dear students,'], alumni: ['Halo rekan-rekan alumni,', 'Dear alumni,'] };
+const tglPanjangSurvei = (d, en) => {
+  const t = new Date(String(d || '').slice(0, 10) + 'T00:00:00');
+  return isNaN(t) ? '' : t.toLocaleDateString(en ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+export function pesanUndanganSurvei(s, url, { en = false, wa = false, prodi = 'Program Studi' } = {}){
+  const judul = (en && s.judul_en) || s.judul, j = wa ? `*${judul}*` : judul, i = en ? 1 : 0;
+  const sapa = (SAPAAN[s.kelompok] || ['Yth. Bapak/Ibu,', 'Dear Sir/Madam,'])[i], tutup = tglPanjangSurvei(s.selesai, en);
+  const anonim = (s.identitas || identitasBawaan(s.kelompok)) === 'tidak';
+  const isi = en
+    ? [sapa, '', `We kindly ask for your help in completing the ${j} by ${prodi}.`
+        + (anonim ? ' Responses are anonymous.' : ''), '', url, '', ...(tutup ? [`The survey is open until ${tutup}.`, ''] : []),
+       'Your feedback helps us improve our programme. Thank you.', prodi]
+    : [sapa, '', `Mohon kesediaannya mengisi ${j} dari ${prodi}.` + (anonim ? ' Jawaban bersifat anonim.' : ''), '', url, '',
+       ...(tutup ? [`Survei dibuka sampai ${tutup}.`, ''] : []),
+       'Masukan Anda kami pakai untuk mengembangkan program studi. Terima kasih.', prodi];
+  return { subjek: en ? `Survey: ${judul}` : `Mohon mengisi ${judul}`, isi: isi.join('\n') };
+}

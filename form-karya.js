@@ -240,3 +240,25 @@ export function labelKolom(c){
   }
   return rapi(c);
 }
+
+// Saran bukti integrasi (pemilik 2026-12-08): saat dosen memilih penelitian/PkM di form integrasi, bukti yang sudah
+// diunggah di kegiatan itu (ikut otomatis, karya-tampil) dan di publikasi/luaran turunannya (disarankan, dipakai tanpa
+// unggah ulang: tautan yang sama) ditampilkan, supaya berkas yang sama tidak diunggah dua kali.
+// karya = [{id, kategori, judul, induk_id}], bukti = baris karya_bukti. Hanya jenis yang pantas sebagai bukti integrasi.
+export const JENIS_SARAN_INTEGRASI = ['naskah', 'laporan', 'sertifikat', 'foto', 'lainnya'];
+export function saranBuktiIntegrasi(indukId, karya, bukti){
+  const anak = new Map((karya || []).filter(k => k.induk_id === indukId && ['publikasi', 'luaran'].includes(k.kategori)).map(k => [k.id, k]));
+  const cocok = b => JENIS_SARAN_INTEGRASI.includes(b.jenis) && /^https?:\/\//.test(String(b.url || ''));
+  const otomatis = (bukti || []).filter(b => b.karya_id === indukId && cocok(b));
+  const sudah = new Set(otomatis.map(b => b.url)), saran = [];
+  (bukti || []).forEach(b => {
+    const k = anak.get(b.karya_id);
+    if (!k || !cocok(b) || sudah.has(b.url)) return;
+    sudah.add(b.url);
+    saran.push({ jenis: b.jenis, judul: b.judul || b.url, url: b.url, sha256: b.sha256 || null, dari: k.judul, kategori: k.kategori });
+  });
+  // Pilihan "Bukti sahih integrasi" (F_BUKTI_INTEGRASI): publikasi turunan > laporan akhir > naskah hibah.
+  const jenisBukti = saran.some(s => s.kategori === 'publikasi' && s.jenis === 'naskah') ? 'publikasi'
+    : otomatis.some(b => b.jenis === 'laporan') ? 'laporan_akhir' : otomatis.some(b => b.jenis === 'naskah') ? 'naskah_hibah' : null;
+  return { otomatis, saran, jenisBukti };
+}

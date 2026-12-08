@@ -2,10 +2,31 @@
 // Karya: hanya yang terverifikasi (data.json publik). Profil (NIDN, jabatan, pendidikan,
 // keahlian, sertifikat, email): tabel dosen di Supabase, dibaca dosen itu sendiri atau admin.
 // Dipakai profil.html (CV sendiri) dan kelola-dosen.html (admin, semua dosen).
-import { run, para, judul, teks, tabel, tautan, buatDocx } from './docx-dasar.js?v=d9254d42';
-import { JENJANG, JENIS_SERTIFIKAT, JABATAN, KATEGORI, SKIP, masaBerlaku, tanggalPanjang } from './profil-dosen.js?v=797d11e8';
+import { run, para, judul, teks, tabel, tautan, gambar, buatDocx } from './docx-dasar.js?v=d9254d42';
+import { JENJANG, JENIS_SERTIFIKAT, JABATAN, KATEGORI, SKIP, masaBerlaku, tanggalPanjang } from './profil-dosen.js?v=f08efa8d';
 
 const label = (xs, k) => (xs.find(x => x[0] === k) || [, k || ''])[1];
+/** Jabatan akademik beserta pangkat/golongan (275), mis. "Lektor (III/c)"; tanpa jabatan = golongan saja. */
+export const jabatanGolongan = P => [label(JABATAN, P.jabatan), P.pangkat_golongan && `(${P.pangkat_golongan})`].filter(Boolean).join(' ');
+
+// Foto di CV (pemilik 2026-12-08): foto profil yang sudah disalin situs ke foto-profil/<id Drive>.jpg saat dibangun
+// (halaman_publik.salin_foto_dosen), satu asal dengan halaman sehingga bisa dibaca; Word menerima PNG, ukuran 3 x 4 cm.
+export const FOTO_CV = { cx: 1080000, cy: 1440000, rid: 'rFotoCV' };   // EMU (1 cm = 360000)
+export const idDriveFoto = u => (String(u || '').match(/\/d\/([A-Za-z0-9_-]{20,})|[?&]id=([A-Za-z0-9_-]{20,})/) || []).slice(1).find(Boolean) || '';
+export const jalurFotoCV = P => (idDriveFoto(P.foto_url) ? `foto-profil/${idDriveFoto(P.foto_url)}.jpg` : '');
+/** PNG 3:4 (potong tengah, 360 x 480 px) dari foto profil; null bila belum ada (mis. situs belum dibangun ulang). */
+export async function fotoCV(P){
+  const j = jalurFotoCV(P);
+  if (!j || typeof document === 'undefined') return null;
+  const r = await fetch(j, { cache: 'no-cache' }).catch(() => null);
+  if (!r?.ok || !/^image\//.test(r.headers.get('content-type') || 'image/')) return null;
+  const bmp = await createImageBitmap(await r.blob());
+  const W = 360, H = 480, s = Math.max(W / bmp.width, H / bmp.height), c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  c.getContext('2d').drawImage(bmp, (W - bmp.width * s) / 2, (H - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+  const png = await new Promise(ok => c.toBlob(ok, 'image/png'));
+  return png ? { png: new Uint8Array(await png.arrayBuffer()) } : null;
+}
 const rapi = s => String(s || '').replace(/_/g, ' ').trim();
 const nm = s => String(s || '').trim().toLowerCase();
 
@@ -64,13 +85,14 @@ export function isiCV(P, D, o = {}){
   const periode = o.dariTahun ? `${o.dariTahun}–sekarang` : 'seluruh tahun';
   const out = [];
   out.push(para(run('CURRICULUM VITAE', { b: true, sz: 32 }), { jc: 'center', after: 40 }));
+  if (o.foto?.png) out.push(para(gambar(FOTO_CV.rid, FOTO_CV.cx, FOTO_CV.cy, 901, 'Foto'), { jc: 'center', after: 80 }));
   out.push(para(run(P.nama || '', { b: true, sz: 28 }), { jc: 'center', after: 20 }));
-  out.push(para(run([label(JABATAN, P.jabatan) || '', [D.prodi, D.institusi].filter(Boolean).join(', ')].filter(Boolean).join(' · ')), { jc: 'center', after: 200 }));
+  out.push(para(run([jabatanGolongan(P), [D.prodi, D.institusi].filter(Boolean).join(', ')].filter(Boolean).join(' · ')), { jc: 'center', after: 200 }));
   out.push(teks(`Ringkasan karya terverifikasi (${periode}): ${K.publikasi.length} publikasi (${scopus} terindeks Scopus), `
     + `${K.penelitian.length} penelitian, ${K.pkm.length} pengabdian kepada masyarakat, ${K.luaran.length} luaran/HKI, ${K.rekognisi.length} rekognisi.`));
 
   out.push(judul('Identitas', 1));
-  const id = [['Nama', P.nama], ['NIP', P.nip], ['NIDN', P.nidn], ['NUPTK', P.nuptk], ['Jabatan akademik', label(JABATAN, P.jabatan)], ['Kategori dosen', label(KATEGORI, P.kategori)],
+  const id = [['Nama', P.nama], ['NIP', P.nip], ['NIDN', P.nidn], ['NUPTK', P.nuptk], ['Jabatan akademik', label(JABATAN, P.jabatan)], ['Pangkat/golongan', P.pangkat_golongan], ['Kategori dosen', label(KATEGORI, P.kategori)],
     ['Bidang keahlian', P.bidang_keahlian], ['Program studi', [D.prodi, D.institusi].filter(Boolean).join(', ')], ['Email', P.email, 'email'],
     ['SINTA ID', P.sinta_id, 'sinta_id'], ['Scopus Author ID', P.scopus_id, 'scopus_id'], ['ORCID', P.orcid, 'orcid']]
     .filter(([, v]) => String(v ?? '').trim());
@@ -142,7 +164,7 @@ export function isiCV(P, D, o = {}){
 }
 
 /** Berkas CV (.docx, Blob). */
-export const buatCV = (P, D, o) => buatDocx(isiCV(P, D, o));
+export const buatCV = (P, D, o = {}) => buatDocx(isiCV(P, D, o), { gambar: o.foto?.png ? [{ rid: FOTO_CV.rid, png: o.foto.png }] : [] });
 /** Nama berkas: CV_<Nama>_<tanggal>.docx (aman untuk sistem berkas). */
 export const namaBerkasCV = (P, tanggal = new Date().toISOString().slice(0, 10)) =>
   `CV_${String(P.nama || 'dosen').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '')}_${tanggal}.docx`;
@@ -190,7 +212,7 @@ export function isiBiodataHibah(P, D, o = {}){
 
   out.push(judul('A. Identitas Diri', 1));
   out.push(tabel([['No', 'Isian', 'Keterangan'], ...[
-    ['Nama lengkap (dengan gelar)', P.nama || ISI], ['Jenis kelamin', ISI], ['Jabatan fungsional', label(JABATAN, P.jabatan) || ISI],
+    ['Nama lengkap (dengan gelar)', P.nama || ISI], ['Jenis kelamin', ISI], ['Jabatan fungsional', jabatanGolongan(P) || ISI],
     ['NIP/NIK/identitas lainnya', [P.nip && `NIP ${P.nip}`, P.nuptk && `NUPTK ${P.nuptk}`].filter(Boolean).join('; ') || ISI], ['NIDN', P.nidn || ISI], ['Tempat dan tanggal lahir', ISI], ['E-mail', P.email ? selTautan(urlIsian('email', P.email), String(P.email).trim()) : ISI],
     ['Nomor telepon/HP', ISI], ['Alamat kantor', kantor ? `${kantor} ${ISI}` : ISI],
     ['Nomor telepon/faks kantor', ISI], ['Lulusan yang telah dihasilkan', `S-1 = ${ISI} orang; S-2 = ${ISI} orang; S-3 = ${ISI} orang`],
@@ -257,7 +279,8 @@ export async function unduhCV(P, pilihPeriode = 'semua', gaya = 'cv', sb = null)
     // SK yang menyebut dosen ini (201): terbaca oleh dosen sendiri, admin, Kaprodi, pimpinan; tanpa patch atau gagal = tanpa bagian SK.
     const sk = sb ? await sb.from('surat').select('nomor,tanggal,perihal,status,jenis,surat_jenis(nama)').contains('dosen_ids', [P.id])
       .in('status', ['disahkan', 'arsip']).order('tanggal', { ascending: false }).then(r => (r.error ? [] : r.data || []), () => []) : [];
-    blob = await buatCV(P, D, { dariTahun: tahunAwal(pilihPeriode), tanggal, sk: sk.map(s => ({ ...s, jenis_nama: s.surat_jenis?.nama || s.jenis })) });
+    const foto = await fotoCV(P).catch(() => null);
+    blob = await buatCV(P, D, { dariTahun: tahunAwal(pilihPeriode), tanggal, foto, sk: sk.map(s => ({ ...s, jenis_nama: s.surat_jenis?.nama || s.jenis })) });
     nama = namaBerkasCV(P, tanggal);
   }
   const a = document.createElement('a');

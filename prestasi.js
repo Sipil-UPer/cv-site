@@ -66,7 +66,7 @@ export function barisMahasiswa(r){
 export const gabungMahasiswa = rows => ({ nama_mahasiswa: rows.map(x => x.nama).join('; ') || null,
   nim: rows.map(x => x.nim).join('; ') || null });
 
-// Daftar galat isian; baru = isian baru, yang wajib punya sertifikat/piagam.
+// Daftar galat isian. Sertifikat/piagam tidak wajib (pemilik 2026-12-08: sering menyusul); verifikator tetap diingatkan.
 export function periksaIsian(isi, mahasiswa, antrean, baru){
   const g = [];
   if (!String(isi.nama_kegiatan || '').trim()) g.push('Nama kegiatan wajib diisi');
@@ -77,7 +77,6 @@ export function periksaIsian(isi, mahasiswa, antrean, baru){
   if (mahasiswa.some(x => !x.nama || !x.nim)) g.push('Tiap mahasiswa perlu nama dan NIM');
   if (mahasiswa.some(x => x.nama.includes(';') || x.nim.includes(';'))) g.push('Satu mahasiswa per baris, tanpa titik koma');
   if (!(isi.pembimbing || []).length) g.push('Pilih sedikitnya satu pembimbing');
-  if (baru && !antrean.some(b => b.jenis === 'sertifikat')) g.push('Unggah sertifikat atau piagam sebagai bukti');
   return g;
 }
 
@@ -202,8 +201,8 @@ export async function pasangPrestasi(wadah, { sb, saya, dosen }){
         <div id="pr_pembimbing" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px">
           ${dosen.map(d => `<label style="display:flex;gap:6px;align-items:center;font-weight:400">
             <input type="checkbox" value="${esc(d.nidn)}" style="width:auto">${esc(d.nama)}</label>`).join('')}</div></div>
-      <div class="fld full" id="pr_blok_bukti"><label>Bukti <span class="req">*</span></label>
-        <span class="sub">Sertifikat atau piagam wajib. Surat tugas dan foto boleh ditambahkan. Bukti berjenis
+      <div class="fld full" id="pr_blok_bukti"><label>Bukti (opsional)</label>
+        <span class="sub">Sertifikat atau piagam boleh menyusul (tidak wajib); surat tugas dan foto boleh ditambahkan. Bukti berjenis
           <b>Foto kegiatan</b> (mis. foto tim, karya, atau penyerahan penghargaan) tampil di halaman Prestasi situs publik;
           sertifikat tidak pernah ditampilkan.</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

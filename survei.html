@@ -81,7 +81,7 @@
   .selesai{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--hijau);border-radius:10px;padding:18px;margin-top:24px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="survei-kepuasan.js?v=59f4911c">
+<link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
 <!-- /muat-awal -->
@@ -118,7 +118,7 @@ addEventListener('error', function (e) {
 // draf jawaban disimpan di perangkat ini sampai terkirim.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { SKALA, SKALA_EN, labelKelompok, aktifQ, wajibQ, cekJawaban, teksQ, ketQ, opsiQ, ujungQ, labelBagian }
-  from './survei-kepuasan.js?v=59f4911c';
+  from './survei-kepuasan.js?v=a9538eb4';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

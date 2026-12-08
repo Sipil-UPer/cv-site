@@ -4,7 +4,7 @@
 
 import { buangSemua } from './hapus-berkas.js?v=cfa10ebe';
 import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
-import { labelKolom } from './form-karya.js?v=d65dabca';
+import { labelKolom } from './form-karya.js?v=3dcd1e9a';
 import { esc, rapi, barisKarya, muatBuktiKarya, daftarBuktiKarya, berkasMilikKarya,
   htmlDaftarBukti } from './karya-tampil.js?v=8cb0e969';
 

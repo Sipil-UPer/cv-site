@@ -79,8 +79,8 @@
 <link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
-<link rel="modulepreload" href="cv-dosen.js?v=91119732">
-<link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
+<link rel="modulepreload" href="cv-dosen.js?v=eab02fbb">
+<link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -128,9 +128,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { pasangMenu, hanyaBaca } from './menu.js?v=928a7c01';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
-import { unduhCV } from './cv-dosen.js?v=91119732';
-import { KOLOM_PROFIL, KATEGORI, JABATAN,
-  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=797d11e8';
+import { unduhCV } from './cv-dosen.js?v=eab02fbb';
+import { KOLOM_PROFIL, KATEGORI, JABATAN, PANGKAT_GOLONGAN,
+  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=f08efa8d';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=882cfc5f';
 
@@ -189,6 +189,7 @@ const KOLOM = 'id,nidn,nama,email,peran,pendidikan,jabatan,sinta_id,scopus_id,or
 
 // ADA_LKPS: kolom profil LKPS 4.a ada (supabase/22-patch-profil-dosen.sql).
 let AMPU = new Map(), SUMBER = new Map(), ADA_AMPU = false;   // 154: mengampu per tahun akademik
+let ADA_PG = false;    // 275: pangkat/golongan (+ foto_url untuk CV)
 let ADA_155 = false;   // 155: kolom boleh_masuk + email boleh kosong
 let ADA_156 = false;   // 156: periode tugas belajar
 let SAYA = null, DOSEN = [], SUNTING = null, ADA_LKPS = true, ADA_ALT = false, ADA_KK = false, KK = null, ADA_TB = false, ADA_NIP = false, ADA_NUPTK = false, ADA_GELAR = false;
@@ -260,10 +261,10 @@ async function mulai(){
 async function muat(){
   // Kecepatan (2026-12-03, tahap 2): daftar, kolom-kolom opsional, daftar KK, dan mengampu dibaca bersamaan (dulu berurutan).
   const kol = k => sb.from('dosen').select('id,' + k);
-  const [utama, alt, kq, tq, nq, uq, gq, tp, bm] = await Promise.all([
+  const [utama, alt, kq, tq, nq, uq, gq, tp, bm, pg] = await Promise.all([
     sb.from('dosen').select(KOLOM + ',' + KOLOM_PROFIL).order('nama'),
     kol('email_alternatif'), kol('kelompok_keahlian'), kol('tugas_belajar'), kol('nip'), kol('nuptk'), kol('nama_gelar'),
-    kol('tugas_belajar_mulai,tugas_belajar_selesai'), kol('boleh_masuk'),
+    kol('tugas_belajar_mulai,tugas_belajar_selesai'), kol('boleh_masuk'), kol('pangkat_golongan,foto_url'),
     KK === null && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => [])
       .then(x => { KK = x; }),
     muatAmpu()]);
@@ -305,6 +306,9 @@ async function muat(){
   if (ADA_156) { const m = new Map((tp.data || []).map(x => [x.id, x])); DOSEN.forEach(d => Object.assign(d, m.get(d.id) || {})); }
   ADA_155 = !bm.error;
   if (ADA_155) { const m = new Map((bm.data || []).map(x => [x.id, x.boleh_masuk])); DOSEN.forEach(d => { d.boleh_masuk = m.get(d.id) ?? true; }); }
+  // Pangkat/golongan (275) dan foto profil (85) untuk CV: kolom opsional.
+  ADA_PG = !pg.error;
+  if (ADA_PG) { const m = new Map((pg.data || []).map(x => [x.id, x])); DOSEN.forEach(d => { const x = m.get(d.id); d.pangkat_golongan = x?.pangkat_golongan ?? null; d.foto_url = x?.foto_url ?? null; }); }
   gambarDaftar();
   if (!$('panel').hidden) isiForm(SUNTING ? DOSEN.find(d => d.id === SUNTING) : null);
 }
@@ -439,6 +443,7 @@ function isiForm(d){
         <small>Admin: verifikasi dan data prodi. Pimpinan: skor + rincian per dosen. Asesor: lihat skor.</small></div>
       <div class="fld"><label>Pendidikan tertinggi</label><select id="f_pendidikan">${opsi(PENDIDIKAN, r.pendidikan)}</select></div>
       <div class="fld"><label>Jabatan akademik</label><select id="f_jabatan">${opsi(JABATAN, r.jabatan)}</select></div>
+      ${ADA_PG ? `<div class="fld"><label>Pangkat/golongan</label><select id="f_pangkat_golongan">${opsi(PANGKAT_GOLONGAN, r.pangkat_golongan)}</select></div>` : ''}
       ${ADA_KK && KK.length ? `<div class="fld"><label>Kelompok keahlian</label><select id="f_kk"><option value="">(belum ditetapkan)</option>${
         KK.map(k => `<option value="${esc(k.kode)}"${r.kelompok_keahlian === k.kode ? ' selected' : ''}>${esc(k.nama)}</option>`).join('')}</select>
         <small>Pengelompokan di daftar dosen publik.</small></div>` : ''}
@@ -513,6 +518,7 @@ async function simpan(){
     orcid: idSaja(v('orcid')) || null,
     aktif: $('f_aktif').checked, dtps: ADA_LKPS ? false : $('f_dtps').checked,
   };
+  if (ADA_PG && $('f_pangkat_golongan')) isi.pangkat_golongan = $('f_pangkat_golongan').value || null;
   if (ADA_KK && $('f_kk')) isi.kelompok_keahlian = $('f_kk').value || null;
   if (ADA_GELAR && $('f_gelar')) {
     isi.nama_gelar = $('f_gelar').value.trim().replace(/\s+/g, ' ') || null;

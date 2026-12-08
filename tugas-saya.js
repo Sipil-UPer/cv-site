@@ -21,10 +21,10 @@ import { tugasLab } from './lab.js?v=a4b9b40f';
 import { tugasSdm } from './sdm.js?v=db513edb';
 import { tugasLaporan } from './laporan-semester.js?v=84f205de';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
-import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=59f4911c';
+import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=c556f218';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=797d11e8';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;

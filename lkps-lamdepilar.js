@@ -20,9 +20,9 @@
    diputuskan (pemilik 2026-11-24).
    Kolom yang tidak disimpan situs dibiarkan kosong (tanpa tebakan).
    ===================================================================== */
-import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=55c20c08';
+import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=3974c953';
 import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=63580dd8';
-import { nidnNuptk, masaBerlaku } from './profil-dosen.js?v=797d11e8';
+import { nidnNuptk, masaBerlaku } from './profil-dosen.js?v=f08efa8d';
 import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=882cfc5f';
 import { POS_A5 } from './keuangan-a5.js?v=ee26f90b';
 

@@ -3,7 +3,7 @@
 // (pasangBkd) dan verifikasi.html (pasangVerifikasiBkd). Dosen lain diisi admin
 // di Data prodi. Berkas LKD privat: lihat unggahLKD dan bukaLKD.
 
-import { ubahan } from './prestasi.js?v=d55cc6f1';
+import { ubahan } from './prestasi.js?v=81fde2e3';
 import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
 import { htmlTautanButir, tsDariTA } from './tautan-butir.js?v=2d720051';
 import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=9b30a9e5';

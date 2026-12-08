@@ -67,12 +67,12 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="cv-dosen.js?v=91119732">
+<link rel="modulepreload" href="cv-dosen.js?v=eab02fbb">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
-<link rel="modulepreload" href="profil-dosen.js?v=797d11e8">
+<link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=ac298345">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -121,14 +121,14 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { pasangMenu } from './menu.js?v=928a7c01';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { unduhCV, htmlTombolCV, mkDiampu } from './cv-dosen.js?v=91119732';
+import { unduhCV, htmlTombolCV, mkDiampu } from './cv-dosen.js?v=eab02fbb';
 import { keBase64 } from './pustaka-dokumen.js?v=63580dd8';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
 import { periksaBerkas, sidikBerkas } from './sidik-berkas.js?v=df37d0b5';
 import { buangBuktiLepas } from './hapus-berkas.js?v=cfa10ebe';
-import { ISIAN_PROFIL, KOLOM_PROFIL, tampil as tampilIsian, sama, formLKPS, bacaFormLKPS, pasangEditor, bacaKataKunci,
+import { PANGKAT_GOLONGAN, ISIAN_PROFIL, KOLOM_PROFIL, tampil as tampilIsian, sama, formLKPS, bacaFormLKPS, pasangEditor, bacaKataKunci,
   setelNamaTopik, htmlPilihTopik, bacaPilihTopik, MAKS_TOPIK, urlBukti, berkasLepas, bacaTautanLain, teksTautanLain, MAKS_TAUTAN }
-  from './profil-dosen.js?v=797d11e8';
+  from './profil-dosen.js?v=f08efa8d';
 
 /* =====================================================================
    PROFIL SAYA — dosen mengajukan perubahan profilnya sendiri (keputusan
@@ -167,6 +167,7 @@ const POLA = {
 const ISIAN = ISIAN_PROFIL;
 
 let ADA_TAUTAN = false;   // patch 146
+let ADA_PG = false;       // patch 275: pangkat/golongan
 let SAYA = null, ADA_LKPS = true, ADA_ALT = false, ADA_FOTO = false, ADA_GELAR = false, ADA_NOMOR = false, MK_PRODI = null;
 let BAKU = null;   // daftar keahlian baku aktif (61-patch-keahlian-baku.sql); null bila belum ada
 // CV dosen otomatis (pemilik 2026-11-11): tombol di kartu "CV saya".
@@ -252,13 +253,16 @@ async function mulai(){
   // Kolom tambahan per patch (69, 146, 85, 111, 128) dan daftar acuan dibaca BERSAMAAN (pemilik 2026-12-03, percepat).
   // Dengan 246 kolom tambahan diambil dari baris yang sudah dimuat (tanpa permintaan); galat = patch belum ada, kartunya tidak tampil.
   const kol = k => dosenLogin(sb, session, k);
-  const [rAlt, rTl, rFp, rNg, rNn, rb, rt, rMk] = await Promise.all([kol('email_alternatif'), kol('tautan_lain'), kol('foto_url'),
+  const [rAlt, rTl, rFp, rNg, rNn, rb, rt, rMk, rPg] = await Promise.all([kol('email_alternatif'), kol('tautan_lain'), kol('foto_url'),
     kol('nama_gelar'), kol('nip,nuptk'),
     // Daftar keahlian baku (patch 61): dibaca pengguna terdaftar; gagal = belum ada patch, pemilih tidak tampil.
     sb.from('ref_bidang_keahlian').select('kode,nama,nama_en,urutan,aktif').order('urutan'),
     sb.from('ref_topik_keahlian').select('kode,bidang,nama,nama_en,urutan,aktif').order('bidang').order('urutan'),
     // MK yang ditugaskan admin di Data prodi › Kurikulum (pengampu = NIDN); gagal baca = blok tidak tampil.
-    sb.from('ref_mata_kuliah').select('kode,nama,sks,pengampu,aktif,unit_penyelenggara')]);
+    sb.from('ref_mata_kuliah').select('kode,nama,sks,pengampu,aktif,unit_penyelenggara'), kol('pangkat_golongan')]);
+  // Pangkat/golongan (275): gagal = belum ada patch, isian tidak tampil.
+  ADA_PG = !rPg.error;
+  if (ADA_PG) SAYA.pangkat_golongan = rPg.data?.pangkat_golongan ?? null;
   // Email alternatif untuk masuk (patch 69).
   const { data: alt, error: eAlt } = rAlt;
   ADA_ALT = !eAlt;
@@ -342,6 +346,8 @@ async function gambar(){
         <div class="fld"><label>Pendidikan tertinggi</label><input value="${esc(SAYA.pendidikan || '—')}" disabled>
           <small>${ADA_LKPS ? 'Dihitung dari riwayat pendidikan di bawah.' : 'Diubah admin.'}</small></div>
         <div class="fld"><label>Jabatan akademik</label><select id="f_jabatan">${opsi(JABATAN, SAYA.jabatan)}</select></div>
+        ${ADA_PG ? `<div class="fld"><label>Pangkat/golongan</label><select id="f_pangkat_golongan">${opsi(PANGKAT_GOLONGAN, SAYA.pangkat_golongan)}</select>
+          <small>Sesuai SK terakhir, mis. III/c atau III/d.</small></div>` : ''}
         <div class="fld"><label>SINTA ID</label><input id="f_sinta_id" value="${esc(SAYA.sinta_id)}"></div>
         <div class="fld"><label>Scopus ID</label><input id="f_scopus_id" value="${esc(SAYA.scopus_id)}"></div>
         <div class="fld"><label>ORCID</label><input id="f_orcid" value="${esc(SAYA.orcid)}"></div>
@@ -483,6 +489,7 @@ async function kirim(){
   const v = k => $('f_' + k).value.trim();
   const baru = {
     nama: v('nama'), jabatan: v('jabatan') || null,
+    ...(ADA_PG ? { pangkat_golongan: v('pangkat_golongan') || null } : {}),
     sinta_id: idSaja(v('sinta_id')) || null, scopus_id: idSaja(v('scopus_id')) || null,
     orcid: idSaja(v('orcid')) || null,
     ...(ADA_LKPS ? bacaFormLKPS(SAYA.pendidikan) : {}),

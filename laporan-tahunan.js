@@ -4,9 +4,9 @@
 // Sumber: data.json publik, rekap survei yang sudah diterbitkan (survei_rekap), dan, khusus admin, capaian IKU/IKT,
 // perkiraan status akreditasi, serta Temuan AMI. Versi publik (publik: true) tidak memuat bagian khusus admin.
 import { hitungSumber } from './iku-otomatis.js?v=0c5f02bb';
-import { SDGS } from './form-karya.js?v=d65dabca';
+import { SDGS } from './form-karya.js?v=3dcd1e9a';
 import { run, para, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
-import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=59f4911c';
+import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=a9538eb4';
 import { rekapMasukan, perKategori, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
 import { rekapLab } from './lab.js?v=a4b9b40f';
 import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';

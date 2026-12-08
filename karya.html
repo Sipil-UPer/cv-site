@@ -186,12 +186,12 @@
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <link rel="modulepreload" href="menu.js?v=928a7c01">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="prestasi.js?v=d55cc6f1">
+<link rel="modulepreload" href="prestasi.js?v=81fde2e3">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
-<link rel="modulepreload" href="bkd.js?v=fa7712aa">
+<link rel="modulepreload" href="bkd.js?v=b0166429">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="doi-cek.js?v=77a14ed1">
-<link rel="modulepreload" href="form-karya.js?v=d65dabca">
+<link rel="modulepreload" href="form-karya.js?v=3dcd1e9a">
 <link rel="modulepreload" href="karya-tampil.js?v=8cb0e969">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
 <link rel="modulepreload" href="insentif.js?v=70b28a67">
@@ -259,12 +259,12 @@ import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d
 import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=c35dc393';
 import { pasangMenu } from './menu.js?v=928a7c01';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { pasangPrestasi } from './prestasi.js?v=d55cc6f1';
+import { pasangPrestasi } from './prestasi.js?v=81fde2e3';
 import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
-import { pasangBkd } from './bkd.js?v=fa7712aa';
+import { pasangBkd } from './bkd.js?v=b0166429';
 import { htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=77a14ed1';
-import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS } from './form-karya.js?v=d65dabca';
+import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=3dcd1e9a';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
   pasangHapusBuktiAdmin } from './karya-tampil.js?v=8cb0e969';
@@ -673,7 +673,7 @@ function tampilForm(key, ubah = null){
   const muat = [isiInduk(), isiDaftarIntegrasi(), isiMataKuliah(), isiKerjasama(), siapkanIsian25(), siapkanIsian32(), siapkanIsian74()];
   pasangDurasiKS();
   // Isian awal dari RPS (pemilik 2026-11-19): tombol "Catat sebagai karya integrasi" di halaman RPS menyimpan isian di sessionStorage.
-  if(!ubah && key === 'integrasi') Promise.allSettled(muat).then(isiAwalIntegrasi);
+  if(!ubah && key === 'integrasi') Promise.allSettled(muat).then(() => { isiAwalIntegrasi(); pasangSaranIntegrasi(); });
   if(ubah){
     pasangBuktiUbah(ubah.k);
     // Form dikunci sampai isian lama terpasang (pemilik 2026-11-16): isiUbah berjalan setelah dropdown
@@ -805,8 +805,49 @@ function gambarAntrean(){
     <a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.judul)}</a>
     <button type="button" class="btn ghost sm" data-antrean="${i}" title="Tidak jadi dipakai (berkas tetap di Drive)">×</button></li>`).join('');
   ul.querySelectorAll('[data-antrean]').forEach(b => b.onclick = () => {
-    antreanBukti.splice(+b.dataset.antrean, 1); gambarAntrean();
+    antreanBukti.splice(+b.dataset.antrean, 1); gambarAntrean(); segarSaranBukti?.();
   });
+}
+
+// Saran bukti integrasi (pemilik 2026-12-08, saranBuktiIntegrasi di form-karya.js): bukti kegiatan yang dipilih ikut
+// otomatis; bukti publikasi/luaran turunannya disarankan dan dipakai dengan tautan yang sama (tanpa unggah ulang).
+// Hanya integrasi baru; pada Ubah, bukti ditambah lewat panel bukti.
+let segarSaranBukti = null;
+function pasangSaranIntegrasi(){
+  const el = document.getElementById('f_induk_id'), pilih = document.getElementById('f_bukti_integrasi');
+  if(!el) return;
+  (el.closest('.fld') || el.parentElement).insertAdjacentHTML('afterend', '<div class="fld full" id="saran_bukti" hidden></div>');
+  const kotak = document.getElementById('saran_bukti');
+  if(pilih) pilih.addEventListener('change', () => { pilih.dataset.disentuh = '1'; });
+  let nomor = 0;
+  const tampil = async () => {
+    const id = el.value, ke = ++nomor;
+    if(!id){ kotak.hidden = true; kotak.innerHTML = ''; return; }
+    const { data: anak } = await sb.from('karya').select('id,judul,kategori,induk_id').eq('induk_id', id).in('kategori', ['publikasi', 'luaran']);
+    const { data: bk, error } = await sb.from('karya_bukti').select('*').in('karya_id', [id, ...(anak || []).map(a => a.id)]);
+    if(ke !== nomor) return;
+    const S = error ? { otomatis: [], saran: [], jenisBukti: null } : saranBuktiIntegrasi(id, anak || [], bk || []);
+    if(pilih && !pilih.dataset.disentuh && S.jenisBukti) pilih.value = S.jenisBukti;
+    if(!S.otomatis.length && !S.saran.length){ kotak.hidden = true; kotak.innerHTML = ''; return; }
+    const dipakai = u => antreanBukti.some(b => b.url === u), sisa = S.saran.filter(b => !dipakai(b.url));
+    const tautanB = b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.judul || namaJenisBukti(b.jenis))}</a>`;
+    kotak.hidden = false;
+    kotak.innerHTML = `<label>Bukti yang sudah ada (tidak perlu diunggah ulang)</label>
+      ${S.otomatis.length ? `<div class="sub">Bukti kegiatan ini <b>ikut otomatis</b> sebagai bukti integrasi: ${S.otomatis.map(tautanB).join(', ')}.</div>` : ''}
+      ${S.saran.length ? `<div class="sub">Disarankan dari publikasi/luaran kegiatan ini. Klik <b>Pakai</b> agar ikut tercatat sebagai bukti integrasi
+        (tautan yang sama, tanpa unggah ulang).</div>
+        <ul class="antrean">${S.saran.map((b, i) => `<li>${esc(namaJenisBukti(b.jenis))}: ${tautanB(b)} <span class="sub">dari ${esc(b.dari)}</span>
+          ${dipakai(b.url) ? '<b>✓ dipakai</b>' : `<button type="button" class="btn ghost sm" data-saran-bukti="${i}">Pakai</button>`}</li>`).join('')}</ul>
+        ${sisa.length > 1 ? '<button type="button" class="btn ghost sm" id="saran_semua">Pakai semua</button>' : ''}` : ''}`;
+    const pakai = bs => { bs.forEach(b => { if(!dipakai(b.url)) antreanBukti.push({ jenis: b.jenis, judul: b.judul, url: b.url, sha256: b.sha256 }); });
+      gambarAntrean(); tampil(); };
+    kotak.querySelectorAll('[data-saran-bukti]').forEach(t => { t.onclick = () => pakai([S.saran[+t.dataset.saranBukti]]); });
+    const sm = document.getElementById('saran_semua'); if(sm) sm.onclick = () => pakai(sisa);
+  };
+  segarSaranBukti = tampil;
+  el.addEventListener('change', tampil);
+  document.getElementById('frm')?.addEventListener('reset', () => { if(pilih) delete pilih.dataset.disentuh; setTimeout(tampil, 0); });
+  tampil();
 }
 
 // Dropdown "berasal dari kegiatan": kegiatan penelitian/PkM yang dosen
