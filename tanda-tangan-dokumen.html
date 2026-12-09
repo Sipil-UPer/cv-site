@@ -51,7 +51,7 @@
   @media(max-width:640px){.item dl, .isian{grid-template-columns:1fr}.kembali{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=af0ad554">
+<link rel="modulepreload" href="menu.js?v=a0aa7c99">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="stempel-pdf.js?v=f9953f94">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
@@ -63,7 +63,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=da8ac26b">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -98,7 +98,7 @@ addEventListener('error', function (e) {
 // Pemilik 2026-12-08: QR tanda tangan 20 mm; paraf = QR 15 mm yang diklik Kaprodi (mis. di samping tanda tangan Dekan).
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=af0ad554';
+import { gerbang } from './menu.js?v=a0aa7c99';
 import { appsScript } from './pengajuan-mhs.js?v=5a84f3eb';
 import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_TTD_MM, QR_PARAF_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=f9953f94';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';

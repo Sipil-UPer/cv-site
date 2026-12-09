@@ -153,7 +153,9 @@ export function geserPintasan(xs = [], i, arah){
 }
 
 // ---------- Kecepatan (pemilik 2026-12-02): simpanan terakhir Tugas saya dan Pekan ini ----------
-export const AWALAN_SIMPANAN = 'rk-simpan:', UMUR_SIMPANAN = 12 * 3600e3;
+// 7 hari (pemilik 2026-12-09 "agak lama ya"): dulu 12 jam, sehingga tiap pagi Tugas saya kosong sampai semua kueri selesai.
+// Simpanan hanya tampilan awal; data terbaru selalu dimuat dan menggantikannya, dan simpanan dihapus saat keluar.
+export const AWALAN_SIMPANAN = 'rk-simpan:', UMUR_SIMPANAN = 7 * 864e5;
 /** Simpanan terakhir milik dosenId bila belum kedaluwarsa; null bila tidak ada/rusak/penyimpanan diblokir. */
 export function bacaSimpanan(st, dosenId, kini = Date.now()){
   try {

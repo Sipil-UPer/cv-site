@@ -153,14 +153,14 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=af0ad554">
+<link rel="modulepreload" href="menu.js?v=a0aa7c99">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=09607a19">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=7f1fd4f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=da8ac26b">
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -257,14 +257,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=af0ad554';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=a0aa7c99';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=09607a19';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=7f1fd4f6';
+import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=da8ac26b';
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
@@ -355,7 +355,13 @@ async function mulai(){
         muatPekanSaya(sb, u.saya, rp).then(a => { segar.pekan = a; gambarPekan(a); },
           e => { if (!lama?.pekan) $('pekan').innerHTML = `<h2>Pekan ini</h2><p class="hint">Gagal dimuat: ${esc(e.message || e)}</p>`; })
           .finally(() => {
-            console.info(`[ruang-kerja] tugas ${Math.round(t1 - t0)} ms · pekan ${Math.round(performance.now() - t1)} ms`);
+            // Lima permintaan basis data terlama (2026-12-09): dasar memangkas kueri yang paling memperlambat.
+            const lambat = performance.getEntriesByType('resource')
+              .filter(x => x.startTime >= t0 && x.name.includes('/rest/v1/'))
+              .sort((a, b) => b.duration - a.duration).slice(0, 5)
+              .map(x => `${decodeURIComponent(x.name.split('/rest/v1/')[1] || x.name).split('?')[0]} ${Math.round(x.duration)} ms`
+                + (x.transferSize ? ` ${Math.round(x.transferSize / 1024)} KB` : ''));
+            console.info(`[ruang-kerja] tugas ${Math.round(t1 - t0)} ms · pekan ${Math.round(performance.now() - t1)} ms · terlama: ${lambat.join(' | ')}`);
             if (segar.tugas) tulisSimpanan(localStorage, u.saya.id, { tugas: segar.tugas, pekan: segar.pekan });
           });
       });
@@ -710,7 +716,12 @@ function tandaLama(t){
   const el = $('tugas')?.querySelector('section.tugas > p');
   if (!el) return;
   el.querySelector('.lama-info')?.remove();
-  if (t) el.insertAdjacentHTML('beforeend', ` <span class="lama-info">(tersimpan pukul ${esc(new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))}; memperbarui&hellip;)</span>`);
+  if (!t) return;
+  // Simpanan bisa sampai 7 hari: bukan hari ini -> sebut hari dan tanggalnya.
+  const d = new Date(t), jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const kapan = d.toDateString() === new Date().toDateString() ? `pukul ${jam}`
+    : `${d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })} pukul ${jam}`;
+  el.insertAdjacentHTML('beforeend', ` <span class="lama-info">(tersimpan ${esc(kapan)}; memperbarui&hellip;)</span>`);
 }
 
 // Lencana jumlah menunggu verifikasi pada kartu Verifikasi dan petak pintasannya (admin; 2026-11-08); dipasang ulang tiap gambar.
