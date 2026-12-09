@@ -66,6 +66,26 @@ ol.karya .meta a{color:var(--muted)}
 footer{background:var(--biru);color:var(--biru-m4);font-size:13.5px}
 footer div{max-width:1080px;margin:0 auto;padding:26px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:#fff;margin-right:14px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.alat{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.alat-in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lompat{display:flex;gap:2px;flex-wrap:wrap;margin-left:-10px}
+.lompat a{font-size:13.5px;font-weight:600;color:var(--biru);text-decoration:none;padding:5px 10px;border-radius:2px}
+.lompat a:hover{background:var(--biru-m8)}
+.lompat small{font-family:var(--mono);font-weight:400;color:var(--muted)}
+.cari{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:400px}
+.cari input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+.cari input:focus{outline:2px solid var(--biru-3);outline-offset:0}
+.cari output{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+section[id]{scroll-margin-top:70px}
+a.chip{text-decoration:none}a.chip:hover{text-decoration:underline}
+.peran-k{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;margin-left:8px;border:1px solid var(--biru-3);color:var(--biru);border-radius:2px;vertical-align:1px;white-space:nowrap}
+.sdgs{margin-top:6px}
+.sdg{display:inline-block;font-family:var(--mono);font-size:10.5px;color:#fff;padding:1px 6px;margin:0 4px 4px 0;border-radius:2px;text-decoration:none}
+.sdg-ring{margin:12px 0 0;font-size:14px}.sdg-ring b{margin-right:6px}
+p.sub{margin:-4px 0 6px;font-size:13.5px;color:var(--muted)}
+.tak-ada{color:var(--muted);font-size:14px;margin:24px 0}
 @media (max-width:760px){.angka-in{grid-template-columns:repeat(3,1fr)}.angka div:nth-child(3){border-right:0}.avatar{width:84px;height:84px;font-size:30px}}
 @media (max-width:420px){.angka-in{grid-template-columns:repeat(2,1fr)}.angka div{border-right:0}}
 </style>
@@ -93,14 +113,15 @@ footer a{color:#fff;margin-right:14px}
       <div class="bidang">Kelompok keahlian: <a href="../bidang-rekayasa-geoteknik.html">Rekayasa Geoteknik</a></div>
       
       <div class="bidang nip">NIP 120011</div>
-      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6749907" rel="noopener">SINTA ↗</a>
-        <a class="utama" href="../dosen.html?d=arlyn-aristo">Profil interaktif &rarr;</a></div>
+      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6749907" rel="noopener">SINTA ↗</a></div>
     </div>
   </div>
 </div></div>
 <section class="angka" aria-label="Ringkasan karya"><div class="angka-in"><div><b>2</b><span>Publikasi</span></div><div><b>0</b><span>Internasional</span></div><div><b>2</b><span>Penelitian</span></div><div><b>1</b><span>Pengabdian</span></div><div><b>0</b><span>Rekognisi & luaran</span></div></div></section>
+<div class="alat"><div class="alat-in"><nav class="lompat" aria-label="Bagian profil"><a href="#publikasi">Publikasi <small>2</small></a><a href="#penelitian">Penelitian <small>2</small></a><a href="#pengabdian">Pengabdian <small>1</small></a></nav></div></div>
 <main id="isi">
-  <div class="topik"><span class=chip>Mekanika tanah</span><span class=chip>Fondasi</span><span class=chip>Stabilitas lereng dan longsor</span><span class=chip>Perbaikan tanah</span><span class=chip>Geoteknik kegempaan dan likuifaksi</span></div>
+  <div class="topik"><a class="chip" href="../keahlian.html?tab=cari&amp;q=Mekanika%20tanah" title="Cari dosen lain dengan keahlian ini">Mekanika tanah</a><a class="chip" href="../keahlian.html?tab=cari&amp;q=Fondasi" title="Cari dosen lain dengan keahlian ini">Fondasi</a><a class="chip" href="../keahlian.html?tab=cari&amp;q=Stabilitas%20lereng%20dan%20longsor" title="Cari dosen lain dengan keahlian ini">Stabilitas lereng dan longsor</a><a class="chip" href="../keahlian.html?tab=cari&amp;q=Perbaikan%20tanah" title="Cari dosen lain dengan keahlian ini">Perbaikan tanah</a><a class="chip" href="../keahlian.html?tab=cari&amp;q=Geoteknik%20kegempaan%20dan%20likuifaksi" title="Cari dosen lain dengan keahlian ini">Geoteknik kegempaan dan likuifaksi</a></div>
+  
   <section id="publikasi"><h2>Publikasi <small>2</small></h2><div class="garis"></div><h3 class="tahun">2026</h3><ol class="karya"><li><div class="judul"><span class="tag">Nasional</span><a href="https://doi.org/10.33474/jipemas.v9i2.24930" rel="noopener">Identifikasi potensi akuifer menggunakan geolistrik resistivitas sebagai dasar perencanaan penyediaan air bersih</a></div><div class="meta"><a href="adita-utami.html">Adita Utami</a>, <b>Arlyn Aristo</b>, <a href="nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi</a>, <a href="teuku-mahlil.html">Teuku Mahlil</a>, <a href="vani-arliani.html">Vani Arliani</a> · <i>Jurnal Inovasi Hasil Pengabdian Masyarakat (JIPEMAS)</i> · SINTA 3 4 · DOI <a href="https://doi.org/10.33474/jipemas.v9i2.24930" rel="noopener">10.33474/jipemas.v9i2.24930</a></div></li><li><div class="judul"><span class="tag">Nasional</span><a href="https://doi.org/10.24815/ijdm.v9.i1.377" rel="noopener">Utilization of realtime GSMaP satellite data for flood early warning in Bekasi watershed using UPerRRM</a></div><div class="meta"><b>Arlyn Aristo</b>, <a href="nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi</a> · <i>International Journal of Disaster Management</i>, Vol. 9 No. 1, hlm. 38–53 · SINTA 1 2 · DOI <a href="https://doi.org/10.24815/ijdm.v9.i1.377" rel="noopener">10.24815/ijdm.v9.i1.377</a></div></li></ol></section>
   <section id="penelitian"><h2>Penelitian <small>2</small></h2><div class="garis"></div><h3 class="tahun">2026</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Integrasi Data Satelit, Pemodelan Hidrologi, dan Machine Learning untuk Peringatan Dini Banjir JABODETABEK</div><div class="meta">Anggota · Penelitian Fundamental · Nasional · Mitra: Kementerian Pekerjaan Umum, Universitas Trisakti · 2 mahasiswa terlibat</div></li></ol><h3 class="tahun">2023</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Analysis of Soft Clay Settlement due to Traffic Loading and Road Embankment Using PLAXIS 3D</div><div class="meta">Anggota · Kolaborasi pendanaan bersama UPER-MMU / UPER-UTP / UPER-UNITEN · Internasional · Mitra: Universiti Tenaga Nasional Malaysia · 2 mahasiswa terlibat</div></li></ol></section>
   <section id="pengabdian"><h2>Pengabdian kepada masyarakat <small>1</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag pkm">Pengabdian</span>WATER FOR ALL! : Program Komunitas Lingkungan Cerdas Berbasis Water Treatment Process Sebagai Media untuk Menyediakan Air Bersih di SDN Barengkok II, Jasinga, Bogor</div><div class="meta">Anggota · UPERAISAL — Pengabdian Masyarakat · Nasional · 3 mahasiswa terlibat</div></li></ol></section>
@@ -111,5 +132,6 @@ footer a{color:#fff;margin-right:14px}
 </main>
 <footer><div><span>Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 09 Desember 2026</span>
   <span><a href="../index.html">Beranda</a><a href="../kurikulum.html">Kurikulum</a><a href="../privasi.html">Kebijakan privasi</a></span></div></footer>
+
 </body>
 </html>

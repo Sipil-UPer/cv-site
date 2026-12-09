@@ -66,6 +66,26 @@ ol.karya .meta a{color:var(--muted)}
 footer{background:var(--biru);color:var(--biru-m4);font-size:13.5px}
 footer div{max-width:1080px;margin:0 auto;padding:26px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:#fff;margin-right:14px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.alat{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.alat-in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lompat{display:flex;gap:2px;flex-wrap:wrap;margin-left:-10px}
+.lompat a{font-size:13.5px;font-weight:600;color:var(--biru);text-decoration:none;padding:5px 10px;border-radius:2px}
+.lompat a:hover{background:var(--biru-m8)}
+.lompat small{font-family:var(--mono);font-weight:400;color:var(--muted)}
+.cari{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:400px}
+.cari input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+.cari input:focus{outline:2px solid var(--biru-3);outline-offset:0}
+.cari output{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+section[id]{scroll-margin-top:70px}
+a.chip{text-decoration:none}a.chip:hover{text-decoration:underline}
+.peran-k{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;margin-left:8px;border:1px solid var(--biru-3);color:var(--biru);border-radius:2px;vertical-align:1px;white-space:nowrap}
+.sdgs{margin-top:6px}
+.sdg{display:inline-block;font-family:var(--mono);font-size:10.5px;color:#fff;padding:1px 6px;margin:0 4px 4px 0;border-radius:2px;text-decoration:none}
+.sdg-ring{margin:12px 0 0;font-size:14px}.sdg-ring b{margin-right:6px}
+p.sub{margin:-4px 0 6px;font-size:13.5px;color:var(--muted)}
+.tak-ada{color:var(--muted);font-size:14px;margin:24px 0}
 @media (max-width:760px){.angka-in{grid-template-columns:repeat(3,1fr)}.angka div:nth-child(3){border-right:0}.avatar{width:84px;height:84px;font-size:30px}}
 @media (max-width:420px){.angka-in{grid-template-columns:repeat(2,1fr)}.angka div{border-right:0}}
 </style>
@@ -93,13 +113,14 @@ footer a{color:#fff;margin-right:14px}
       <div class="bidang">Kelompok keahlian: <a href="../bidang-rekayasa-struktur-dan-material.html">Rekayasa Struktur dan Material</a></div>
       
       
-      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6907851" rel="noopener">SINTA ↗</a><a href="https://www.scopus.com/pages/authors/60009507700" rel="noopener">Scopus ↗</a>
-        <a class="utama" href="../dosen.html?d=ranny-adriana">Profil interaktif &rarr;</a></div>
+      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6907851" rel="noopener">SINTA ↗</a><a href="https://www.scopus.com/pages/authors/60009507700" rel="noopener">Scopus ↗</a></div>
     </div>
   </div>
 </div></div>
 <section class="angka" aria-label="Ringkasan karya"><div class="angka-in"><div><b>1</b><span>Publikasi</span></div><div><b>1</b><span>Internasional</span></div><div><b>3</b><span>Penelitian</span></div><div><b>2</b><span>Pengabdian</span></div><div><b>0</b><span>Rekognisi & luaran</span></div></div></section>
+<div class="alat"><div class="alat-in"><nav class="lompat" aria-label="Bagian profil"><a href="#publikasi">Publikasi <small>1</small></a><a href="#penelitian">Penelitian <small>3</small></a><a href="#pengabdian">Pengabdian <small>2</small></a></nav><label class="cari" hidden><span class="sr">Cari karya dosen ini</span><input type="search" placeholder="Cari judul, jurnal, tahun, atau rekan&hellip;"><output aria-live="polite"></output></label></div></div>
 <main id="isi">
+  
   
   <section id="publikasi"><h2>Publikasi <small>1</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag int">Internasional</span><a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">Stress Corrosion Cracking of Aluminum in Chloride-Containing Solution</a></div><div class="meta"><a href="arianta.html">Arianta</a>, <b>Ranny Adriana</b> · <i>Materials Science Forum</i>, Vol. 1154, hlm. 3–16 · Tidak TERINDEKS · DOI <a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">10.4028/p-iI3FNz</a></div></li></ol></section>
   <section id="penelitian"><h2>Penelitian <small>3</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pemodelan Pengaruh Land Subsidence dan Sea Level Rise Terhadap Kondisi Hidrodinamika Pesisir Pantai Utara Jawa Tengah</div><div class="meta">Anggota · Hibah internal universitas · Nasional · 4 mahasiswa terlibat</div></li></ol><h3 class="tahun">2023</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>STUDI KETAHANAN BETON TERHADAP ASAM</div><div class="meta">Anggota · Hibah internal universitas · Wilayah/lokal · 3 mahasiswa terlibat</div></li></ol><h3 class="tahun">2022</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Time And Cost Optimization with The Integration of Building Information Modeling (BIM) 4D and Time Cost Trade-Off Methods (Case Study: Pemali Bridge Project)</div><div class="meta">Anggota · Mandiri / biaya sendiri · Nasional</div></li></ol></section>
@@ -111,5 +132,16 @@ footer a{color:#fff;margin-right:14px}
 </main>
 <footer><div><span>Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 09 Desember 2026</span>
   <span><a href="../index.html">Beranda</a><a href="../kurikulum.html">Kurikulum</a><a href="../privasi.html">Kebijakan privasi</a></span></div></footer>
+<script>(()=>{const k=document.querySelector('.cari');if(!k)return;k.hidden=false;
+const i=k.querySelector('input'),o=k.querySelector('output'),m=document.getElementById('isi');
+const nb=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const li=[...m.querySelectorAll('ol.karya li')].map(x=>[x,nb(x.textContent)]);
+let kos=m.querySelector('.tak-ada');if(!kos){kos=document.createElement('p');kos.className='tak-ada';kos.hidden=true;m.appendChild(kos);}
+i.addEventListener('input',()=>{const q=nb(i.value).split(/\s+/).filter(Boolean);let n=0;
+for(const[x,t]of li){const ya=q.every(w=>t.includes(w));x.hidden=!ya;if(ya)n++;}
+m.querySelectorAll('ol.karya').forEach(l=>{const ada=[...l.children].some(c=>!c.hidden);l.hidden=!ada;
+const h=l.previousElementSibling;if(h&&h.matches('h3.tahun'))h.hidden=!ada;});
+m.querySelectorAll('section[id]').forEach(s=>{s.hidden=q.length>0&&!s.querySelector('ol.karya li:not([hidden])');});
+o.textContent=q.length?n+' cocok':'';kos.hidden=!(q.length&&!n);kos.textContent='Tidak ada karya yang cocok dengan “'+i.value.trim()+'”.';});})();</script>
 </body>
 </html>

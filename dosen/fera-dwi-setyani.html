@@ -66,6 +66,26 @@ ol.karya .meta a{color:var(--muted)}
 footer{background:var(--biru);color:var(--biru-m4);font-size:13.5px}
 footer div{max-width:1080px;margin:0 auto;padding:26px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:#fff;margin-right:14px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.alat{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.alat-in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lompat{display:flex;gap:2px;flex-wrap:wrap;margin-left:-10px}
+.lompat a{font-size:13.5px;font-weight:600;color:var(--biru);text-decoration:none;padding:5px 10px;border-radius:2px}
+.lompat a:hover{background:var(--biru-m8)}
+.lompat small{font-family:var(--mono);font-weight:400;color:var(--muted)}
+.cari{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:400px}
+.cari input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+.cari input:focus{outline:2px solid var(--biru-3);outline-offset:0}
+.cari output{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+section[id]{scroll-margin-top:70px}
+a.chip{text-decoration:none}a.chip:hover{text-decoration:underline}
+.peran-k{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;margin-left:8px;border:1px solid var(--biru-3);color:var(--biru);border-radius:2px;vertical-align:1px;white-space:nowrap}
+.sdgs{margin-top:6px}
+.sdg{display:inline-block;font-family:var(--mono);font-size:10.5px;color:#fff;padding:1px 6px;margin:0 4px 4px 0;border-radius:2px;text-decoration:none}
+.sdg-ring{margin:12px 0 0;font-size:14px}.sdg-ring b{margin-right:6px}
+p.sub{margin:-4px 0 6px;font-size:13.5px;color:var(--muted)}
+.tak-ada{color:var(--muted);font-size:14px;margin:24px 0}
 @media (max-width:760px){.angka-in{grid-template-columns:repeat(3,1fr)}.angka div:nth-child(3){border-right:0}.avatar{width:84px;height:84px;font-size:30px}}
 @media (max-width:420px){.angka-in{grid-template-columns:repeat(2,1fr)}.angka div{border-right:0}}
 </style>
@@ -93,16 +113,17 @@ footer a{color:#fff;margin-right:14px}
       <div class="bidang">Kelompok keahlian: <a href="../bidang-rekayasa-sumber-daya-air.html">Rekayasa Sumber Daya Air</a></div>
       
       <div class="bidang nip">NIP 118003</div>
-      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6733296" rel="noopener">SINTA ↗</a><a href="https://www.scopus.com/pages/authors/57221132574" rel="noopener">Scopus ↗</a><a href="https://orcid.org/0009-0004-4490-0235" rel="noopener">ORCID ↗</a>
-        <a class="utama" href="../dosen.html?d=fera-dwi-setyani">Profil interaktif &rarr;</a></div>
+      <div class="tautan"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6733296" rel="noopener">SINTA ↗</a><a href="https://www.scopus.com/pages/authors/57221132574" rel="noopener">Scopus ↗</a><a href="https://orcid.org/0009-0004-4490-0235" rel="noopener">ORCID ↗</a></div>
     </div>
   </div>
 </div></div>
 <section class="angka" aria-label="Ringkasan karya"><div class="angka-in"><div><b>0</b><span>Publikasi</span></div><div><b>0</b><span>Internasional</span></div><div><b>2</b><span>Penelitian</span></div><div><b>0</b><span>Pengabdian</span></div><div><b>0</b><span>Rekognisi & luaran</span></div></div></section>
+
 <main id="isi">
-  <div class="topik"><span class=chip>Teknik pantai</span></div>
+  <div class="topik"><a class="chip" href="../keahlian.html?tab=cari&amp;q=Teknik%20pantai" title="Cari dosen lain dengan keahlian ini">Teknik pantai</a></div>
+  <p class="sdg-ring"><b>SDGs yang didukung:</b> <a class="sdg" href="../sdgs.html" style="background:#FCC30B" title="SDG 7">SDG 7</a><a class="sdg" href="../sdgs.html" style="background:#FD9D24" title="SDG 11">SDG 11</a></p>
   
-  <section id="penelitian"><h2>Penelitian <small>2</small></h2><div class="garis"></div><h3 class="tahun">2026</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pengaruh Kualitas Layanan Dan Aksesibilitas Terhadap Kepuasan Serta Perilaku Pengguna Transportasi Publik Di Jakarta: Dengan Pendekatan Structural Equation Modeling (SEM)</div><div class="meta">Anggota · UPERESEARCH — Hibah Selektif Tahunan · Wilayah/lokal · Mitra: Universitas Pertamina · 4 mahasiswa terlibat</div></li></ol><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pemodelan Pengaruh Land Subsidence dan Sea Level Rise Terhadap Kondisi Hidrodinamika Pesisir Pantai Utara Jawa Tengah</div><div class="meta">Anggota · Hibah internal universitas · Nasional · 4 mahasiswa terlibat</div></li></ol></section>
+  <section id="penelitian"><h2>Penelitian <small>2</small></h2><div class="garis"></div><h3 class="tahun">2026</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pengaruh Kualitas Layanan Dan Aksesibilitas Terhadap Kepuasan Serta Perilaku Pengguna Transportasi Publik Di Jakarta: Dengan Pendekatan Structural Equation Modeling (SEM)</div><div class="meta">Anggota · UPERESEARCH — Hibah Selektif Tahunan · Wilayah/lokal · Mitra: Universitas Pertamina · 4 mahasiswa terlibat</div><div class=sdgs><a class="sdg" href="../sdgs.html" style="background:#FCC30B" title="SDG 7">SDG 7</a><a class="sdg" href="../sdgs.html" style="background:#FD9D24" title="SDG 11">SDG 11</a></div></li></ol><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pemodelan Pengaruh Land Subsidence dan Sea Level Rise Terhadap Kondisi Hidrodinamika Pesisir Pantai Utara Jawa Tengah</div><div class="meta">Anggota · Hibah internal universitas · Nasional · 4 mahasiswa terlibat</div></li></ol></section>
   
   
   
@@ -111,5 +132,6 @@ footer a{color:#fff;margin-right:14px}
 </main>
 <footer><div><span>Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 09 Desember 2026</span>
   <span><a href="../index.html">Beranda</a><a href="../kurikulum.html">Kurikulum</a><a href="../privasi.html">Kebijakan privasi</a></span></div></footer>
+
 </body>
 </html>

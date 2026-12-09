@@ -51,7 +51,7 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=ac298345';
+import { halamanAktif } from './fitur.js?v=bd768121';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
@@ -220,7 +220,8 @@ export const MODUL = [
   { judul: 'Mutu dan pemantauan', ket: 'Skor LAM, LED dan grafiknya, siklus mutu, survei kepuasan, mutu data, dan pemantauan kinerja.', halaman: [
     { sub: 'Akreditasi', href: 'skor.html', judul: 'Skor akreditasi dan LED', tampil: akreditasi,
       ket: 'Perkiraan skor per butir, rekap bukti, unduh draf LED.' },
-    { sub: 'Akreditasi', href: 'rincian.html?butir=23', judul: 'Rincian butir', tampil: akreditasi,
+    // lam: rincian rumus butir 1-60 LAM Teknik; LAMDEPILAR tidak punya butir kuantitatif (2026-12-09).
+    { sub: 'Akreditasi', href: 'rincian.html?butir=23', judul: 'Rincian butir', tampil: akreditasi, lam: true,
       ket: 'Data di balik angka tiap butir kuantitatif.' },
     { sub: 'Akreditasi', href: 'narasi-led.html', judul: 'Narasi LED', boleh: s => penyusun(s) || mutu(s),
       ket: 'Isian narasi per butir; tersimpan dan masuk draf LED saat diunduh.' },
@@ -576,7 +577,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=77bbac08').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=9ea3e22e').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {
