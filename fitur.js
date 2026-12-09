@@ -11,14 +11,31 @@ export const MODUL_OPSIONAL = {
   kemahasiswaan: 'Layanan dan pengajuan mahasiswa (KP, TA, lomba, surat)', jadwal: 'Jadwal kuliah dan jadwal berhalangan',
   kabar: 'Kabar kegiatan', profil_prodi: 'Kelola profil prodi dan laboratorium',
   publik: 'Situs publik (beranda, daftar dosen, kurikulum, kinerja, dan halaman umum lain)',
+  // Prodi lain hanya fitur akreditasi (pemilik 2026-12-09, "matikan semua"): operasional prodi yang ditambahkan sesudah 26 Nov.
+  operasional: 'Operasional prodi (surat dan SK, tanda tangan Kaprodi, insentif publikasi, ujian, pantauan semester, rencana pengembangan, forum pemangku)',
 };
 // Paket yang ditawarkan install.py (keputusan pemilik 2026-11-12). Samakan dengan
 // PAKET di tools/install.py (diuji tests/test_install.py).
 export const PAKET = {
   lengkap: [],
   // Khusus akreditasi (pemilik 2026-11-23): ruang kerja akreditasi + kurikulum/CPL/RPS saja, tanpa situs publik.
-  akreditasi: ['rapat', 'hibah', 'kalender', 'pengingat', 'kepakaran', 'sdgs', 'kemahasiswaan', 'jadwal', 'kabar', 'profil_prodi', 'publik'],
+  akreditasi: ['rapat', 'hibah', 'kalender', 'pengingat', 'kepakaran', 'sdgs', 'kemahasiswaan', 'jadwal', 'kabar', 'profil_prodi', 'publik',
+    'operasional'],
 };
+// Halaman yang sengaja tidak bermodul (selalu menyala). Halaman baru wajib masuk HALAMAN atau daftar ini (diuji
+// tests/js/paket_akreditasi.test.mjs), supaya paket akreditasi tidak ikut menampilkan fitur baru (pemilik 2026-12-09).
+export const SELALU_AKTIF = [
+  // ruang kerja akreditasi, kurikulum/CPL/RPS, data dosen
+  'cpmk.html', 'dasbor.html', 'data-prodi.html', 'ekuivalensi.html', 'evaluasi-pembelajaran.html', 'grafik.html',
+  'hasil-survei.html', 'input-butir.html', 'input.html', 'jejak.html', 'karya.html', 'kegiatan-akreditasi.html', 'kelas.html',
+  'kelengkapan.html', 'kelola-dosen.html', 'kelola-survei.html', 'koordinator-mk.html', 'koordinator.html', 'lkd.html',
+  'mk-saya.html', 'monitoring.html', 'mutu-data.html', 'narasi-led.html', 'nilai-cpl.html', 'panduan.html', 'pemakaian.html',
+  'pjp.html', 'portofolio.html', 'privasi.html', 'profil.html', 'rincian.html', 'rps-kurikulum.html', 'rps.html',
+  'siklus-ppepp.html', 'silabus.html', 'skor.html', 'survei.html', 'target.html', 'tinjauan-rps.html', 'verifikasi-rps.html',
+  'verifikasi.html', 'ruang-kerja.html',
+  // alat bantu
+  'mulai.html', 'kapasitas.html',
+];
 const HALAMAN = {
   'rapat.html': 'rapat', 'hadir.html': 'rapat', 'hibah.html': 'hibah', 'kalender.html': 'kalender',
   'pengingat.html': 'pengingat', 'keahlian.html': 'kepakaran', 'sdgs.html': 'sdgs', 'sdgs-bukti.html': 'sdgs',
@@ -45,6 +62,15 @@ const HALAMAN = {
   'tugas-akhir.html': 'publik', 'kontak.html': 'publik', 'biaya-beasiswa.html': 'publik',
   'kunjungan-situs.html': 'publik', 'kelengkapan-situs.html': 'publik',
   'karier.html': 'publik',   // 202: lowongan kerja dan magang (pemilik 2026-11-28)
+  // Halaman sesudah 26 Nov (pemilik 2026-12-09: prodi lain hanya fitur akreditasi, "matikan semua").
+  'bimbingan-saya.html': 'kemahasiswaan', 'dispensasi-kp.html': 'kemahasiswaan', 'formulir-mahasiswa.html': 'kemahasiswaan',
+  'yudisium.html': 'kemahasiswaan', 'verifikasi-yudisium.html': 'kemahasiswaan',
+  'lab-inventaris.html': 'profil_prodi',
+  'laporan-tahunan.html': 'publik', 'peminatan.html': 'publik',
+  'surat.html': 'operasional', 'verifikasi-surat.html': 'operasional', 'tanda-tangan-dokumen.html': 'operasional',
+  'v.html': 'operasional', 'verifikasi-ttd.html': 'operasional', 'insentif.html': 'operasional',
+  'ujian.html': 'operasional', 'pantauan-semester.html': 'operasional', 'jurnal-kuliah.html': 'operasional',
+  'verifikasi-laporan.html': 'operasional', 'rencana-pengembangan.html': 'operasional', 'forum-pemangku.html': 'operasional',
 };
 
 const berkas = href => String(href ?? '').split(/[?#]/)[0].split('/').pop() || 'index.html';
