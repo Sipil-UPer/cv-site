@@ -72,6 +72,7 @@
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
+<link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bd768121">
@@ -126,6 +127,7 @@ import { keBase64 } from './pustaka-dokumen.js?v=63580dd8';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
 import { periksaBerkas, sidikBerkas } from './sidik-berkas.js?v=df37d0b5';
 import { buangBuktiLepas } from './hapus-berkas.js?v=cfa10ebe';
+import { periksaSpesimen, buatSpesimenPublik, teksWatermark } from './tanda-tangan.js?v=cf141f0c';
 import { PANGKAT_GOLONGAN, ISIAN_PROFIL, KOLOM_PROFIL, tampil as tampilIsian, sama, formLKPS, bacaFormLKPS, pasangEditor, bacaKataKunci,
   setelNamaTopik, htmlPilihTopik, bacaPilihTopik, MAKS_TOPIK, urlBukti, berkasLepas, bacaTautanLain, teksTautanLain, MAKS_TAUTAN }
   from './profil-dosen.js?v=f08efa8d';
@@ -168,6 +170,7 @@ const ISIAN = ISIAN_PROFIL;
 
 let ADA_TAUTAN = false;   // patch 146
 let ADA_PG = false;       // patch 275: pangkat/golongan
+let ADA_SPES = false, SPES_PNG = null;   // patch 277: spesimen tanda tangan berwatermark (halaman periksa QR)
 let SAYA = null, ADA_LKPS = true, ADA_ALT = false, ADA_FOTO = false, ADA_GELAR = false, ADA_NOMOR = false, MK_PRODI = null;
 let BAKU = null;   // daftar keahlian baku aktif (61-patch-keahlian-baku.sql); null bila belum ada
 // CV dosen otomatis (pemilik 2026-11-11): tombol di kartu "CV saya".
@@ -253,6 +256,8 @@ async function mulai(){
   // Kolom tambahan per patch (69, 146, 85, 111, 128) dan daftar acuan dibaca BERSAMAAN (pemilik 2026-12-03, percepat).
   // Dengan 246 kolom tambahan diambil dari baris yang sudah dimuat (tanpa permintaan); galat = patch belum ada, kartunya tidak tampil.
   const kol = k => dosenLogin(sb, session, k);
+  // 277: salinan publik spesimen milik sendiri (RLS: hanya baris sendiri); galat = patch belum ada, kartunya tidak tampil.
+  const pSp = sb.from('ttd_spesimen').select('publik_png').eq('dosen_id', SAYA.id).maybeSingle().then(r => r, e => ({ error: e }));
   const [rAlt, rTl, rFp, rNg, rNn, rb, rt, rMk, rPg] = await Promise.all([kol('email_alternatif'), kol('tautan_lain'), kol('foto_url'),
     kol('nama_gelar'), kol('nip,nuptk'),
     // Daftar keahlian baku (patch 61): dibaca pengguna terdaftar; gagal = belum ada patch, pemilih tidak tampil.
@@ -262,6 +267,7 @@ async function mulai(){
     sb.from('ref_mata_kuliah').select('kode,nama,sks,pengampu,aktif,unit_penyelenggara'), kol('pangkat_golongan')]);
   // Pangkat/golongan (275): gagal = belum ada patch, isian tidak tampil.
   ADA_PG = !rPg.error;
+  { const r = await pSp; ADA_SPES = !r.error; SPES_PNG = r.data?.publik_png || null; }
   if (ADA_PG) SAYA.pangkat_golongan = rPg.data?.pangkat_golongan ?? null;
   // Email alternatif untuk masuk (patch 69).
   const { data: alt, error: eAlt } = rAlt;
@@ -310,6 +316,7 @@ async function gambar(){
         <div><span>Peran</span>${esc(PERAN[SAYA.peran] || SAYA.peran)}</div>
       </div></div>
     ${ADA_FOTO ? htmlFoto() : ''}
+    ${ADA_SPES ? htmlSpesimen() : ''}
     ${ADA_GELAR ? `<div class="b"><h2>Nama dengan gelar</h2>
       <p class="ket">Dipakai di lembar pengesahan RPS dan dokumen resmi lain, mis. "Dr. Nama Lengkap, S.T., M.T.". Kosong = nama biasa.</p>
       <div class="aksi"><input id="namaGelar" aria-label="Nama dengan gelar" maxlength="200" style="flex:1;min-width:240px" value="${esc(SAYA.nama_gelar || '')}">
@@ -404,6 +411,7 @@ async function gambar(){
   if (tunggu) $('batalAjuan').onclick = () => hapusAjuan(tunggu, 'Batalkan ajuan perubahan profil?');
   if (!tunggu && !error) $('kirim').onclick = kirim;
   if (ADA_FOTO) pasangFoto();
+  if (ADA_SPES) pasangSpesimen();
   if (ADA_GELAR) $('simpanGelar').onclick = async () => {
     const m = $('gelarMsg'), v = $('namaGelar').value.trim().replace(/\s+/g, ' ');
     if (v && v.length < 3) { m.className = 'msg err'; m.textContent = 'Paling sedikit 3 huruf.'; return; }
@@ -421,6 +429,40 @@ async function gambar(){
     const { error } = await sb.rpc('atur_nip_nuptk', { p_nip: nip || null, p_nuptk: nuptk || null });
     m.className = 'msg ' + (error ? 'err' : 'ok'); m.textContent = error ? error.message : 'Tersimpan.';
     if (!error) { SAYA.nip = nip || null; SAYA.nuptk = nuptk || null; }
+  };
+}
+
+// Spesimen tanda tangan untuk halaman periksa QR (277, pemilik 2026-12-10): peramban membuat salinan kecil berwatermark
+// "HANYA UNTUK VERIFIKASI · <prodi>"; hanya salinan itu yang disimpan (berkas asli tidak dikirim ke mana pun) dan tampil di
+// verifikasi-ttd.html selama kode QR tanda tangan Anda masih berlaku, dengan watermark kedua (kode + tanggal).
+function htmlSpesimen(){
+  return `<div class="b"><h2>Spesimen tanda tangan</h2>
+    <p class="ket">Tampil di halaman periksa kode QR pada dokumen yang Anda tandatangani, supaya penerima dokumen bisa mencocokkan.
+      Yang disimpan hanya salinan kecil bertanda <b>HANYA UNTUK VERIFIKASI</b> (dibuat di peramban ini); berkas asli Anda tidak diunggah.
+      Gunakan gambar tanda tangan di atas latar putih atau transparan (PNG/JPG, maks. 2 MB), dipotong rapat.</p>
+    <div class="foto-profil">${SPES_PNG ? `<img src="${esc(SPES_PNG)}" alt="Spesimen tanda tangan berwatermark" style="width:240px;height:auto;border:1px solid var(--line)">`
+      : '<span class="ket" style="min-width:160px">Belum ada spesimen.</span>'}
+      <div><input type="file" id="spesBerkas" aria-label="Pilih gambar tanda tangan" accept=".png,.jpg,.jpeg">
+        <div class="aksi"><button class="btn" type="button" id="spesSimpan">Simpan spesimen</button>
+          ${SPES_PNG ? '<button class="btn ghost" type="button" id="spesHapus">Hapus</button>' : ''}
+          <span class="msg" id="spesMsg"></span></div></div></div></div>`;
+}
+function pasangSpesimen(){
+  const msg = (k, t) => { const m = $('spesMsg'); m.className = 'msg ' + k; m.textContent = t; };
+  const simpan = async png => { const { error } = await sb.rpc('ttd_spesimen_publik', { p_png: png }); if (error) throw error; SPES_PNG = png; };
+  $('spesSimpan').onclick = async () => {
+    const f = $('spesBerkas').files[0], g = periksaSpesimen(f);
+    if (g) return msg('err', g);
+    $('spesSimpan').disabled = true; msg('', 'Membuat salinan berwatermark…');
+    try {
+      const D = await fetch('data.json', { cache: 'no-cache' }).then(r => r.json(), () => ({})).catch(() => ({}));
+      await simpan(await buatSpesimenPublik(f, teksWatermark(D)));
+      await gambar(); $('spesMsg') && (msg('ok', 'Spesimen tersimpan; tampil di halaman periksa QR tanda tangan Anda.'));
+    } catch (err) { msg('err', 'Gagal: ' + (err.message || err)); $('spesSimpan').disabled = false; }
+  };
+  if ($('spesHapus')) $('spesHapus').onclick = async () => {
+    if (!confirm('Hapus spesimen? Halaman periksa QR tidak lagi menampilkan gambar tanda tangan Anda.')) return;
+    try { await simpan(null); await gambar(); } catch (err) { msg('err', 'Gagal: ' + (err.message || err)); }
   };
 }
 

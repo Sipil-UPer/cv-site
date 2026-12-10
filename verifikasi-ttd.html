@@ -34,9 +34,11 @@
   .ket{color:var(--muted);font-size:13px}
   code{font-family:var(--mono);font-size:12.5px;word-break:break-all}
   .kode{font-family:var(--mono);font-size:17px;font-weight:500;letter-spacing:.08em}
+  .spesimen{display:block;width:100%;max-width:360px;height:auto;border:1px solid var(--line);background:#fff;
+            -webkit-user-drag:none;user-select:none}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="tanda-tangan.js?v=c556f218">
+<link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <!-- /muat-awal -->
 </head>
@@ -71,7 +73,7 @@ addEventListener('error', function (e) {
 // halaman ini (?k=<kode>). Data dari ttd_qr_cek (fungsi publik, hanya baca): nama, peran, waktu, judul dokumen, status.
 // NIP, email, dan isi dokumen TIDAK ditampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { kodePendek } from './tanda-tangan.js?v=c556f218';
+import { kodePendek, tandaiSpesimen } from './tanda-tangan.js?v=cf141f0c';
 import { pasangPeriksaBerkas } from './sidik-pdf.js?v=18055785';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '');
@@ -105,11 +107,15 @@ async function mulai(){
       <tr><th>Tanggal dan jam</th><td>${esc(waktu(v.waktu))}</td></tr>
       <tr><th>Jenis</th><td>${esc(JENIS[v.jenis] || v.jenis)}</td></tr>
       <tr><th>Dokumen</th><td>${esc(v.judul)}</td></tr>
+      ${v.berlaku && v.spesimen ? `<tr><th>Spesimen ${paraf ? 'pemaraf' : 'tanda tangan'}</th><td><img id="spesimen" class="spesimen" alt="Spesimen tanda tangan ${esc(v.nama)}, bertanda hanya untuk verifikasi">
+        <div class="ket">Hanya untuk mencocokkan. Gambar ini bukan tanda tangan sah tanpa kode QR di dokumen.</div></td></tr>` : ''}
       <tr><th>Kode verifikasi</th><td><span class="kode">${esc(kodePendek(kode))}</span><div class="ket"><code>${esc(kode)}</code></div></td></tr>
     </table>
     <p class="ket">Kode verifikasi yang sama tercetak di kaki setiap halaman dokumen bersama nomor halamannya.
       Halaman dengan kode lain, atau nomor halaman yang meloncat, bukan bagian dokumen yang ditandatangani. Isi dokumen tidak ditampilkan di sini.</p></div>`;
   pasangPeriksaBerkas($('isi'), sb, kode);   // 273
+  // 277 (pemilik 2026-12-10): spesimen berwatermark + watermark kedua kode dan tanggal (dibakar ke gambar, ikut tangkapan layar).
+  if ($('spesimen')) tandaiSpesimen(v.spesimen, kode, v.waktu).then(png => { $('spesimen').src = png; }, () => { $('spesimen').closest('tr').remove(); });
 }
 mulai().catch(e => { $('isi').innerHTML = `<div class="hasil tidak"><h2>Gagal memeriksa</h2><p>${esc(e.message)}</p></div>`; });
 </script>

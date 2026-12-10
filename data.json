@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "09 Desember 2026",
+ "diperbarui": "10 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -9645,6 +9645,16 @@
    "magang": 0,
    "bidang": [
     "Konsultan"
+   ],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
+   "instansi": "PT AGINCOURT RESOURCES",
+   "kp": 1,
+   "magang": 0,
+   "bidang": [
+    "Community Infrastructure Development"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026

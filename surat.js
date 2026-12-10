@@ -48,25 +48,32 @@ export function barisLampiran(rincian = []){
   for (const r of rincian) {
     const baru = r.dosen_id !== akhir; akhir = r.dosen_id; if (baru) n++;
     out.push([baru ? String(n) : '', baru ? r.nama || '' : '', baru ? r.nidn || '' : '', baru ? r.status || '' : '',
-      [r.kode_mk, r.mk].filter(Boolean).join(' '), r.kelas || '', r.sks == null ? '' : String(r.sks), r.ket || '']);
+      [r.kode_mk, r.mk].filter(Boolean).join(' '), r.kelas || '', r.sks == null ? '' : String(r.sks), ketLampiran(r)]);
   }
   return out;
 }
-/** Ringkasan lampiran: { dosen, kelas } (kelas = baris dosen-kelas yang berbeda). */
+/** Keterangan baris lampiran: peran dan mahasiswa (lampiran dari Excel, 278) lalu keterangan bebas. */
+export const ketLampiran = r => [r.peran, [r.nim, r.mhs].filter(Boolean).join(' '), r.ket].map(x => String(x ?? '').trim()).filter(Boolean).join('; ');
+/** Ringkasan lampiran: { dosen, kelas, mhs } (kelas = MK-kelas berbeda; mhs = NIM berbeda, lampiran pembimbing/penguji 278). */
 export const ringkasRincian = (rincian = []) => ({ dosen: new Set(rincian.map(r => r.dosen_id)).size,
-  kelas: new Set(rincian.map(r => `${r.kode_mk}|${r.kelas}`)).size });
+  kelas: new Set(rincian.filter(r => r.kode_mk || r.kelas).map(r => `${r.kode_mk}|${r.kelas}`)).size,
+  mhs: new Set(rincian.filter(r => String(r.nim ?? '').trim()).map(r => String(r.nim).trim())).size });
+/** "2 dosen, 3 kelas" / "2 dosen, 5 mahasiswa"; jumlah nol tidak ditulis. */
+export const teksRingkas = r => [`${r.dosen} dosen`, r.kelas ? `${r.kelas} kelas` : '', r.mhs ? `${r.mhs} mahasiswa` : ''].filter(Boolean).join(', ');
 
 /**
  * Isi <w:body> surat. S = versi disahkan (surat.sah) atau draf {jenis, jenis_nama, perihal, tujuan, isi, dosen:[{nama,nidn}]}.
  * o = { prodi, institusi, url (alamat verifikasi), qr (true bila gambar rIdQR disertakan), konsep (belum disahkan),
- *       penandatangan: {jabatan, nama, nip, sebutan} untuk konsep }.
+ *       penandatangan: {jabatan, nama, nip, sebutan} untuk konsep,
+ *       lampiranSaja (278, pemilik 2026-12-10: SK hanya lampiran untuk memo ke fakultas) = hanya halaman lampiran }.
  */
 export function isiSurat(S, o = {}){
   const out = [], sk = S.jenis === 'sk', pt = S.penandatangan || o.penandatangan || {};
   const kop = [o.institusi, o.prodi].filter(Boolean);
   kop.forEach((k, i) => out.push(para(run(k.toUpperCase(), { b: true, sz: i ? 24 : 22 }), { jc: 'center', before: 0, after: i === kop.length - 1 ? 240 : 0 })));
-  if (o.konsep) out.push(para(run('KONSEP — belum ditandatangani; nomor diberikan saat disahkan', { b: true, sz: 18, warna: 'C00000' }), { jc: 'center', after: 200 }));
   const nomor = S.nomor || '……/……/……/……';
+  if (o.lampiranSaja) return isiLampiranMemo(S, out, nomor);   // nomor diisi fakultas
+  if (o.konsep) out.push(para(run('KONSEP — belum ditandatangani; nomor diberikan saat disahkan', { b: true, sz: 18, warna: 'C00000' }), { jc: 'center', after: 200 }));
   if (sk) {
     out.push(para(run('KEPUTUSAN', { b: true, sz: 26 }), { jc: 'center', after: 40 }));
     out.push(para(run(`${(pt.sebutan || PENANDATANGAN.dekan).toUpperCase()}`, { b: true }), { jc: 'center', after: 40 }));
@@ -108,12 +115,29 @@ export function isiSurat(S, o = {}){
     out.push(para('', { after: 120 }));
     out.push(tabel(barisLampiran(rincian), [4, 21, 12, 7, 22, 6, 6, 20]));
     const r = ringkasRincian(rincian);
-    out.push(para(run(`Jumlah: ${r.dosen} dosen, ${r.kelas} kelas.`, { sz: 18 }), { jc: 'left', before: 0, after: 0 }));
+    out.push(para(run(`Jumlah: ${teksRingkas(r)}.`, { sz: 18 }), { jc: 'left', before: 0, after: 0 }));
     out.push(kanan(run(pt.sebutan || PENANDATANGAN[pt.jabatan] || ''), { before: 360 }));
     out.push(kanan(run(''), { after: 600 }));
     out.push(kanan(run(pt.nama || '(……………………………)', { b: true })));
     if (pt.nip) out.push(kanan(run(`NIP ${pt.nip}`)));
   }
+  return out.join('');
+}
+/** 278: lampiran SK untuk memo ke fakultas (tanpa badan SK, tanpa tanda tangan): tabel rincian, atau daftar nama. */
+function isiLampiranMemo(S, out, nomor){
+  const t = (x, o = {}) => para(run(x, { b: true, ...o }), { jc: 'left', before: 0, after: 0 });
+  const rincian = Array.isArray(S.rincian) ? S.rincian : [], dosen = S.dosen || [];
+  out.push(t('LAMPIRAN'));
+  out.push(t(`KEPUTUSAN ${PENANDATANGAN.dekan.toUpperCase()}`));
+  out.push(t(`NOMOR ${nomor}`));
+  out.push(t(`TENTANG ${String(S.perihal || '').toUpperCase()}`));
+  out.push(para('', { after: 120 }));
+  if (rincian.length) {
+    out.push(tabel(barisLampiran(rincian), [4, 21, 12, 7, 22, 6, 6, 20]));
+    out.push(para(run(`Jumlah: ${teksRingkas(ringkasRincian(rincian))}.`, { sz: 18 }), { jc: 'left', before: 0, after: 0 }));
+  } else if (dosen.length) {
+    out.push(tabel([['No', 'Nama', 'NIDN'], ...dosen.map((d, i) => [String(i + 1), d.nama || '', d.nidn || ''])]));
+  } else out.push(teks('(Belum ada nama dosen.)'));
   return out.join('');
 }
 /** Word surat (Blob). qrPng = Uint8Array PNG kode QR alamat verifikasi, atau null. */
@@ -207,3 +231,73 @@ export function cariSkSemua(xs, jenisSk, o = {}, namaDosen = () => ''){
       && (!q || [s.nomor, s.perihal, ...(s.dosen_ids || []).map(namaDosen)].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.nomor || '').localeCompare(String(a.nomor || '')));
 }
+
+// ---------- 278 (pemilik 2026-12-10): nama dosen dari PDF SK, lampiran dari Excel, SK per mahasiswa ----------
+/** Teks untuk pencocokan nama: huruf kecil tanpa aksen, selain huruf/angka jadi satu spasi. */
+export const normalNama = t => ' ' + String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+/**
+ * Dosen yang disebut di teks SK: nama lengkap (tanpa gelar, kolom nama) muncul utuh, atau NIDN/NIDK (8-10 angka) muncul.
+ * Nama satu kata tidak dicocokkan (terlalu mudah keliru). -> [{ id, nama, lewat: 'nama'|'nidn' }]
+ */
+export function namaDosenDariTeks(teks, dosen = []){
+  const t = normalNama(teks), angka = ' ' + String(teks ?? '').replace(/\D+/g, ' ') + ' ';
+  const out = [];
+  for (const d of dosen) {
+    const n = normalNama(d.nama).trim(), nidn = String(d.nidn ?? '').trim();
+    if (n.split(' ').length >= 2 && t.includes(' ' + n + ' ')) out.push({ id: d.id, nama: d.nama_gelar || d.nama, lewat: 'nama' });
+    else if (/^\d{8,10}$/.test(nidn) && angka.includes(' ' + nidn + ' ')) out.push({ id: d.id, nama: d.nama_gelar || d.nama, lewat: 'nidn' });
+  }
+  return out;
+}
+const PDFJS_SK = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';   // sama dengan stempel-pdf.js
+const PDFJS_SK_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+/** Seluruh teks PDF (maks. 30 halaman) dengan pdf.js; '' bila PDF hasil pindaian tanpa lapisan teks. */
+export async function bacaTeksPdf(berkas, maksHalaman = 30){
+  const pdfjs = await import(PDFJS_SK);
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_SK_WORKER;
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await berkas.arrayBuffer()) }).promise;
+  const bag = [];
+  for (let i = 1; i <= Math.min(doc.numPages, maksHalaman); i++) {
+    const isi = await (await doc.getPage(i)).getTextContent();
+    bag.push(isi.items.map(x => x.str).join(' '));
+  }
+  return bag.join('\n');
+}
+
+/** Kolom templat lampiran SK (Excel). Baris pengajaran: kode MK + kelas; baris pembimbing/penguji: NIM + nama mahasiswa. */
+export const KOLOM_LAMPIRAN = ['NIDN/NIDK', 'Nama dosen', 'Kode MK', 'Mata kuliah', 'Kelas', 'sks', 'Peran', 'NIM', 'Nama mahasiswa', 'Keterangan'];
+export const templatLampiran = () => [KOLOM_LAMPIRAN,
+  ['0312345678', 'Nama Dosen Contoh', 'SI2101', 'Mekanika Tanah', 'A', '3', '', '', '', 'hapus baris contoh ini'],
+  ['0312345678', 'Nama Dosen Contoh', '', '', '', '', 'Pembimbing 1', '105219001', 'Nama Mahasiswa Contoh', 'hapus baris contoh ini']];
+const kunciKolom = h => normalNama(h).trim();
+/**
+ * Baris Excel (SheetJS sheet_to_json header:1) -> { rincian, ids, galat }. Dosen dicocokkan lewat NIDN/NIDK, lalu nama
+ * (tanpa gelar, utuh); baris contoh templat dan baris kosong dilewati. status(d) = DTPS/DT/DTT (kelas.js tandaGolongan).
+ */
+export function bacaLampiranExcel(rows = [], dosen = [], status = () => '') {
+  const kepala = (rows[0] || []).map(kunciKolom), i = k => kepala.indexOf(kunciKolom(k));
+  const hilang = ['NIDN/NIDK', 'Nama dosen'].filter(k => i(k) < 0);
+  if (hilang.length) return { rincian: [], ids: [], galat: [`Kolom tidak ditemukan: ${hilang.join(', ')}. Pakai templat lampiran.`] };
+  const sel = (r, k) => (i(k) < 0 ? '' : String(r[i(k)] ?? '').trim());
+  const rincian = [], galat = [];
+  rows.slice(1).forEach((r, n) => {
+    if (!(r || []).some(v => String(v ?? '').trim()) || /hapus baris contoh/i.test(sel(r, 'Keterangan'))) return;
+    const nidn = sel(r, 'NIDN/NIDK').replace(/\s+/g, ''), nama = sel(r, 'Nama dosen');
+    const d = (nidn && dosen.find(x => String(x.nidn ?? '').trim() === nidn))
+      || (nama && dosen.find(x => normalNama(x.nama).trim() === normalNama(nama).trim()))
+      || (nama && namaDosenDariTeks(nama, dosen).length === 1 && dosen.find(x => x.id === namaDosenDariTeks(nama, dosen)[0].id));
+    if (!d) { galat.push(`Baris ${n + 2}: dosen "${nama || nidn}" tidak ada di daftar dosen.`); return; }
+    const sks = sel(r, 'sks');
+    rincian.push({ dosen_id: d.id, nama: d.nama_gelar || d.nama, nidn: /^LUAR-/i.test(d.nidn || '') ? '' : (d.nidn || ''),
+      status: status(d) || 'DTPS', kode_mk: sel(r, 'Kode MK').toUpperCase(), mk: sel(r, 'Mata kuliah'), kelas: sel(r, 'Kelas'),
+      sks: sks === '' || Number.isNaN(+sks) ? null : +sks, peran: sel(r, 'Peran'), nim: sel(r, 'NIM'), mhs: sel(r, 'Nama mahasiswa'),
+      ket: sel(r, 'Keterangan') });
+  });
+  if (!rincian.length && !galat.length) galat.push('Tidak ada baris lampiran (baris contoh templat dilewati).');
+  if (rincian.length > 1000) galat.push('Lampiran paling banyak 1000 baris.');
+  return { rincian, ids: [...new Set(rincian.map(x => x.dosen_id))], galat };
+}
+/** SK yang lampirannya memuat mahasiswa NIM ini (dosenId null = dosen mana pun, untuk Koordinator TA). */
+export const skMahasiswa = (xs, nim, dosenId = null) => (xs || []).filter(s => (s.rincian || [])
+  .some(r => samaK(r.nim, nim) && String(r.nim ?? '').trim() && (!dosenId || r.dosen_id === dosenId)));

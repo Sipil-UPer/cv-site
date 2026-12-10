@@ -8,7 +8,7 @@
 // tanggal; paraf = "Kode verifikasi XXXXXXXX · hal. n/N" di kaki setiap halaman lampiran. Spesimen gambar (baris 'ttd') diabaikan.
 import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
 import { gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=f9953f94';
-import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=c556f218';
+import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=cf141f0c';
 import { namaBerkasFormulir } from './insentif-formulir.js?v=f4f243d5';
 
 export const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';

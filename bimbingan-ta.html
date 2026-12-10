@@ -42,7 +42,7 @@
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="surat.js?v=9b30a9e5">
+<link rel="modulepreload" href="surat.js?v=50329b65">
 <link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
 <link rel="modulepreload" href="penilaian-ta.js?v=4ef4c52f">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
@@ -90,7 +90,7 @@ import { gerbang } from './menu.js?v=a0aa7c99';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
 import { punya } from './koordinator.js?v=462902c1';
-import { skKategori, htmlDaftarSk, pasangSalinSk } from './surat.js?v=9b30a9e5';
+import { skKategori, htmlDaftarSk, pasangSalinSk, skMahasiswa, tautanSister } from './surat.js?v=50329b65';
 import { HARI_LAMA, NAMA_TAHAP, labelCara, statusBimbingan, hariSejak } from './bimbingan-ta.js?v=9845e320';
 import { htmlArsipTA } from './penilaian-ta.js?v=4ef4c52f';
 import { appsScript, bukaIsi, bukaBerkas } from './pengajuan-mhs.js?v=5a84f3eb';
@@ -102,6 +102,7 @@ const tgl = s => s ? new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDat
 const tulis = (id, k, t) => { const m = $(id); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
 
 let SAYA = null, KOOR = false, REKAP = [], CATATAN = [], DOSEN = {}, BUKA = '', SEMUA = false, SYARAT = [];
+let SK_TA = [];   // 278: SK pembimbing/penguji TA yang lampirannya memuat NIM mahasiswa
 
 // 179: lampiran catatan bimbingan (dibuka lewat Apps Script dengan token login; dihapus otomatis 30 hari setelah lulus).
 const lampiran = c => c.lampiran_url ? `<div class="ket">Lampiran: <button type="button" class="b kecil dua" data-lampiran="${c.id}">${esc(c.lampiran_nama || 'berkas')}</button></div>`
@@ -163,7 +164,10 @@ function gambarRekap(){
     ${!xs.length ? '<p class="kosong">Belum ada mahasiswa TA.</p>' : `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Pembimbing</th>
       <th class="n">Terkonfirmasi</th><th class="n">Menunggu</th><th class="n">Dikembalikan</th><th>Bimbingan terakhir</th><th>Tahap lulus</th><th></th></tr></thead>
       <tbody>${xs.map(r => { const h = hariSejak(r.terakhir);
-        return `<tr${r.nim === BUKA ? ' class="pilih"' : ''}><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}</div></td><td>${esc(r.pembimbing || '–')}</td>
+        // 278: SK pembimbing/penguji yang lampirannya (dari Excel) memuat NIM ini; dosen biasa: hanya baris dirinya.
+        const sk = skMahasiswa(SK_TA, r.nim, KOOR ? null : SAYA.id).map(s => { const u = tautanSister(s, location.href);
+          return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">SK ${esc(s.nomor || '')}</a>` : `SK ${esc(s.nomor || '')}`; }).join(', ');
+        return `<tr${r.nim === BUKA ? ' class="pilih"' : ''}><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}</div></td><td>${esc(r.pembimbing || '–')}${sk ? `<div class="ket">${sk}</div>` : ''}</td>
         <td class="n">${r.sah}</td><td class="n">${r.menunggu || ''}</td><td class="n">${r.dikembalikan || ''}</td>
         <td>${r.terakhir ? `${esc(tgl(r.terakhir))} <span class="${h > HARI_LAMA && r.tahap_lulus !== 'sidang_akhir' ? 'lewat' : 'ket'}">(${h} hari)</span>`
           : `<span class="${r.tahap_lulus === 'sidang_akhir' ? 'ket' : 'lewat'}">belum ada</span>`}</td>
@@ -295,14 +299,23 @@ async function mulai(){
     <h2 id="sk-ta">SK pembimbing dan penguji TA</h2><div id="skTa"><p class="kosong">Memuat…</p></div>`;
   pasangTab($('isi'));
   // SK pembimbing/penguji TA yang menyebut Anda (201/203, pemilik 2026-11-28): bukti bimbingan untuk BKD/SISTER.
-  sb.from('surat').select('id,nomor,tanggal,perihal,status,kategori,tahun_akademik,semester,arsip_url,kode_verifikasi,dosen_ids')
+  sb.from('surat').select('id,nomor,tanggal,perihal,status,kategori,tahun_akademik,semester,arsip_url,kode_verifikasi,dosen_ids,rincian')
     .contains('dosen_ids', [SAYA.id]).in('status', ['disahkan', 'arsip']).then(r => {
+      // 278: SK per mahasiswa di Rekap (lampiran memuat NIM); digambar ulang bila rekap sudah tampil.
+      if (!KOOR) {
+        SK_TA = r.error ? [] : skKategori(r.data || [], SAYA.id, ['pembimbing_ta', 'penguji_ta']);
+        if (SK_TA.some(s => (s.rincian || []).some(x => x.nim)) && $('rekap')?.querySelector('table')) gambarRekap();
+      }
       const el = $('skTa'); if (!el) return;
       const xs = r.error ? null : skKategori(r.data || [], SAYA.id, ['pembimbing_ta', 'penguji_ta']);
       el.innerHTML = xs === null ? '<p class="kosong">Daftar SK belum tersedia.</p>' : xs.length ? htmlDaftarSk(xs, location.href)
         : '<p class="kosong">Belum ada SK pembimbing atau penguji TA yang menyebut nama Anda (kategori diisi admin di Surat dan SK).</p>';
       pasangSalinSk(el);
     }, () => {});
+  // 278: Koordinator TA/admin melihat SK pembimbing/penguji semua mahasiswa (Cari SK 219 boleh dibaca semua dosen).
+  if (KOOR) sb.from('surat').select('id,nomor,tanggal,status,kategori,arsip_url,kode_verifikasi,rincian').in('status', ['disahkan', 'arsip'])
+    .in('kategori', ['pembimbing_ta', 'penguji_ta']).then(r => { if (r.error) return; SK_TA = r.data || [];
+      if (SK_TA.some(s => (s.rincian || []).some(x => x.nim)) && $('rekap')?.querySelector('table')) gambarRekap(); }, () => {});
   gambar();
   if (KOOR) {   // 178
     const D = await fetch('data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));

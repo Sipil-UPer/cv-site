@@ -15,16 +15,16 @@ import { halamanAktif } from './fitur.js?v=bd768121';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=35750f43';
-import { tugasSurat } from './surat.js?v=9b30a9e5';
+import { tugasSurat } from './surat.js?v=50329b65';
 import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
 import { tugasLab } from './lab.js?v=a4b9b40f';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=84f205de';
+import { tugasLaporan } from './laporan-semester.js?v=c26a2eb9';
 import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
-import { tugasTtd } from './tanda-tangan.js?v=c556f218';
-import { tugasUbahTa } from './ta-ubah.js?v=3de3c930';
+import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
+import { tugasUbahTa } from './ta-ubah.js?v=282e2367';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.

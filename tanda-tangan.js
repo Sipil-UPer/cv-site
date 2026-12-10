@@ -78,3 +78,58 @@ export function tugasTtd(xs, { penanda = false, pengaju = null } = {}, kini = ne
   }
   return out;
 }
+
+// ---------- 277 (pemilik 2026-12-10): spesimen berwatermark di halaman periksa QR ----------
+// Yang disimpan hanya salinan kecil berwatermark (dibuat di peramban); berkas asli tidak dikirim ke mana pun.
+export const SPESIMEN_PUBLIK_MAKS = 300000;                         // sama dengan batas publik_png di 277
+export const SPESIMEN_PUBLIK_UKURAN = { lebar: 480, tinggi: 200 };  // piksel salinan publik
+/** Watermark permanen, mis. 'HANYA UNTUK VERIFIKASI · Teknik Sipil UPer' (data.json: prodi + situs.singkatan, atau institusi). */
+export function teksWatermark(D = {}){
+  const inst = String(D?.situs?.singkatan || D?.institusi || '').trim();
+  const prodi = [String(D?.prodi || '').trim(), inst].filter(Boolean).join(' ');
+  return ['HANYA UNTUK VERIFIKASI', prodi].filter(Boolean).join(' · ');
+}
+/** Ukuran gambar w x h yang dimuat ke dalam kotak: perbandingan tetap, tidak diperbesar. */
+export function muatKotak(w, h, kotak = SPESIMEN_PUBLIK_UKURAN){
+  const s = Math.min(1, kotak.lebar / (w || 1), kotak.tinggi / (h || 1));
+  return { w: Math.max(1, Math.round((w || 1) * s)), h: Math.max(1, Math.round((h || 1) * s)) };
+}
+/** Teks miring berulang menutupi seluruh kanvas (watermark). */
+export function tulisWatermark(ctx, w, h, teks, { warna = 'rgba(30,64,175,.30)', ukuran = 13, sudut = -18 } = {}){
+  ctx.save();
+  ctx.fillStyle = warna; ctx.font = `600 ${ukuran}px system-ui, sans-serif`; ctx.textBaseline = 'middle';
+  ctx.translate(w / 2, h / 2); ctx.rotate(sudut * Math.PI / 180);
+  const lebar = ctx.measureText(teks + '     ').width, langkah = ukuran * 2.6, R = Math.hypot(w, h);
+  for (let y = -R, baris = 0; y <= R; y += langkah, baris++)
+    for (let x = -R - (baris % 2) * lebar / 2; x <= R; x += lebar) ctx.fillText(teks, x, y);
+  ctx.restore();
+}
+const muatGambarSpesimen = src => new Promise((ok, no) => {
+  const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Gambar spesimen tidak bisa dibaca.')); i.src = src; });
+/** Salinan publik: gambar diperkecil di atas latar putih + watermark permanen -> data URL PNG (<= SPESIMEN_PUBLIK_MAKS). */
+export async function buatSpesimenPublik(berkas, teks){
+  const url = URL.createObjectURL(berkas);
+  try {
+    const img = await muatGambarSpesimen(url);
+    const { lebar, tinggi } = SPESIMEN_PUBLIK_UKURAN, tepi = 12;
+    const k = muatKotak(img.naturalWidth, img.naturalHeight, { lebar: lebar - 2 * tepi, tinggi: tinggi - 2 * tepi });
+    const c = document.createElement('canvas'); c.width = lebar; c.height = tinggi;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lebar, tinggi);
+    ctx.drawImage(img, Math.round((lebar - k.w) / 2), Math.round((tinggi - k.h) / 2), k.w, k.h);
+    tulisWatermark(ctx, lebar, tinggi, teks);
+    const png = c.toDataURL('image/png');
+    if (png.length > SPESIMEN_PUBLIK_MAKS) throw new Error('Gambar spesimen terlalu rumit; potong lebih rapat di sekitar tanda tangan.');
+    return png;
+  } finally { URL.revokeObjectURL(url); }
+}
+/** Halaman periksa: spesimen + watermark kedua (kode verifikasi + tanggal) -> data URL PNG; tangkapan layar ikut bertanda. */
+export async function tandaiSpesimen(png, kode, iso){
+  const img = await muatGambarSpesimen(png);
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  tulisWatermark(ctx, c.width, c.height, `Kode ${kodePendek(kode)} · ${tanggalTtd(iso)}`,
+    { warna: 'rgba(185,28,28,.26)', ukuran: 12, sudut: 16 });
+  return c.toDataURL('image/png');
+}
