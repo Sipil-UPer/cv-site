@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "10 Desember 2026",
+ "diperbarui": "11 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -9593,6 +9593,40 @@
    "status": "selesai"
   },
   {
+   "id": 156,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-14",
+   "jam": "10.00-11.00",
+   "ruang": "Ruang Rapat Dosen 8204",
+   "daring": false,
+   "judul": "ANALISIS KINERJA SIMPANG BERSINYAL MENGGUNAKAN SOFTWARE \nPTV VISSIM STUDENT VERSION DENGAN METODE PKJI 2023 \n(STUDI KASUS : SIMPANG TIGA JALAN RAWA BELONG – PALMERAH \nBARAT, JAKARTA BARAT)",
+   "mahasiswa": [
+    "Mohammad Afriansyah Yudha Pratama"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    },
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Dr. Ir. Arianta, IPM",
+     "slug": "arianta"
+    },
+    {
+     "nama": "Fera Dwi Setyani, M.T.",
+     "slug": "fera-dwi-setyani"
+    }
+   ],
+   "status": "terjadwal"
+  },
+  {
    "id": 154,
    "tahap": "seminar_proposal",
    "tahap_label": "Seminar proposal",
@@ -9625,9 +9659,60 @@
     }
    ],
    "status": "terjadwal"
+  },
+  {
+   "id": 155,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-14",
+   "jam": "13.00-14.00",
+   "ruang": "Ruang Rapat Dosen 8204",
+   "daring": false,
+   "judul": "Pemetaan dan analisis daerah rawan banjir menggunakan sistem informasi geografis",
+   "mahasiswa": [
+    "Zulfahmi Ramadhandy Ollong"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Nurul Fajar Januriyadi, Ph.D",
+     "slug": "nurul-fajar-januriyadi"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
+     "slug": "teuku-mahlil"
+    },
+    {
+     "nama": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
+     "slug": "gati-annisa-hayu"
+    }
+   ],
+   "status": "terjadwal"
   }
  ],
  "tempat_kp": [
+  {
+   "instansi": "PT. TETHAGRA CATUR MATRA",
+   "kp": 3,
+   "magang": 0,
+   "bidang": [
+    "Konsultan",
+    "SE STRUKTUR"
+   ],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
+   "instansi": "PT. HANKEN INDONESIA",
+   "kp": 2,
+   "magang": 0,
+   "bidang": [
+    "Divisi K3 (Keselamatan dan Kesehatan Kerja)"
+   ],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
   {
    "instansi": "PT. HUTAMA KARYA (PERSERO)",
    "kp": 2,
@@ -9635,16 +9720,6 @@
    "bidang": [
     "ENGINEERING, OPRASIONAL DAN QHSSE",
     "ENGINEERING, OPERASIONAL, QHSSE"
-   ],
-   "tahun_awal": 2026,
-   "tahun_akhir": 2026
-  },
-  {
-   "instansi": "PT. TETHAGRA CATUR MATRA",
-   "kp": 2,
-   "magang": 0,
-   "bidang": [
-    "Konsultan"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
@@ -9692,6 +9767,14 @@
    "bidang": [
     "Production and Project"
    ],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
+   "instansi": "PT. YAWIRAYA BINA MANDIRI",
+   "kp": 1,
+   "magang": 0,
+   "bidang": [],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   }
