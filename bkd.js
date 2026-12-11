@@ -6,7 +6,7 @@
 import { ubahan } from './prestasi.js?v=81fde2e3';
 import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
 import { htmlTautanButir, tsDariTA } from './tautan-butir.js?v=2d720051';
-import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=50329b65';
+import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=2ac1342a';
 
 // Bagian C LKD. Pendidikan dipecah per PS untuk Tabel 4.c; SISTER tidak
 // punya kolom prodi, jadi dosen memilahnya menurut kode kelas.

@@ -250,6 +250,11 @@ export function namaDosenDariTeks(teks, dosen = []){
   }
   return out;
 }
+/** Nomor SK dari teks PDF ("NOMOR: 12/SK/FT/2026" atau "Nomor 012/UP-FT/SK/XII/2026"); null bila tidak ada. */
+export function nomorSkDariTeks(teks){
+  const m = String(teks ?? '').match(/\bnomor\s*[:.]?\s*([A-Za-z0-9][A-Za-z0-9.\-]*(?:\s*\/\s*[A-Za-z0-9.\-]+)+)/i);
+  return m ? m[1].replace(/\s+/g, '').slice(0, 120) : null;
+}
 const PDFJS_SK = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';   // sama dengan stempel-pdf.js
 const PDFJS_SK_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
 /** Seluruh teks PDF (maks. 30 halaman) dengan pdf.js; '' bila PDF hasil pindaian tanpa lapisan teks. */

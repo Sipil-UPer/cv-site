@@ -125,13 +125,13 @@
 <link rel="modulepreload" href="kurikulum-cpl.js?v=2ae1a0fb">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
-<link rel="modulepreload" href="surat.js?v=50329b65">
+<link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="bkd.js?v=6471aca1">
+<link rel="modulepreload" href="bkd.js?v=175e98f0">
 <link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="fitur.js?v=bd768121">
@@ -199,13 +199,13 @@ import { bacaKerjasama, rencanaImporKS, LEMBAR_KS } from './impor-kerjasama.js?v
 import { bacaCSV, normKur, normCpl, KOLOM_IMPOR, CONTOH_IMPOR, rencanaImpor, sebaranCPL, htmlSebaran } from './kurikulum-cpl.js?v=2ae1a0fb';
 import { htmlContoh, pasangContoh, JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
 import { infoJenis } from './rencana-bukti.js?v=6ca842ca';
-import { KATEGORI_SK } from './surat.js?v=50329b65';
+import { KATEGORI_SK, namaDosenDariTeks, bacaTeksPdf, nomorSkDariTeks } from './surat.js?v=2ac1342a';
 import { ASPEK_KEPUASAN } from './butir-manual.js?v=d3f77753';
 import { BOBOT } from './bobot.js?v=5a460c17';
 import { nomorButir, htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
 import { tautanBerkas, privatkanLama, adalahPrivat } from './tautan-privat.js?v=a1c94639';
-import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=6471aca1';
+import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=175e98f0';
 import { teksPelaksanaan } from './rekap-kp.js?v=be8e5bf0';
 // Rentang nomor butir instrumen aktif (LAM Teknik 1-60, LAMDEPILAR 101-130; 159-patch, 2026-11-24).
 const NO_BUTIR = Object.keys(BOBOT).map(Number);
@@ -2825,6 +2825,7 @@ async function bukaPustaka(){
   pasangRapikan(sb, $('rapikan'), { tabel: TABEL, saran: SARAN_DOK, oleh: SAYA.email,
     selesai: async () => { await muatPustaka(); await gambarPustaka(); } });
   if ($('pk_jenis')) {
+    $('pk_berkas')?.addEventListener('change', bacaPdfSkDosen);   // 278
     const ket = () => {
       // SK untuk dosen: isian sendiri (sub jenis, semester, dosen); isian pustaka biasa disembunyikan.
       const sk = $('pk_jenis').value === SK_DOSEN;
@@ -2931,7 +2932,8 @@ const htmlSkDosen = () => `<div class="fld lebar" id="pk_sk" hidden><div class="
       <input type="text" id="pk_perihal" maxlength="300" placeholder="mis. Pembimbing tugas akhir semester Genap 2026/2027"></div>
     <div class="fld lebar"><label for="pk_cari_dosen">Dosen yang disebut di SK (opsional)</label>
       <input type="search" id="pk_cari_dosen" placeholder="Saring nama dosen">
-      <div id="pk_dosen" class="ket" style="max-height:180px;overflow:auto;columns:2 260px;margin-top:4px">Memuat…</div></div></div>
+      <div id="pk_dosen" class="ket" style="max-height:180px;overflow:auto;columns:2 260px;margin-top:4px">Memuat…</div>
+      <p class="ket" id="pk_baca" role="status">Pilih PDF SK di kolom Berkas: nama dosen di dalamnya dicentang otomatis.</p></div></div>
     <p class="ket">Semua dosen bisa mencari SK ini di <a href="surat.html">Surat dan SK</a> (Cari SK). Dosen yang dicentang juga melihatnya
       di Surat dan SK saya; SK pengajaran tampil di Mata kuliah saya, SK pembimbing/penguji TA di Bimbingan TA.</p></div>`;
 async function muatDosenSk(){
@@ -2949,6 +2951,23 @@ async function muatDosenSk(){
     const q = $('pk_cari_dosen').value.trim().toLowerCase();
     document.querySelectorAll('#pk_dosen label').forEach(l => { l.hidden = !!q && !l.dataset.nama.includes(q); });
   };
+}
+// 278 (pemilik 2026-12-10): PDF SK dipilih -> dosen yang namanya (atau NIDN-nya) tercantum dicentang, nomor SK diisi bila kosong.
+async function bacaPdfSkDosen(){
+  const f = $('pk_berkas')?.files?.[0];
+  if ($('pk_jenis')?.value !== SK_DOSEN || !f || !/\.pdf$/i.test(f.name)) return;
+  await muatDosenSk();
+  $('pk_baca').textContent = 'Membaca nama di PDF…';
+  try {
+    const teks = await bacaTeksPdf(f);
+    if (!teks.trim()) { $('pk_baca').textContent = 'PDF tidak memuat teks (hasil pindaian): centang nama secara manual.'; return; }
+    const xs = namaDosenDariTeks(teks, DOSEN_SK || []), ids = new Set(xs.map(x => x.id));
+    document.querySelectorAll('#pk_dosen input').forEach(c => { if (ids.has(c.value)) c.checked = true; });
+    const nomor = nomorSkDariTeks(teks);
+    if (nomor && !$('pk_sknomor').value.trim()) $('pk_sknomor').value = nomor;
+    $('pk_baca').textContent = (xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}.`
+      : 'Tidak ada nama dosen yang dikenali; centang secara manual.') + (nomor ? ` Nomor terbaca: ${nomor}.` : '') + ' Periksa sebelum simpan.';
+  } catch (e) { $('pk_baca').textContent = 'PDF tidak terbaca: ' + (e.message || e); }
 }
 async function simpanSkDosen(tombol){
   const v = id => ($(id)?.value || '').trim();

@@ -342,7 +342,7 @@
 <link rel="modulepreload" href="panel-bukti.js?v=58e896fa">
 <link rel="modulepreload" href="menu.js?v=a0aa7c99">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="bkd.js?v=6471aca1">
+<link rel="modulepreload" href="bkd.js?v=175e98f0">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="impor-karya.js?v=88cbd881">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
@@ -370,7 +370,7 @@
 <link rel="modulepreload" href="prestasi.js?v=81fde2e3">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
-<link rel="modulepreload" href="surat.js?v=50329b65">
+<link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="butir-data.js?v=1200f2d8">
 <link rel="modulepreload" href="led-saran.js?v=17b7192d">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
@@ -487,7 +487,7 @@ import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } fr
 import { htmlPanel, pasangPanel } from './panel-bukti.js?v=58e896fa';
 import { pasangMenu } from './menu.js?v=a0aa7c99';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { bukaLKD } from './bkd.js?v=6471aca1';
+import { bukaLKD } from './bkd.js?v=175e98f0';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { ambilBanyakDoi, rencanaSitasi, teksBatas, topikDari, rapiDoi } from './impor-karya.js?v=88cbd881';
 import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';
@@ -522,7 +522,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-10-63b223';
+const VERSI = '2026-12-10-ef241d';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================

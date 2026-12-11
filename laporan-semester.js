@@ -3,7 +3,7 @@
 // (evaluasi-pembelajaran.js: EDOM, refleksi, tindak lanjut), CPL belum tercapai per MK (ringkasan nilai CPL), dan tindak lanjut.
 // Fungsi murni kecuali buatLaporanSemester (JSZip).
 import { para, run, teks, tabel, buatDocx, gambar } from './docx-dasar.js?v=d9254d42';
-import { tglPanjang, PENANDATANGAN } from './surat.js?v=50329b65';
+import { tglPanjang, PENANDATANGAN } from './surat.js?v=2ac1342a';
 import { rekapSemester, statusEvaluasi, cplPerMK, angka, RPS, AMBANG_BAWAAN } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { ringkasPantauan, LABEL_JURNAL, LABEL_NILAI, teksJurnal, akhirMasa } from './pantauan-semester.js?v=fbfce0fa';
 import { JENIS } from './pengajuan-mhs.js?v=5a84f3eb';
