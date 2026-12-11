@@ -219,7 +219,12 @@
   .dua .grid2{grid-template-columns:1fr 1fr}
   @media(max-width:560px){.dua .grid2{grid-template-columns:1fr}}
   ul.pub{list-style:none;margin:0;padding:0}
-  ul.pub li{padding:12px 0;border-bottom:1px solid var(--line)}
+  ul.pub li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+  /* Lencana mutu publikasi, warna sama dengan daftar.html (2026-12-11) */
+  .mutu{flex:none;width:86px;text-align:center;font-family:var(--mono);font-size:11px;padding:3px 6px;margin-top:2px;color:#fff;background:var(--w)}
+  .mutu.o1{--w:var(--biru-gelap)} .mutu.o2{--w:var(--biru-3)} .mutu.o3{--w:#4F86C6} .mutu.o4{--w:#8FB2DD;color:var(--biru-gelap)}
+  .pub-ringkas{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 4px;font-size:13px;color:var(--muted)}
+  .pub-ringkas b{font-family:var(--serif);font-size:20px;color:var(--biru);font-weight:600}
   ul.pub a{color:var(--ink);text-decoration:none;font-weight:500}
   ul.pub a:hover{color:var(--biru-2)}
   ul.pub small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -424,6 +429,7 @@
       <section aria-labelledby="jPub">
         <div class="kepala-bag"><div><div class="eyebrow">Publikasi</div><h2 id="jPub">Terbitan terbaru</h2></div>
           <a class="lagi" href="daftar.html?jenis=publikasi">Semua &rarr;</a></div>
+        <p class="pub-ringkas" id="pubRingkas"></p>
         <ul class="pub" id="pub"></ul>
       </section>
     </div>
@@ -759,10 +765,19 @@ function gambar(d){
     $('riset').innerHTML = riset.map(k => `<a class="kartu" href="daftar.html?jenis=${k.kategori === 'pkm' ? 'pkm' : 'penelitian'}&q=${encodeURIComponent(String(k.judul).slice(0, 40))}">
         <div class="meta"><span class="tag${k.kategori === 'pkm' ? ' pkm' : ''}">${k.kategori === 'pkm' ? 'Pengabdian' : 'Penelitian'}</span>${esc(k.tahun)} · ${esc(rapi(k.tingkat))}</div>
         <h3>${esc(k.judul)}</h3><p>${esc(k.skema || '')}</p></a>`).join('');
+    // Lencana mutu sama dengan daftar.html (MUTU di sana); ringkasan jumlah di atas daftar (2026-12-11).
+    const MUTU = { scopus_q1: ['Scopus Q1', 'o1'], scopus_q2: ['Scopus Q2', 'o1'], scopus_q3: ['Scopus Q3', 'o2'], scopus_q4: ['Scopus Q4', 'o2'], scopus: ['Scopus', 'o2'],
+      sinta_1_2: ['SINTA 1–2', 'o3'], sinta_3_4: ['SINTA 3–4', 'o3'], sinta_5_6: ['SINTA 5–6', 'o4'] };
+    const semua = d.publikasi || [];
+    const nSc = semua.filter(p => String(p.indeksasi || '').startsWith('scopus')).length;
+    const nSi = semua.filter(p => String(p.indeksasi || '').startsWith('sinta')).length;
+    $('pubRingkas').innerHTML = [[semua.length, 'publikasi'], [nSc, 'terindeks Scopus'], [nSi, 'terindeks SINTA']]
+      .filter(([n]) => n).map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('');
     $('pub').innerHTML = pub.map(p => {
       const nama = (p.penulis || []).map(a => a?.nama || a);
-      return `<li><a href="${p.doi ? 'https://doi.org/' + esc(p.doi) : 'daftar.html?jenis=publikasi'}"${p.doi ? ' rel="noopener"' : ''}>${esc(p.judul)}</a>
-        <small>${esc(nama.slice(0, 3).join(', '))}${nama.length > 3 ? ' dkk.' : ''} · ${esc(p.terbitan || '')} · ${esc(p.tahun)}</small></li>`;
+      const [ml, mk] = MUTU[p.indeksasi] || [rapi(p.tingkat) || 'Publikasi', 'o4'];
+      return `<li><span class="mutu ${mk}">${esc(ml)}</span><div><a href="${p.doi ? 'https://doi.org/' + esc(p.doi) : 'daftar.html?jenis=publikasi'}"${p.doi ? ' rel="noopener"' : ''}>${esc(p.judul)}</a>
+        <small>${esc(nama.slice(0, 3).join(', '))}${nama.length > 3 ? ' dkk.' : ''} · ${esc(p.terbitan || '')} · ${esc(p.tahun)}</small></div></li>`;
     }).join('');
     $('bRiset').hidden = false;
   }

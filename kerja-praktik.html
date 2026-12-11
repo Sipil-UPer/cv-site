@@ -51,6 +51,20 @@
   td{border-bottom:1px solid var(--line-soft);padding:7px 10px;vertical-align:top}
   td.n, th.n{text-align:right;font-family:var(--mono)}
   .gulir{overflow-x:auto}
+  /* Tempat KP: angka ringkas + kartu per instansi (2026-12-11) */
+  .angka-kp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+  .angka-kp div{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--biru);border-radius:8px;padding:6px 14px;min-width:120px}
+  .angka-kp b{display:block;font-family:var(--serif);font-size:24px;color:var(--biru);line-height:1.15}
+  .angka-kp span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .cari-tempat{width:100%;max-width:360px;font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:7px;margin:0 0 10px;background:var(--panel);color:var(--ink)}
+  .tkp-daftar{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .tkp{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--biru);border-radius:8px;padding:12px 14px}
+  .tkp-kepala{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .tkp h3{margin:0;font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0;line-height:1.3}
+  .tkp .th{flex:none;font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+  .tkp .jml{margin:6px 0 0;font-weight:600;color:var(--biru);font-size:14px}
+  .tag-daftar{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{font-size:12px;padding:1px 8px;border-radius:10px;background:color-mix(in srgb, var(--biru) 10%, transparent);color:var(--biru)}
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
@@ -175,12 +189,24 @@ const DOK_KP = /\b(kp|kerja\s+praktik|kerja\s+praktek|magang)\b/i;
 fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(D => {
   if (D.prodi) document.title = 'Kerja praktik dan magang — ' + ['Program Studi ' + D.prodi, D.institusi].filter(Boolean).join(' ');
   $('hProdi').textContent = [D.prodi, D.institusi].filter(Boolean).join(' · ');
+  // Kartu per instansi + angka ringkas + cari (pemilik 2026-12-11: dulu tabel polos). Urutan dari bangun.py (terbanyak dulu).
   const xs = D.tempat_kp || [];
-  $('tempat').innerHTML = xs.length ? `<div class="gulir"><table><thead><tr><th>Instansi</th><th class="n">KP</th><th class="n">Magang</th>
-      <th>Bidang</th><th>Tahun</th></tr></thead><tbody>${xs.map(x => `<tr><td>${esc(x.instansi)}</td><td class="n">${x.kp || 0}</td>
-      <td class="n">${x.magang || 0}</td><td>${esc((x.bidang || []).join('; '))}</td>
-      <td>${x.tahun_awal ? esc(x.tahun_awal === x.tahun_akhir ? x.tahun_awal : `${x.tahun_awal}–${x.tahun_akhir}`) : ''}</td></tr>`).join('')}</tbody></table></div>`
-    : '';
+  const tahun = x => x.tahun_awal ? (x.tahun_awal === x.tahun_akhir ? `${x.tahun_awal}` : `${x.tahun_awal}–${x.tahun_akhir}`) : '';
+  const kartu = x => `<article class="tkp"><div class="tkp-kepala"><h3>${esc(x.instansi)}</h3>${tahun(x) ? `<span class="th">${esc(tahun(x))}</span>` : ''}</div>
+      <p class="jml">${[x.kp ? `${x.kp} KP` : '', x.magang ? `${x.magang} magang` : ''].filter(Boolean).join(' · ')}</p>
+      ${(x.bidang || []).length ? `<div class="tag-daftar">${x.bidang.map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>` : ''}</article>`;
+  const angka = [[xs.length, 'Instansi'], [xs.reduce((a, x) => a + (x.kp || 0), 0), 'Mahasiswa KP'],
+    [xs.reduce((a, x) => a + (x.magang || 0), 0), 'Mahasiswa magang'],
+    [new Set(xs.flatMap(x => (x.bidang || []).map(b => b.toLowerCase()))).size, 'Bidang kerja']].filter(([n]) => n);
+  $('tempat').innerHTML = xs.length ? `<div class="angka-kp">${angka.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      ${xs.length > 6 ? `<input type="search" id="cariTempat" class="cari-tempat" placeholder="Cari instansi atau bidang kerja" aria-label="Cari instansi atau bidang kerja">` : ''}
+      <div class="tkp-daftar" id="tkpDaftar">${xs.map(kartu).join('')}</div><p class="kosong" id="tkpKosong" hidden>Tidak ada instansi yang cocok.</p>` : '';
+  $('cariTempat')?.addEventListener('input', ev => {
+    const q = ev.target.value.trim().toLowerCase();
+    const ys = q ? xs.filter(x => `${x.instansi} ${(x.bidang || []).join(' ')}`.toLowerCase().includes(q)) : xs;
+    $('tkpDaftar').innerHTML = ys.map(kartu).join('');
+    $('tkpKosong').hidden = ys.length > 0;
+  });
   $('bagTempat').hidden = !xs.length;
 });
 
