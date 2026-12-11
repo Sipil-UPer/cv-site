@@ -855,16 +855,16 @@
    ],
    "penulis": [
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
-     "peran": "anggota",
-     "korespondensi": false
-    },
-    {
      "nama": "Nurul Fajar Januriyadi",
      "slug": "nurul-fajar-januriyadi",
      "peran": "penulis_pertama",
      "korespondensi": true
+    },
+    {
+     "nama": "Arlyn Aristo",
+     "slug": "arlyn-aristo",
+     "peran": "anggota",
+     "korespondensi": false
     }
    ]
   },
@@ -3130,15 +3130,15 @@
    "mahasiswa": 2,
    "penulis": [
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
-     "peran": "anggota",
-     "korespondensi": false
-    },
-    {
      "nama": "Nurul Fajar Januriyadi",
      "slug": "nurul-fajar-januriyadi",
      "peran": "ketua",
+     "korespondensi": false
+    },
+    {
+     "nama": "Arlyn Aristo",
+     "slug": "arlyn-aristo",
+     "peran": "anggota",
      "korespondensi": false
     }
    ],
@@ -3192,6 +3192,12 @@
    "mahasiswa": 4,
    "penulis": [
     {
+     "nama": "Vani Arliani",
+     "slug": "vani-arliani",
+     "peran": "ketua",
+     "korespondensi": false
+    },
+    {
      "nama": "Adita Utami",
      "slug": "adita-utami",
      "peran": "anggota",
@@ -3213,12 +3219,6 @@
      "nama": "Teuku Mahlil",
      "slug": "teuku-mahlil",
      "peran": "anggota",
-     "korespondensi": false
-    },
-    {
-     "nama": "Vani Arliani",
-     "slug": "vani-arliani",
-     "peran": "ketua",
      "korespondensi": false
     }
    ],
@@ -3440,6 +3440,12 @@
    "mahasiswa": 4,
    "penulis": [
     {
+     "nama": "Teuku Mahlil",
+     "slug": "teuku-mahlil",
+     "peran": "ketua",
+     "korespondensi": false
+    },
+    {
      "nama": "Arianta",
      "slug": "arianta",
      "peran": "anggota",
@@ -3461,12 +3467,6 @@
      "nama": "Ranny Adriana",
      "slug": "ranny-adriana",
      "peran": "anggota",
-     "korespondensi": false
-    },
-    {
-     "nama": "Teuku Mahlil",
-     "slug": "teuku-mahlil",
-     "peran": "ketua",
      "korespondensi": false
     }
    ],
@@ -3750,15 +3750,15 @@
    "mahasiswa": 0,
    "penulis": [
     {
-     "nama": "Arianta",
-     "slug": "arianta",
-     "peran": "anggota",
-     "korespondensi": false
-    },
-    {
      "nama": "Teuku Mahlil",
      "slug": "teuku-mahlil",
      "peran": "ketua",
+     "korespondensi": false
+    },
+    {
+     "nama": "Arianta",
+     "slug": "arianta",
+     "peran": "anggota",
      "korespondensi": false
     }
    ],
@@ -3800,15 +3800,15 @@
    "mahasiswa": 0,
    "penulis": [
     {
-     "nama": "Arianta",
-     "slug": "arianta",
-     "peran": "anggota",
-     "korespondensi": false
-    },
-    {
      "nama": "Teuku Mahlil",
      "slug": "teuku-mahlil",
      "peran": "ketua",
+     "korespondensi": false
+    },
+    {
+     "nama": "Arianta",
+     "slug": "arianta",
+     "peran": "anggota",
      "korespondensi": false
     }
    ],
