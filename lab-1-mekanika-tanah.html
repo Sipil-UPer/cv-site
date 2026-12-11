@@ -86,7 +86,14 @@ li{margin:3px 0}
   color:inherit;text-decoration:none;scroll-margin-top:80px;transition:box-shadow .15s,transform .15s}
 .kartu-lab:hover{box-shadow:0 8px 24px rgba(0,40,85,.12);transform:translateY(-2px)}
 .kartu-lab .sampul{aspect-ratio:16/9;width:100%;object-fit:cover;display:block;background:var(--biru-m10)}
-.kartu-lab .sampul.polos{display:grid;place-items:center;font-size:44px;background:linear-gradient(135deg,var(--biru),var(--biru-2))}
+.kartu-lab .sampul.polos{aspect-ratio:auto;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  background:linear-gradient(135deg,var(--biru-gelap),var(--biru-2))}
+.kartu-lab .sampul.polos b{font-family:var(--serif);font-size:38px;color:#fff;letter-spacing:.04em;line-height:1}
+.kartu-lab .sampul.polos span{font-size:30px;opacity:.85}
+.angka-lab{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.angka-lab div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--aksen);padding:8px 16px;min-width:140px}
+.angka-lab b{display:block;font-family:var(--serif);font-size:26px;color:var(--biru);line-height:1.1}
+.angka-lab span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .kartu-lab .badan{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .kartu-lab h2{font-family:var(--serif);font-size:21px;color:var(--biru);margin:0;line-height:1.25}
 .kartu-lab p{margin:0;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
