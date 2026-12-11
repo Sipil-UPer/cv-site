@@ -53,7 +53,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=a0aa7c99">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="stempel-pdf.js?v=f9953f94">
+<link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -95,12 +95,12 @@ addEventListener('error', function (e) {
 // Kaprodi aktif menerima email, membubuhkan tanda tangan di peramban; hasil menimpa PDF ajuan; pengaju menerima email dan
 // mengunduhnya untuk langkah di luar sistem. 272 (pemilik 2026-12-08): tanda tangan = QR (verifikasi-ttd.html) dengan nama dan
 // tanggal di sampingnya; kode verifikasi + nomor halaman di kaki setiap halaman. Spesimen gambar tidak dipakai lagi.
-// Pemilik 2026-12-08: QR tanda tangan 20 mm; paraf = QR 15 mm yang diklik Kaprodi (mis. di samping tanda tangan Dekan).
+// Pemilik 2026-12-08: QR tanda tangan 20 mm, 2026-12-11 diperkecil jadi 15 mm; paraf = QR 15 mm yang diklik Kaprodi (mis. di samping tanda tangan Dekan).
 // Berkas yang sudah diputuskan dihapus otomatis dari Drive setelah lama simpan (pengaturan ttd_dokumen_simpan_hari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=a0aa7c99';
 import { appsScript } from './pengajuan-mhs.js?v=5a84f3eb';
-import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_TTD_MM, QR_PARAF_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=f9953f94';
+import { bubuhkanGambar, bubuhkanKaki, matriksQR, pngTandaTangan, QR_TTD_MM, QR_PARAF_MM, UKURAN_GAMBAR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
 import { STATUS_TTD, SIMPAN_HARI_AWAL, tanggalHapus, periksaAjuan, barisQR, teksKaki, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=cf141f0c';
 

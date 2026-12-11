@@ -550,6 +550,62 @@
    ]
   },
   {
+   "judul": "Impact of Anchor Drag on Subsea Pipeline Integrity: Numerical Study on Crack Propagation and Leakage",
+   "tahun": 2026,
+   "tahun_ts": 2027,
+   "dari_kegiatan": null,
+   "jenis": "jurnal",
+   "terbitan": "Civil Engineering Dimension/Petra Christian University",
+   "tingkat": "nasional",
+   "volume": "28",
+   "nomor": "2",
+   "halaman": "1-10",
+   "indeksasi": "sinta_1_2",
+   "doi": "doi.org/10.9744/ced.28.1.1-10",
+   "url": "https://ced.petra.ac.id/index.php/civ/article/view/30370",
+   "mitra": [
+    {
+     "nama": "Institut Teknologi Bandung",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    }
+   ],
+   "mahasiswa": 0,
+   "sdgs": [
+    9
+   ],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "Arianta",
+     "slug": "arianta",
+     "peran": "penulis_pertama",
+     "korespondensi": true
+    },
+    {
+     "nama": "Prof. Ricky Lukman Tawekal",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Eko Charnius Ilman, Ph.D",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Jason Filius Santoso, M.T",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    }
+   ]
+  },
+  {
    "judul": "Inhibiting Factors of Engineering Consultant",
    "tahun": 2026,
    "tahun_ts": 2026,
@@ -592,7 +648,9 @@
    "url": null,
    "mitra": [],
    "mahasiswa": 0,
-   "sdgs": [],
+   "sdgs": [
+    9
+   ],
    "topik": [
     {
      "t": "Structural Integrity and Reliability Analysis",
@@ -719,7 +777,7 @@
    "tahun_ts": 2026,
    "dari_kegiatan": null,
    "jenis": "prosiding",
-   "terbitan": null,
+   "terbitan": "Urban Infrastructure for a Turbulent and Uncertain Future/Springer Nature Switzerland",
    "tingkat": "internasional",
    "volume": null,
    "nomor": null,
@@ -9689,6 +9747,36 @@
     }
    ],
    "status": "terjadwal"
+  },
+  {
+   "id": 157,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-16",
+   "jam": "15.00-16.00",
+   "ruang": "Ruang Rapat Dosen 8204",
+   "daring": false,
+   "judul": "Analisis Geometri Sisi Udara (Airside) Bandara  Maleo Morowali Berdasarkan Standar ICAO",
+   "mahasiswa": [
+    "Muhammad Agung Syaifullah"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    },
+    {
+     "nama": "Nurul Fajar Januriyadi, Ph.D",
+     "slug": "nurul-fajar-januriyadi"
+    }
+   ],
+   "status": "terjadwal"
   }
  ],
  "tempat_kp": [
@@ -10568,6 +10656,14 @@
   ],
   "kerjasama": [
    {
+    "tahun": 2027,
+    "internasional": 0,
+    "nasional": 1,
+    "wilayah": 0,
+    "tanpa_tingkat": 0,
+    "pendidikan": 0
+   },
+   {
     "tahun": 2026,
     "internasional": 0,
     "nasional": 12,
@@ -10786,7 +10882,7 @@
    {
     "tahun": 2027,
     "na1": 0,
-    "na2": 1,
+    "na2": 2,
     "na3": 0,
     "na4": 0,
     "nb1": 0,

@@ -24,7 +24,7 @@ import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
-import { tugasUbahTa } from './ta-ubah.js?v=282e2367';
+import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.

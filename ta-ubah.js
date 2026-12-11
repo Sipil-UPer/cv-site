@@ -2,8 +2,8 @@
 // pemilik 2026-12-08). Mahasiswa mengajukan dari tautan pengajuannya (pengajuan.html); pembimbing lama/baru atau semua
 // pembimbing menyetujui dengan QR; Koordinator TA mengesahkan (pembimbing) atau mengetahui (judul) di Pengajuan mahasiswa.
 // Pembimbing lama yang tidak menanggapi: Koordinator TA boleh mengesahkan 7 hari sesudah diajukan. PDF formulir dirangkai
-// di peramban (pdf-lib) dengan QR 20 mm tiap tanda tangan yang sudah diberikan. Fungsi murni diuji di tests/js/ta_ubah.test.mjs.
-import { matriksQR, gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=f9953f94';
+// di peramban (pdf-lib) dengan QR 15 mm (QR_TTD_MM) tiap tanda tangan yang sudah diberikan. Fungsi murni diuji di tests/js/ta_ubah.test.mjs.
+import { matriksQR, gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=d9807bac';
 import { isiQrTtd, ECC_QR_TTD, tanggalTtd, teksKaki } from './tanda-tangan.js?v=cf141f0c';
 import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
 

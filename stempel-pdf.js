@@ -68,8 +68,9 @@ function svgQR(m){
 }
 
 // Lebar QR (pemilik 2026-12-08, uji cetak QR alamat pendek v.html, 33 modul): 15 mm terbaca tetapi perlu zoom.
-// Tanda tangan 20 mm (dipindai pemeriksa); paraf 15 mm (diklik Kaprodi, mis. di samping tanda tangan Dekan).
-export const QR_TTD_MM = 20, QR_PARAF_MM = 15;
+// Tanda tangan 15 mm tinggi (pemilik 2026-12-11: "diperkecil 1.5 cm tinggi"; sebelumnya 20 mm, 2026-12-08); paraf 15 mm
+// (diklik Kaprodi, mis. di samping tanda tangan Dekan). Teks nama/tanggal di samping QR, jadi tinggi tanda tangan = tinggi QR.
+export const QR_TTD_MM = 15, QR_PARAF_MM = 15;
 export const QR_TTD_PT = QR_TTD_MM * 72 / 25.4;
 
 /** Catatan kaki di setiap halaman PDF (272: kode verifikasi + nomor halaman). L = modul pdf-lib; teks(i, n) -> string. */

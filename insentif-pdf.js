@@ -7,7 +7,7 @@
 // 272 (pemilik 2026-12-08, semua tanda tangan = QR): tanda tangan pengaju = QR ke verifikasi-ttd.html (ttd_insentif) dengan nama dan
 // tanggal; paraf = "Kode verifikasi XXXXXXXX · hal. n/N" di kaki setiap halaman lampiran. Spesimen gambar (baris 'ttd') diabaikan.
 import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
-import { gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=f9953f94';
+import { gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=d9807bac';
 import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=cf141f0c';
 import { namaBerkasFormulir } from './insentif-formulir.js?v=f4f243d5';
 
@@ -123,7 +123,7 @@ function gambarFormulir(K, model, ttd){
   const kanan = LEBAR - M, nama = `( ${model.pengaju || '..............................'} )`, wN = K.lebar(nama);
   K.y -= 28; K.teks(model.tempat, kanan - K.lebar(model.tempat), K.y);
   K.y -= LH; K.teks('Pengaju', kanan - K.lebar('Pengaju'), K.y);
-  const tinggiTtd = ttd ? QR_TTD_PT + 4 : 58, dasarNama = K.y - tinggiTtd - LH;   // QR 20 mm (pemilik 2026-12-08)
+  const tinggiTtd = ttd ? QR_TTD_PT + 4 : 58, dasarNama = K.y - tinggiTtd - LH;   // QR 15 mm (pemilik 2026-12-11)
   if (ttd) {
     const s = QR_TTD_PT;
     gambarQR(K.hal, ttd.matriks, kanan - wN / 2 - s / 2, dasarNama + LH - 3, s, K.L.rgb);
