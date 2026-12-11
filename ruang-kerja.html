@@ -180,19 +180,20 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=b1ee85ca">
+<link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=63162980">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=3baeb104">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=3ed82dce">
-<link rel="modulepreload" href="fitur.js?v=bd768121">
+<link rel="modulepreload" href="tugas-saya.js?v=80ed328e">
+<link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -218,7 +219,7 @@
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="karier.js?v=35750f43">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
-<link rel="modulepreload" href="lab.js?v=a4b9b40f">
+<link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
 <link rel="modulepreload" href="laporan-semester.js?v=aed98fb2">
 <link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
@@ -284,20 +285,20 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=b1ee85ca';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=7e3c3e70';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=63162980';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=3baeb104';
+import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=9d725d45';
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=3ed82dce';
-import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=0';
-import { fiturAktif, halamanAktif } from './fitur.js?v=bd768121';
+import { tugasSaya } from './tugas-saya.js?v=80ed328e';
+import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
+import { fiturAktif, halamanAktif } from './fitur.js?v=261ab273';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
 import { barisDosen } from './target-kinerja.js?v=55c85b90';
@@ -610,11 +611,13 @@ async function muatTugas(saya){
     const labSaya = saya.koordinatorLab || [], kelolaSemua = saya.peran === 'admin' || (saya.koordinator || []).includes('kaprodi');
     let lab = null;
     if (kelolaSemua || labSaya.length) {
-      const [la, al, pj] = await Promise.all([baca(sb.from('laboratorium').select('id,nama')),
+      const [la, al, pj, ly] = await Promise.all([baca(sb.from('laboratorium').select('id,nama')),
         baca(sb.from('lab_alat').select('id,laboratorium_id,nama,kondisi,kalibrasi_perlu,kalibrasi_terakhir,kalibrasi_bulan')),
         // 204: status dan tanggal pinjam untuk pengajuan daring yang menunggu kepala lab.
-        baca(sb.from('lab_pinjam').select('alat_id,peminjam,rencana_kembali,kembali_pada,status,tanggal_pinjam').is('kembali_pada', null))]);
-      lab = { lab: la, alat: al, pinjam: pj, labSaya: kelolaSemua ? null : labSaya };
+        baca(sb.from('lab_pinjam').select('alat_id,peminjam,rencana_kembali,kembali_pada,status,tanggal_pinjam').is('kembali_pada', null)),
+        // 2026-12-11: layanan per lab untuk pengingat "Lengkapi data laboratorium"; tidak terbaca = null (tanpa pengingat).
+        sb.from('lab_layanan').select('laboratorium_id').then(r => (r.error ? null : r.data || []), () => null)]);
+      lab = { lab: la, alat: al, pinjam: pj, layanan: ly, labSaya: kelolaSemua ? null : labSaya };
     }
     // Permintaan pengujian dari publik (244): hanya yang boleh menanggapi (admin yang dosen: semua lab; kepala lab: labnya).
     const adminDosen = saya.peran === 'admin' && !adminNonDosen(saya);

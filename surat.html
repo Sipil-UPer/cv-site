@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=53967002">
-<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
 <style>
   /* Surat dan SK prodi (201-patch-surat-sk-prodi.sql, pemilik 2026-11-28) */
   *{box-sizing:border-box}
@@ -51,7 +51,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=b1ee85ca">
+<link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
@@ -60,12 +60,12 @@
 <link rel="modulepreload" href="kelas.js?v=a2004de5">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=bd768121">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=3baeb104">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
@@ -108,7 +108,7 @@ addEventListener('error', function (e) {
 // sendiri (tanpa a.n.); nomor dari pola per jenis diberikan saat disahkan; Word ber-QR ke verifikasi-surat.html.
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=b1ee85ca';
+import { gerbang } from './menu.js?v=7e3c3e70';
 import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
 import { punya } from './koordinator.js?v=462902c1';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,

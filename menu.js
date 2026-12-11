@@ -51,13 +51,13 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=bd768121';
+import { halamanAktif } from './fitur.js?v=261ab273';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=3baeb104';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=9d725d45';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -121,6 +121,9 @@ export const MODUL = [
     { sub: 'Penyusunan', href: 'koordinator-mk.html', judul: 'Koordinator dan tim MK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || mutu(s),
       ket: 'Satu koordinator dan tim dosen per mata kuliah per kurikulum, status silabus/CPMK/RPS, beban per dosen, usulan dari kurikulum lama.' },
     // Penyusunan kelas (136, pemilik 2026-11-21): admin/Kaprodi menyusun, dosen melihat kelasnya.
+    // Persiapan semester (pemilik 2026-12-11): daftar periksa berurutan sebelum perkuliahan; hanya membaca.
+    { sub: 'Penyusunan', href: 'persiapan-semester.html', judul: 'Persiapan semester', boleh: s => admin(s) || kaprodi(s),
+      ket: 'Urutan kerja sebelum semester dimulai: mahasiswa aktif dan wali, kelas dan pengampu, jadwal berhalangan, jadwal kuliah, SK pengajaran, RPS.' },
     { sub: 'Penyusunan', href: 'kelas.html', judul: 'Penyusunan kelas', boleh: s => s.peran !== 'asesor', tampil: pengelola,
       ket: 'Kelas per semester: satu MK beberapa kelas, dosen pengampu dan team teaching; isi manual atau impor CSV, unduh CSV untuk penyusunan jadwal.' },
     // Jadwal kuliah (150, pemilik 2026-11-22): admin/Kaprodi menyusun (run_jadwal.py), Kaprodi mengesahkan, lalu dosen melihat.
@@ -348,8 +351,8 @@ export const PINTASAN = [
   // 2026-12-07 (pemilik: "susunannya dibuat bagus"): urut alur kerja, sejenis berdampingan (warna ikon beranda-kerja.js):
   // layanan -> mahasiswa -> jadwal -> dosen -> pantauan. Isi tidak berubah.
   { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
-    'mahasiswa-ta.html', 'yudisium.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
-  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
+    'mahasiswa-ta.html', 'yudisium.html', 'persiapan-semester.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
+  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
@@ -579,7 +582,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=9ea3e22e').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=c3b2482f').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

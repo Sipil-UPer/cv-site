@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=53967002">
-<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
@@ -50,24 +50,24 @@
   @media (max-width:640px){.item{grid-template-columns:82px 1fr}.angka{text-align:left}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=b1ee85ca">
+<link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="data-lkps.js?v=db983dd4">
-<link rel="modulepreload" href="led-narasi.js?v=462cd0ce">
+<link rel="modulepreload" href="led-narasi.js?v=de37b676">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
-<link rel="modulepreload" href="kelengkapan.js?v=92090f49">
+<link rel="modulepreload" href="kelengkapan.js?v=7c689dbc">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=bd768121">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=3baeb104">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
 <link rel="modulepreload" href="rps-integrasi.js?v=43fe65d2">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
-<link rel="modulepreload" href="led-isi.js?v=41713550">
+<link rel="modulepreload" href="led-isi.js?v=6c023f76">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="butir-data.js?v=1200f2d8">
 <link rel="modulepreload" href="led-saran.js?v=17b7192d">
@@ -80,7 +80,7 @@
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
-<link rel="modulepreload" href="led-modul.js?v=d9d0e8ed">
+<link rel="modulepreload" href="led-modul.js?v=6ef08460">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/dokumen.js?v=29bfb75b">
@@ -89,7 +89,7 @@
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="ujian.js?v=f1b4b201">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="lab.js?v=a4b9b40f">
+<link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <!-- /muat-awal -->
 </head>
@@ -118,11 +118,11 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang, bolehBuka } from './menu.js?v=b1ee85ca';
+import { gerbang, bolehBuka } from './menu.js?v=7e3c3e70';
 import { ambilDaftarLKPS } from './data-lkps.js?v=db983dd4';
-import { bagianNarasi, ambilNarasi, ambilPenugasan } from './led-narasi.js?v=462cd0ce';
+import { bagianNarasi, ambilNarasi, ambilPenugasan } from './led-narasi.js?v=de37b676';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
-import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=92090f49';
+import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=7c689dbc';
 import { PIHAK } from './unsur-butir.js?v=f4b9c436';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { denganOtomatis, muatTambahan, denganTambahan } from './capaian-iku.js?v=a1bda1a1';

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=53967002">
-<link rel="stylesheet" href="kepala.css?v=c3aed385">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
 <style>
   /* Dasar halaman ruang kerja (sama dengan halaman lain) */
   *{box-sizing:border-box}
@@ -43,7 +43,7 @@
   .formulir .pilih{font-weight:400;display:inline;margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=b1ee85ca">
+<link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="insentif.js?v=f63a10d4">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
@@ -55,12 +55,12 @@
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=bd768121">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=3baeb104">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -93,7 +93,7 @@ addEventListener('error', function (e) {
 // umum; format fakultas menyusul), catat hasilnya (disetujui / ditolak / cair / tarik kembali). Semua perubahan lewat fungsi
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=b1ee85ca';
+import { gerbang } from './menu.js?v=7e3c3e70';
 import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=f63a10d4';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';

@@ -69,7 +69,7 @@ const HALAMAN = {
   'laporan-tahunan.html': 'publik', 'peminatan.html': 'publik',
   'surat.html': 'operasional', 'verifikasi-surat.html': 'operasional', 'tanda-tangan-dokumen.html': 'operasional',
   'v.html': 'operasional', 'verifikasi-ttd.html': 'operasional', 'insentif.html': 'operasional',
-  'ujian.html': 'operasional', 'pantauan-semester.html': 'operasional', 'jurnal-kuliah.html': 'operasional',
+  'ujian.html': 'operasional', 'pantauan-semester.html': 'operasional', 'persiapan-semester.html': 'operasional', 'jurnal-kuliah.html': 'operasional',
   'verifikasi-laporan.html': 'operasional', 'rencana-pengembangan.html': 'operasional', 'forum-pemangku.html': 'operasional',
 };
 

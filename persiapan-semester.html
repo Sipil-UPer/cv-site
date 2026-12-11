@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Persiapan semester — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  /* Persiapan semester (pemilik 2026-12-11): daftar periksa berurutan untuk admin dan Kaprodi. */
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:18px 20px 80px}
+  .ket{color:var(--muted);font-size:13px}
+  .kartu{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:16px}
+  .alat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:36px}
+  .ringkas{font-size:15px;margin:0 0 4px}
+  ol.langkah{list-style:none;margin:0;padding:0;counter-reset:l}
+  ol.langkah li{counter-increment:l;display:grid;grid-template-columns:32px 1fr auto;gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line-soft)}
+  ol.langkah li:first-child{border-top:0}
+  ol.langkah li::before{content:counter(l);width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted)}
+  ol.langkah li.sudah::before{content:'\2713';background:#00753F;border-color:#00753F;color:#fff}
+  ol.langkah li.berikut{background:var(--biru-m3,#EEF4FB);margin:0 -10px;padding-left:10px;padding-right:10px}
+  ol.langkah b{display:block}
+  ol.langkah a.buka{font-size:14px;color:var(--biru-2);font-weight:600;white-space:nowrap;padding:4px 0}
+  .st{font-size:12px;font-weight:600;padding:1px 7px;border:1px solid var(--line);white-space:nowrap;display:inline-block;margin-top:2px}
+  .st.sudah{color:#00753F;border-color:#00753F}
+  .st.sebagian{color:#8A5A00;border-color:#8A5A00}
+  .st.belum{color:var(--merah);border-color:var(--merah)}
+  .st.tak{color:var(--muted)}
+  @media(max-width:560px){ol.langkah li{grid-template-columns:32px 1fr}ol.langkah a.buka{grid-column:2}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=7e3c3e70">
+<link rel="modulepreload" href="persiapan-semester.js?v=422f5c39">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Persiapan semester</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="ket">Memuat…</p></main>
+<script src="config.js?v=698ad8ac"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Persiapan semester (pemilik 2026-12-11): urutan kerja sebelum semester dimulai, status dibaca dari tabel yang sudah ada.
+// Logika: persiapan-semester.js. Tabel yang belum ada / tidak terbaca = langkah ditandai "tidak terbaca", bukan "belum".
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=7e3c3e70';
+import { pilihanSemester, langkahSemester, ringkasLangkah } from './persiapan-semester.js?v=422f5c39';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const bacaN = q => q.then(r => (r.error ? null : r.data || []), () => null);   // null = tidak terbaca
+const LABEL = { sudah: 'sudah', sebagian: 'sebagian', belum: 'belum' };
+const { daftar: SEMS, bawaan } = pilihanSemester();
+let SEM = SEMS[bawaan];
+
+async function muat(){
+  const { ta, sm, ts } = SEM;
+  const [ps, kelas, konf, sah, sk, rps] = await Promise.all([
+    sb.rpc('perwalian_semester').then(r => (r.error ? null : r.data || []), () => null),
+    bacaN(sb.from('kelas_kuliah').select('id,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id)').eq('tahun_akademik', ta).eq('semester', sm)),
+    bacaN(sb.from('berhalangan_konfirmasi').select('dosen_id').eq('tahun_akademik', ta).eq('semester', sm)),
+    bacaN(sb.from('jadwal_kuliah_sah').select('tahun_akademik').eq('tahun_akademik', ta).eq('semester', sm)),
+    bacaN(sb.from('surat').select('id,status').eq('kategori', 'pengajaran').eq('tahun_akademik', ta).eq('semester', sm)),
+    bacaN(sb.from('mk_rps').select('kurikulum,kode_mk,status'))]);
+  const ids = (kelas || []).map(k => k.id);
+  const jadwal = ids.length ? await bacaN(sb.from('jadwal_kuliah').select('kelas_id').in('kelas_id', ids)) : [];
+  return langkahSemester({
+    mhs: ps === null ? null : ps.find(r => Number(r.ts) === ts && r.semester === sm),
+    kelas, konfirmasi: konf && konf.map(x => x.dosen_id), jadwal: jadwal && jadwal.map(x => x.kelas_id),
+    sah: sah === null ? null : sah.length > 0, sk, rps });
+}
+
+function gambar(L){
+  const r = ringkasLangkah(L);
+  $('isi').innerHTML = `<div class="kartu">
+    <div class="alat"><label for="fSem">Semester</label><select id="fSem">${SEMS.map(s => `<option value="${esc(s.kunci)}"${s.kunci === SEM.kunci ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
+    <p class="ringkas"><b>${r.sudah} dari ${r.total}</b> langkah selesai${r.berikut ? `; berikutnya: <a href="${esc(r.berikut.href)}">${esc(r.berikut.judul)}</a>` : '. Semester siap dimulai.'}</p>
+    <p class="ket">Urutan kerja sebelum perkuliahan. Status dibaca langsung dari data situs; buka halamannya untuk mengerjakan. Pantauan selama semester berjalan:
+      <a href="pantauan-semester.html">Pantauan semester</a>.</p></div>
+    <div class="kartu"><ol class="langkah">${L.map(x => `<li class="${x.status === 'sudah' ? 'sudah' : ''}${x === r.berikut ? ' berikut' : ''}">
+      <div><b>${esc(x.judul)}</b><span class="ket">${esc(x.rinci || '')}</span></div>
+      <span class="st ${x.status ? esc(x.status) : 'tak'}">${x.status ? LABEL[x.status] : 'tidak terbaca'}</span>
+      <a class="buka" href="${esc(x.href)}">Buka &rarr;</a></li>`).join('')}</ol></div>`;
+  $('fSem').onchange = e => { SEM = SEMS.find(s => s.kunci === e.target.value) || SEM; mulaiMuat(); };
+}
+
+async function mulaiMuat(){
+  try { gambar(await muat()); } catch (e) { $('isi').innerHTML = `<p class="ket">Gagal memuat: ${esc(e.message || e)}</p>`; }
+}
+
+const saya = await gerbang(sb);
+if (saya) { $('hSub').textContent = `Masuk sebagai ${saya.nama}`; mulaiMuat(); }
+</script>
+</body>
+</html>

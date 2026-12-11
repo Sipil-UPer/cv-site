@@ -62,7 +62,7 @@ export function rekapLab({ lab = [], alat = [], perawatan = [], induksi = [], pi
 
 /** Tugas kepala lab/pengelola: kalibrasi lewat atau segera, alat rusak/perlu perbaikan, pinjaman lewat rencana kembali.
  *  labSaya = id lab yang dikelola (null = semua). Hasil [{judul, rinci, hari}]. */
-export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null, permintaan = [] } = {}, kini = new Date()){
+export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null, permintaan = [], layanan = null } = {}, kini = new Date()){
   const milik = a => !labSaya || labSaya.includes(a.laboratorium_id);
   const nmLab = id => lab.find(l => l.id === id)?.nama || 'lab';
   const out = [], t = hariIni(kini);
@@ -89,6 +89,14 @@ export function tugasLab({ alat = [], pinjam = [], lab = [], labSaya = null, per
   if (minta.length) out.push({ judul: `Permintaan pengujian baru: ${minta.length}`,
     rinci: minta.map(p => `${p.layanan_nama} (${nmLab(p.laboratorium_id)}) dari ${p.nama}${p.instansi ? `, ${p.instansi}` : ''}`).join('; ')
       + '. Tanggapi pemohon, lalu ubah statusnya.', hari: null, href: 'kelola-permintaan-uji.html' });
+  // Data lab kosong (pemilik 2026-12-11): lab tanpa alat DAN tanpa layanan. layanan = null (tidak terbaca) -> tidak diingatkan.
+  if (Array.isArray(layanan)) {
+    const kosong = lab.filter(l => (!labSaya || labSaya.includes(l.id)) && !alat.some(a => a.laboratorium_id === l.id)
+      && !layanan.some(x => x.laboratorium_id === l.id));
+    if (kosong.length) out.push({ judul: `Lengkapi data laboratorium: ${kosong.length} lab belum ada alat dan layanan`,
+      rinci: kosong.map(l => l.nama).join(', ') + '. Isi sekaligus lewat Kelola laboratorium › Impor dari Excel (templat diunduh di sana).',
+      hari: null, href: 'kelola-laboratorium.html' });
+  }
   return out;
 }
 

@@ -33,3 +33,10 @@
 .hero .sub a,.hero .prodi a{color:var(--biru-m5)}
 @media print{.hero{background:none;color:#000;border-bottom:1px solid #999}
   .hero h1{color:#000}.hero-inst,.hero .sub,.hero .prodi{color:#333}}
+
+/* Layar sentuh (pemilik 2026-12-11: nyaman di ponsel): kotak centang/pilihan 13 px terlalu kecil untuk jari;
+   tautan tugas di ruang kerja diberi ruang sentuh. Tetikus tidak berubah. */
+@media (pointer: coarse){
+  input[type=checkbox], input[type=radio]{ width:20px; height:20px; }
+  .tugas li a, .langkah li a{ display:inline-block; padding:4px 0; }
+}
