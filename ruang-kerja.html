@@ -98,6 +98,27 @@
   .tugas h3.kel{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 2px}
   .tugas h3.kel.lewat{color:var(--merah)} .tugas h3.kel.dekat{color:#8A5A00}
   .tugas .saring-info{font-size:13px;color:var(--muted);margin:2px 0 6px}
+  .tugas button.langsung{font:inherit;font-size:13px;background:none;border:0;color:var(--biru-2);cursor:pointer;padding:4px 0;text-decoration:underline;min-height:32px}
+  .tugas .panel-langsung{margin:6px 0 2px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:6px;background:var(--bg-2,#f7f8fa)}
+  .tugas .panel-langsung ol{margin:0;padding-left:18px}
+  .tugas .panel-langsung li{display:list-item;border-top:1px solid var(--line-soft);padding:6px 0}
+  .tugas .panel-langsung li:first-child{border-top:0}
+  .tugas .panel-langsung small{color:var(--muted)}
+  .tugas .panel-langsung p{margin:4px 0;font-size:13px}
+  .tugas .panel-langsung .arahan{color:var(--muted)}
+  .tugas .panel-langsung .aksi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+  .tugas .panel-langsung .btn{padding:6px 12px;min-height:36px}
+  .langkah{border:1px solid var(--line);border-left:4px solid var(--biru-2);border-radius:6px;padding:12px 14px;margin:0 0 12px;background:var(--panel,#fff)}
+  .langkah h2{margin:0 0 4px;font-size:16px}
+  .langkah ol{list-style:none;margin:6px 0 8px;padding:0}
+  .langkah li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line-soft)}
+  .langkah li:first-child{border-top:0}
+  .langkah .cek{flex:none;width:20px;height:20px;border:2px solid var(--line);border-radius:50%;text-align:center;line-height:16px;font-size:12px;color:#fff}
+  .langkah li.sudah .cek{background:#2E7D32;border-color:#2E7D32}
+  .langkah li a{font-weight:600;color:var(--biru-2)}
+  .langkah li span:not(.cek){display:block;color:var(--muted);font-size:13px}
+  .waktu-muat{font-size:12px;color:var(--muted);margin:18px 0 0;overflow-wrap:anywhere}
+  .waktu-muat .btn{padding:2px 8px;font-size:12px}
   .tugas .saring-info button{font:inherit;background:none;border:0;color:var(--biru-2);cursor:pointer;padding:0;text-decoration:underline}
   aside.pintasan{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--biru);border-radius:4px;padding:14px 16px;margin-bottom:0}
   aside.pintasan .p-isi{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
@@ -111,6 +132,12 @@
     background:linear-gradient(140deg,var(--ik2) 0%,var(--ik) 100%);box-shadow:0 3px 8px color-mix(in srgb,var(--ik) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
     transition:transform .15s,box-shadow .15s}
   aside.pintasan .ik .ikon{width:24px;height:24px;stroke-width:1.9}
+  /* Angka tugas menunggu di pojok ikon (pemilik 2026-12-11); juga di tautan menu modul. */
+  aside.pintasan .ik{position:relative}
+  .lencana-n{position:absolute;top:-7px;right:-9px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#C62828;color:#fff;
+    font:700 11px/19px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--panel,#fff);pointer-events:none}
+  .lencana{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:#C62828;color:#fff;font-size:11.5px;font-weight:700;
+    text-align:center;line-height:18px;vertical-align:1px}
   aside.pintasan .ik .ikon :is(rect,circle,ellipse){fill:#fff;fill-opacity:.22}
   aside.pintasan .p-isi a:hover .ik,aside.pintasan .p-isi a:focus-visible .ik{transform:scale(1.07) rotate(-3deg);box-shadow:0 6px 14px color-mix(in srgb,var(--ik) 45%,transparent)}
   aside.pintasan .w-layanan{--ik:#0B4EA2;--ik2:#3F84E0} aside.pintasan .w-mhs{--ik:#0B6B6B;--ik2:#178C85}
@@ -153,18 +180,18 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=a0aa7c99">
+<link rel="modulepreload" href="menu.js?v=b1ee85ca">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=3424e5c9">
 <link rel="modulepreload" href="jurnal.js?v=63162980">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="beranda-kerja.js?v=da8ac26b">
+<link rel="modulepreload" href="beranda-kerja.js?v=3baeb104">
 <link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
 <link rel="modulepreload" href="kalender.js?v=1c41b246">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=2f37161a">
+<link rel="modulepreload" href="tugas-saya.js?v=3ed82dce">
 <link rel="modulepreload" href="fitur.js?v=bd768121">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -184,7 +211,7 @@
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
 <link rel="modulepreload" href="hibah.js?v=ff6261ad">
 <link rel="modulepreload" href="temuan-ami.js?v=3736677c">
-<link rel="modulepreload" href="insentif.js?v=70b28a67">
+<link rel="modulepreload" href="insentif.js?v=f63a10d4">
 <link rel="modulepreload" href="tugas-mk.js?v=a76aab29">
 <link rel="modulepreload" href="perwalian.js?v=3aad11b9">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
@@ -257,18 +284,19 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=a0aa7c99';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=b1ee85ca';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=3424e5c9';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=63162980';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=f5f97ffa';
-import { sapaan, ringkasTugas, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=da8ac26b';
+import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=3baeb104';
 import { muatPekanSaya } from './kalender-saya.js?v=c90cedfe';
 import { JENIS_ACARA } from './kalender.js?v=1c41b246';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=2f37161a';
+import { tugasSaya } from './tugas-saya.js?v=3ed82dce';
+import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=0';
 import { fiturAktif, halamanAktif } from './fitur.js?v=bd768121';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
@@ -321,7 +349,7 @@ async function mulai(){
   $('isi').innerHTML = (tolak ? `<div class="info">Halaman <code>${esc(tolak.split('?')[0])}</code>
       ${halamanAktif(tolak) ? `tidak tersedia untuk peran ${esc(u.saya.peran)}. Hubungi admin prodi bila perlu akses.`
         : 'termasuk modul yang tidak diaktifkan di situs ini.'}</div>` : '')
-    + (asesor ? '' : '<div class="angka" id="angka" aria-label="Ringkasan tugas"></div>')
+    + (asesor ? '' : '<div id="langkah"></div><div class="angka" id="angka" aria-label="Ringkasan tugas"></div>')
     + `<div class="dua${asesor ? ' satu' : ''}">${asesor ? '' : '<div id="tugas"><section class="tugas"><h2>Tugas saya</h2><p class="hint">Memuat&hellip;</p></section></div>'}`
     + `<div class="kanan"><aside class="pintasan" id="pintasan" aria-labelledby="jPin"></aside>`
     + (asesor ? '' : '<section class="kotak-kanan pekan" id="pekan" aria-labelledby="jPekan"><h2 id="jPekan">Pekan ini</h2><p class="hint">Memuat&hellip;</p></section>')
@@ -343,12 +371,12 @@ async function mulai(){
   if (!asesor) {
     const lama = bacaSimpanan(localStorage, u.saya.id);
     if (lama) {
-      TUGAS = lama.tugas || []; gambarTugas(); tandaLama(lama.t);
+      TUGAS = lama.tugas || []; gambarTugas(); tandaLama(lama.t); gambarLangkah(u.saya);
       if (lama.pekan) gambarPekan(lama.pekan);
     }
     const t0 = performance.now(), rp = rentangPekan(new Date());
     const segar = { tugas: null, pekan: lama?.pekan || null };
-    muatTugas(u.saya).then(xs => { TUGAS = xs; segar.tugas = xs; gambarTugas(); tandaLama(null); }, e => {
+    muatTugas(u.saya).then(xs => { TUGAS = xs; segar.tugas = xs; gambarTugas(); tandaLama(null); gambarLangkah(u.saya); }, e => {
         if (!lama) { $('tugas').innerHTML = `<p class="hint">Tugas saya gagal dimuat: ${esc(e.message || e)}</p>`; $('angka').remove(); } })
       .finally(() => {
         const t1 = performance.now();
@@ -361,14 +389,17 @@ async function mulai(){
               .sort((a, b) => b.duration - a.duration).slice(0, 5)
               .map(x => `${decodeURIComponent(x.name.split('/rest/v1/')[1] || x.name).split('?')[0]} ${Math.round(x.duration)} ms`
                 + (x.transferSize ? ` ${Math.round(x.transferSize / 1024)} KB` : ''));
-            console.info(`[ruang-kerja] tugas ${Math.round(t1 - t0)} ms · pekan ${Math.round(performance.now() - t1)} ms · terlama: ${lambat.join(' | ')}`);
+            const baris = `[ruang-kerja] tugas ${Math.round(t1 - t0)} ms · pekan ${Math.round(performance.now() - t1)} ms · terlama: ${lambat.join(' | ')}`;
+            console.info(baris);
+            // Pemilik 2026-12-11: admin melihat baris ini di halaman (tanpa F12) untuk dikirim saat ruang kerja terasa lambat.
+            if (u.saya.peran === 'admin') tampilWaktuMuat(baris);
             if (segar.tugas) tulisSimpanan(localStorage, u.saya.id, { tugas: segar.tugas, pekan: segar.pekan });
           });
       });
   }
   // Total yang menunggu verifikasi pada kartu Verifikasi (admin; pemilik 2026-11-08).
   // Juga pada petak pintasan (tahap 3): kartu = <b> di daftar modul, petak = tautannya sendiri.
-  if (SEMUA_HAL.some(h => h.href === 'verifikasi.html')) hitungVerifikasi(sb).then(n => { NVERIF = n.total || 0; tandaiVerifikasi(); });
+  if (SEMUA_HAL.some(h => h.href === 'verifikasi.html')) hitungVerifikasi(sb).then(n => { NVERIF = n.total || 0; tandaiLencana(); });
 }
 
 function layarMasuk(){
@@ -724,12 +755,22 @@ function tandaLama(t){
   el.insertAdjacentHTML('beforeend', ` <span class="lama-info">(tersimpan ${esc(kapan)}; memperbarui&hellip;)</span>`);
 }
 
-// Lencana jumlah menunggu verifikasi pada kartu Verifikasi dan petak pintasannya (admin; 2026-11-08); dipasang ulang tiap gambar.
-function tandaiVerifikasi(){
-  if (!NVERIF) return;
-  $('isi').querySelectorAll('.modul a[href="verifikasi.html"] b, .pintasan a[href="verifikasi.html"]').forEach(k => {
-    if (k.querySelector('.lencana')) return;
-    k.insertAdjacentHTML('beforeend', ` <span class="lencana" style="display:inline-block;background:#8A5A00;color:#fff;border-radius:9px;padding:0 7px;font-size:12px">${NVERIF} menunggu</span>`);
+// Angka di ikon (pemilik 2026-12-11, "ada angka di iconya"): jumlah tugas menunggu per halaman dari Tugas saya, mis. insentif
+// yang perlu diperiksa, dokumen yang perlu ditandatangani. Verifikasi (2026-11-08) memakai hitungan sendiri (NVERIF).
+// Dipasang ulang tiap gambar tugas/pintasan.
+function tandaiLencana(){
+  const akar = $('isi'); if (!akar) return;
+  const m = lencanaHalaman(TUGAS);
+  if (NVERIF) m.set('verifikasi.html', NVERIF);
+  akar.querySelectorAll('.lencana-n, .lencana').forEach(e => e.remove());
+  const label = n => `${n} menunggu`, teks = n => (n > 99 ? '99+' : String(n));
+  akar.querySelectorAll('.pintasan a[href]').forEach(a => {
+    const n = m.get(a.getAttribute('href').split(/[?#]/)[0]), ik = a.querySelector('.ik');
+    if (n && ik) ik.insertAdjacentHTML('beforeend', `<span class="lencana-n" aria-label="${label(n)}" title="${label(n)}">${teks(n)}</span>`);
+  });
+  akar.querySelectorAll('.modul a[href]').forEach(a => {
+    const n = m.get(a.getAttribute('href').split(/[?#]/)[0]), b = a.querySelector('b') || a;
+    if (n) b.insertAdjacentHTML('beforeend', ` <span class="lencana" aria-label="${label(n)}">${teks(n)}</span>`);
   });
 }
 
@@ -778,7 +819,7 @@ function gambarPintasan(){
     if (SUNTING) DRAF = drafPintasan(PIN_SAYA, PIN_BAWAAN, SEMUA_HAL);
     gambarPintasan();
   });
-  tandaiVerifikasi();
+  tandaiLencana();
 }
 const tulisPin = (k, t) => { const m = $('pPesan'); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
 
@@ -819,12 +860,101 @@ function gambarTugas(){
   $('angka').querySelectorAll('[data-saring]').forEach(b => b.onclick = () => {
     const f = b.dataset.saring || null; SARING = SARING === f ? null : f; gambarTugas(); });
   $('tugas').innerHTML = htmlTugas(TUGAS);
+  tandaiLencana();
+  pasangLangsung();
   $('tugas').querySelector('[data-hapus-saring]')?.addEventListener('click', () => { SARING = null; gambarTugas(); });
 }
+// Tindakan langsung (pemilik 2026-12-11): catatan bimbingan TA/KP dikonfirmasi atau dikembalikan di sini (tugas-langsung.js).
+const CARA_BIMBINGAN = { tatap_muka: 'tatap muka', daring: 'daring' };
+const tglPendek = s => s ? new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+function pasangLangsung(){
+  $('tugas').querySelectorAll('[data-langsung]').forEach(b => { b.onclick = async () => {
+    const jenis = b.dataset.langsung, p = b.nextElementSibling;
+    if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Tinjau di sini'; return; }
+    p.hidden = false; b.setAttribute('aria-expanded', 'true'); b.textContent = 'Tutup';
+    p.innerHTML = '<p class="hint">Memuat&hellip;</p>';
+    try { gambarPanelLangsung(p, b, jenis, await muatCatatan(sb, jenis)); }
+    catch (e) { p.innerHTML = `<p class="hint">Gagal memuat: ${esc(e.message || e)}</p>`; }
+  }; });
+}
+function gambarPanelLangsung(p, tombol, jenis, xs, pesan = ''){
+  if (!xs.length) { p.innerHTML = `<p class="hint">${esc(pesan || 'Tidak ada lagi yang menunggu.')}</p>`; return; }
+  p.innerHTML = `<ol>${xs.map(r => `<li><b>${esc(r.nama)}</b> <small>${esc(r.nim)} &middot; ${esc(tglPendek(r.tanggal))} &middot; ${esc(CARA_BIMBINGAN[r.cara] || r.cara)}</small>
+      <p class="topik">${esc(r.topik)}</p>${r.arahan ? `<p class="arahan">Arahan: ${esc(r.arahan)}</p>` : ''}
+      <div class="aksi"><button type="button" class="btn" data-ok="${r.id}">Konfirmasi</button>
+        <button type="button" class="btn ghost" data-kembali="${r.id}">Kembalikan</button></div></li>`).join('')}</ol>
+    <div class="aksi">${xs.length > 1 ? `<button type="button" class="btn" data-semua>Konfirmasi semua (${xs.length})</button>` : ''}
+      <span class="msg${pesan ? ' ok' : ''}" role="status">${esc(pesan)}</span></div>`;
+  const jalan = async (ids, setuju, alasan) => {
+    p.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    try {
+      const n = await putuskan(sb, jenis, ids, setuju, alasan);
+      TUGAS = kurangiTugas(TUGAS, jenis, n || ids.length);
+      const lama = bacaSimpanan(localStorage, SB_SAYA.id);
+      tulisSimpanan(localStorage, SB_SAYA.id, { tugas: TUGAS, pekan: lama?.pekan || null });
+      const sisa = xs.filter(r => !ids.includes(r.id)), teks = `${n || ids.length} catatan ${setuju ? 'dikonfirmasi' : 'dikembalikan'}.`;
+      if (!sisa.length) { gambarTugas(); tampilKabar(teks); return; }
+      const t = TUGAS.find(x => x.jenis === jenis), a = tombol.closest('li')?.querySelector('a');
+      if (t && a) a.textContent = t.judul;
+      tandaiLencana();
+      gambarPanelLangsung(p, tombol, jenis, sisa, teks);
+    } catch (e) {
+      p.querySelectorAll('button').forEach(x => { x.disabled = false; });
+      const m = p.querySelector('.msg'); m.className = 'msg err'; m.textContent = e.message || String(e);
+    }
+  };
+  p.querySelectorAll('[data-ok]').forEach(x => { x.onclick = () => jalan([+x.dataset.ok], true, null); });
+  p.querySelector('[data-semua]')?.addEventListener('click', () => jalan(xs.map(r => r.id), true, null));
+  p.querySelectorAll('[data-kembali]').forEach(x => { x.onclick = () => {
+    const alasan = prompt('Alasan mengembalikan (dibaca mahasiswa):');
+    if (alasan === null) return;
+    if (!alasan.trim()) { const m = p.querySelector('.msg'); m.className = 'msg err'; m.textContent = 'Tulis alasannya.'; return; }
+    jalan([+x.dataset.kembali], false, alasan.trim());
+  }; });
+}
+function tampilKabar(teks){
+  const el = $('tugas')?.querySelector('section.tugas > p');
+  if (el) el.insertAdjacentHTML('afterend', `<p class="msg ok" role="status">${esc(teks)}</p>`);
+}
+
+// Langkah pertama (pemilik 2026-12-11): kartu sampai profil, jadwal berhalangan, dan spesimen beres; bisa disembunyikan.
+let LANGKAH_DIMUAT = false;
+async function gambarLangkah(saya){
+  const kunci = 'rk-langkah-tutup-' + saya.id;
+  if (LANGKAH_DIMUAT || hanyaBaca(saya) || saya.peran === 'asesor' || adminNonDosen(saya)) return;
+  try { if (localStorage.getItem(kunci)) return; } catch {}
+  LANGKAH_DIMUAT = true;
+  const smt = semesterKini();
+  const [spesimen, berhalangan] = await Promise.all([
+    sb.from('ttd_spesimen').select('publik_png').eq('dosen_id', saya.id).maybeSingle().then(r => (r.error ? null : !!r.data?.publik_png), () => null),
+    sb.from('berhalangan_konfirmasi').select('dosen_id').eq('dosen_id', saya.id).eq('tahun_akademik', smt.ta).eq('semester', smt.sm).limit(1)
+      .then(r => (r.error ? null : (r.data || []).length > 0), () => null)]);
+  const profil = !TUGAS.some(x => x.jenis === 'profil' && x.judul === 'Lengkapi profil');
+  const { langkah, sisa } = langkahPertama({ profil, berhalangan, spesimen });
+  const el = $('langkah');
+  if (!el || !sisa) { if (el) el.innerHTML = ''; return; }
+  el.innerHTML = `<section class="langkah" aria-labelledby="jLangkah"><h2 id="jLangkah">Langkah pertama</h2>
+    <p class="hint">${langkah.length - sisa} dari ${langkah.length} selesai. Panduan lengkap: <a href="mulai.html">Mulai di sini</a>.</p>
+    <ol>${langkah.map(x => `<li class="${x.selesai ? 'sudah' : ''}"><span class="cek" aria-hidden="true">${x.selesai ? '&#10003;' : ''}</span>
+      <div>${x.selesai ? `<s>${esc(x.judul)}</s>` : `<a href="${esc(x.href)}">${esc(x.judul)}</a>`}<span>${esc(x.ket)}</span></div></li>`).join('')}</ol>
+    <button type="button" class="btn ghost" id="langkahTutup">Sembunyikan</button></section>`;
+  $('langkahTutup').onclick = () => { try { localStorage.setItem(kunci, '1'); } catch {} el.innerHTML = ''; };
+}
+
+// Waktu muat untuk admin (pemilik 2026-12-11): baris yang sama dengan konsol, bisa disalin.
+function tampilWaktuMuat(baris){
+  let el = $('waktuMuat');
+  if (!el) { el = document.createElement('p'); el.id = 'waktuMuat'; el.className = 'waktu-muat'; $('isi').appendChild(el); }
+  el.innerHTML = `<b>Waktu muat</b> (hanya terlihat admin): <code>${esc(baris)}</code> <button type="button" class="btn ghost">Salin</button>`;
+  el.querySelector('button').onclick = e => navigator.clipboard?.writeText(baris).then(() => { e.target.textContent = 'Tersalin'; }, () => {});
+}
+
 function htmlTugas(xs){
   const teks = { lewat: 'lewat', dekat: 'segera', biasa: '' };
   const li = x => `<li class="${x.tingkat}"><span class="tk">${esc(teks[x.tingkat] || LABEL_JENIS[x.jenis] || '')}</span>
-    <div>${x.href ? `<a href="${esc(x.href)}">${esc(x.judul)}</a>` : `<b>${esc(x.judul)}</b>`}<span>${esc(x.rinci)}</span></div></li>`;
+    <div>${x.href ? `<a href="${esc(x.href)}">${esc(x.judul)}</a>` : `<b>${esc(x.judul)}</b>`}<span>${esc(x.rinci)}</span>
+      ${JENIS_LANGSUNG.has(x.jenis) && !hanyaBaca(SB_SAYA) ? `<button type="button" class="langsung" data-langsung="${esc(x.jenis)}" aria-expanded="false">Tinjau di sini</button>
+        <div class="panel-langsung" hidden></div>` : ''}</div></li>`;
   if (!xs.length) return `<section class="tugas"><h2>Tugas saya</h2><p>Tidak ada yang menunggu tindakan Anda. Terima kasih.</p></section>`;
   const r = ringkasTugas(xs);
   if (SARING) {

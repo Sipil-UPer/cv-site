@@ -11,6 +11,39 @@ export function sapaan(kini = new Date()){
 }
 
 /** { lewat, dekat, setuju, semua, kelompok: { lewat: [], dekat: [], lain: [] } } dari daftar tugas [{ jenis, tingkat }]. */
+/**
+ * Angka di ikon pintasan (pemilik 2026-12-11: "ada angka di ikonnya"): jumlah tugas menunggu per halaman (tanpa #/?).
+ * Butir ringkasan membawa n (mis. 3 klaim menunggu pemeriksaan); butir lain dihitung 1. -> Map(halaman -> jumlah).
+ */
+export function lencanaHalaman(xs = []){
+  const m = new Map(), jumlah = x => (Number(x.n) > 0 ? Number(x.n) : 1);
+  for (const x of xs) {
+    const h = String(x.href || '').split(/[?#]/)[0];
+    if (h) m.set(h, (m.get(h) || 0) + jumlah(x));
+  }
+  // Mahasiswa bimbingan saya (pemilik 2026-12-11): ringkasan TA dan KP; angkanya = yang menunggu saya sebagai pembimbing,
+  // walau tindakannya di Bimbingan TA / Pengajuan mahasiswa.
+  const bimb = xs.filter(x => BIMBINGAN_SAYA.has(x.jenis)).reduce((a, x) => a + jumlah(x), 0);
+  if (bimb) m.set('bimbingan-saya.html', bimb);
+  return m;
+}
+const BIMBINGAN_SAYA = new Set(['bimbingan_ta', 'bimbingan_kp', 'seminar_kp']);
+
+/**
+ * Langkah pertama di ruang kerja (pemilik 2026-12-11: dosen mau memakai situs). Tiap langkah: true = sudah, false = belum,
+ * null = tidak diketahui (tabel/patch belum ada) -> tidak ditampilkan. Kartu tampil selama ada yang belum.
+ */
+export function langkahPertama({ profil = null, berhalangan = null, spesimen = null } = {}){
+  const semua = [
+    { kunci: 'profil', selesai: profil, href: 'profil.html', judul: 'Lengkapi profil',
+      ket: 'Pendidikan, bidang keahlian, dan ID SINTA/Scopus: tampil di halaman publik dan dipakai untuk akreditasi.' },
+    { kunci: 'berhalangan', selesai: berhalangan, href: 'jadwal-berhalangan.html', judul: 'Konfirmasi jadwal berhalangan semester ini',
+      ket: 'Dipakai saat menyusun jadwal kuliah, ujian, dan sidang TA; cukup sekali per semester.' },
+    { kunci: 'spesimen', selesai: spesimen, href: 'profil.html#spesBerkas', judul: 'Unggah spesimen tanda tangan',
+      ket: 'Tampil (berwatermark) di halaman periksa kode QR dokumen yang Anda tandatangani.' },
+  ].filter(x => x.selesai !== null);
+  return { langkah: semua, sisa: semua.filter(x => !x.selesai).length };
+}
 export function ringkasTugas(xs = []){
   const kelompok = { lewat: [], dekat: [], lain: [] };
   for (const x of xs) (x.tingkat === 'lewat' ? kelompok.lewat : x.tingkat === 'dekat' ? kelompok.dekat : kelompok.lain).push(x);

@@ -59,30 +59,30 @@ export function langkahPengklaim(klaim, karya, bukti = []){
 export function tugasInsentif(d){
   const out = [], milik = (d.klaim || []).filter(k => k.pengklaim_id === d.saya?.id);
   const kembali = milik.filter(k => k.status === 'dikembalikan');
-  if (kembali.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: ${kembali.length} klaim dikembalikan prodi`,
+  if (kembali.length) out.push({ jenis: 'insentif', n: kembali.length, judul: `Insentif publikasi: ${kembali.length} klaim dikembalikan prodi`,
     rinci: kembali.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'}${k.catatan ? `: ${k.catatan}` : ''}`).join('; ') + '.', href: 'insentif.html' });
   const kurangDi = k => berkasKurang(d.bukti?.get(k.karya_id) || [], korespPengklaim(d.karya?.get(k.karya_id), k.pengklaim_id));
   const kurang = milik.filter(k => k.status === 'diklaim' && kurangDi(k).length);
-  if (kurang.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: berkas ${kurang.length} klaim belum lengkap`,
+  if (kurang.length) out.push({ jenis: 'insentif', n: kurang.length, judul: `Insentif publikasi: berkas ${kurang.length} klaim belum lengkap`,
     rinci: kurang.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${kurangDi(k).map(labelBerkas).join(', ')})`)
       .join('; ') + '.', href: 'karya.html' });
   // 264: formulir pengajuan (lampiran memo) belum lengkap; hanya bila kolom formulir ada (patch 264 sudah dijalankan).
   const form = milik.filter(k => k.formulir && ['diklaim', 'dikembalikan', 'siap'].includes(k.status) && kurangFormulir(k.formulir).length);
-  if (form.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: formulir ${form.length} klaim belum lengkap`,
+  if (form.length) out.push({ jenis: 'insentif', n: form.length, judul: `Insentif publikasi: formulir ${form.length} klaim belum lengkap`,
     rinci: form.map(k => `${d.karya?.get(k.karya_id)?.judul || 'Publikasi'} (kurang: ${kurangFormulir(k.formulir).join(', ')})`).join('; ') + '.',
     href: 'insentif.html' });
   // 272 (pemilik 2026-12-08): klaim = tanda tangan QR. Klaim tanpa tanda tangan berlaku = dicabut karena isian diubah pemeriksa.
   // d.ttd = Set id klaim bertanda tangan berlaku milik pengguna ini; tidak ada (patch 272 belum dijalankan) = tanpa pengingat.
   if (d.ttd) {
     const belum = milik.filter(k => ['diklaim', 'dikembalikan', 'siap', 'diajukan'].includes(k.status) && !d.ttd.has(k.id));
-    if (belum.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: tandatangani ulang formulir ${belum.length} klaim`,
+    if (belum.length) out.push({ jenis: 'insentif', n: belum.length, judul: `Insentif publikasi: tandatangani ulang formulir ${belum.length} klaim`,
       rinci: belum.map(k => d.karya?.get(k.karya_id)?.judul || 'Publikasi').join('; ')
         + '. Tanda tangan QR dicabut karena isian formulir diubah pemeriksa: periksa isiannya, lalu tombol Tandatangani ulang.',
       href: 'insentif.html' });
   }
   if (d.pengelola) {
     const periksa = (d.klaim || []).filter(k => k.status === 'diklaim');
-    if (periksa.length) out.push({ jenis: 'insentif', judul: `Insentif publikasi: ${periksa.length} klaim menunggu pemeriksaan`,
+    if (periksa.length) out.push({ jenis: 'insentif', n: periksa.length, judul: `Insentif publikasi: ${periksa.length} klaim menunggu pemeriksaan`,
       rinci: 'Periksa berkas dan verifikasi publikasinya, lalu tandai siap atau kembalikan.', href: 'insentif.html' });
   }
   return out;

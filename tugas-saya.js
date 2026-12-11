@@ -8,7 +8,7 @@ import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=373667
 import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { bolehPengajuan } from './koordinator.js?v=462902c1';
 import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=f5f97ffa';
-import { tugasInsentif } from './insentif.js?v=70b28a67';
+import { tugasInsentif } from './insentif.js?v=f63a10d4';
 import { tugasMK } from './tugas-mk.js?v=a76aab29';
 import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
 import { halamanAktif } from './fitur.js?v=bd768121';
@@ -67,7 +67,10 @@ export function tugasSaya(d, kini = new Date()){
   if (!s || s.peran === 'asesor') return [];
   const out = [];
   // Modul yang dimatikan (fitur.js, templat akreditasi): tugasnya tidak ditampilkan.
-  const tambah = (jenis, judul, rinci, href, hari = null) => { if (!href || halamanAktif(href)) out.push({ jenis, judul, rinci, href, hari, tingkat: tingkat(hari) }); };
+  // n (pemilik 2026-12-11): jumlah di balik butir ringkasan, untuk angka di ikon pintasan (beranda-kerja.js lencanaHalaman).
+  const tambah = (jenis, judul, rinci, href, hari = null, n = null) => {
+    if (!href || halamanAktif(href)) out.push({ jenis, judul, rinci, href, hari, tingkat: tingkat(hari), ...(n > 0 ? { n } : {}) }); };
+  const tambahN = (n, ...a) => { const k = out.length; tambah(...a); if (out.length > k && n > 0) out[k].n = n; };
 
   // Profil (staf non-DTPS tidak diingatkan, sama dengan pengingat-dosen.js).
   if (s.dtps !== false) {
@@ -78,7 +81,7 @@ export function tugasSaya(d, kini = new Date()){
     .sort((a, b) => a.b.hari - b.b.hari);
   if (habis.length) {
     const nLewat = habis.filter(h => h.b.lewat).length;
-    tambah('profil', nLewat ? `Sertifikat: ${nLewat} sudah kedaluwarsa${habis.length > nLewat ? `, ${habis.length - nLewat} segera habis` : ''}`
+    tambahN(habis.length, 'profil', nLewat ? `Sertifikat: ${nLewat} sudah kedaluwarsa${habis.length > nLewat ? `, ${habis.length - nLewat} segera habis` : ''}`
       : `Sertifikat: ${habis.length} segera habis masa berlakunya`,
       habis.map(({ x, b }) => `${[x.bidang || 'Sertifikat', x.lembaga].filter(Boolean).join(', ')}: ${b.lewat ? 'kedaluwarsa sejak' : 'berlaku sampai'} ${tglSrt(b.sampai)}`
         + (b.lewat ? '' : ` (${b.hari} hari lagi)`)).join('; ') + '. Perbarui sertifikat dan masa berlakunya di Profil saya.',
@@ -88,12 +91,12 @@ export function tugasSaya(d, kini = new Date()){
   // Karya.
   const milik = (d.karya || []).filter(k => (k.karya_penulis || []).some(p => p.dosen_id === s.id) || k.dilaporkan_oleh === s.id);
   const draf = milik.filter(k => k.status === 'draf');
-  if (draf.length) tambah('karya', `${draf.length} draf karya belum diajukan`,
+  if (draf.length) tambahN(draf.length, 'karya', `${draf.length} draf karya belum diajukan`,
     draf.slice(0, 3).map(k => k.judul).join('; ') + (draf.length > 3 ? '; …' : ''), 'karya.html#saya');
   for (const k of milik.filter(k => k.status === 'ditolak'))
     tambah('karya', 'Karya dikembalikan untuk diperbaiki', k.judul + (k.catatan ? ` (catatan admin: ${k.catatan})` : ''), 'karya.html#saya');
   const tanpa = milik.filter(k => k.status === 'terverifikasi' && !k.bukti_url && !(d.berBukti || new Set()).has(k.id));
-  if (tanpa.length) tambah('karya', `${tanpa.length} karya terverifikasi belum ada buktinya`,
+  if (tanpa.length) tambahN(tanpa.length, 'karya', `${tanpa.length} karya terverifikasi belum ada buktinya`,
     tanpa.slice(0, 3).map(k => k.judul).join('; ') + (tanpa.length > 3 ? '; …' : ''), 'karya.html#saya');
 
   // BKD yang dikembalikan admin (39-patch-bkd-dosen.sql).
@@ -141,7 +144,7 @@ export function tugasSaya(d, kini = new Date()){
   // Laporan akhir semester (214, pemilik 2026-11-29): simpan (admin/Kaprodi) dan sahkan (Kaprodi) setelah masa kuliah berakhir.
   if (d.dataLaporan) for (const x of tugasLaporan(d.dataLaporan)) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Insentif publikasi (163, pemilik 2026-11-24): klaim dikembalikan / berkas kurang (pengklaim); menunggu pemeriksaan (admin/Kaprodi).
-  if (d.insentif) for (const x of tugasInsentif({ saya: s, ...d.insentif })) tambah(x.jenis, x.judul, x.rinci, x.href);
+  if (d.insentif) for (const x of tugasInsentif({ saya: s, ...d.insentif })) tambah(x.jenis, x.judul, x.rinci, x.href, null, x.n);
 
   // Review sejawat RPS (118/119, pemilik 2026-11-19): reviewer yang ditunjuk dan belum mengirim; penyusun RPS yang reviewnya
   // belum ditanggapi (admin tidak menanggapi atas nama penyusun). Tanpa tenggat resmi: tidak ditandai lewat.
@@ -155,7 +158,7 @@ export function tugasSaya(d, kini = new Date()){
 
   // Target kinerja tahun berjalan (66-patch-target-dosen.sql): satu butir ringkas bila ada yang belum tercapai.
   const kurang = (d.target || []).filter(b => b.status !== 'tercapai');
-  if (kurang.length) tambah('target', `Target kinerja ${d.tahunTarget || kini.getFullYear()}: ${kurang.length} indikator belum tercapai`,
+  if (kurang.length) tambahN(kurang.length, 'target', `Target kinerja ${d.tahunTarget || kini.getFullYear()}: ${kurang.length} indikator belum tercapai`,
     kurang.map(b => `${b.label} ${b.sah} dari ${String(+b.target).replace('.', ',')}${b.menunggu ? ` (+${b.menunggu} menunggu verifikasi)` : ''}`).join('; '),
     'target.html');
 
@@ -173,7 +176,7 @@ export function tugasSaya(d, kini = new Date()){
     .map(p => ({ nama: p.nama, bs: p.pengajuan_berkas.filter(b => b.url && !b.periksa) })).filter(x => x.bs.length);
   if (yudTunggu.length) {
     const n = yudTunggu.reduce((a, x) => a + x.bs.length, 0), tertua = Math.min(...yudTunggu.flatMap(x => x.bs.map(b => +new Date(b.dibuat))));
-    tambah('yudisium_periksa', `Periksa ${n} berkas yudisium`, yudTunggu.slice(0, 3).map(x => `${x.nama} (${x.bs.length})`).join(', ')
+    tambahN(n, 'yudisium_periksa', `Periksa ${n} berkas yudisium`, yudTunggu.slice(0, 3).map(x => `${x.nama} (${x.bs.length})`).join(', ')
       + (yudTunggu.length > 3 ? ', …' : ''), 'yudisium.html#menunggu', 7 - Math.floor((+kini - tertua) / 864e5));
   }
   // 259: form yudisium yang menunggu saya (dosen wali/Kaprodi: penghapusan MK; pembimbing: draft publikasi), atau yang sudah
@@ -181,12 +184,12 @@ export function tugasSaya(d, kini = new Date()){
   const fy = (d.formYudisium || []).filter(x => x.peran || x.perlu_pdf);
   if (fy.length) {
     const tertua = Math.min(...fy.map(x => +new Date(x.diajukan || kini)));
-    tambah('yudisium_form', `Setujui ${fy.length} form yudisium`, fy.slice(0, 3).map(x => `${x.nama} (${x.form === 'fpi' ? 'draft publikasi' : 'penghapusan MK'})`).join(', ')
+    tambahN(fy.length, 'yudisium_form', `Setujui ${fy.length} form yudisium`, fy.slice(0, 3).map(x => `${x.nama} (${x.form === 'fpi' ? 'draft publikasi' : 'penghapusan MK'})`).join(', ')
       + (fy.length > 3 ? ', …' : ''), 'persetujuan-yudisium.html', 7 - Math.floor((+kini - tertua) / 864e5));
   }
   // 218: KP dengan pembimbing di luar daftar (217) belum bisa disahkan sebelum koordinator KP menetapkan dosennya.
   const kpLain = (d.pengajuanMhs || []).filter(p => kpTanpaDosen(p) && bolehPengajuan(s, 'kp'));
-  if (kpLain.length) tambah('kp_tetapkan_pembimbing', `Tetapkan dosen pembimbing ${kpLain.length} KP`,
+  if (kpLain.length) tambahN(kpLain.length, 'kp_tetapkan_pembimbing', `Tetapkan dosen pembimbing ${kpLain.length} KP`,
     'Mahasiswa menulis pembimbing di luar daftar DTPS: ' + kpLain.slice(0, 3).map(p => p.nama).join(', ') + (kpLain.length > 3 ? ', …' : ''),
     'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - Math.min(...kpLain.map(p => +new Date(p.diperbarui)))) / 864e5));
   if (mhs.length) {
@@ -194,7 +197,7 @@ export function tugasSaya(d, kini = new Date()){
     // Label per jenis (pemilik 2026-11-26: TA sempat tertulis "lomba"); jenis baru tanpa label tampil apa adanya.
     const JENIS_TUGAS = { kp: 'KP', lomba: 'lomba', surat: 'surat', ta: 'TA', luaran: 'publikasi/luaran',
                           yudisium: 'yudisium', kabar: 'kabar kegiatan' };
-    tambah('pengajuan_mhs', `Periksa ${mhs.length} pengajuan mahasiswa`,
+    tambahN(mhs.length, 'pengajuan_mhs', `Periksa ${mhs.length} pengajuan mahasiswa`,
       mhs.slice(0, 3).map(p => `${p.nama} (${JENIS_TUGAS[p.jenis] || p.jenis})`).join(', ') + (mhs.length > 3 ? ', …' : ''),
       'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - tertua) / 864e5));
   }
@@ -218,17 +221,17 @@ export function tugasSaya(d, kini = new Date()){
   // 177: nilai yang berita acaranya sudah ditetapkan tetapi belum ditandai diunggah ke SIUP (koordinator TA/admin), satu tugas.
   // 178: mahasiswa lulus yang arsip TA-nya belum disimpan ke Drive.
   const arsip = (d.nilaiTa || []).filter(r => r.tugas === 'arsip');
-  if (arsip.length) tambah('nilai_ta', `${arsip.length} arsip TA mahasiswa lulus belum disimpan`,
+  if (arsip.length) tambahN(arsip.length, 'nilai_ta', `${arsip.length} arsip TA mahasiswa lulus belum disimpan`,
     arsip.slice(0, 3).map(r => r.nama_mahasiswa).join(', ') + (arsip.length > 3 ? ', …' : ''), 'bimbingan-ta.html#arsip-ta');
   const siup = (d.nilaiTa || []).filter(r => r.tugas === 'siup');
-  if (siup.length) tambah('nilai_ta', `${siup.length} nilai TA belum diunggah ke SIUP`,
+  if (siup.length) tambahN(siup.length, 'nilai_ta', `${siup.length} nilai TA belum diunggah ke SIUP`,
     siup.slice(0, 3).map(r => r.nama_mahasiswa).join(', ') + (siup.length > 3 ? ', …' : ''), 'penilaian-ta.html#nilai-siup');
   // Catatan bimbingan TA (175): menunggu konfirmasi saya sebagai pembimbing; tenggat = 14 hari sejak catatan tertua
   // (sesudah itu terkonfirmasi otomatis, jadi tugasnya hilang sendiri).
   const bim = d.bimbinganTa || [];
   if (bim.length) {
     const n = bim.reduce((a, r) => a + r.n, 0), tertua = Math.min(...bim.map(r => +new Date(r.tertua)));
-    tambah('bimbingan_ta', `Konfirmasi ${n} catatan bimbingan TA`, bim.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bim.length > 3 ? ', …' : ''),
+    tambahN(n, 'bimbingan_ta', `Konfirmasi ${n} catatan bimbingan TA`, bim.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bim.length > 3 ? ', …' : ''),
       'bimbingan-ta.html#menunggu-konfirmasi', 14 - Math.floor((+kini - tertua) / 864e5));
   }
   // Formulir ganti pembimbing / ubah judul TA (276): persetujuan saya sebagai pembimbing, atau pengesahan Koordinator TA.
@@ -237,7 +240,7 @@ export function tugasSaya(d, kini = new Date()){
   const bkp = d.bimbinganKp || [];
   if (bkp.length) {
     const n = bkp.reduce((a, r) => a + r.n, 0), tertua = Math.min(...bkp.map(r => +new Date(r.tertua)));
-    tambah('bimbingan_kp', `Konfirmasi ${n} catatan bimbingan KP`, bkp.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bkp.length > 3 ? ', …' : ''),
+    tambahN(n, 'bimbingan_kp', `Konfirmasi ${n} catatan bimbingan KP`, bkp.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bkp.length > 3 ? ', …' : ''),
       'pengajuan-mahasiswa.html', 14 - Math.floor((+kini - tertua) / 864e5));
   }
   // Seminar KP (227): jadwal, berita acara/nilai, atau laporan final yang menunggu saya sebagai pembimbing.
@@ -248,7 +251,7 @@ export function tugasSaya(d, kini = new Date()){
     tembusan: d.dispTembusan, kini })) tambah(x.jenis, x.judul, x.rinci, x.href, x.hari);
   // Peringatan dini TA (183): bimbingan berhenti, terlalu lama di satu tahap, atau revisi lewat batas. Tanpa tenggat.
   const pd = d.peringatanTa || [];
-  if (pd.length) tambah('peringatan_ta', `Peringatan dini TA: ${pd.length} mahasiswa perlu disapa`,
+  if (pd.length) tambahN(pd.length, 'peringatan_ta', `Peringatan dini TA: ${pd.length} mahasiswa perlu disapa`,
     pd.slice(0, 3).map(r => r.nama).join(', ') + (pd.length > 3 ? ', …' : ''), 'rekap-ta.html#peringatan-dini');
   // Perwalian (186): setelah separuh semester, mahasiswa perwalian yang pertemuannya belum mencapai minimal.
   const pw = tugasPerwalian(d.perwalian, kini);
