@@ -47,7 +47,13 @@ export const daftarPenulis = kp => (kp || []).map(p => {
 // namaSkema: kode skema dana -> nama (dari ref_skema_dana halaman pemanggil).
 export function barisKarya(k, aksi = '', ekstra = '', namaSkema = () => ''){
   // 247: penulis dari luar prodi (diketik) menyusul penulis dosen prodi.
-  const nama = [...daftarPenulis(k.karya_penulis), ...(k.penulis_luar || []).map(n => `${n} (luar prodi)`)];
+  // 279: bila urutan_penulis diatur (id dosen atau nama luar), daftar mengikuti urutan itu; sisanya menyusul.
+  const pos = new Map();
+  (k.urutan_penulis || []).forEach((t, i) => { if(!pos.has(t)) pos.set(t, i); });
+  const nama = [...(k.karya_penulis || []).map(p => ({ t: p.dosen_id, s: daftarPenulis([p])[0] })),
+                ...(k.penulis_luar || []).map(n => ({ t: n, s: `${n} (luar prodi)` }))]
+    .filter(x => x.s).map((x, i) => ({ ...x, p: pos.has(x.t) ? pos.get(x.t) : 1e6 + i }))
+    .sort((a, b) => a.p - b.p).map(x => x.s);
   const nMhs = (k.karya_mahasiswa || []).length;
   const nBukan = (k.karya_mahasiswa || []).filter(m => m.sipil === false).length;   // 247
   // Negara selain Indonesia ikut ditulis (pemilik 2026-11-17: ejaan negara mudah diperiksa, mis. Japan vs Jepang).

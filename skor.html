@@ -522,7 +522,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-11-9733bb';
+const VERSI = '2026-12-12-258731';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -788,7 +788,7 @@ async function unduhLaporan(kalender = false){
   const asli = a.textContent;
   a.textContent = 'Menyusun laporan…';
   try {
-    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=9cb62671');
+    const { buatLaporanTahunan } = await import('./laporan-tahunan.js?v=4fe5f5d8');
     const { muatTambahan, denganTambahan } = await import('./iku-otomatis.js?v=0c5f02bb');
     const ts = CTX_LED.tsData;
     // Rekap survei terbit (publik) dan Temuan AMI (khusus admin/GKM; gagal = bagian tindak lanjut tanpa tabel), 2026-11-27.

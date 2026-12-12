@@ -191,8 +191,8 @@
 <link rel="modulepreload" href="bkd.js?v=175e98f0">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="doi-cek.js?v=77a14ed1">
-<link rel="modulepreload" href="form-karya.js?v=3dcd1e9a">
-<link rel="modulepreload" href="karya-tampil.js?v=8cb0e969">
+<link rel="modulepreload" href="form-karya.js?v=3b949884">
+<link rel="modulepreload" href="karya-tampil.js?v=0778b277">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
 <link rel="modulepreload" href="insentif.js?v=f63a10d4">
 <link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
@@ -264,10 +264,10 @@ import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
 import { pasangBkd } from './bkd.js?v=175e98f0';
 import { htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=77a14ed1';
-import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=3dcd1e9a';
+import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=3b949884';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
-  pasangHapusBuktiAdmin } from './karya-tampil.js?v=8cb0e969';
+  pasangHapusBuktiAdmin } from './karya-tampil.js?v=0778b277';
 import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=6b544bac';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
 import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB, wajibInsentif, korespPengklaim, labelBerkas } from './insentif.js?v=f63a10d4';
@@ -521,6 +521,8 @@ function tampilForm(key, ubah = null){
   // luar prodi". Penulis yang sudah tercatat dan dosen "atas nama" tetap ada supaya tidak terhapus diam-diam.
   // Pilihan "atas nama" (admin) memakai daftar yang sama (pemilik 2026-12-07: daftar lengkap terlalu panjang).
   const tercatat = new Set((ubah?.k.karya_penulis || []).map(p => p.dosen_id));
+  namaPenulisForm = new Map(rekanList.map(d => [d.id, d.nama]));   // 279
+  if(!namaPenulisForm.has(saya.id)) namaPenulisForm.set(saya.id, saya.nama || 'Saya');
   const calonRekan = rekanList.filter(d => d.dtps === true || tercatat.has(d.id) || d.id === awal);
   document.getElementById('isi').innerHTML = `
   <div class="panel">
@@ -642,6 +644,12 @@ function tampilForm(key, ubah = null){
         <div class="sub">Dosen dari prodi lain atau dari luar kampus, satu nama per isian, paling banyak 20.
           Namanya ikut tampil sebagai penulis di situs, tetapi tidak dihitung sebagai dosen prodi.</div></div>
 
+      <div class="fld full"><label>Urutan penulis</label>
+        <div class="mhs-daftar" id="urut_daftar"></div>
+        <div class="sub">Susun seperti tercantum di jurnal atau dokumen dengan tombol ↑ ↓; urutan ini dipakai di CV dan
+          halaman publik. Mahasiswa tidak ikut disusun karena namanya tidak tampil di situs. Bila tidak diatur,
+          penulis pertama/ketua tampil paling depan, sisanya urut abjad, lalu penulis dari luar prodi.</div></div>
+
       ${ajuan ? `<div class="fld full"><label for="f_alasan">Alasan perubahan <span class="req">*</span></label>
         <input id="f_alasan" type="text" autocomplete="off"
                placeholder="Contoh: judul salah ketik; DOI baru terbit">
@@ -667,6 +675,7 @@ function tampilForm(key, ubah = null){
   if(key === 'kegiatan') pasangSkema();
   pasangMahasiswa(ubah ? (ubah.k.karya_mahasiswa || []) : []);
   pasangMitra(ubah ? (ubah.k.karya_mitra || []) : []);
+  pasangUrut(ubah ? (ubah.k.urutan_penulis || []) : []);   // 279, sebelum pasangLuar (yang menggambar ulang urutan)
   pasangLuar(ubah ? (ubah.k.penulis_luar || []) : []);
   pasangRekan();
   pasangAtasNama(!!ubah);
@@ -684,6 +693,7 @@ function tampilForm(key, ubah = null){
     frmU.inert = true; frmU.style.opacity = '.6'; fmU.className = 'msg'; fmU.textContent = 'Memuat isian…';
     Promise.allSettled(muat).then(() => {
       isiUbah(key, ubah.k);
+      gambarUrut();   // 279: centang rekan dari isiUbah tidak menggelembung ke form
       if(key === 'publikasi') pasangSitasi(ubah.k.karya_sitasi || []);   // setelah tahun terbit terisi
     }).finally(() => {
       frmU.inert = false; frmU.style.opacity = '';
@@ -1135,6 +1145,7 @@ function pasangLuar(awal = []){
     w.querySelectorAll('[data-h]').forEach(b=>{
       b.onclick = ()=>{ luarSementara.splice(+b.dataset.h,1); gambar(); };
     });
+    gambarUrut();   // 279
   };
   const tambah = ()=>{
     const n = nama.value.replace(/\s+/g, ' ').trim();
@@ -1148,6 +1159,65 @@ function pasangLuar(awal = []){
   btn.onclick = tambah;
   nama.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); tambah(); } };
   gambar();
+}
+
+// 279 (pemilik 2026-12-12): urutan penulis seperti di jurnal, disimpan di karya.urutan_penulis.
+// Unsur: id dosen (Posisi dan rekan yang dicentang) atau nama penulis luar. Disimpan hanya bila
+// diatur (tombol ↑/↓) atau sudah pernah tersimpan; selain itu situs memakai aturan lama.
+let namaPenulisForm = new Map(), urutSementara = [], urutTersimpan = [], urutDiatur = false;
+const peranPertama = v => v === 'penulis_pertama' || v === 'ketua';
+function penulisForm(){
+  const aku = pelaku();
+  return [
+    { t: aku, nama: namaPenulisForm.get(aku) || 'Saya', pertama: peranPertama(document.getElementById('f_peran')?.value) },
+    ...bacaRekan().map(r => ({ t: r.dosen_id, nama: namaPenulisForm.get(r.dosen_id) || 'dosen', pertama: peranPertama(r.peran) })),
+    ...luarSementara.map(n => ({ t: n, nama: n, luar: true, pertama: false }))];
+}
+function urutSekarang(){
+  const ada = penulisForm();
+  if(!urutDiatur && !urutTersimpan.length){
+    // Belum diatur: tampil seperti aturan situs (penulis pertama/ketua, abjad, lalu penulis luar).
+    return ada.filter(a => !a.luar).sort((a, b) => (b.pertama - a.pertama) || a.nama.localeCompare(b.nama, 'id'))
+      .concat(ada.filter(a => a.luar));
+  }
+  const pos = new Map();
+  urutSementara.forEach((t, i) => { if(!pos.has(t)) pos.set(t, i); });
+  // Penulis yang belum ada di urutan (baru dicentang/ditambah) menyusul di belakang.
+  return ada.map((a, i) => ({ a, p: pos.has(a.t) ? pos.get(a.t) : 1e6 + i })).sort((x, y) => x.p - y.p).map(x => x.a);
+}
+function gambarUrut(){
+  const w = document.getElementById('urut_daftar');
+  if(!w) return;
+  const xs = urutSekarang();
+  w.innerHTML = xs.length < 2 ? '<span class="kosong">Urutan dapat diatur bila penulisnya lebih dari satu.</span>'
+    : xs.map((a, i) => `
+      <div class="mhs-item"><span class="i">${i + 1}.</span>
+        <span class="n">${esc(a.nama)}${a.luar ? ' <span class="i">(luar prodi)</span>' : ''}</span>
+        <button type="button" class="btn ghost sm" data-u="${i}" data-arah="-1" ${i === 0 ? 'disabled' : ''}
+          aria-label="Naikkan ${esc(a.nama)}">↑</button>
+        <button type="button" class="btn ghost sm" data-u="${i}" data-arah="1" ${i === xs.length - 1 ? 'disabled' : ''}
+          aria-label="Turunkan ${esc(a.nama)}">↓</button></div>`).join('');
+  w.querySelectorAll('[data-u]').forEach(b => {
+    b.onclick = () => {
+      const i = +b.dataset.u, j = i + +b.dataset.arah, t = xs.map(a => a.t);
+      [t[i], t[j]] = [t[j], t[i]];
+      urutSementara = t; urutDiatur = true; gambarUrut();
+    };
+  });
+}
+function pasangUrut(awal = []){
+  urutTersimpan = [...awal]; urutSementara = [...awal]; urutDiatur = false;
+  document.getElementById('frm')?.addEventListener('change', gambarUrut);   // centang rekan, peran, atas nama
+  gambarUrut();
+}
+// null = tidak disimpan (belum pernah diatur).
+const urutDisimpan = () => (urutDiatur || urutTersimpan.length) ? urutSekarang().map(a => a.t) : null;
+// Penulis pertama/ketua yang tidak di urutan pertama sering salah atur (mahasiswa penulis pertama tidak ikut disusun).
+function urutCocokPeran(urut){
+  const pertama = penulisForm().filter(a => a.pertama).map(a => a.t);
+  if(!urut || !pertama.length || pertama.includes(urut[0])) return true;
+  return confirm('Penulis berperan penulis pertama/ketua tidak berada di urutan pertama pada "Urutan penulis". '
+    + 'Itu sah bila mahasiswa penulis pertama, tetapi sering juga salah atur. Lanjutkan?');
 }
 
 // 247: NIM yang ada di data mahasiswa Sipil (rpc cek_nim_sipil). Tanpa patch 247 atau gagal: tanpa tanda.
@@ -1505,6 +1575,8 @@ async function simpan(key){
     return;
   }
   if(luarSementara.length) isi.penulis_luar = [...luarSementara];   // 247
+  const urut = urutDisimpan();   // 279
+  if(urut) isi.urutan_penulis = urut;
   if(buktiUrl &&!/^https:\/\/[^ ]+\.[^ ]+/.test(buktiUrl)){
     fm.className='msg err';
     fm.textContent='Tautan bukti harus berupa alamat https:// yang lengkap.';
@@ -1538,6 +1610,7 @@ async function simpan(key){
     fm.textContent = 'Dibatalkan — periksa peran para penulis.';
     return;
   }
+  if(!urutCocokPeran(urut)){ fm.textContent = 'Dibatalkan — periksa urutan penulis.'; return; }   // 279
 
   // 2. simpan. Admin yang mengisi atas nama dosen: dosen itu pelapor dan
   // penulis (RLS karya_admin / kp_admin); Jejak mencatat akun admin.
@@ -1750,6 +1823,10 @@ async function simpanUbah(key, { k, mode, tetapDraf }){
   if(JSON.stringify(luarSementara) !== JSON.stringify(k.penulis_luar || [])){
     kBaru.penulis_luar = [...luarSementara]; kLama.penulis_luar = k.penulis_luar || [];
   }
+  const urut = urutDisimpan();   // 279
+  if(urut && JSON.stringify(urut) !== JSON.stringify(k.urutan_penulis || [])){
+    kBaru.urutan_penulis = urut; kLama.urutan_penulis = k.urutan_penulis || [];
+  }
   if(Object.keys(kBaru).length){ data.karya = kBaru; lama.karya = kLama; }
 
   const peran = document.getElementById('f_peran').value;
@@ -1793,6 +1870,7 @@ async function simpanUbah(key, { k, mode, tetapDraf }){
   if(data.penulis && pertama > 1 && !confirm(
       'Ada lebih dari satu orang berperan penulis pertama/ketua pada entri ini. '
       + 'Itu sah untuk co-first author, tetapi sering juga salah pilih. Lanjutkan?')) return;
+  if(kBaru.urutan_penulis && !urutCocokPeran(urut)) return;   // 279
 
   sub.disabled = true;
   fm.textContent = mode === 'ajuan' ? 'Mengirim ajuan…' : ajukan ? 'Menyimpan dan mengajukan…' : 'Menyimpan…';

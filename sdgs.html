@@ -99,7 +99,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=3d03e078">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
-<link rel="modulepreload" href="form-karya.js?v=3dcd1e9a">
+<link rel="modulepreload" href="form-karya.js?v=3b949884">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
@@ -141,7 +141,7 @@ pasangKerangka({ aktif: 'dosen', muat: true });
 // pada isian karya (47-patch-sdgs.sql); data dari data.json publik.
 import { jagaHalaman } from './fitur.js?v=261ab273';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
-import { SDGS, WARNA_SDG as WARNA } from './form-karya.js?v=3dcd1e9a';
+import { SDGS, WARNA_SDG as WARNA } from './form-karya.js?v=3b949884';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KAT = { publikasi: 'Publikasi', penelitian: 'Penelitian', pkm: 'PkM', luaran: 'Luaran' };
 let D = null, PILIH = null;

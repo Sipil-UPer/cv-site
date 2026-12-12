@@ -4,9 +4,9 @@
 
 import { buangSemua } from './hapus-berkas.js?v=cfa10ebe';
 import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
-import { labelKolom } from './form-karya.js?v=3dcd1e9a';
+import { labelKolom } from './form-karya.js?v=3b949884';
 import { esc, rapi, barisKarya, muatBuktiKarya, daftarBuktiKarya, berkasMilikKarya,
-  htmlDaftarBukti } from './karya-tampil.js?v=8cb0e969';
+  htmlDaftarBukti } from './karya-tampil.js?v=0778b277';
 
 const PILIH = '*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)';
 
@@ -304,6 +304,9 @@ export function tabelBeda(a, lihat){
   const kosong = '<span class="kosong">—</span>';
   const nilai = (c, v) => {
     if(v == null || v === '') return kosong;
+    // 279: urutan_penulis berisi id dosen atau nama penulis luar; id ditampilkan sebagai nama, bernomor.
+    if(c === 'urutan_penulis' && Array.isArray(v))
+      return v.length ? v.map((x, i) => `${i + 1}. ${esc(nama.get(x) || String(x))}`).join('<br>') : kosong;
     if(Array.isArray(v)) return v.length ? v.map(x => esc(String(x))).join('<br>') : kosong;   // 247: penulis_luar
     if(c === 'skema_kode') return esc(namaSkema(v) || v);
     if(c === 'induk_id') return esc(karya.get(v)?.judul || v);
