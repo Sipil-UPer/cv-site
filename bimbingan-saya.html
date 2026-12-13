@@ -37,7 +37,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=7e3c3e70">
-<link rel="modulepreload" href="bimbingan-saya.js?v=888324c1">
+<link rel="modulepreload" href="bimbingan-saya.js?v=fba13a0f">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -77,7 +77,8 @@ addEventListener('error', function (e) {
 // dari bimbingan_saya() (222-patch-bimbingan-saya.sql). Hanya membaca; tindakan tetap di Bimbingan TA dan Pengajuan mahasiswa.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=7e3c3e70';
-import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan } from './bimbingan-saya.js?v=888324c1';
+import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=fba13a0f';
+import { HASIL_TA } from './pengajuan-mhs.js?v=5a84f3eb';
 import { labelProgram } from './pengajuan-mhs.js?v=5a84f3eb';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -89,13 +90,16 @@ let D = null, SEMUA = false;
 function gambar(){
   const r = ringkasBimbingan(D);
   const ta = D.ta.filter(x => SEMUA || !selesaiTA(x)), kp = D.kp.filter(x => SEMUA || !x.selesai);
+  const uji = D.uji.filter(x => SEMUA || !x.selesai), ujiSelesai = D.uji.filter(x => x.selesai).length;   // pemilik 2026-12-13
   $('isi').innerHTML = `
-    <p class="ket">Mahasiswa yang Anda bimbing: Tugas Akhir (sebagai pembimbing 1 atau 2) dan Kerja Praktik. Konfirmasi catatan bimbingan di
-      <a href="bimbingan-ta.html">Bimbingan TA</a>; periksa pengajuan dan laporan di <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>.</p>
+    <p class="ket">Mahasiswa yang Anda bimbing: Tugas Akhir (sebagai pembimbing 1 atau 2) dan Kerja Praktik, serta mahasiswa yang Anda uji
+      pada seminar/sidang TA. Konfirmasi catatan bimbingan di <a href="bimbingan-ta.html">Bimbingan TA</a>; periksa pengajuan dan laporan di
+      <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>; isi nilai di <a href="penilaian-ta.html">Penilaian seminar dan sidang TA</a>.</p>
     <div class="ringkas"><div><b>${r.ta}</b><span>mahasiswa TA aktif</span></div><div><b>${r.kp}</b><span>mahasiswa KP aktif</span></div>
+      <div><b>${D.uji.length - ujiSelesai}</b><span>jadwal menguji</span></div>
       <div class="${r.perlu ? 'perlu' : ''}"><b>${r.perlu}</b><span>perlu tindakan Anda</span></div></div>
-    ${r.taSelesai || r.kpSelesai ? `<div class="saring"><label><input type="checkbox" id="fSemua"${SEMUA ? ' checked' : ''}> Tampilkan yang sudah selesai
-      (${r.taSelesai} TA lulus sidang akhir, ${r.kpSelesai} KP selesai)</label></div>` : ''}
+    ${r.taSelesai || r.kpSelesai || ujiSelesai ? `<div class="saring"><label><input type="checkbox" id="fSemua"${SEMUA ? ' checked' : ''}> Tampilkan yang sudah selesai
+      (${r.taSelesai} TA lulus sidang akhir, ${r.kpSelesai} KP selesai, ${ujiSelesai} seminar/sidang sudah diuji)</label></div>` : ''}
     <h2 id="ta">Tugas Akhir</h2>
     ${ta.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Tahap</th><th>Jadwal berikutnya</th><th class="n">Bimbingan</th></tr></thead><tbody>
       ${ta.map(x => { const k = keadaanTA(x);
@@ -106,6 +110,15 @@ function gambar(){
           <td class="n">${esc(x.sah)} terkonfirmasi${Number(x.menunggu) ? `<div><a class="tag perlu" href="bimbingan-ta.html#menunggu-konfirmasi">${esc(x.menunggu)} menunggu</a></div>` : ''}
             ${x.terakhir ? `<div class="kecil">terakhir ${esc(tgl(x.terakhir))}</div>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="kosong">${D.ta.length ? 'Semua mahasiswa TA bimbingan Anda sudah lulus sidang akhir.' : 'Belum ada mahasiswa TA bimbingan Anda di situs.'}</p>`}
+    <h2 id="uji">Mahasiswa yang saya uji</h2>
+    ${uji.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Seminar/sidang</th><th>Jadwal</th><th>Hasil</th></tr></thead><tbody>
+      ${uji.map(x => `<tr${x.selesai ? ' class="selesai"' : ''}><td>${esc(x.nama)}<div class="kecil">${esc(x.nim)}</div></td>
+          <td>${esc(x.judul || '—')}</td>
+          <td>${esc(NAMA_TAHAP_TA[x.tahap] || x.tahap)}<div class="kecil">penguji ${x.ke}${x.ketua ? ' · ketua sidang' : ''}</div></td>
+          <td>${esc(tgl(x.tanggal))}<div class="kecil">${esc([x.jam, x.ruang].filter(Boolean).join(' · '))}${x.status === 'ditunda' ? ' · ditunda' : ''}</div></td>
+          <td>${x.selesai ? esc(HASIL_TA[x.hasil] || 'Selesai') : '<a class="tag" href="penilaian-ta.html">isi nilai</a>'}</td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="kosong">${D.uji.length ? 'Semua seminar/sidang yang Anda uji sudah selesai.'
+        : D.nidn ? 'Belum ada seminar/sidang TA yang mencantumkan Anda sebagai penguji.' : 'NIDN Anda belum terisi di Profil saya, jadi jadwal menguji tidak bisa dicocokkan.'}</p>`}
     <h2 id="kp">Kerja Praktik</h2>
     ${kp.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Instansi</th><th>Keadaan</th><th>Waktu KP</th></tr></thead><tbody>
       ${kp.map(x => { const k = keadaanKP(x);
@@ -121,13 +134,14 @@ async function mulai(){
   const saya = await gerbang(sb);
   if (!saya) return;
   $('hSub').textContent = `Masuk sebagai ${saya.nama}`;
-  const { data, error } = await sb.rpc('bimbingan_saya');
+  // Jadwal menguji (pemilik 2026-12-13): jadwal_ta terbaca semua dosen (94); dicocokkan dengan NIDN seperti Kalender saya.
+  const [{ data, error }, jt] = await Promise.all([sb.rpc('bimbingan_saya'), sb.from('jadwal_ta').select('*')]);
   if (error) {
     $('isi').innerHTML = `<p class="kosong">${/bimbingan_saya|schema cache|does not exist/i.test(error.message)
       ? 'Belum tersedia: jalankan supabase/222-patch-bimbingan-saya.sql.' : 'Gagal memuat: ' + esc(error.message)}</p>`;
     return;
   }
-  D = { ta: data?.ta || [], kp: data?.kp || [] };
+  D = { ta: data?.ta || [], kp: data?.kp || [], uji: ujiSaya(jt.data || [], saya.nidn), nidn: saya.nidn };
   gambar();
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });

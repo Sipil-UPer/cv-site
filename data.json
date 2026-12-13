@@ -9719,6 +9719,40 @@
    "status": "terjadwal"
   },
   {
+   "id": 158,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-14",
+   "jam": "12.00-13.00",
+   "ruang": "Ruang Rapat Dosen",
+   "daring": false,
+   "judul": "Analisis Tingkat Kerusakan Dan Prioritas Penanganan Ruas Jalan Berdasarkan Nilai Indeks Kondisi Perkerasan Jalan (IKP) 2016.(Studi kasus: Jalan Poros Bontang-Samarinda, Kalimantan Timur)",
+   "mahasiswa": [
+    "Nor Widyasari"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Nurul Fajar Januriyadi, Ph.D",
+     "slug": "nurul-fajar-januriyadi"
+    },
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    },
+    {
+     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
+     "slug": "teuku-mahlil"
+    }
+   ],
+   "status": "terjadwal"
+  },
+  {
    "id": 155,
    "tahap": "seminar_proposal",
    "tahap_label": "Seminar proposal",

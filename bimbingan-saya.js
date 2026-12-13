@@ -33,3 +33,22 @@ export function ringkasBimbingan(d){
   const perlu = ta.filter(x => Number(x.menunggu) > 0 || keadaanTA(x).perluSaya).length + kp.filter(x => keadaanKP(x).perluSaya).length;
   return { ta: ta.length, kp: kp.length, perlu, taSelesai: (d?.ta || []).length - ta.length, kpSelesai: (d?.kp || []).length - kp.length };
 }
+
+/**
+ * Mahasiswa yang saya uji (pemilik 2026-12-13): baris jadwal_ta yang mencantumkan NIDN saya sebagai penguji. Baris riwayat
+ * (lulusan lama dari yudisium, 187) dan yang batal tidak ikut. ke = penguji ke-1/2; ketua = penguji 1 pada sidang akhir.
+ * Urut: yang belum selesai menurut tanggal terdekat, lalu yang selesai, terbaru dulu.
+ */
+export function ujiSaya(rows = [], nidn = ''){
+  const n = String(nidn || '').trim();
+  if (!n) return [];
+  const xs = (rows || []).filter(r => !r.riwayat && r.status !== 'batal')
+    .map(r => ({ r, ke: (r.penguji || []).map(x => String(x).trim()).indexOf(n) + 1 }))
+    .filter(x => x.ke > 0)
+    .map(({ r, ke }) => ({ id: r.id, nama: r.nama_mahasiswa, nim: r.nim || '', judul: r.judul || '', tahap: r.tahap,
+      tanggal: r.tanggal, jam: r.jam || '', ruang: r.ruang || '', status: r.status || 'terjadwal', hasil: r.hasil || null,
+      ke, ketua: ke === 1 && r.tahap === 'sidang_akhir', selesai: r.status === 'selesai' }));
+  const t = x => String(x.tanggal || '');
+  return [...xs.filter(x => !x.selesai).sort((a, b) => t(a).localeCompare(t(b))),
+          ...xs.filter(x => x.selesai).sort((a, b) => t(b).localeCompare(t(a)))];
+}

@@ -209,8 +209,9 @@ const hakPb = p => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p.pembimbing_id
   sejak: sejakTahapPembimbing(p.pengajuan_riwayat || [], p.dibuat) });
 const menungguSaya = p => layanan(p) ? ['pembimbing', 'admin'].includes(p.status) && bolehSetujuiLayanan(p)
   : (p.status === 'pembimbing' && (tahapPb(p) ? hakPb(p).boleh : (p.pembimbing_id === SAYA.id || boleh(p))))
-  // 249: seminar/sidang menunggu Koordinator TA (penguji) lalu admin prodi (jadwal).
-  || (p.status === 'admin' && (ujiTA(p) ? (pengujiLengkap(p) ? SAYA.peran === 'admin' : koorTA()) : boleh(p)))
+  // 249: seminar/sidang menunggu Koordinator TA (penguji) lalu jadwal. Jadwal diisi admin prodi atau Koordinator TA (boleh), jadi
+  // kartu tetap di Menunggu saya bagi keduanya sesudah penguji disimpan (pemilik 2026-12-13; dulu hanya peran admin).
+  || (p.status === 'admin' && (ujiTA(p) ? (pengujiLengkap(p) ? boleh(p) : koorTA()) : boleh(p)))
   // 228: dispensasi KP yang menunggu persetujuan Koordinator KP aktif (kartu KP-nya bisa berstatus disetujui).
   || (p.jenis === 'kp' && koorKP() && !!DISP_KP?.get(p.id)?.some(x => x.status === 'menunggu'));
 const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
