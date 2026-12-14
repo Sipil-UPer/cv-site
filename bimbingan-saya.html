@@ -39,6 +39,7 @@
 <link rel="modulepreload" href="menu.js?v=c8894991">
 <link rel="modulepreload" href="bimbingan-saya.js?v=fba13a0f">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
@@ -79,6 +80,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=c8894991';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=fba13a0f';
 import { HASIL_TA } from './pengajuan-mhs.js?v=5a84f3eb';
+import { tautanRiwayatTA } from './bimbingan-ta.js?v=19b55c55';   // pemilik 2026-12-15: angka terkonfirmasi membuka riwayat catatan
 import { labelProgram } from './pengajuan-mhs.js?v=5a84f3eb';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -103,11 +105,14 @@ function gambar(){
     <h2 id="ta">Tugas Akhir</h2>
     ${ta.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Tahap</th><th>Jadwal berikutnya</th><th class="n">Bimbingan</th></tr></thead><tbody>
       ${ta.map(x => { const k = keadaanTA(x);
-        return `<tr${selesaiTA(x) ? ' class="selesai"' : ''}><td>${esc(x.nama)}<div class="kecil">${esc(x.nim)} · pembimbing ${esc(x.peran)}</div></td>
+        return `<tr${selesaiTA(x) ? ' class="selesai"' : ''}><td>${tautanRiwayatTA(x.nim)   // pemilik 2026-12-15: nama juga membuka riwayat catatan
+            ? `<a href="${esc(tautanRiwayatTA(x.nim))}" title="Lihat catatan bimbingan ${esc(x.nama)}">${esc(x.nama)}</a>` : esc(x.nama)}<div class="kecil">${esc(x.nim)} · pembimbing ${esc(x.peran)}</div></td>
           <td>${esc(x.judul || '—')}</td>
           <td>${esc(k.lulus)}${k.jalan ? `<div class="kecil">${esc(k.jalan)}</div>` : ''}${k.perluSaya ? ' <a class="tag perlu" href="pengajuan-mahasiswa.html">perlu diperiksa</a>' : ''}</td>
           <td>${x.jadwal ? `${esc(NAMA_TAHAP_TA[x.jadwal.tahap] || x.jadwal.tahap)}<div class="kecil">${esc(tgl(x.jadwal.tanggal))}${x.jadwal.jam ? ' · ' + esc(x.jadwal.jam) : ''}</div>` : '—'}</td>
-          <td class="n">${esc(x.sah)} terkonfirmasi${Number(x.menunggu) ? `<div><a class="tag perlu" href="bimbingan-ta.html#menunggu-konfirmasi">${esc(x.menunggu)} menunggu</a></div>` : ''}
+          <td class="n">${(Number(x.sah) || Number(x.menunggu)) && tautanRiwayatTA(x.nim)
+              ? `<a href="${esc(tautanRiwayatTA(x.nim))}" title="Lihat catatan bimbingan ${esc(x.nama)}">${esc(x.sah)} terkonfirmasi</a>`
+              : `${esc(x.sah)} terkonfirmasi`}${Number(x.menunggu) ? `<div><a class="tag perlu" href="bimbingan-ta.html#menunggu-konfirmasi">${esc(x.menunggu)} menunggu</a></div>` : ''}
             ${x.terakhir ? `<div class="kecil">terakhir ${esc(tgl(x.terakhir))}</div>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="kosong">${D.ta.length ? 'Semua mahasiswa TA bimbingan Anda sudah lulus sidang akhir.' : 'Belum ada mahasiswa TA bimbingan Anda di situs.'}</p>`}
     <h2 id="uji">Mahasiswa yang saya uji</h2>
@@ -116,7 +121,8 @@ function gambar(){
           <td>${esc(x.judul || '—')}</td>
           <td>${esc(NAMA_TAHAP_TA[x.tahap] || x.tahap)}<div class="kecil">penguji ${x.ke}${x.ketua ? ' · ketua sidang' : ''}</div></td>
           <td>${esc(tgl(x.tanggal))}<div class="kecil">${esc([x.jam, x.ruang].filter(Boolean).join(' · '))}${x.status === 'ditunda' ? ' · ditunda' : ''}</div></td>
-          <td>${x.selesai ? esc(HASIL_TA[x.hasil] || 'Selesai') : '<a class="tag" href="penilaian-ta.html">isi nilai</a>'}</td></tr>`).join('')}</tbody></table></div>`
+          <td>${x.selesai ? `${esc(HASIL_TA[x.hasil] || 'Selesai')} <a class="tag" href="penilaian-ta.html#j=${x.id}">cek</a>`
+            : `<a class="tag" href="penilaian-ta.html#j=${x.id}">isi nilai</a>`}</td></tr>`).join('')}</tbody></table></div>`
       : `<p class="kosong">${D.uji.length ? 'Semua seminar/sidang yang Anda uji sudah selesai.'
         : D.nidn ? 'Belum ada seminar/sidang TA yang mencantumkan Anda sebagai penguji.' : 'NIDN Anda belum terisi di Profil saya, jadi jadwal menguji tidak bisa dicocokkan.'}</p>`}
     <h2 id="kp">Kerja Praktik</h2>

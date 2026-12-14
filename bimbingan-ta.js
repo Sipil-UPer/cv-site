@@ -55,3 +55,20 @@ export function teksSyaratKP(s = {}){
   if (!s.diperiksa) return 'Jumlah bimbingan tidak menjadi syarat untuk KP ini (KP susulan atau dosen pembimbing belum ditetapkan).';
   return `${s.terhitung} dari minimal ${s.minimal} bimbingan terkonfirmasi${s.cukup ? ' (cukup)' : ''}; syarat mengirim laporan selesai KP (daftar seminar KP).`;
 }
+
+// Tautan langsung ke riwayat catatan satu mahasiswa (pemilik 2026-12-15: "bisa lihat catatannya" dari Mahasiswa bimbingan saya).
+// NIM ditaruh di hash, bukan query, supaya tidak terkirim ke server (log GitHub Pages). Siapa yang boleh membaca tetap diatur
+// RLS ta_bimbingan_boleh (175): pembimbing 1/2, Koordinator TA, admin; dosen lain mendapat riwayat kosong.
+const NIM_HASH = /^#riwayat=(\d{1,15})$/;
+
+/** Alamat Bimbingan TA yang langsung membuka riwayat bimbingan NIM ini; '' bila NIM tidak sah. */
+export function tautanRiwayatTA(nim){
+  const n = String(nim ?? '').trim();
+  return /^\d{1,15}$/.test(n) ? `bimbingan-ta.html#riwayat=${n}` : '';
+}
+
+/** NIM dari hash "#riwayat=104121010"; '' bila bukan hash riwayat. */
+export function nimDariHash(hash){
+  const m = NIM_HASH.exec(String(hash ?? ''));
+  return m ? m[1] : '';
+}
