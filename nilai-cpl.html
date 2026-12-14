@@ -47,6 +47,7 @@
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="portofolio-cpl.js?v=c8290745">
 <link rel="modulepreload" href="portofolio-docx.js?v=141ed164">
+<link rel="modulepreload" href="rekap-portofolio.js?v=518bfeb1">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
@@ -96,6 +97,7 @@ import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian } from './portofolio-cpl.js?v=c8290745';
 import { buatPortofolioDocx } from './portofolio-docx.js?v=141ed164';
+import { rekapPortofolio, buatRekapDocx } from './rekap-portofolio.js?v=518bfeb1';
 import { SHEETJS, VERSI_TEMPLAT, bacaLembar, periksaBerkas, bacaCSVKelas, statusKelas, periodeKelas, penerimaBelumUnggah } from './nilai-cpl.js?v=a3b1026f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -165,6 +167,7 @@ function gambar(){
   document.querySelectorAll('[data-unggah]').forEach(b => b.onclick = () => unggah(+b.dataset.unggah, b));
   document.querySelectorAll('[data-porto]').forEach(b => b.onclick = () => bukaPorto(+b.dataset.porto, b));
   document.querySelectorAll('[data-periksa]').forEach(b => b.onclick = () => periksaPorto(+b.dataset.periksa, b));
+  if ($('unduhRekap')) $('unduhRekap').onclick = unduhRekap;
   if (POR) gambarPorto();
   if (ADMIN) pasangAdmin(st);
   if ($('hitungUlang')) $('hitungUlang').onclick = hitungUlang;
@@ -187,6 +190,9 @@ function htmlPeriksaPorto(st){
   return `<div class="kartu"><h2>Pemeriksaan portofolio CPL (${ADMIN ? `${xs.filter(x => x.r).length} dari ${xs.length} kelas` : `${xs.filter(x => x.r.status !== 'diperiksa').length} menunggu`})</h2>
     <p class="ket">Portofolio Ketercapaian CPL (UP-SPMI/FR101/R00) disusun dosen paling lambat dua minggu setelah reevaluasi, diperiksa Kaprodi,
       lalu dilaporkan ke Dekan (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026, Lampiran I bagian 8). Angka di sini tanpa data per mahasiswa.</p>
+    <p><button class="b utama" id="unduhRekap">Unduh rekap ${esc(ta)} ${esc(sem)} untuk Dekan (Word)</button>
+      <span class="ket">Ringkasan per CPL, capaian per MK, tindak lanjut, rekomendasi, dan status pemeriksaan; tanpa NIM.</span>
+      <span class="msg" id="rk_msg"></span></p>
     ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>MK</th><th>Kelas</th><th>Capaian CPL</th><th>Rekomendasi</th><th>Status</th></tr></thead><tbody>
     ${xs.map(({ k, r }) => `<tr><td><b>${esc(k.kode_mk)}</b> ${esc(k.nama_mk || '')}</td><td>${esc(k.kelas)}</td>
       <td>${r ? r.ringkasan.cpl.map(c => `<span style="color:${c.status === 'TERCAPAI' ? 'var(--hijau)' : 'var(--merah)'}">CPL-${esc(c.kode)} ${c.persen == null ? '—' : Math.round(c.persen * 100) + '%'}</span>`).join('<br>') : '<span class="belum">belum disusun</span>'}</td>
@@ -194,6 +200,28 @@ function htmlPeriksaPorto(st){
       <td>${!r ? '' : r.status === 'diperiksa' ? `<span class="sudah">diperiksa</span><br><small class="ket">${esc(tgl(r.diperiksa))}${r.catatan_kaprodi ? ` · ${esc(r.catatan_kaprodi)}` : ''}</small>`
         : `<input type="text" id="pc-${r.id}" placeholder="Catatan (opsional)" style="width:100%"><button class="b utama" data-periksa="${r.id}">Tandai diperiksa</button><div class="msg" id="pm-${r.id}"></div>`}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="kosong">Belum ada kelas di periode ini.</p>'}</div>`;
+}
+
+// Rekap periode terpilih untuk laporan Kaprodi ke Dekan (Lampiran I bagian 8; pemilik 2026-12-14). Data dari PORTO (tanpa NIM).
+async function unduhRekap(){
+  const m = $('rk_msg'), msg = (c, t) => { m.className = 'msg ' + c; m.textContent = t; };
+  const [ta, sem] = PILIH.split('|');
+  // Admin melihat semua kelas (kelas yang belum menyusun ikut terdaftar); Kaprodi bukan admin hanya portofolio yang tersimpan.
+  const R = rekapPortofolio(PORTO, ADMIN ? KELAS : [], ta, sem);
+  if (!R.baris.length && !R.belum.length) return msg('buruk', 'Belum ada portofolio atau kelas untuk periode ini.');
+  msg('', 'Menyusun Word…');
+  try {
+    const { default: JSZip } = await import(JSZIP);
+    const d = await fetch('data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const r0 = PORTO.find(r => r.periode === `${ta} ${sem}` && r.ringkasan)?.ringkasan || {};
+    const id = { prodi: String(d.prodi || '').replace(/^Program Studi\s+/i, ''), fakultas: ingat('fak'), kaprodi: KAPRODI ? SAYA.nama : '',
+      tanggal: new Date().toISOString().slice(0, 10), ambang: r0.ambang ?? 45, kelas_persen: r0.kelas_persen ?? 60 };
+    const blob = await buatRekapDocx(R, id, { JSZip });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `Rekap_Portofolio_CPL_${ta.replace('/', '-')}_${sem}.docx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg('ok', `Word diunduh: ${R.jumlah.disusun} portofolio${R.belum.length ? `, ${R.belum.length} kelas belum menyusun` : ''}.`);
+  } catch (e) { msg('buruk', e.message || String(e)); }
 }
 
 async function periksaPorto(id, tombol){
