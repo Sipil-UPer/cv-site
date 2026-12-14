@@ -32,6 +32,9 @@
   .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
   .b:disabled{opacity:.6;cursor:default}
   .msg{font-size:13px;white-space:pre-line} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  #porto textarea,#porto input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px}
+  #porto textarea{min-height:70px} #porto .tl{border-left:3px solid var(--merah);padding:4px 10px;margin:8px 0}
+  #porto .dua{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media (max-width:640px){#porto .dua{grid-template-columns:1fr}}
   .sudah{color:var(--hijau);font-weight:600} .belum{color:var(--merah);font-weight:600}
   .gulir{overflow-x:auto}
   .periode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -42,6 +45,8 @@
 <link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
+<link rel="modulepreload" href="portofolio-cpl.js?v=916126f0">
+<link rel="modulepreload" href="portofolio-docx.js?v=141ed164">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
@@ -51,6 +56,7 @@
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
+<link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
@@ -86,8 +92,10 @@ addEventListener('error', function (e) {
 // dan mengirim pengingat. run_cpl.py mengunduh berkas dengan kunci CPL_KUNCI.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=7e3c3e70';
-import { bolehMutu } from './koordinator.js?v=462902c1';
+import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
+import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian } from './portofolio-cpl.js?v=916126f0';
+import { buatPortofolioDocx } from './portofolio-docx.js?v=141ed164';
 import { SHEETJS, VERSI_TEMPLAT, bacaLembar, periksaBerkas, bacaCSVKelas, statusKelas, periodeKelas, penerimaBelumUnggah } from './nilai-cpl.js?v=25467ed1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,6 +105,11 @@ const tgl = s => String(s || '').slice(0, 16).replace('T', ' ');
 let SAYA = null, ADMIN = false, KELAS = [], BERKAS = [], DOSEN = new Map(), PILIH = '', SIAP = null;
 // Hitung CPL otomatis (pemilik 2026-11-17, OBE O4): admin dan GKM melihat ringkasan terakhir dan bisa memicu hitung ulang.
 let HITUNG = false, RINGKAS_AKHIR = null;
+// Portofolio Ketercapaian CPL (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026 Lampiran IV, UP-SPMI/FR101/R00; pemilik 2026-12-14):
+// dihitung di peramban dari berkas nilai kelas; Word ber-NIM hanya diunduh; yang disimpan = ringkasan tanpa NIM (patch 281).
+let PORTO = [], PORTO_ADA = true, KAPRODI = false, POR = null;   // POR = {kelas, P, T, ada}
+const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+const SEM_EN = { Ganjil: 'Odd', Genap: 'Even', Pendek: 'Short' };
 
 const keB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const sha256 = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -105,6 +118,8 @@ async function muat(){
   const [k, b] = await Promise.all([sb.from('cpl_kelas').select('*').order('kode_mk'), sb.from('cpl_berkas').select('id,kelas_id,url,nama_berkas,diunggah,oleh')]);
   if (k.error) throw new Error(/does not exist|schema cache/i.test(k.error.message) ? 'Tabel daftar kelas belum ada: jalankan supabase/57-patch-cpl-unggah.sql.' : k.error.message);
   KELAS = k.data || []; BERKAS = b.data || [];
+  const po = await sb.from('cpl_portofolio').select('id,kelas_id,kode_mk,kelas,periode,ringkasan,evaluasi,tindak,rekomendasi,status,catatan_kaprodi,diperiksa,diperiksa_oleh,oleh,diperbarui');
+  PORTO_ADA = !po.error; PORTO = po.data || [];
   if (ADMIN) { const d = await sb.from('dosen').select('nama,email'); DOSEN = new Map((d.data || []).map(x => [String(x.email).toLowerCase(), x.nama])); }
   if (HITUNG) { const r = await sb.from('cpl_ringkasan').select('diunggah,catatan,oleh').order('diunggah', { ascending: false }).limit(1);
     RINGKAS_AKHIR = r.data?.[0] || null; }
@@ -138,15 +153,184 @@ function gambar(){
           <td>${k.terakhir ? `<span class="sudah">sudah</span><br><small class="ket">${esc(tgl(k.terakhir.diunggah))} · versi ${k.versi}${ADMIN && k.terakhir.oleh ? ` · ${esc(k.terakhir.oleh)}` : ''}</small>
             ${ADMIN ? `<br><a href="${esc(k.terakhir.url)}" target="_blank" rel="noopener">buka berkas</a>` : ''}` : '<span class="belum">belum</span>'}</td>
           <td>${boleh ? `<input type="file" accept=".xlsx" data-berkas="${k.id}"> <button class="b utama" data-unggah="${k.id}">Unggah</button>
-            <div class="msg" id="m-${k.id}"></div>` : ''}${ADMIN ? ` <button class="b" data-hapus-kelas="${k.id}" title="Hapus kelas dari daftar">Hapus kelas</button>` : ''}</td></tr>`; }).join('')}
+            <button class="b" data-porto="${k.id}" title="Buat Portofolio Ketercapaian CPL (FR101) dari berkas yang dipilih">Portofolio CPL</button>
+            ${statusPorto(k.id)}<div class="msg" id="m-${k.id}"></div>` : ''}${ADMIN ? ` <button class="b" data-hapus-kelas="${k.id}" title="Hapus kelas dari daftar">Hapus kelas</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div>` : `<p class="kosong">${ADMIN ? 'Belum ada kelas untuk periode ini. Impor daftar kelas di bawah.'
         : 'Tidak ada kelas Anda di daftar. Bila Anda mengampu kelas ber-CPL semester ini, minta admin menambahkannya dengan email yang Anda pakai untuk masuk.'}</p>`}</div>
+    <div id="porto"></div>
+    ${KAPRODI || ADMIN ? htmlPeriksaPorto(st) : ''}
     ${HITUNG ? htmlHitung() : ''}
     ${ADMIN ? htmlAdmin(st) : ''}`;
   if ($('periode')) $('periode').onchange = e => { PILIH = e.target.value; gambar(); };
   document.querySelectorAll('[data-unggah]').forEach(b => b.onclick = () => unggah(+b.dataset.unggah, b));
+  document.querySelectorAll('[data-porto]').forEach(b => b.onclick = () => bukaPorto(+b.dataset.porto, b));
+  document.querySelectorAll('[data-periksa]').forEach(b => b.onclick = () => periksaPorto(+b.dataset.periksa, b));
+  if (POR) gambarPorto();
   if (ADMIN) pasangAdmin(st);
   if ($('hitungUlang')) $('hitungUlang').onclick = hitungUlang;
+}
+
+function statusPorto(kelasId){
+  const r = PORTO.find(x => x.kelas_id === kelasId);
+  if (!r) return '<br><small class="ket">Portofolio CPL: belum</small>';
+  return `<br><small class="ket">Portofolio CPL: ${r.status === 'diperiksa' ? '<span class="sudah">diperiksa Kaprodi</span>' : 'diajukan'} · ${esc(tgl(r.diperbarui))}</small>`;
+}
+
+// Pemeriksaan Kaprodi (Lampiran I bagian 8): daftar portofolio periode ini.
+function htmlPeriksaPorto(st){
+  if (!PORTO_ADA) return `<div class="kartu"><h2>Pemeriksaan portofolio CPL</h2><p class="kosong">Tabel portofolio belum ada: jalankan supabase/281-patch-portofolio-cpl.sql.</p></div>`;
+  // Admin melihat semua kelas periode ini; Kaprodi (bukan admin) hanya bisa membaca portofolio yang sudah disimpan (RLS cpl_kelas).
+  const [ta, sem] = PILIH.split('|');
+  const xs = ADMIN ? st.map(k => ({ k, r: PORTO.find(x => x.kelas_id === k.id) }))
+    : [...PORTO].sort((a, b) => String(b.periode).localeCompare(String(a.periode)) || String(a.kode_mk).localeCompare(String(b.kode_mk)))
+        .map(r => ({ k: { kode_mk: r.kode_mk, kelas: r.kelas, nama_mk: r.periode }, r }));
+  return `<div class="kartu"><h2>Pemeriksaan portofolio CPL (${ADMIN ? `${xs.filter(x => x.r).length} dari ${xs.length} kelas` : `${xs.filter(x => x.r.status !== 'diperiksa').length} menunggu`})</h2>
+    <p class="ket">Portofolio Ketercapaian CPL (UP-SPMI/FR101/R00) disusun dosen paling lambat dua minggu setelah reevaluasi, diperiksa Kaprodi,
+      lalu dilaporkan ke Dekan (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026, Lampiran I bagian 8). Angka di sini tanpa data per mahasiswa.</p>
+    ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>MK</th><th>Kelas</th><th>Capaian CPL</th><th>Rekomendasi</th><th>Status</th></tr></thead><tbody>
+    ${xs.map(({ k, r }) => `<tr><td><b>${esc(k.kode_mk)}</b> ${esc(k.nama_mk || '')}</td><td>${esc(k.kelas)}</td>
+      <td>${r ? r.ringkasan.cpl.map(c => `<span style="color:${c.status === 'TERCAPAI' ? 'var(--hijau)' : 'var(--merah)'}">CPL-${esc(c.kode)} ${c.persen == null ? '—' : Math.round(c.persen * 100) + '%'}</span>`).join('<br>') : '<span class="belum">belum disusun</span>'}</td>
+      <td><small>${r ? esc(r.rekomendasi || '') : ''}${r && (r.tindak || []).length ? `<br>${r.tindak.map(t => `CPL-${esc(t.cpl)}: ${esc(t.tindakan)} (PJ: ${esc(t.pj)})`).join('<br>')}` : ''}</small></td>
+      <td>${!r ? '' : r.status === 'diperiksa' ? `<span class="sudah">diperiksa</span><br><small class="ket">${esc(tgl(r.diperiksa))}${r.catatan_kaprodi ? ` · ${esc(r.catatan_kaprodi)}` : ''}</small>`
+        : `<input type="text" id="pc-${r.id}" placeholder="Catatan (opsional)" style="width:100%"><button class="b utama" data-periksa="${r.id}">Tandai diperiksa</button><div class="msg" id="pm-${r.id}"></div>`}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="kosong">Belum ada kelas di periode ini.</p>'}</div>`;
+}
+
+async function periksaPorto(id, tombol){
+  tombol.disabled = true;
+  const { error } = await sb.rpc('cpl_portofolio_periksa', { p_id: id, p_catatan: $('pc-' + id)?.value || '' });
+  if (error) { const m = $('pm-' + id); m.className = 'msg buruk'; m.textContent = error.message; tombol.disabled = false; return; }
+  await muat(); gambar();
+}
+
+async function bukaPorto(id, tombol){
+  const k = KELAS.find(x => x.id === id), m = $('m-' + id), f = document.querySelector(`[data-berkas="${id}"]`).files[0];
+  const tulis = (c, t) => { m.className = 'msg ' + c; m.textContent = t; };
+  if (!PORTO_ADA) return tulis('buruk', 'Tabel portofolio belum ada: minta admin menjalankan supabase/281-patch-portofolio-cpl.sql.');
+  if (!f) return tulis('buruk', 'Pilih berkas nilai kelas ini (.xlsx) di kolom ini dulu. Berkas hanya dibaca di peramban, tidak diunggah.');
+  tombol.disabled = true; tulis('', 'Membaca berkas…');
+  try {
+    SIAP = SIAP || await import(SHEETJS);
+    const wb = SIAP.read(await f.arrayBuffer(), { type: 'array' });
+    const cek = periksaBerkas(bacaLembar(wb), k);
+    if (!cek.ok) { tulis('buruk', 'Berkas belum bisa dipakai:\n' + cek.masalah.map(x => '• ' + x).join('\n')); return; }
+    const T = bacaTemplatCPL(wb);
+    const kur = String(T.info.Kurikulum || '').trim();
+    const st = await sb.from('mk_struktur').select('data').eq('kode_mk', k.kode_mk).eq('kurikulum', kur).maybeSingle();
+    const P = hitungPortofolio(T, { struktur: st.data?.data || null });
+    if (!P.peserta) { tulis('buruk', 'Lembar Nilai belum berisi mahasiswa.'); return; }
+    POR = { kelas: k, T, P, ada: PORTO.find(x => x.kelas_id === id) || null, kur };
+    tulis('ok', `Portofolio dihitung dari ${P.peserta} mahasiswa. Lengkapi isian di bawah tabel.`);
+    gambarPorto(); $('porto').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { tulis('buruk', e.message || String(e)); }
+  finally { tombol.disabled = false; }
+}
+
+const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem('porto.' + k) || ''; localStorage.setItem('porto.' + k, v); } catch { return ''; } };
+
+function gambarPorto(){
+  const { kelas: k, P, ada } = POR, isi = ada || {};
+  const t = new Map((isi.tindak || []).map(x => [x.cpl, x]));
+  const pct = x => x == null ? '—' : Math.round(x * 100) + '%';
+  $('porto').innerHTML = `<div class="kartu"><h2>Portofolio Ketercapaian CPL: ${esc(k.kode_mk)} ${esc(k.nama_mk || '')} kelas ${esc(k.kelas)}</h2>
+    <p class="ket">Formulir UP-SPMI/FR101/R00 (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026, Lampiran IV). Capaian CPL tiap mahasiswa = rata-rata
+      berbobot nilai Sub-CPMK yang dipetakan ke CPL itu; CPL tercapai bila ≥ ${P.kelasPersen}% mahasiswa mendapat ≥ ${P.ambang}.
+      Word memuat NIM dan nama, jadi hanya diunduh ke komputer Anda; yang disimpan di situs hanya angka per CPL dan isian di bawah.</p>
+    ${P.tanpa.length ? `<p class="msg buruk">Sub-CPMK tanpa CPL (tidak terhitung): ${esc(P.tanpa.join(', '))}. Pilih CPL-nya di
+      <a href="cpmk.html?kode=${encodeURIComponent(k.kode_mk)}">CPMK dan penilaian</a>, lalu buat ulang.</p>` : ''}
+    <div class="gulir"><table class="ds"><thead><tr><th>CPL</th><th>Rumusan</th><th>Mahasiswa</th><th>≥ ${P.ambang}</th><th>%</th><th>Status</th></tr></thead><tbody>
+    ${P.cpl.map(c => `<tr><td style="white-space:nowrap"><b>CPL-${esc(c.kode)}</b></td><td><small>${esc(c.teks)}</small></td><td>${c.peserta}</td><td>${c.tercapai}</td><td>${pct(c.persen)}</td>
+      <td style="color:${c.status === 'TERCAPAI' ? 'var(--hijau)' : 'var(--merah)'}">${c.status === 'TERCAPAI' ? 'tercapai' : 'belum'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="dua"><label class="ket">Fakultas<input type="text" id="po_fak" value="${esc(ingat('fak'))}" placeholder="nama fakultas"></label>
+      <label class="ket">Faculty (English)<input type="text" id="po_fak_en" value="${esc(ingat('fak_en'))}" placeholder="faculty name"></label>
+      <label class="ket">Koordinator dan dosen pengampu<input type="text" id="po_pengampu" value="${esc(ingat('pengampu') || SAYA.nama)}"></label>
+      <label class="ket">Angkatan (opsional)<input type="text" id="po_angkatan" placeholder="mis. 2024/2025"></label></div>
+    ${P.cpl.filter(c => c.status === 'BELUM').map(c => { const x = t.get(c.kode) || {};
+      return `<div class="tl"><b>CPL-${esc(c.kode)} belum tercapai (${pct(c.persen)})</b>
+        <label class="ket">Dugaan penyebab<input type="text" data-tl="${esc(c.kode)}" data-k="penyebab" value="${esc(x.penyebab || '')}"></label>
+        <label class="ket">Tindakan perbaikan<input type="text" data-tl="${esc(c.kode)}" data-k="tindakan" value="${esc(x.tindakan || '')}"></label>
+        <label class="ket">Penanggung jawab<input type="text" data-tl="${esc(c.kode)}" data-k="pj" value="${esc(x.pj || '')}"></label></div>`; }).join('')}
+    <p><label class="ket">Analisis / laporan evaluasi (opsional)<textarea id="po_eval">${esc(isi.evaluasi || '')}</textarea></label></p>
+    <p><label class="ket">Rekomendasi untuk semester berikutnya (masuk Bagian E RPS MK ini)<textarea id="po_rek">${esc(isi.rekomendasi || '')}</textarea></label></p>
+    <p><button class="b utama" id="po_word">Unduh Word</button> <button class="b utama" id="po_simpan">Simpan ringkasan ke situs</button>
+      <button class="b" id="po_tutup">Tutup</button> <span class="msg" id="po_msg"></span></p>
+    ${ada ? `<p class="ket">Tersimpan ${esc(tgl(ada.diperbarui))} · ${ada.status === 'diperiksa' ? `diperiksa Kaprodi ${esc(tgl(ada.diperiksa))}${ada.catatan_kaprodi ? `: ${esc(ada.catatan_kaprodi)}` : ''}` : 'menunggu pemeriksaan Kaprodi'}.
+      Menyimpan ulang membuka kembali pemeriksaan.</p>` : ''}</div>`;
+  $('po_tutup').onclick = () => { POR = null; $('porto').innerHTML = ''; };
+  $('po_word').onclick = unduhPorto;
+  $('po_simpan').onclick = simpanPorto;
+}
+
+function isianPorto(){
+  const tindak = POR.P.cpl.filter(c => c.status === 'BELUM').map(c => {
+    const x = { cpl: c.kode };
+    document.querySelectorAll(`[data-tl="${CSS.escape(c.kode)}"]`).forEach(i => { x[i.dataset.k] = i.value.trim(); });
+    return x; });
+  return { evaluasi: $('po_eval').value.trim(), rekomendasi: $('po_rek').value.trim(), tindak };
+}
+
+// Grafik batang per CPL: capaian tiap mahasiswa (nomor urut, tanpa NIM), garis ambang.
+function grafikPorto(P, c){
+  const n = P.mhs.length, w = Math.max(640, Math.min(1400, 60 + n * 14)), h = 300, kiri = 44, bawah = 34, atas = 30;
+  const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2;
+  const g = cv.getContext('2d'); g.scale(2, 2); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  const y = v => atas + (h - atas - bawah) * (1 - v / 100), lb = (w - kiri - 10) / Math.max(n, 1);
+  g.font = '11px sans-serif'; g.fillStyle = '#444'; g.strokeStyle = '#ddd'; g.lineWidth = 1;
+  for (const v of [0, 20, 40, 60, 80, 100]) { g.beginPath(); g.moveTo(kiri, y(v)); g.lineTo(w - 10, y(v)); g.stroke(); g.fillText(v + '%', 6, y(v) + 4); }
+  P.mhs.forEach((m, i) => { const v = m.cpl[c.kode]; if (v == null) return;
+    g.fillStyle = v >= P.ambang ? '#2f6fb3' : '#c0392b';
+    const x0 = kiri + i * lb + lb * 0.15, bw = Math.max(1, lb * 0.7);
+    const tinggi = Math.max(2, y(0) - y(Math.min(v, 100)));   // nilai 0 tetap terlihat sebagai garis
+    g.fillRect(x0, y(0) - tinggi, bw, tinggi);
+    if (n <= 40 || (i + 1) % 5 === 0) { g.fillStyle = '#444'; g.fillText(String(i + 1), x0, h - bawah + 14); } });
+  g.strokeStyle = '#000'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(kiri, y(P.ambang)); g.lineTo(w - 10, y(P.ambang)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#001F5F'; g.font = 'bold 13px sans-serif';
+  g.fillText(`Grafik Ketercapaian CPL-${c.kode} / Graph of SO-${c.kode} Achievement  ·  ${c.persen == null ? '—' : Math.round(c.persen * 100)}% ≥ ${P.ambang}%`, kiri, 18);
+  g.font = '11px sans-serif'; g.fillStyle = '#444'; g.fillText('Nomor mahasiswa (urutan bagian 3) / Student number', kiri, h - 6);
+  const bin = atob(cv.toDataURL('image/png').split(',')[1]), png = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) png[i] = bin.charCodeAt(i);
+  return { cpl: c.kode, png, w, h };
+}
+
+async function unduhPorto(){
+  const msg = (c, t) => { const m = $('po_msg'); m.className = 'msg ' + c; m.textContent = t; };
+  const { kelas: k, P } = POR, isian = isianPorto();
+  ['fak', 'fak_en', 'pengampu'].forEach(x => ingat(x, $('po_' + x).value.trim()));
+  if (!$('po_fak').value.trim()) return msg('buruk', 'Isi nama fakultas dulu.');
+  msg('', 'Menyusun Word…');
+  try {
+    const { default: JSZip } = await import(JSZIP);
+    const prodi = await fetch('data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const logo = await fetch('logo-uper.png').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    const id = { fakultas: $('po_fak').value.trim(), fakultas_en: $('po_fak_en').value.trim(), prodi: String(prodi.prodi || '').replace(/^Program Studi\s+/i, ''),
+      prodi_en: '', nama_mk: k.nama_mk || '', kode_mk: k.kode_mk, kelas: k.kelas, semester: k.semester, semester_en: SEM_EN[k.semester] || k.semester,
+      tahun_akademik: k.tahun_akademik, angkatan: $('po_angkatan').value.trim(), pengampu: $('po_pengampu').value.trim(),
+      tanggal: new Date().toISOString().slice(0, 10),
+      diperiksa: POR.ada?.status === 'diperiksa' ? `${POR.ada.diperiksa_oleh || 'Kaprodi'}, ${tgl(POR.ada.diperiksa).slice(0, 10)}` : '' };
+    const blob = await buatPortofolioDocx(P, id, isian, { JSZip, logo, grafik: P.cpl.map(c => grafikPorto(P, c)) });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `Portofolio_CPL_${k.kode_mk}_${k.kelas}_${k.tahun_akademik.replace('/', '-')}_${k.semester}.docx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg('ok', 'Word diunduh. Berkas ini memuat NIM: simpan di folder privat, jangan diunggah ke situs.');
+  } catch (e) { msg('buruk', e.message || String(e)); }
+}
+
+async function simpanPorto(){
+  const msg = (c, t) => { const m = $('po_msg'); m.className = 'msg ' + c; m.textContent = t; };
+  const { kelas: k, P } = POR, isian = isianPorto();
+  const kurang = periksaIsian(P, isian);
+  if (kurang.length) return msg('buruk', kurang.map(x => '• ' + x).join('\n'));
+  try {
+    const row = { kelas_id: k.id, ringkasan: ringkasanSimpan(P), evaluasi: isian.evaluasi || null, tindak: isian.tindak,
+      rekomendasi: isian.rekomendasi, oleh: SAYA.email };
+    $('po_simpan').disabled = true; msg('', 'Menyimpan…');
+    const { error } = await sb.from('cpl_portofolio').upsert(row, { onConflict: 'kelas_id' });
+    if (error) throw new Error(error.message);
+    await muat(); POR.ada = PORTO.find(x => x.kelas_id === k.id) || null; gambar();
+    msg('ok', 'Ringkasan tersimpan (tanpa NIM). Kaprodi akan memeriksa; rekomendasi menjadi isian awal Bagian E RPS MK ini.');
+  } catch (e) { msg('buruk', e.message || String(e)); }
+  finally { if ($('po_simpan')) $('po_simpan').disabled = false; }
 }
 
 function htmlHitung(){
@@ -274,6 +458,7 @@ async function mulai(){
   if (!SAYA) return;
   ADMIN = SAYA.peran === 'admin';
   HITUNG = bolehMutu(SAYA);
+  KAPRODI = punya(SAYA, 'kaprodi');
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   await muat();
   gambar();

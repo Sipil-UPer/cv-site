@@ -10,7 +10,7 @@
    ===================================================================== */
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
 import { versiUntukTS } from './pustaka-dokumen.js?v=63580dd8';
-import { JSZIP } from './lkps.js?v=3974c953';
+import { JSZIP } from './lkps.js?v=423b0880';
 import { labelDokumenLED } from './led-isi.js?v=6c023f76';
 import { barisKerjaSama } from './kerjasama-karya.js?v=cdf8ecb7';
 import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';

@@ -1996,6 +1996,12 @@ function q(t){
           if (r.kurikulum === s.kurikulum && r.kode_mk === s.kode_mk && r.status === 'disahkan'
               && JSON.stringify(r.sah?.struktur ?? null) !== JSON.stringify(s.data ?? null)) r.status = 'draf';
       }
+      // 281 (trigger cpl_portofolio_jaga), tiruan: kode MK/kelas/periode dari cpl_kelas; simpan dosen -> diajukan, pemeriksaan kosong.
+      if (t === 'cpl_portofolio' && ['ubah', 'tambah', 'upsert'].includes(op)) (data || []).forEach(r => {
+        const k = (DB.cpl_kelas || []).find(x => x.id === r.kelas_id) || {};
+        Object.assign(r, { kode_mk: k.kode_mk, kelas: k.kelas, periode: `${k.tahun_akademik} ${k.semester}`, status: 'diajukan',
+          diperiksa: null, diperiksa_oleh: null, diperbarui: new Date().toISOString() });
+      });
       if (op === 'hapus') { data = DB[t].filter(cocok); DB[t] = DB[t].filter(r => !cocok(r));
         if (t === 'kegiatan') data.forEach(k => { if (k.rapat_id && rapatDrafKosong(k.rapat_id)) hapusRapat(k.rapat_id); });   // 252 trigger
       }
@@ -2390,6 +2396,15 @@ function klienAsli(){
   return { from: q,
     rpc(nama, a){
       if (nama === 'kegiatan_rapat_sinkron') return Promise.resolve(kegiatanRapatSinkron(a || {}));   // 252
+      if (nama === 'cpl_portofolio_periksa') {   // 281: Kaprodi aktif atau admin
+        const saya = (DB.dosen || []).find(d => d.email === email());
+        if (!saya || !(saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai)))
+          return Promise.resolve({ data: null, error: { message: 'Portofolio CPL diperiksa Kaprodi aktif (Penugasan koordinator) atau admin.' } });
+        const r = (DB.cpl_portofolio || []).find(x => x.id === a?.p_id);
+        if (!r) return Promise.resolve({ data: null, error: { message: 'Portofolio tidak ditemukan.' } });
+        Object.assign(r, { status: 'diperiksa', catatan_kaprodi: String(a.p_catatan || '').trim() || null, diperiksa: new Date().toISOString(), diperiksa_oleh: email() });
+        return Promise.resolve({ data: null, error: null });
+      }
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
       if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273

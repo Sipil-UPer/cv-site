@@ -18,7 +18,7 @@
 import { versiUntukTS, daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=63580dd8';
 import { teksPendidikan, nidnNuptk, masaBerlaku } from './profil-dosen.js?v=f08efa8d';
 import { barisKerjaSama } from './kerjasama-karya.js?v=cdf8ecb7';
-import { kunciIntegrasi } from './rps-integrasi.js?v=43fe65d2';
+import { kunciIntegrasi } from './rps-integrasi.js?v=a75972ea';
 import { karya4i } from './sitasi.js?v=a90be426';
 import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=882cfc5f';
 

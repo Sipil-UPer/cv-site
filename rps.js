@@ -101,6 +101,11 @@ export function periksaKomposisi({ struktur, mk = {} } = {}){
 /** Jenis MK dari digit ke-3 kode 5 digit K26 (Panduan 3.1): 1 MKPT, 2 MKU, 3 MKPS, 4 MKP; '' bila tidak dikenali. */
 export const jenisDariKode = kode => ({ 1: 'MKPT', 2: 'MKU', 3: 'MKPS', 4: 'MKP' }[(String(kode || '').match(/^\d{2}(\d)\d{2}$/) || [])[1]] || '');
 /** Jenis MK untuk daftar: dari kode; MK pilihan tanpa pola kode = MKP; selain itu '' (tidak ditebak). */
+/**
+ * RPS jalur universitas (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026 Lampiran I; pemilik 2026-12-14): RPS MKU, MKPT, dan Basic Science
+ * disusun Dosen Koordinator Mata Kuliah (KMK), diperiksa Manajer Penunjang Evaluasi Pendidikan, ditetapkan Direktur Pendidikan.
+ */
+export const jalurUniversitas = I => ['MKU', 'MKPT'].includes(I?.jenis_mk) || !!I?.basic_science;
 export const jenisMK = m => jenisDariKode(m.kode) || (m.sifat === 'pilihan' ? 'MKP' : '');
 export const paritas = s => (/^[1-8]$/.test(teks(s)) ? (+s % 2 ? 'Ganjil' : 'Genap') : /^(Ganjil|Genap)$/i.test(teks(s)) ? teks(s)[0].toUpperCase() + teks(s).slice(1).toLowerCase() : '');
 
@@ -338,7 +343,30 @@ export function rapikanRps(d, mk, situs){
  * Pemeriksaan otomatis (Panduan bagian 6). ctx: { mk, struktur, rps, cpl: [{kode, rumusan}], pengembang: {nama, nama_gelar, nip},
  * kaprodi: {...}|null }. Hasil [{ bagian, tingkat: 'galat'|'saran', pesan }]; kosong = lengkap.
  */
-export function periksaRps({ mk = {}, struktur, rps, cpl = [], pengembang = null, kaprodi = null, penyusun = null } = {}){
+/**
+ * Luaran penelitian/PkM dosen pengampu sebagai pustaka (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026 Lampiran I: "dianjurkan";
+ * pemilik 2026-12-14). karya = baris karya publikasi/penelitian/pkm {id, kategori, judul, tahun, status, nama_terbitan, doi};
+ * penulis = karya_penulis {karya_id, dosen_id, peran}; dosenIds = penyusun/pengampu MK. Hasil: karya milik mereka, terbaru dulu.
+ */
+export function luaranDosen(karya = [], penulis = [], dosenIds = []){
+  const ids = new Set(dosenIds);
+  const milik = new Set(penulis.filter(p => ids.has(p.dosen_id)).map(p => p.karya_id));
+  return karya.filter(k => ['publikasi', 'penelitian', 'pkm'].includes(k.kategori) && k.status !== 'ditolak' && milik.has(k.id))
+    .sort((a, b) => (+b.tahun || 0) - (+a.tahun || 0) || String(a.judul).localeCompare(String(b.judul), 'id'));
+}
+const normJudul = s => teks(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Benar bila salah satu pustaka memuat judul salah satu luaran (dibandingkan tanpa tanda baca dan huruf besar). */
+export const pustakaMemuatLuaran = (pustaka = [], luaran = []) => luaran.some(k => normJudul(k.judul).length >= 12
+  && pustaka.some(p => normJudul(p.teks).includes(normJudul(k.judul))));
+/** Sitasi ringkas: "Nama1, Nama2 (2025). Judul. Terbitan. https://doi.org/...". namaPenulis = daftar nama urut. */
+export function sitasiKarya(k, namaPenulis = []){
+  const doi = teks(k.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
+  return [`${namaPenulis.join(', ') || 'Tim dosen'} (${k.tahun}). ${teks(k.judul).replace(/\.$/, '')}.`,
+    teks(k.nama_terbitan) ? `${teks(k.nama_terbitan)}.` : (k.kategori === 'publikasi' ? '' : `Laporan ${k.kategori === 'pkm' ? 'PkM' : 'penelitian'}.`),
+    doi ? `https://doi.org/${doi}` : teks(k.url)].filter(Boolean).join(' ');
+}
+
+export function periksaRps({ mk = {}, struktur, rps, cpl = [], pengembang = null, kaprodi = null, penyusun = null, luaran = null } = {}){
   // ke (pemilik 2026-11-19): alamat isian di halaman RPS (data-p/data-pl/data-pb, mis. 'pekan.3.materi') atau '#peta'/'#rubrik';
   // tanpa ke = kartu bagiannya. Dipakai rps.html agar butir daftar periksa bisa diklik.
   const out = [], b = (tingkat, bagian, pesan, ke) => out.push(ke ? { bagian, tingkat, pesan, ke } : { bagian, tingkat, pesan });
@@ -397,6 +425,8 @@ export function periksaRps({ mk = {}, struktur, rps, cpl = [], pengembang = null
   if (!teks(R.deskripsi)) g('C', 'Isi deskripsi dan bahan kajian.', 'deskripsi');
   if (!teks(R.pengampu)) g('C', 'Isi dosen pengampu.', 'pengampu');
   if (!(R.pustaka || []).some(p => teks(p.teks))) g('C', 'Isi minimal satu pustaka.', 'pustaka.0.teks');
+  else if (luaran?.length && !pustakaMemuatLuaran(R.pustaka, luaran))
+    s('C', 'Dianjurkan menyertakan luaran penelitian/PkM dosen pengampu sebagai salah satu pustaka (Peraturan Rektor 17/2026): pilih di "Tambah dari karya dosen pengampu".', 'pustaka');
   if (!teks(R.kriteria)) g('C', 'Isi kriteria ketercapaian CPMK.', 'kriteria');
   if (R.scl?.ada == null) g('C', 'Nyatakan ada/tidak metode SCL.', 'scl.ada');
   if (R.integrasi?.ada == null) g('C', 'Nyatakan ada/tidak integrasi penelitian/PkM.', 'integrasi.ada');
@@ -501,6 +531,7 @@ export function modelRps({ mk = {}, struktur, rps, cpl = [], pengembang = null, 
     mk: { kode: teks(mk.kode), nama: teks(mk.nama), kurikulum: teks(mk.kurikulum) },
     identitas: R.identitas, pengembang: orang(pengembang), kaprodi: orang(kaprodi), kaprodi_penyusun: !!kaprodi_penyusun,   // 114
     dekan: orang(dekan), esign,   // 116: kolom Dekan dan pengesahan elektronik (QR)
+    universitas: jalurUniversitas(R.identitas),   // pedoman 17/2026: KMK -> Manajer Penunjang Evaluasi Pendidikan -> Direktur Pendidikan
     cpl: cpl.filter(c => S.sub.some(x => x.cpl === c.kode) || !S.sub.some(x => x.cpl)),
     cpmk: S.cpmk.map(c => ({ kode: c.kode, rumusan: teks(c.rumusan) })),
     kolom: kolom.map(([j, l]) => ({ jenis: j, label: l, total: totalJenis[j] })),

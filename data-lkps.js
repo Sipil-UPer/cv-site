@@ -4,7 +4,7 @@
    ===================================================================== */
 // Data Data prodi yang dipakai LKPS dan draf LED (hanya di browser pemakai yang login;
 // tabel yang belum boleh dibaca atau belum ada cukup kosong).
-import { integrasiDisahkan, kunciIntegrasi } from './rps-integrasi.js?v=43fe65d2';
+import { integrasiDisahkan, kunciIntegrasi } from './rps-integrasi.js?v=a75972ea';
 import { bacaAmpu } from './dosen-hitung.js?v=882cfc5f';
 async function ambilModul(sb){
   const r = q => q.then(x => (x.error ? null : x.data), () => null);

@@ -20,7 +20,7 @@
    diputuskan (pemilik 2026-11-24).
    Kolom yang tidak disimpan situs dibiarkan kosong (tanpa tebakan).
    ===================================================================== */
-import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=3974c953';
+import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=423b0880';
 import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=63580dd8';
 import { nidnNuptk, masaBerlaku } from './profil-dosen.js?v=f08efa8d';
 import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=882cfc5f';

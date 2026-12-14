@@ -40,11 +40,11 @@
   .b:disabled{opacity:.6;cursor:default} .wrap{max-width:980px} .hero-in{max-width:980px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="rps.js?v=3424e5c9">
-<link rel="modulepreload" href="rps-word.js?v=3547e461">
+<link rel="modulepreload" href="rps.js?v=2b15ca22">
+<link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
-<link rel="modulepreload" href="rps-docx.js?v=dabed53e">
+<link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -77,8 +77,8 @@ addEventListener('error', function (e) {
 // Data dari rps_verifikasi (fungsi publik, hanya baca): MK, revisi, pengaju, pengesah, penetap (a.n. bila diwakilkan admin),
 // sebutan pejabat, waktu pengesahan elektronik sebenarnya, sidik isi versi disahkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { rapikanRps, bobotSub, BENTUK } from './rps.js?v=3424e5c9';
-import { wordDariDokumen, konteksDokumen } from './rps-word.js?v=3547e461';
+import { rapikanRps, bobotSub, BENTUK } from './rps.js?v=2b15ca22';
+import { wordDariDokumen, konteksDokumen } from './rps-word.js?v=80e0e916';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waktu = w => (w ? new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB' : '');
 const $ = id => document.getElementById(id);

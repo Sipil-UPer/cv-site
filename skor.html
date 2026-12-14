@@ -334,7 +334,7 @@
 <link rel="modulepreload" href="potret-skor.js?v=d4431358">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
-<link rel="modulepreload" href="data-lkps.js?v=db983dd4">
+<link rel="modulepreload" href="data-lkps.js?v=9e5b838e">
 <link rel="modulepreload" href="led-narasi.js?v=de37b676">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
@@ -355,7 +355,7 @@
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rumus-butir.js?v=315e38b9">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/dokumen.js?v=29bfb75b">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
-<link rel="modulepreload" href="rps-integrasi.js?v=43fe65d2">
+<link rel="modulepreload" href="rps-integrasi.js?v=a75972ea">
 <link rel="modulepreload" href="led-isi.js?v=6c023f76">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
@@ -375,7 +375,7 @@
 <link rel="modulepreload" href="led-saran.js?v=17b7192d">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/syarat-unggul.js?v=00147b46">
-<link rel="modulepreload" href="rps.js?v=3424e5c9">
+<link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
 <link rel="modulepreload" href="led-modul.js?v=6ef08460">
@@ -479,7 +479,7 @@ import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=882cfc5f';
 import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=d4431358';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=f4b9c436';
-import { ambilDaftarLKPS } from './data-lkps.js?v=db983dd4';
+import { ambilDaftarLKPS } from './data-lkps.js?v=9e5b838e';
 import { ambilNarasi } from './led-narasi.js?v=de37b676';
 import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf';
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
@@ -522,7 +522,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-14-2bdae3';
+const VERSI = '2026-12-14-63e031';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -758,10 +758,10 @@ async function unduhLKPS(idTombol){
       + 'asesor. Ini bukan kata sandi masuk Anda. Kosongkan bila diberikan terpisah atau akses asesor akan dibuka:') || '').trim() : '';
     // Mesin LKPS menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik lkps-tabel.js (salin-tempel),
     // LAMDEPILAR lkps-lamdepilar.js (templat resmi diisi langsung).
-    const MESIN_LKPS = { 'lkps-tabel.js': async () => (await import('./lkps-tabel.js?v=bb8ed12e')).buatTabelLKPS,
-                         'lkps-lamdepilar.js': async () => (await import('./lkps-lamdepilar.js?v=3cec7fe4')).buatLKPS };
+    const MESIN_LKPS = { 'lkps-tabel.js': async () => (await import('./lkps-tabel.js?v=3a7c1090')).buatTabelLKPS,
+                         'lkps-lamdepilar.js': async () => (await import('./lkps-lamdepilar.js?v=eb1f33db')).buatLKPS };
     if (idTombol !== 'unduhIndeksBukti' && !MESIN_LKPS[LKPS.mesin]) throw new Error(`mesin LKPS tidak dikenal: ${LKPS.mesin}`);
-    const buat = idTombol === 'unduhIndeksBukti' ? (await import('./lkps-bukti.js?v=7c54fc4d')).buatIndeksBukti
+    const buat = idTombol === 'unduhIndeksBukti' ? (await import('./lkps-bukti.js?v=9a1911fe')).buatIndeksBukti
       : await MESIN_LKPS[LKPS.mesin]();
     const hasil = await buat({ D, ts, prodi: D.prodi, institusi: D.institusi, rencanaKepuasan,
       daftar, sandiLkd, templat: LKPS.templat, contoh: LKPS.contoh, jenjang: LKPS.jenjang, mesin: LKPS.mesin });
@@ -844,7 +844,7 @@ async function unduhLED(){
   try {
     // Mesin LED menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik led.js, LAMDEPILAR led-kerangka.js.
     const MESIN_LED = { 'led.js': () => import('./led.js?v=089cf6e8'),
-                        'led-kerangka.js': () => import('./led-kerangka.js?v=6c58a948') };
+                        'led-kerangka.js': () => import('./led-kerangka.js?v=207d9b1d') };
     if (!MESIN_LED[LED.mesin]) throw new Error(`mesin LED tidak dikenal: ${LED.mesin}`);
     const { buatLED } = await MESIN_LED[LED.mesin]();
     const ts = CTX_LED.tsData;

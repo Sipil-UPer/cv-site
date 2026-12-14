@@ -1,6 +1,6 @@
 // Jurnal perkuliahan (206-patch-jurnal-perkuliahan.sql, pemilik 2026-11-28): realisasi materi per pertemuan oleh pengajar kelas;
 // rencana dari materi pekan RPS (versi disahkan bila ada); BAP Word; kelengkapan untuk portofolio (komponen BAP).
-import { rentangPekan } from './rps.js?v=3424e5c9';
+import { rentangPekan } from './rps.js?v=2b15ca22';
 import { tglPanjang } from './surat.js?v=2ac1342a';
 import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
 

@@ -29,7 +29,7 @@
    ===================================================================== */
 import { nilaiIdentitas, KOTA_PT, ISIAN_IDENTITAS } from './led-narasi.js?v=de37b676';
 import { anggotaTim } from './led-isi.js?v=6c023f76';
-import { cplTerbaru } from './lkps-lamdepilar.js?v=3cec7fe4';
+import { cplTerbaru } from './lkps-lamdepilar.js?v=eb1f33db';
 
 const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 const REL_LINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';

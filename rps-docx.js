@@ -83,6 +83,7 @@ function selTtd(x, kata, qr, jabatan, tanggalDok = ''){
 /** Isi <w:body> RPS dari modelRps (tanpa sectPr). o.peta = {w, h} (px) bila gambar Peta Analisis disertakan (rIdPeta); o.qr = QR (rIdQR). */
 export function dokumenRps(M, o = {}){
   const ES = M.esign || null;   // 116
+  const U = !!M.universitas;     // pedoman 17/2026: RPS MKU/MKPT/Basic Science (KMK, Manajer Penunjang Evaluasi Pendidikan, Direktur Pendidikan)
   const I = M.identitas || {}, sks = I.sks || {};
   const out = [];
   // A. Identitas dan pengesahan (lebar kolom formulir).
@@ -94,18 +95,18 @@ export function dokumenRps(M, o = {}){
      sel(`P=${sks.p ?? 0}`, { jc: 'center' }), sel(`PL=${sks.pl ?? 0}`, { jc: 'center' }), sel(`S=${sks.s ?? 0}`, { jc: 'center' }),
      sel(I.semester, { jc: 'center' }), sel(tanggalPanjang(I.tanggal), { jc: 'center' })],
     [judulSel('PENYELENGGARA'), judulSel('PENGESAHAN', BIRU_TUA, { span: 8 })],
-    [sel(I.penyelenggara, { vm: 'restart', va: 'center', jc: 'center' }), sel('DISIAPKAN OLEH DOSEN PENGEMBANG RPS', { span: 2, fill: BIRU_PUCAT, b: true, jc: 'center' }),
-     sel('DIPERIKSA OLEH KETUA PROGRAM STUDI', { span: 4, fill: BIRU_PUCAT, b: true, jc: 'center' }),
-     sel('DISETUJUI/DITETAPKAN OLEH DEKAN', { span: 2, fill: BIRU_PUCAT, b: true, jc: 'center' })],
+    [sel(I.penyelenggara, { vm: 'restart', va: 'center', jc: 'center' }), sel(U ? 'DISIAPKAN OLEH DOSEN KOORDINATOR MATA KULIAH (KMK)' : 'DISIAPKAN OLEH DOSEN PENGEMBANG RPS', { span: 2, fill: BIRU_PUCAT, b: true, jc: 'center' }),
+     sel(U ? 'DIPERIKSA OLEH MANAJER PENUNJANG EVALUASI PENDIDIKAN' : 'DIPERIKSA OLEH KETUA PROGRAM STUDI', { span: 4, fill: BIRU_PUCAT, b: true, jc: 'center' }),
+     sel(U ? 'DISETUJUI/DITETAPKAN OLEH DIREKTUR PENDIDIKAN' : 'DISETUJUI/DITETAPKAN OLEH DEKAN', { span: 2, fill: BIRU_PUCAT, b: true, jc: 'center' })],
     { tinggi: 1100, sel: [sel('', { vm: 'lanjut' }), sel({ xml: selTtd(ES && ES.diajukan, 'Diajukan', false, null, ES?.tanggal) }, { span: 2, va: 'center' }),
       // Kaprodi dan Dekan bertanggal pengesahan/penetapan masing-masing (pemilik 2026-11-27); tanggal dokumen semester hanya
-      // untuk kolom dosen pengembang dan TGL PENYUSUNAN.
-      sel({ xml: selTtd(ES && ES.sah, 'Disahkan', o.qr, 'Ketua Program Studi') }, { span: 4, va: 'center' }),
-      sel({ xml: selTtd(ES && ES.tetap, 'Ditetapkan', o.qr, 'Dekan') }, { span: 2, va: 'center' })] },
+      // untuk kolom dosen pengembang dan TGL PENYUSUNAN. Jalur universitas: ditandatangani di luar situs (tanpa e-sign prodi).
+      sel({ xml: selTtd(!U && ES && ES.sah, 'Disahkan', o.qr, 'Ketua Program Studi') }, { span: 4, va: 'center' }),
+      sel({ xml: selTtd(!U && ES && ES.tetap, 'Ditetapkan', o.qr, 'Dekan') }, { span: 2, va: 'center' })] },
     [sel('', { vm: 'lanjut' }), sel(M.pengembang.nama || 'Nama dan Gelar', { span: 2, jc: 'center', b: true }),
-     sel(M.kaprodi.nama || 'Nama dan Gelar', { span: 4, jc: 'center', b: true }), sel(M.dekan?.nama || 'Nama dan Gelar', { span: 2, jc: 'center', b: true })],
-    [sel('', { vm: 'lanjut' }), sel(`NIP ${M.pengembang.nip}`.trim(), { span: 2, jc: 'center' }), sel(`NIP ${M.kaprodi.nip}`.trim(), { span: 4, jc: 'center' }),
-     sel(`NIP ${M.dekan?.nip || ''}`.trim(), { span: 2, jc: 'center' })],
+     sel((!U && M.kaprodi.nama) || 'Nama dan Gelar', { span: 4, jc: 'center', b: true }), sel((!U && M.dekan?.nama) || 'Nama dan Gelar', { span: 2, jc: 'center', b: true })],
+    [sel('', { vm: 'lanjut' }), sel(`NIP ${M.pengembang.nip}`.trim(), { span: 2, jc: 'center' }), sel(U ? 'NIP' : `NIP ${M.kaprodi.nip}`.trim(), { span: 4, jc: 'center' }),
+     sel(U ? 'NIP' : `NIP ${M.dekan?.nip || ''}`.trim(), { span: 2, jc: 'center' })],
   ]));
   // 116: keterangan verifikasi pengesahan elektronik.
   if (ES) out.push(pg(rn(`Disahkan secara elektronik melalui sistem program studi. Keaslian dapat diperiksa dengan memindai kode QR atau membuka ${ES.url}`

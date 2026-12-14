@@ -2,7 +2,7 @@
 // rencana impor isi awal, dan isi Word "Lampiran: Silabus Mata Kuliah" dokumen kurikulum (bentuk Lampiran Kurikulum SIAKUP,
 // dua bahasa). Fungsi murni; halaman: silabus.html.
 import { para, run, judul, tabel } from './docx-dasar.js?v=d9254d42';
-import { susunanMK, jenisMK } from './rps.js?v=3424e5c9';
+import { susunanMK, jenisMK } from './rps.js?v=2b15ca22';
 
 const t = s => String(s ?? '').trim();
 

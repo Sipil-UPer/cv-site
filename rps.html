@@ -131,17 +131,18 @@
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
-<link rel="modulepreload" href="rps.js?v=3424e5c9">
+<link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="rps-prompt.js?v=f1a4b38e">
-<link rel="modulepreload" href="rps-excel.js?v=8b3969eb">
-<link rel="modulepreload" href="review-docx.js?v=3adf0f3a">
-<link rel="modulepreload" href="pengingat-rps.js?v=f5f97ffa">
-<link rel="modulepreload" href="rps-word.js?v=3547e461">
-<link rel="modulepreload" href="rps-docx.js?v=dabed53e">
+<link rel="modulepreload" href="rps-prompt.js?v=8d47eb6d">
+<link rel="modulepreload" href="rps-excel.js?v=c7b038ff">
+<link rel="modulepreload" href="review-docx.js?v=7f6206af">
+<link rel="modulepreload" href="pengingat-rps.js?v=89579738">
+<link rel="modulepreload" href="rps-word.js?v=80e0e916">
+<link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
+<link rel="modulepreload" href="portofolio-cpl.js?v=916126f0">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -185,18 +186,19 @@ import { bolehMutu, aktifPada, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
 import { JENIS_ASESMEN, JENIS_MK, DIREKTORI, jenisAsesmen, bloom, hots, rapikanRps, kerangkaPekan, barisPekan, periksaRps, modelRps,
-  namaBerkasRps, penyusunMK, revisiDariLog, tanggalLokal, waktuLokal, evaluasiDariData, BENTUK, SCL, rekapRps, BENTUK_INTEGRASI,
-  bedaRps, salinRps, rpsDariSilabus, ASESMEN_TES, BUTIR_REVIEW, SKALA_REVIEW, KESIMPULAN_REVIEW, rerataReview, butirKosongReview, faktaReview, STATUS_TANGGAPAN, butirTanggapan, sudahDitanggapi, PEMANDU_REVIEW, JAWAB_PEMANDU, kunciTanya, jawabanPemandu, ringkasPemandu, saranSkor, saranKesimpulan, periksaKirimReview, rubrikKosong, kriteriaKosong, rentangPekan, susunanMK, jenisMK, bagiParitas, saringMK, ringkasSemester, htmlRingkasSemester, htmlSaringan, ubahSaringan, esignRps, paritas } from './rps.js?v=3424e5c9';
+  namaBerkasRps, penyusunMK, jalurUniversitas, luaranDosen, sitasiKarya, kodePustaka, revisiDariLog, tanggalLokal, waktuLokal, evaluasiDariData, BENTUK, SCL, rekapRps, BENTUK_INTEGRASI,
+  bedaRps, salinRps, rpsDariSilabus, ASESMEN_TES, BUTIR_REVIEW, SKALA_REVIEW, KESIMPULAN_REVIEW, rerataReview, butirKosongReview, faktaReview, STATUS_TANGGAPAN, butirTanggapan, sudahDitanggapi, PEMANDU_REVIEW, JAWAB_PEMANDU, kunciTanya, jawabanPemandu, ringkasPemandu, saranSkor, saranKesimpulan, periksaKirimReview, rubrikKosong, kriteriaKosong, rentangPekan, susunanMK, jenisMK, bagiParitas, saringMK, ringkasSemester, htmlRingkasSemester, htmlSaringan, ubahSaringan, esignRps, paritas } from './rps.js?v=2b15ca22';
 import { JENIS_PETA, relasiPeta, petaSvg, usulPeta } from './rps-peta.js?v=ee0d0f80';
 import { keB64 } from './pengajuan-mhs.js?v=5a84f3eb';
 import { bacaTinjauan, bahanTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { promptRps } from './rps-prompt.js?v=f1a4b38e';
-import { lembarRps, bacaRpsExcel, bagianBerubah, LEBAR_KOLOM, templatKunci } from './rps-excel.js?v=8b3969eb';
-import { modelBerkasReview, buatReviewDocx, namaBerkasReview } from './review-docx.js?v=3adf0f3a';
-import { tenggatReview, hariKe, teksHari, mkTenggatRps, HARI_REVIEW_BAWAAN } from './pengingat-rps.js?v=f5f97ffa';
-import { pngPeta, pngQr, entryPeta } from './rps-word.js?v=3547e461';
-import { buatRpsDocx } from './rps-docx.js?v=dabed53e';
+import { promptRps } from './rps-prompt.js?v=8d47eb6d';
+import { lembarRps, bacaRpsExcel, bagianBerubah, LEBAR_KOLOM, templatKunci } from './rps-excel.js?v=c7b038ff';
+import { modelBerkasReview, buatReviewDocx, namaBerkasReview } from './review-docx.js?v=7f6206af';
+import { tenggatReview, hariKe, teksHari, mkTenggatRps, HARI_REVIEW_BAWAAN } from './pengingat-rps.js?v=89579738';
+import { pngPeta, pngQr, entryPeta } from './rps-word.js?v=80e0e916';
+import { buatRpsDocx } from './rps-docx.js?v=9eecce1d';
+import { evaluasiDariPortofolio } from './portofolio-cpl.js?v=916126f0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -270,7 +272,7 @@ async function muat(){
     baca(sb.from('mk_rps_review').select('kurikulum,kode_mk,reviewer_id,kirim_pada,kesimpulan')),   // 118 ([] sebelum patch)
     baca(sb.from('mk_silabus').select('kurikulum,kode_mk,data,status,sah')),   // 129
     baca(sb.from('mk_rps_ttd').select('kurikulum,kode_mk,url,nama,revisi,oleh,waktu').order('waktu')),
-    baca(sb.from('karya').select('id,kategori,judul,tahun,status,mata_kuliah,induk_id,sub_jenis').in('kategori', ['penelitian', 'pkm', 'integrasi'])),
+    baca(sb.from('karya').select('id,kategori,judul,tahun,status,mata_kuliah,induk_id,sub_jenis,nama_terbitan,doi,url').in('kategori', ['publikasi', 'penelitian', 'pkm', 'integrasi'])),
     baca(sb.from('karya_penulis').select('karya_id,dosen_id,peran')),
     baca(sb.from('pengaturan').select('kunci,nilai').in('kunci', ['rps_tanggal_ganjil', 'rps_tanggal_genap',
       'rps_tenggat_ganjil', 'rps_tenggat_genap', 'rps_review_hari']))]);   // 117, 120
@@ -323,11 +325,16 @@ const logMK = k => LOG.filter(l => kunci(l.kurikulum, l.kode_mk) === k);
 const penyusun = k => penyusunMK(mkDari(k), DOSEN, KELAS);
 const dis = () => (ro() ? ' disabled' : '');
 const namaDosen = id => DOSEN.find(d => d.id === id);
+// Luaran penelitian/PkM penyusun/pengampu MK (pedoman 17/2026: dianjurkan jadi salah satu pustaka).
+const luaranMK = k => luaranDosen(KARYA, PENULIS, penyusun(k).map(d => d.id));
+const namaPenulisKarya = id => { const ps = PENULIS.filter(x => x.karya_id === id);
+  return [...ps.filter(x => /pertama|ketua/i.test(x.peran || '')), ...ps.filter(x => !/pertama|ketua/i.test(x.peran || ''))]
+    .map(x => DOSEN.find(d => d.id === x.dosen_id)).filter(Boolean).map(d => d.nama); };
 const pengampuAwal = m => (m.pengampu || []).map(n => DOSEN.find(d => d.nidn === n)).filter(Boolean);
 function ctx(k = PILIH, r = R){
   const m = mkDari(k), S = STR.get(k) || null;
   return { mk: m, struktur: S, rps: r, cpl: cplMK(REF_CPL, PETA, m.kurikulum, m.kode).cpl, pengembang: namaDosen(r?.pengembang) || null, kaprodi: pejabatPeriode('kaprodi', k),
-           penyusun: penyusun(k), revisi: revisiDariLog(logMK(k)) };
+           penyusun: penyusun(k), revisi: revisiDariLog(logMK(k)), luaran: luaranMK(k) };
 }
 
 function buka(kur, kode, gambarUlang = true){
@@ -546,7 +553,9 @@ function htmlA(m){
   const I = R.identitas;
   return `<section class="kartu" id="bag-A"><h2>A. Identitas mata kuliah dan pengesahan</h2>
     <div class="grid">
-      <label class="fld"><span>Jenis MK</span><select data-p="identitas.jenis_mk"${dis()}><option value="">(pilih)</option>${opsi(JENIS_MK, I.jenis_mk)}</select></label>
+      <label class="fld"><span>Jenis MK</span><select data-p="identitas.jenis_mk"${dis()}><option value="">(pilih)</option>${opsi(JENIS_MK, I.jenis_mk)}</select>
+        <small class="ket"><input type="checkbox" data-pc="identitas.basic_science"${I.basic_science ? ' checked' : ''}${dis()}> Basic Science</small>
+        ${jalurUniversitas(I) ? '<small class="ket">RPS MKU/MKPT/Basic Science: disusun KMK, diperiksa Manajer Penunjang Evaluasi Pendidikan, ditetapkan Direktur Pendidikan (Peraturan Rektor 17/2026); kolom pengesahan Word mengikuti.</small>' : ''}</label>
       <div class="fld"><span>Bobot sks (jumlah = ${esc(m.sks ?? '—')} sks)</span><div class="sks">${['t', 'p', 'pl', 's'].map(k => `<label>${k.toUpperCase()}
         <input inputmode="decimal" data-p="identitas.sks.${k}" value="${esc(I.sks?.[k] ?? 0)}"${dis()}></label>`).join('')}</div></div>
       <label class="fld"><span>Semester (1-8; MKP: Ganjil/Genap)</span><input data-p="identitas.semester" value="${esc(I.semester)}"${dis()}></label>
@@ -744,6 +753,9 @@ function htmlC(){
     ${R.pustaka.map((p, i) => `<div class="pustaka"><input data-p="pustaka.${i}.kode" value="${esc(p.kode)}" placeholder="KODE"${dis()}>
       <input data-p="pustaka.${i}.teks" value="${esc(p.teks)}" placeholder="Penulis (tahun). Judul. Penerbit."${dis()}>
       ${ro() ? '' : `<button class="b awas" data-hapus-pustaka="${i}">×</button>`}</div>`).join('') || '<p class="kosong">Belum ada pustaka.</p>'}
+    ${ro() ? '' : (() => { const L = luaranMK(PILIH); return L.length ? `<label class="fld"><span>Tambah dari karya dosen pengampu (dianjurkan, Peraturan Rektor 17/2026)</span>
+      <select id="pustakaKarya"><option value="">(pilih luaran penelitian/PkM)</option>${L.map(k => `<option value="${esc(k.id)}">${esc(k.tahun)} · ${esc(k.judul)}</option>`).join('')}</select></label>`
+      : '<p class="ket">Belum ada luaran penelitian/PkM penyusun MK ini di Karya dosen (dianjurkan jadi salah satu pustaka).</p>'; })()}
     ${ro() ? '' : '<p><button class="b" id="tambahPustaka">+ Pustaka</button></p>'}
     <label class="fld"><span>Kriteria ketercapaian CPMK dan sistem penilaian</span><textarea data-p="kriteria"${dis()}>${esc(R.kriteria)}</textarea></label>
     <div class="dua">
@@ -1431,6 +1443,9 @@ function pasang(){
   if ($('kembalikan')) $('kembalikan').onclick = () => putuskan('kembalikan');
   if ($('tetapkan')) $('tetapkan').onclick = tetapkan;
   if ($('tambahPustaka')) $('tambahPustaka').onclick = () => ubahBesar(() => R.pustaka.push({ kode: '', teks: '' }));
+  if ($('pustakaKarya')) $('pustakaKarya').onchange = e => { const k = KARYA.find(x => x.id === e.target.value); if (!k) return;
+    const t = sitasiKarya(k, namaPenulisKarya(k.id));
+    ubahBesar(() => R.pustaka.push({ kode: kodePustaka([...R.pustaka.map(p => p.teks), t]).pop(), teks: t })); };
   document.querySelectorAll('[data-hapus-pustaka]').forEach(b => { b.onclick = () => ubahBesar(() => R.pustaka.splice(+b.dataset.hapusPustaka, 1)); });
   if ($('tambahPekan')) $('tambahPekan').onclick = () => ubahBesar(() => R.pekan.push(barisPekan('')));
   const semuaPekan = buka => document.querySelectorAll('details.pekan').forEach(d => { d.open = buka; PEKAN_BUKA.set(PILIH + '|' + d.dataset.pekan, buka); });
@@ -1524,12 +1539,17 @@ async function isiE(){
     const m = mkDari(PILIH), E = R.evaluasi, TJ = await bacaTinjauan(sb);
     const BT = bahanTinjauan({ tinjauan: TJ.tinjauan, padanan: TJ.padanan, kur: m.kurikulum, kode: m.kode });
     const kode = (E.kode || BT.kodeLama || m.kode).trim();
-    const [rq, eq, tq] = await Promise.all([
+    const [rq, eq, tq, pq] = await Promise.all([
       sb.from('cpl_ringkasan').select('data').order('diunggah', { ascending: false }).order('id', { ascending: false }).limit(1),
       baca(sb.from('evaluasi_mk').select('id,tahun_akademik,semester,kode_mk,rps_sesuai,rps_catatan,metode_catatan')),
-      baca(sb.from('evaluasi_tindak').select('evaluasi_id,masalah,rencana'))]);
+      baca(sb.from('evaluasi_tindak').select('evaluasi_id,masalah,rencana')),
+      // Portofolio CPL (281, Peraturan Rektor 17/2026 Lampiran I bagian 8): rekomendasi masuk Bagian E; tabel boleh belum ada.
+      sb.from('cpl_portofolio').select('periode,ringkasan,rekomendasi,tindak,diperbarui').ilike('kode_mk', kode).then(r => r.data || [], () => [])]);
+    const PF = evaluasiDariPortofolio(pq);
+    const bahanPF = PF ? [`Portofolio CPL ${PF.semester} (${PF.kelas} kelas): ${PF.capaian}.`, ...(PF.rekomendasi ? [`Rekomendasi portofolio: ${PF.rekomendasi}`] : [])] : [];
     const h0 = evaluasiDariData({ ringkasan: rq.data?.[0]?.data, evaluasi: eq, tindak: tq, kode });
-    const h = h0 ? { ...h0, bahan: [...h0.bahan, ...BT.bahan] }
+    const h = h0 ? { ...h0, bahan: [...h0.bahan, ...bahanPF, ...BT.bahan] }
+      : PF ? { semester: PF.semester.replace(/^(\d{4}\/\d{4}) (\w+)$/, '$2 $1'), jumlah: `${PF.jumlah} mahasiswa; lulus …%`, rerata: '…', bahan: [...bahanPF, ...BT.bahan] }
       : BT.tinjauan ? { semester: `${BT.tinjauan.semester} ${BT.tinjauan.tahun_akademik}`, jumlah: '… mahasiswa; lulus …%', rerata: '…', bahan: BT.bahan } : null;
     if (!h) { b.disabled = false; return tulis('mE', 'buruk', `Belum ada data penyelenggaraan untuk kode ${kode}. MK baru: isi kode MK ekuivalen K21 di kolom Kode, atau centang "belum pernah diselenggarakan".`); }
     E.mk ||= BT.kodeLama ? (MK.find(x => x.kode === BT.kodeLama && x.kurikulum !== m.kurikulum)?.nama || m.nama) : m.nama; E.kode ||= kode; E.semester ||= h.semester; E.jumlah ||= h.jumlah; E.rerata ||= h.rerata;
