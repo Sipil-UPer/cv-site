@@ -18,7 +18,8 @@ export function rekapPortofolio(porto, kelas, ta, sem){
   const baris = (porto || []).filter(r => r.periode === periode && r.ringkasan)
     .map(r => ({ kode_mk: r.kode_mk, nama_mk: nama.get(kunci(r.kode_mk, r.kelas)) || '', kelas: r.kelas, status: r.status,
       peserta: r.ringkasan.peserta ?? null, cpl: (r.ringkasan.cpl || []).map(c => ({ kode: c.kode, teks: c.teks || '', persen: c.persen, status: c.status })),
-      tanpa_cpl: r.ringkasan.tanpa_cpl || [], tindak: r.tindak || [], rekomendasi: r.rekomendasi || '', catatan: r.catatan_kaprodi || '',
+      tanpa_cpl: r.ringkasan.tanpa_cpl || [], tindak: r.tindak || [], tindak_lalu: r.tindak_lalu || [],
+      rekomendasi: r.rekomendasi || '', catatan: r.catatan_kaprodi || '',
       diperiksa: r.diperiksa || null }))
     .sort((a, b) => String(a.kode_mk).localeCompare(String(b.kode_mk)) || String(a.kelas).localeCompare(String(b.kelas)));
   const ada = new Set(baris.map(b => kunci(b.kode_mk, b.kelas)));
@@ -37,7 +38,11 @@ export function rekapPortofolio(porto, kelas, ta, sem){
     per.set(k, x);
   }
   const perCpl = [...per.values()].sort((a, b) => urutCpl(a.kode, b.kode));
-  return { periode, ta, sem, baris, belum, perCpl,
+  // Patch 282: pelaksanaan tindak lanjut periode sebelumnya, dilaporkan di portofolio periode ini.
+  const tl = baris.flatMap(b => b.tindak_lalu.map(t => ({ ...t, mk: `${b.kode_mk} ${b.kelas}` })));
+  const tlJumlah = { dilaksanakan: 0, sebagian: 0, belum: 0 };
+  tl.forEach(t => { if (tlJumlah[t.status] != null) tlJumlah[t.status]++; });
+  return { periode, ta, sem, baris, belum, perCpl, tl, tlJumlah,
     jumlah: { kelas: baris.length + belum.length, disusun: baris.length, diperiksa: baris.filter(b => b.status === 'diperiksa').length } };
 }
 
@@ -83,14 +88,26 @@ export function dokumenRekap(R, id = {}){
     ...tl.map(t => [sel(t.mk), sel(`CPL-${t.cpl}`, { jc: 'center' }), sel(t.penyebab || '—'), sel(t.tindakan || '—'), sel(t.pj || '—')])])
     : pg(rn('Tidak ada CPL yang belum tercapai pada portofolio yang disimpan.', { i: true })));
 
+  // 4. Pelaksanaan tindak lanjut periode sebelumnya (patch 282): menutup siklus evaluasi.
+  const LABEL_TL = { dilaksanakan: 'Dilaksanakan', sebagian: 'Sebagian', belum: 'Belum' };
+  o.push(judulBagian('4. Pelaksanaan tindak lanjut semester sebelumnya'));
+  o.push(R.tl.length ? pg(rn(`${R.tl.length} tindak lanjut dilaporkan: ${R.tlJumlah.dilaksanakan} dilaksanakan, ` +
+      `${R.tlJumlah.sebagian} sebagian, ${R.tlJumlah.belum} belum.`, { b: true }), { after: 120 }) +
+    tabelK([1800, 1100, 1700, 4000, 1700, 3658], [
+      [judul('MK / kelas'), judul('CPL'), judul('Asal'), judul('Tindakan'), judul('Pelaksanaan'), judul('Keterangan')],
+      ...R.tl.map(t => [sel(t.mk), sel(`CPL-${t.cpl}`, { jc: 'center' }), sel(`${t.dari} (${t.kelas})`), sel(t.tindakan || '—'),
+        sel(LABEL_TL[t.status] || '—', { jc: 'center', fill: t.status === 'dilaksanakan' ? HIJAU : t.status === 'belum' ? MERAH : undefined }),
+        sel(t.catatan || '—')])])
+    : pg(rn('Belum ada tindak lanjut periode sebelumnya yang dilaporkan.', { i: true })));
+
   const rk = R.baris.filter(b => b.rekomendasi.trim());
-  o.push(judulBagian('4. Rekomendasi untuk semester berikutnya'));
+  o.push(judulBagian('5. Rekomendasi untuk semester berikutnya'));
   o.push(rk.length ? tabelK([2600, 11358], rk.map(b => [sel(`${b.kode_mk} ${b.kelas}`, { b: true }), sel(b.rekomendasi)]))
     : pg(rn('Belum ada rekomendasi.', { i: true })));
 
   const tanpa = R.baris.filter(b => b.tanpa_cpl.length);
   if (R.belum.length || tanpa.length) {
-    o.push(judulBagian('5. Kelengkapan'));
+    o.push(judulBagian('6. Kelengkapan'));
     if (R.belum.length) o.push(pg(rn(`Portofolio belum disusun (${R.belum.length} kelas): `, { b: true }),
       { after: 60 }) + pg(rn(R.belum.map(k => `${k.kode_mk} ${k.nama_mk} kelas ${k.kelas}`.replace(/\s+/g, ' ')).join('; '))));
     if (tanpa.length) o.push(pg(rn('Sub-CPMK tanpa CPL (tidak masuk capaian CPL): ', { b: true }), { before: 120, after: 60 }) +

@@ -45,9 +45,9 @@
 <link rel="modulepreload" href="menu.js?v=c8894991">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="portofolio-cpl.js?v=c8290745">
+<link rel="modulepreload" href="portofolio-cpl.js?v=3dc05ed5">
 <link rel="modulepreload" href="portofolio-docx.js?v=141ed164">
-<link rel="modulepreload" href="rekap-portofolio.js?v=518bfeb1">
+<link rel="modulepreload" href="rekap-portofolio.js?v=f631a054">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
@@ -95,9 +95,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { gerbang } from './menu.js?v=c8894991';
 import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
-import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian } from './portofolio-cpl.js?v=c8290745';
+import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian, tindakLalu, ringkasTL, STATUS_TL } from './portofolio-cpl.js?v=3dc05ed5';
 import { buatPortofolioDocx } from './portofolio-docx.js?v=141ed164';
-import { rekapPortofolio, buatRekapDocx } from './rekap-portofolio.js?v=518bfeb1';
+import { rekapPortofolio, buatRekapDocx } from './rekap-portofolio.js?v=f631a054';
 import { SHEETJS, VERSI_TEMPLAT, bacaLembar, periksaBerkas, bacaCSVKelas, statusKelas, periodeKelas, penerimaBelumUnggah } from './nilai-cpl.js?v=a3b1026f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -120,7 +120,10 @@ async function muat(){
   const [k, b] = await Promise.all([sb.from('cpl_kelas').select('*').order('kode_mk'), sb.from('cpl_berkas').select('id,kelas_id,url,nama_berkas,diunggah,oleh')]);
   if (k.error) throw new Error(/does not exist|schema cache/i.test(k.error.message) ? 'Tabel daftar kelas belum ada: jalankan supabase/57-patch-cpl-unggah.sql.' : k.error.message);
   KELAS = k.data || []; BERKAS = b.data || [];
-  const po = await sb.from('cpl_portofolio').select('id,kelas_id,kode_mk,kelas,periode,ringkasan,evaluasi,tindak,rekomendasi,status,catatan_kaprodi,diperiksa,diperiksa_oleh,oleh,diperbarui');
+  const KOLOM_PO = 'id,kelas_id,kode_mk,kelas,periode,ringkasan,evaluasi,tindak,rekomendasi,status,catatan_kaprodi,diperiksa,diperiksa_oleh,oleh,diperbarui';
+  // tindak_lalu (patch 282) dibaca bila kolomnya sudah ada; sebelum patch, portofolio tetap dimuat tanpa kolom itu.
+  let po = await sb.from('cpl_portofolio').select(KOLOM_PO + ',tindak_lalu');
+  if (po.error && /tindak_lalu/.test(po.error.message)) po = await sb.from('cpl_portofolio').select(KOLOM_PO);
   PORTO_ADA = !po.error; PORTO = po.data || [];
   if (ADMIN) { const d = await sb.from('dosen').select('nama,email'); DOSEN = new Map((d.data || []).map(x => [String(x.email).toLowerCase(), x.nama])); }
   if (HITUNG) { const r = await sb.from('cpl_ringkasan').select('diunggah,catatan,oleh').order('diunggah', { ascending: false }).limit(1);
@@ -196,7 +199,8 @@ function htmlPeriksaPorto(st){
     ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>MK</th><th>Kelas</th><th>Capaian CPL</th><th>Rekomendasi</th><th>Status</th></tr></thead><tbody>
     ${xs.map(({ k, r }) => `<tr><td><b>${esc(k.kode_mk)}</b> ${esc(k.nama_mk || '')}</td><td>${esc(k.kelas)}</td>
       <td>${r ? r.ringkasan.cpl.map(c => `<span style="color:${c.status === 'TERCAPAI' ? 'var(--hijau)' : 'var(--merah)'}">CPL-${esc(c.kode)} ${c.persen == null ? '—' : Math.round(c.persen * 100) + '%'}</span>`).join('<br>') : '<span class="belum">belum disusun</span>'}</td>
-      <td><small>${r ? esc(r.rekomendasi || '') : ''}${r && (r.tindak || []).length ? `<br>${r.tindak.map(t => `CPL-${esc(t.cpl)}: ${esc(t.tindakan)} (PJ: ${esc(t.pj)})`).join('<br>')}` : ''}</small></td>
+      <td><small>${r ? esc(r.rekomendasi || '') : ''}${r && (r.tindak || []).length ? `<br>${r.tindak.map(t => `CPL-${esc(t.cpl)}: ${esc(t.tindakan)} (PJ: ${esc(t.pj)})`).join('<br>')}` : ''}${
+        r && (r.tindak_lalu || []).length ? (n => `<br><b>Tindak lanjut lalu:</b> ${n.dilaksanakan} dilaksanakan, ${n.sebagian} sebagian, ${n.belum} belum`)(ringkasTL(r.tindak_lalu)) : ''}</small></td>
       <td>${!r ? '' : r.status === 'diperiksa' ? `<span class="sudah">diperiksa</span><br><small class="ket">${esc(tgl(r.diperiksa))}${r.catatan_kaprodi ? ` · ${esc(r.catatan_kaprodi)}` : ''}</small>`
         : `<input type="text" id="pc-${r.id}" placeholder="Catatan (opsional)" style="width:100%"><button class="b utama" data-periksa="${r.id}">Tandai diperiksa</button><div class="msg" id="pm-${r.id}"></div>`}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="kosong">Belum ada kelas di periode ini.</p>'}</div>`;
@@ -258,6 +262,8 @@ const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem
 
 function gambarPorto(){
   const { kelas: k, P, ada } = POR, isi = ada || {};
+  // Patch 282: tindak lanjut portofolio MK ini pada periode sebelumnya (semua kelas); status yang sudah tersimpan dipakai lagi.
+  POR.tl = POR.tl || tindakLalu(PORTO, k.kode_mk, `${k.tahun_akademik} ${k.semester}`, isi.tindak_lalu || []);
   const t = new Map((isi.tindak || []).map(x => [x.cpl, x]));
   const pct = x => x == null ? '—' : Math.round(x * 100) + '%';
   $('porto').innerHTML = `<div class="kartu"><h2>Portofolio Ketercapaian CPL: ${esc(k.kode_mk)} ${esc(k.nama_mk || '')} kelas ${esc(k.kelas)}</h2>
@@ -279,12 +285,24 @@ function gambarPorto(){
         <label class="ket">Dugaan penyebab<input type="text" data-tl="${esc(c.kode)}" data-k="penyebab" value="${esc(x.penyebab || '')}"></label>
         <label class="ket">Tindakan perbaikan<input type="text" data-tl="${esc(c.kode)}" data-k="tindakan" value="${esc(x.tindakan || '')}"></label>
         <label class="ket">Penanggung jawab<input type="text" data-tl="${esc(c.kode)}" data-k="pj" value="${esc(x.pj || '')}"></label></div>`; }).join('')}
+    ${POR.tl.length ? `<h3>Pelaksanaan tindak lanjut semester lalu (${esc(POR.tl[0].dari)})</h3>
+      <p class="ket">Tindak lanjut dari portofolio ${esc(k.kode_mk)} periode sebelumnya. Tandai pelaksanaannya di kelas ini; hasilnya
+        dibaca Kaprodi dan masuk rekap untuk Dekan (Peraturan Rektor 17/2026, Lampiran I bagian 8).</p>
+      <div class="gulir"><table class="ds"><thead><tr><th>CPL</th><th>Tindakan (kelas asal)</th><th>PJ</th><th>Pelaksanaan</th><th>Keterangan</th></tr></thead><tbody>
+      ${POR.tl.map((t, i) => `<tr><td style="white-space:nowrap"><b>CPL-${esc(t.cpl)}</b></td><td>${esc(t.tindakan)} <small class="ket">(${esc(t.kelas)})</small></td>
+        <td><small>${esc(t.pj || '—')}</small></td>
+        <td><select data-tll="${i}" data-k="status"><option value="">— pilih —</option>${STATUS_TL.map(([v, l]) =>
+          `<option value="${v}"${t.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+        <td><input type="text" data-tll="${i}" data-k="catatan" value="${esc(t.catatan)}" placeholder="mis. dua sesi tutorial di minggu 5 dan 9"></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
     <p><label class="ket">Analisis / laporan evaluasi (opsional)<textarea id="po_eval">${esc(isi.evaluasi || '')}</textarea></label></p>
     <p><label class="ket">Rekomendasi untuk semester berikutnya (masuk Bagian E RPS MK ini)<textarea id="po_rek">${esc(isi.rekomendasi || '')}</textarea></label></p>
     <p><button class="b utama" id="po_word">Unduh Word</button> <button class="b utama" id="po_simpan">Simpan ringkasan ke situs</button>
       <button class="b" id="po_tutup">Tutup</button> <span class="msg" id="po_msg"></span></p>
     ${ada ? `<p class="ket">Tersimpan ${esc(tgl(ada.diperbarui))} · ${ada.status === 'diperiksa' ? `diperiksa Kaprodi ${esc(tgl(ada.diperiksa))}${ada.catatan_kaprodi ? `: ${esc(ada.catatan_kaprodi)}` : ''}` : 'menunggu pemeriksaan Kaprodi'}.
       Menyimpan ulang membuka kembali pemeriksaan.</p>` : ''}</div>`;
+  // Simpan pilihan di POR agar tidak hilang bila formulir digambar ulang.
+  document.querySelectorAll('[data-tll]').forEach(el => { el.oninput = () => { POR.tl[+el.dataset.tll][el.dataset.k] = el.value.trim(); }; });
   $('po_tutup').onclick = () => { POR = null; $('porto').innerHTML = ''; };
   $('po_word').onclick = unduhPorto;
   $('po_simpan').onclick = simpanPorto;
@@ -295,7 +313,11 @@ function isianPorto(){
     const x = { cpl: c.kode };
     document.querySelectorAll(`[data-tl="${CSS.escape(c.kode)}"]`).forEach(i => { x[i.dataset.k] = i.value.trim(); });
     return x; });
-  return { evaluasi: $('po_eval').value.trim(), rekomendasi: $('po_rek').value.trim(), tindak };
+  const tindak_lalu = (POR.tl || []).map((t, i) => {
+    const x = { ...t };
+    document.querySelectorAll(`[data-tll="${i}"]`).forEach(el => { x[el.dataset.k] = el.value.trim(); });
+    return x; });
+  return { evaluasi: $('po_eval').value.trim(), rekomendasi: $('po_rek').value.trim(), tindak, tindak_lalu };
 }
 
 // Grafik batang per CPL: capaian tiap mahasiswa (nomor urut, tanpa NIM), garis ambang.
@@ -352,10 +374,13 @@ async function simpanPorto(){
   try {
     const row = { kelas_id: k.id, ringkasan: ringkasanSimpan(P), evaluasi: isian.evaluasi || null, tindak: isian.tindak,
       rekomendasi: isian.rekomendasi, oleh: SAYA.email };
+    // Kolom tindak_lalu (patch 282) dikirim hanya bila ada isinya, agar portofolio tanpa tindak lanjut lalu tetap tersimpan sebelum patch.
+    if (isian.tindak_lalu.length || POR.ada?.tindak_lalu?.length) row.tindak_lalu = isian.tindak_lalu;
     $('po_simpan').disabled = true; msg('', 'Menyimpan…');
     const { error } = await sb.from('cpl_portofolio').upsert(row, { onConflict: 'kelas_id' });
-    if (error) throw new Error(error.message);
-    await muat(); POR.ada = PORTO.find(x => x.kelas_id === k.id) || null; gambar();
+    if (error) throw new Error(/tindak_lalu/.test(error.message) ? 'Kolom tindak lanjut belum ada: minta admin menjalankan supabase/282-patch-tindak-lanjut-cpl.sql.' : error.message);
+    // Formulir digambar ulang dari isian yang baru tersimpan (bukan salinan lama POR.tl).
+    await muat(); POR.ada = PORTO.find(x => x.kelas_id === k.id) || null; POR.tl = isian.tindak_lalu; gambar();
     msg('ok', 'Ringkasan tersimpan (tanpa NIM). Kaprodi akan memeriksa; rekomendasi menjadi isian awal Bagian E RPS MK ini.');
   } catch (e) { msg('buruk', e.message || String(e)); }
   finally { if ($('po_simpan')) $('po_simpan').disabled = false; }

@@ -120,6 +120,44 @@ export function ringkasanSimpan(P){
   return out;
 }
 
+// ---------- Pantauan tindak lanjut (patch 282, pemilik 2026-12-15) ----------
+// Siklus PDCA ditutup: portofolio MK semester ini menandai pelaksanaan tindak lanjut dari portofolio MK yang sama
+// pada periode sebelumnya yang terdekat (semua kelas). Urutan semester = config.yaml semester_order.
+export const STATUS_TL = [['dilaksanakan', 'Dilaksanakan'], ['sebagian', 'Sebagian'], ['belum', 'Belum']];
+const URUT_SEM = { Ganjil: 1, Genap: 2, Pendek: 3 };
+/** '2026/2027 Ganjil' -> 20261; tidak dikenal -> 0. */
+export const nilaiPeriode = p => { const m = String(p || '').match(/^(\d{4})\/\d{4}\s+(\S+)/); return m && URUT_SEM[m[2]] ? +m[1] * 10 + URUT_SEM[m[2]] : 0; };
+const kunciTL = t => `${normCpl(t.cpl).toUpperCase()}|${String(t.tindakan || '').trim().replace(/\s+/g, ' ').toLowerCase()}`;
+
+/**
+ * Tindak lanjut periode sebelumnya untuk MK ini. porto = baris cpl_portofolio (semua MK); tersimpan = tindak_lalu
+ * portofolio kelas ini (status dan catatan yang sudah diisi dipakai lagi). Hasil: [{dari, kelas, cpl, tindakan, pj, status, catatan}].
+ */
+export function tindakLalu(porto, kodeMk, periode, tersimpan = []){
+  const kini = nilaiPeriode(periode);
+  const xs = (porto || []).filter(r => sama(r.kode_mk, kodeMk) && nilaiPeriode(r.periode) && nilaiPeriode(r.periode) < kini
+    && (r.tindak || []).some(t => String(t.tindakan || '').trim()));
+  if (!xs.length) return [];
+  const akhir = Math.max(...xs.map(r => nilaiPeriode(r.periode)));
+  const lama = new Map((tersimpan || []).map(t => [kunciTL(t), t]));
+  const out = new Map();
+  for (const r of xs.filter(r => nilaiPeriode(r.periode) === akhir).sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)))) {
+    for (const t of r.tindak || []) {
+      if (!String(t.tindakan || '').trim()) continue;
+      const k = kunciTL(t), ada = out.get(k);
+      if (ada) { if (!ada.kelas.split(', ').includes(r.kelas)) ada.kelas += `, ${r.kelas}`; continue; }
+      const s = lama.get(k) || {};
+      out.set(k, { dari: r.periode, kelas: String(r.kelas), cpl: normCpl(t.cpl), tindakan: String(t.tindakan).trim(), pj: String(t.pj || '').trim(),
+        status: STATUS_TL.some(([v]) => v === s.status) ? s.status : '', catatan: String(s.catatan || '').trim() });
+    }
+  }
+  return [...out.values()];
+}
+
+/** Ringkas status tindak lanjut lalu: {dilaksanakan, sebagian, belum, total}. */
+export const ringkasTL = xs => (xs || []).reduce((a, t) => { if (a[t.status] != null) a[t.status]++; a.total++; return a; },
+  { dilaksanakan: 0, sebagian: 0, belum: 0, total: 0 });
+
 /** Tindak lanjut wajib untuk CPL BELUM (pedoman Lampiran I bagian 8): penyebab, tindakan, PJ. Hasil: daftar pesan kurang. */
 export function periksaIsian(P, isian = {}){
   const g = [];
@@ -130,6 +168,9 @@ export function periksaIsian(P, isian = {}){
       g.push(`CPL ${c.kode} belum tercapai: isi dugaan penyebab, tindakan perbaikan, dan penanggung jawab.`);
   }
   if (P.tanpa.length) g.push(`Sub-CPMK tanpa CPL (tidak terhitung): ${P.tanpa.join(', ')}. Pilih CPL-nya di halaman CPMK, lalu buat ulang.`);
+  // Patch 282: tiap tindak lanjut periode lalu wajib diberi status pelaksanaan.
+  const tanpaStatus = (isian.tindak_lalu || []).filter(t => !STATUS_TL.some(([v]) => v === t.status));
+  if (tanpaStatus.length) g.push(`Tandai pelaksanaan tindak lanjut semester lalu: ${tanpaStatus.map(t => `CPL ${t.cpl} (${t.tindakan})`).join('; ')}.`);
   return g;
 }
 
