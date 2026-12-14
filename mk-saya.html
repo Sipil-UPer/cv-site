@@ -37,9 +37,10 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
+<link rel="modulepreload" href="menu.js?v=c8894991">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
+<link rel="modulepreload" href="nilai-cpl.js?v=09462816">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -81,9 +82,10 @@ addEventListener('error', function (e) {
 // silabus/CPMK/RPS dengan tautan langsung, dan kelas semester berjalan (Penyusunan kelas) dengan tautan nilai CPL, portofolio,
 // dan evaluasi. Hanya membaca; tugas yang tertunda tetap diingatkan di Tugas saya.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7e3c3e70';
+import { gerbang } from './menu.js?v=c8894991';
 import { petaStatus, statusMK, mkSaya, luarProdi, LABEL_STATUS } from './koordinator-mk.js?v=e3f53863';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
+import { langkahKelas } from './nilai-cpl.js?v=09462816';
 import { skKategori, skKelas, tautanSister, htmlDaftarSk, pasangSalinSk } from './surat.js?v=2ac1342a';
 
 const $ = id => document.getElementById(id);
@@ -111,15 +113,25 @@ async function mulai(){
   const { ta, sm } = semesterKini();
   const ids = kd.map(x => x.kelas_id);
   const kelas = ids.length ? await baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas').in('id', ids)) : [];
-  const kelasIni = kelas.filter(k => k.tahun_akademik === ta && k.semester === sm)
+  // Berkas nilai CPL dan Portofolio CPL per kelas (281; pemilik 2026-12-14). RLS: dosen membaca kelas CPL miliknya; tanpa patch = kosong.
+  const [cplKelas, cplBerkas, porto] = await Promise.all([baca(sb.from('cpl_kelas').select('id,tahun_akademik,semester,kode_mk,kelas')),
+    baca(sb.from('cpl_berkas').select('kelas_id')), baca(sb.from('cpl_portofolio').select('kelas_id,status'))]);
+  const kelasIni0 = kelas.filter(k => k.tahun_akademik === ta && k.semester === sm)
     .map(k => ({ ...k, peran: kd.find(x => x.kelas_id === k.id)?.peran, nama: MK.find(m => m.kode === k.kode_mk && m.kurikulum === k.kurikulum)?.nama || '' }))
     .sort((a, b) => String(a.kode_mk).localeCompare(String(b.kode_mk)) || String(a.kelas).localeCompare(String(b.kelas)));
+  const kelasIni = langkahKelas(kelasIni0, cplKelas, cplBerkas, porto);
+  const stNilai = k => !k.cpl ? '<span class="ket">tidak terdaftar</span>' : k.cpl.nilai ? '<a class="st hijau" href="nilai-cpl.html">terunggah</a>'
+    : '<a class="st kuning" href="nilai-cpl.html">belum</a>';
+  const stPorto = k => !k.cpl ? '<span class="ket">—</span>' : `<a class="st ${{ diperiksa: 'hijau', diajukan: 'biru', belum: 'kuning' }[k.cpl.porto]}" href="nilai-cpl.html">${
+    { diperiksa: 'diperiksa Kaprodi', diajukan: 'diajukan', belum: 'belum' }[k.cpl.porto]}</a>`;
   const tae = encodeURIComponent(ta), sme = encodeURIComponent(sm);
 
   $('isi').innerHTML = `
-    <div class="kartu"><b>Urutan kerja mata kuliah</b>
-      <div class="alur" style="margin-top:6px"><span>1 Silabus</span><i>→</i><span>2 CPMK dan penilaian</span><i>→</i><span>3 RPS</span><i>→</i>
-        <span>4 Kelas: nilai CPL, portofolio, evaluasi</span><i>→</i><span>5 Tinjauan RPS</span></div>
+    <div class="kartu"><b>Urutan kerja mata kuliah tiap semester</b>
+      <div class="alur" style="margin-top:6px"><b class="ket">Sebelum kuliah</b><span>1 Silabus</span><i>→</i><span>2 CPMK dan penilaian (tiap Sub-CPMK ke satu CPL)</span><i>→</i><span>3 RPS</span></div>
+      <div class="alur" style="margin-top:6px"><b class="ket">Selama kuliah</b><span>4 Jurnal perkuliahan</span><i>→</i><span>Portofolio MK (soal, rubrik, contoh jawaban)</span></div>
+      <div class="alur" style="margin-top:6px"><b class="ket">Setelah nilai</b><span>Berkas nilai CPL</span><i>→</i><span>Portofolio CPL (≤ 2 minggu setelah reevaluasi)</span><i>→</i>
+        <span>Evaluasi pembelajaran</span><i>→</i><span>5 Tinjauan RPS</span></div>
       <p class="ket" style="margin:8px 0 0">Koordinator MK menyusun silabus, CPMK, dan RPS; tim dan pengajar kelas membacanya, lalu mengisi materi dan portofolio kelasnya. Koordinator prodi MK universitas/fakultas meminta
         silabus dan RPS resminya ke penyelenggara, menyalinnya ke situs, dan melengkapi portofolio tingkat MK (CPMK dan tinjauan dari penyelenggaranya). Pengampu kelas mengunggah nilai CPL dan portofolio kelasnya tiap semester. Yang tertunda juga diingatkan di <a href="ruang-kerja.html">Tugas saya</a>.</p></div>
 
@@ -135,11 +147,11 @@ async function mulai(){
         <a href="koordinator-mk.html">Koordinator dan tim MK</a>.</p>`}
 
     <h2>Kelas saya, ${esc(ta)} ${esc(sm)}</h2>
-    ${kelasIni.length ? `<div class="gulir"><table class="t"><thead><tr><th>Kelas</th><th>Peran</th><th>4 Langkah semester ini</th><th>SK pengajaran</th></tr></thead><tbody>
+    ${kelasIni.length ? `<div class="gulir"><table class="t"><thead><tr><th>Kelas</th><th>Peran</th><th>4 Langkah semester ini</th><th>Nilai CPL</th><th>Portofolio CPL</th><th>SK pengajaran</th></tr></thead><tbody>
       ${kelasIni.map(k => `<tr><td>${esc(k.kode_mk)} ${esc(k.nama)} · kelas ${esc(k.kelas)}</td>
         <td><span class="peran">${k.peran === 'koordinator' ? 'koordinator kelas' : 'anggota'}</span></td>
         <td class="tautan"><a href="nilai-cpl.html">Berkas nilai CPL</a><a href="jurnal-kuliah.html?kelas=${k.id}">Jurnal</a><a href="portofolio.html?ta=${tae}&sm=${sme}&kode=${encodeURIComponent(k.kode_mk)}">Portofolio</a>
-          <a href="evaluasi-pembelajaran.html?ta=${tae}&sm=${sme}">Evaluasi</a></td><td class="sk-kelas" data-kode="${esc(k.kode_mk)}" data-kelas="${esc(k.kelas)}">…</td></tr>`).join('')}
+          <a href="evaluasi-pembelajaran.html?ta=${tae}&sm=${sme}">Evaluasi</a></td><td>${stNilai(k)}</td><td>${stPorto(k)}</td><td class="sk-kelas" data-kode="${esc(k.kode_mk)}" data-kelas="${esc(k.kelas)}">…</td></tr>`).join('')}
       </tbody></table></div>`
       : `<p class="kosong">Belum ada kelas atas nama Anda untuk ${esc(ta)} ${esc(sm)} di <a href="kelas.html">Penyusunan kelas</a>.</p>`}
     <h2>SK pengajaran ${esc(ta)} ${esc(sm)}</h2><div id="skAjar"><p class="kosong">Memuat…</p></div>`;

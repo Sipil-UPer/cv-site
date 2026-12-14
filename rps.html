@@ -127,7 +127,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}.dua,.pustaka{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
+<link rel="modulepreload" href="menu.js?v=c8894991">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -135,7 +135,7 @@
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
-<link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
+<link rel="modulepreload" href="nilai-cpl.js?v=09462816">
 <link rel="modulepreload" href="rps-prompt.js?v=8d47eb6d">
 <link rel="modulepreload" href="rps-excel.js?v=c7b038ff">
 <link rel="modulepreload" href="review-docx.js?v=7f6206af">
@@ -181,7 +181,7 @@ addEventListener('error', function (e) {
 // Penyusun = koordinator MK atau pengampu kelas MK semester terakhir (boleh_rps, 112); GKM dan admin hanya melihat.
 // Pengesahan (112): dosen mengajukan -> Kaprodi aktif mengesahkan atau mengembalikan; daftar revisi (bagian F) otomatis.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7e3c3e70';
+import { gerbang } from './menu.js?v=c8894991';
 import { bolehMutu, aktifPada, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
@@ -191,7 +191,7 @@ import { JENIS_ASESMEN, JENIS_MK, DIREKTORI, jenisAsesmen, bloom, hots, rapikanR
 import { JENIS_PETA, relasiPeta, petaSvg, usulPeta } from './rps-peta.js?v=ee0d0f80';
 import { keB64 } from './pengajuan-mhs.js?v=5a84f3eb';
 import { bacaTinjauan, bahanTinjauan } from './tinjauan-rps.js?v=cd1785ab';
-import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
+import { SHEETJS } from './nilai-cpl.js?v=09462816';
 import { promptRps } from './rps-prompt.js?v=8d47eb6d';
 import { lembarRps, bacaRpsExcel, bagianBerubah, LEBAR_KOLOM, templatKunci } from './rps-excel.js?v=c7b038ff';
 import { modelBerkasReview, buatReviewDocx, namaBerkasReview } from './review-docx.js?v=7f6206af';

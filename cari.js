@@ -30,8 +30,9 @@ export const entri = (jenis, judul, ket, href, ekstra = '', luar = false) =>
 const KATA_HALAMAN = {
   'karya.html': 'karya publikasi penelitian pkm pengabdian luaran hki rekognisi prestasi bukti unggah bkd draf impor doi',
   'profil.html': 'sinta scopus orcid jabatan pendidikan topik keahlian kata kunci',
-  'nilai-cpl.html': 'cpl nilai obe template_input_data_cpl unggah kelas',
-  'kalender.html': 'jadwal agenda ics google calendar tenggat',
+  'nilai-cpl.html': 'cpl nilai obe template_input_data_cpl unggah kelas portofolio ketercapaian fr101 rekomendasi evaluasi tindak lanjut periksa kaprodi',
+  'kalender.html': 'jadwal agenda ics google calendar tenggat rapat pengingat kirim email undangan',
+  'rps.html': 'rencana pembelajaran semester pustaka referensi karya dosen luaran basic science mku mkpt fr008 pengesahan',
   'rapat.html': 'notulen daftar hadir qr keputusan tindak lanjut rtm',
   'hibah.html': 'proposal panggilan pendanaan dana',
   'kelola-survei.html': 'kepuasan kuesioner angket',

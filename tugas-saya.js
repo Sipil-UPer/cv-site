@@ -29,6 +29,8 @@ import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08ef
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
+// Portofolio CPL: 14 hari sejak unggahan berkas nilai terakhir (Peraturan Rektor 17/2026: 2 minggu setelah reevaluasi).
+export const HARI_PORTOFOLIO_CPL = 14;
 
 const SELESAI_AMI = new Set(['selesai', 'ditutup']);
 const tingkat = h => h == null ? 'biasa' : h < 0 ? 'lewat' : h <= HARI_DEKAT ? 'dekat' : 'biasa';
@@ -130,6 +132,21 @@ export function tugasSaya(d, kini = new Date()){
     .sort((a, b) => `${b.tahun_akademik}${b.semester}`.localeCompare(`${a.tahun_akademik}${a.semester}`));
   for (const k of belum)
     tambah('cpl', `Unggah berkas nilai CPL ${k.kode_mk} kelas ${k.kelas}`, `${k.nama_mk || k.kode_mk}, ${k.tahun_akademik} ${k.semester}`, 'nilai-cpl.html');
+  // Portofolio Ketercapaian CPL (281; Peraturan Rektor 17/2026 Lampiran I bagian 8, pemilik 2026-12-14): kelas yang nilainya sudah
+  // diunggah tetapi portofolionya belum disimpan. Tenggat 14 hari sejak unggahan nilai terakhir (pendekatan "2 minggu setelah
+  // reevaluasi"; tanggal reevaluasi tidak tercatat di situs). portoCpl null = tabel belum ada: tidak diingatkan.
+  if (Array.isArray(d.portoCpl)) {
+    const adaPorto = new Set(d.portoCpl.map(p => p.kelas_id));
+    const unggah = new Map();
+    for (const b of d.berkasCpl || []) if (b.diunggah && String(b.diunggah) > String(unggah.get(b.kelas_id) || '')) unggah.set(b.kelas_id, b.diunggah);
+    for (const k of (d.kelasCpl || []).filter(k => sudah.has(k.id) && !adaPorto.has(k.id))) {
+      const u = unggah.get(k.id), batas = u ? new Date(new Date(u).getTime() + HARI_PORTOFOLIO_CPL * 864e5) : null;
+      const h = batas ? Math.ceil((batas - kini) / 864e5) : null;
+      tambah('cpl', `Susun Portofolio CPL ${k.kode_mk} kelas ${k.kelas}`,
+        `${k.nama_mk || k.kode_mk}, ${k.tahun_akademik} ${k.semester}: Berkas nilai CPL › Portofolio CPL${batas ? `; paling lambat ${tglID(batas.toISOString().slice(0, 10))}` : ''}.`,
+        'nilai-cpl.html', h);
+    }
+  }
 
   // Evaluasi pembelajaran (68-patch-evaluasi-pembelajaran.sql): refleksi semester terbaru dan tindak lanjut ber-PJ saya.
   for (const x of tugasEvaluasi({ saya: s, evaluasi: d.evaluasi, tindakEval: d.tindakEval, perluTL: d.perluTL, tanpaBaris: d.tanpaBaris }, kini))

@@ -79,9 +79,16 @@
   #tip b{display:block;font-family:var(--mono);font-weight:500;margin-bottom:2px}
   #tip i{display:inline-block;width:8px;height:8px;background:var(--w);margin-right:6px;border-radius:2px}
   .catatan{margin-top:30px;color:var(--muted);font-size:13px}
+.cpl-pub{display:grid;gap:6px}
+.cpl-pub .cb{display:grid;grid-template-columns:minmax(90px,140px) 1fr 52px;gap:4px 10px;align-items:center;font-size:13.5px}
+.cpl-pub .ck{font-family:var(--mono);font-size:12px}
+.cpl-pub .ct{position:relative;height:12px;background:var(--bg);border:1px solid var(--line)}
+.cpl-pub .ci{position:absolute;left:0;top:0;bottom:0} .cpl-pub .ci.ok{background:var(--biru)} .cpl-pub .ci.blm{background:#B45309}
+.cpl-pub .cg{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--ink)}
+.cpl-pub .cn{text-align:right;font-family:var(--mono)} .cpl-pub .cs{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=3d03e078">
+<link rel="modulepreload" href="kerangka.js?v=6ed19af4">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -119,7 +126,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=3d03e078';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=6ed19af4';
 pasangKerangka({ aktif: 'kinerja' });
 
 const $ = id => document.getElementById(id);
@@ -308,7 +315,17 @@ function gambar(){
       ${Object.keys(jenisLuaran).length ? mendatar(Object.entries(jenisLuaran).sort((a, b) => b[1] - a[1])) : ''}`)}
   </div>`);
 
-  $('isi').innerHTML = sDosen + sPub + sRiset + sMhs + sDampak +
+  // 6. Capaian CPL (pemilik 2026-12-14; data.json capaian_cpl hanya bila config public_site.show_cpl_attainment true):
+  //    agregat kumulatif per CPL dari ringkasan CPL terbaru, kelompok >= 5 mahasiswa; tanpa kelas, MK, atau angkatan.
+  const C = D.capaian_cpl, target = +C?.kelas_persen || 60;
+  const sCpl = !C?.baris?.length ? '' : bagian('cpl', 'Capaian pembelajaran lulusan', ['kurikulum.html', 'Kurikulum'], kartu('Ketercapaian CPL',
+    `Persentase mahasiswa dengan skor CPL ≥ ${esc(C.ambang ?? 45)} (skala 0–100); target ≥ ${target}% per CPL${C.per_sub_cpmk ? ', dihitung dari Sub-CPMK sesuai Peraturan Rektor 17/2026' : ''}. Ringkasan ${esc(C.dibuat || '')}.`,
+    `<div class="cpl-pub">${C.baris.map(r => `<div class="cb" title="${esc(r.teks)}"><span class="ck">${esc(r.kurikulum)} · CPL ${esc(r.cpl)}</span>
+      <span class="ct"><span class="ci ${r.tercapai ? 'ok' : 'blm'}" style="width:${Math.max(0, Math.min(100, +r.persen || 0))}%"></span><span class="cg" style="left:${target}%"></span></span>
+      <span class="cn">${N(r.persen)}%${r.estimasi ? '<sup title="estimasi dari nilai akhir mata kuliah">e</sup>' : ''}</span>
+      <span class="cs">${r.tercapai ? 'tercapai' : 'belum'} · ${N(r.mahasiswa)} mhs</span></div>`).join('')}</div>`));
+
+  $('isi').innerHTML = sDosen + sPub + sRiset + sMhs + sDampak + sCpl +
     `<p class="catatan">Data terverifikasi program studi · diperbarui ${esc(D.diperbarui || '')}. Grafik per tahun memuat paling banyak 6 tahun terakhir; angka di atas
     menghitung seluruh periode terpilih. TS = tahun akademik penuh terakhir (istilah LKPS).</p>`;
 }

@@ -180,7 +180,7 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
+<link rel="modulepreload" href="menu.js?v=c8894991">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
@@ -191,7 +191,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
 <link rel="modulepreload" href="kalender.js?v=8f8a05e3">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=45234ffd">
+<link rel="modulepreload" href="tugas-saya.js?v=4da74f96">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
@@ -285,7 +285,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=7e3c3e70';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=c8894991';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=2b15ca22';
@@ -296,7 +296,7 @@ import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikon
 import { muatPekanSaya } from './kalender-saya.js?v=2ed03f13';
 import { JENIS_ACARA } from './kalender.js?v=8f8a05e3';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=45234ffd';
+import { tugasSaya } from './tugas-saya.js?v=4da74f96';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
 import { fiturAktif, halamanAktif } from './fitur.js?v=261ab273';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
@@ -538,12 +538,14 @@ async function muatTugas(saya){
       em ? baca(sb.from('ami_temuan').select('kode,siklus,uraian,status,tenggat,pj_email').ilike('pj_email', em)) : [],
       em ? baca(sb.from('cpl_kelas').select('id,tahun_akademik,semester,kode_mk,nama_mk,kelas').ilike('dosen_email', em)) : []]);
     const ids = karya.filter(k => k.status === 'terverifikasi' && !k.bukti_url).map(k => k.id);
-    const [bukti, berkasCpl] = await Promise.all([
+    const [bukti, berkasCpl, portoCpl] = await Promise.all([
       ids.length ? baca(sb.from('karya_bukti').select('karya_id').in('karya_id', ids.slice(0, 300))) : [],
-      kelasCpl.length ? baca(sb.from('cpl_berkas').select('kelas_id').in('kelas_id', kelasCpl.map(k => k.id))) : []]);
+      kelasCpl.length ? baca(sb.from('cpl_berkas').select('kelas_id,diunggah').in('kelas_id', kelasCpl.map(k => k.id))) : [],
+      // 281: portofolio CPL kelas saya (tanpa patch = kosong, tugas portofolio tidak muncul karena tabelnya belum ada).
+      kelasCpl.length ? sb.from('cpl_portofolio').select('kelas_id').in('kelas_id', kelasCpl.map(k => k.id)).then(r => (r.error ? null : r.data || []), () => null) : []]);
     // Lebih dari 300 karya tanpa bukti_url: sisanya dianggap berbukti (tidak dilaporkan keliru).
     const berBukti = new Set([...bukti.map(b => b.karya_id), ...ids.slice(300)]);
-    return { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, berBukti };
+    return { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, berBukti };
   })();
   const bMK = (async () => {
     const mkRef = await P.mkRef;
@@ -666,7 +668,7 @@ async function muatTugas(saya){
     }
     return { dataLaporan };
   })();
-  const { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, berBukti } = await bKarya;
+  const { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, berBukti } = await bKarya;
   // Target kinerja tahun berjalan (66-patch-target-dosen.sql); tanpa tabel atau tanpa target = tidak tampil.
   const [tBaku, tKhusus, tKarya, tHibah, tSkema] = await P.target;
   const kel = new Map(tSkema.map(s => [s.kode, s.kelompok]));
@@ -740,7 +742,7 @@ async function muatTugas(saya){
   // Laporan akhir semester (214): admin dan Kaprodi aktif; tanpa tabel (patch 214 belum dijalankan) tidak diingatkan.
   const { dataLaporan } = await bLaporan;
   const rekrutmenAsisten = (await P.rekrutmen).filter(r => (r.lamaran || []).length);
-  return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, target, tahunTarget: th,
+  return tugasSaya({ saya, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, ubahTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }

@@ -96,3 +96,17 @@ export function penerimaBelumUnggah(status, namaDosen = new Map()){
   });
   return [...per.values()].map(p => ({ nama: p.nama, email: p.email, rinci: p.kelas.join('\n') }));
 }
+
+/**
+ * Langkah setelah nilai per kelas (Mata kuliah saya, pemilik 2026-12-14): cocokkan kelas kuliah {tahun_akademik, semester, kode_mk,
+ * kelas} dengan cpl_kelas, unggahan cpl_berkas, dan cpl_portofolio (281). Hasil per kelas:
+ * { cpl: null (tidak terdaftar wajib unggah) | {id, nilai: bool, porto: 'belum'|'diajukan'|'diperiksa'} }.
+ */
+export function langkahKelas(kelas = [], cplKelas = [], berkas = [], porto = []){
+  const kunci = k => [k.tahun_akademik, k.semester, String(k.kode_mk || '').toUpperCase(), String(k.kelas || '').toUpperCase()].join('|');
+  const peta = new Map(cplKelas.map(c => [kunci(c), c]));
+  return kelas.map(k => { const c = peta.get(kunci(k));
+    if (!c) return { ...k, cpl: null };
+    const p = porto.find(x => x.kelas_id === c.id);
+    return { ...k, cpl: { id: c.id, nilai: berkas.some(b => b.kelas_id === c.id), porto: p ? p.status : 'belum' } }; });
+}
