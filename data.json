@@ -9682,7 +9682,7 @@
      "slug": "teuku-mahlil"
     }
    ],
-   "status": "terjadwal"
+   "status": "selesai"
   },
   {
    "id": 158,
@@ -9716,7 +9716,7 @@
      "slug": "teuku-mahlil"
     }
    ],
-   "status": "terjadwal"
+   "status": "selesai"
   },
   {
    "id": 155,
@@ -9879,6 +9879,16 @@
    "kp": 1,
    "magang": 0,
    "bidang": [],
+   "tahun_awal": 2026,
+   "tahun_akhir": 2026
+  },
+  {
+   "instansi": "PT. PERTAMINA EP SUKOWATI FIELD",
+   "kp": 1,
+   "magang": 0,
+   "bidang": [
+    "RAM Civil"
+   ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
