@@ -1,4 +1,4 @@
-// Isi templat nilai CPL (Template_Input_Data_CPL.xlsx, versi CPL-2026.10.09) dari struktur CPMK di website
+// Isi templat nilai CPL (Template_Input_Data_CPL.xlsx, versi CPL-2026.12.14; kolom C blok Sub-CPMK = CPL Sub-CPMK) dari struktur CPMK di website
 // (pemilik 2026-11-17, OBE tahap O2). Berkas .xlsx dibuka sebagai zip (JSZip); yang diubah HANYA sel isian di
 // lembar Info, Rumusan, Bobot_Butir, Bobot_Indikator, dan Nilai (dikosongkan). Rumus, dropdown, format bersyarat,
 // komentar, dan petunjuk tetap identik. workbook.xml templat sudah memakai fullCalcOnLoad="1", jadi Excel
@@ -105,7 +105,10 @@ export function isiLembar(xml, d, info){
   for (let i = 0; i < SLOT.cpmk; i++) { const c = cpmk[i];
     rum = set(rum, 1, BARIS.cpmk + i, c?.kode || null); rum = set(rum, 2, BARIS.cpmk + i, c?.rumusan || null); }
   for (let i = 0; i < SLOT.sub; i++) { const s = sub[i];
-    rum = set(rum, 1, BARIS.sub + i, s?.kode || null); rum = set(rum, 2, BARIS.sub + i, s?.rumusan || null); }
+    rum = set(rum, 1, BARIS.sub + i, s?.kode || null); rum = set(rum, 2, BARIS.sub + i, s?.rumusan || null);
+    // CPL Sub-CPMK (Peraturan Rektor 17/2026; templat CPL-2026.12.14 kolom C): format sama dengan daftar CPL di atas (CPL-X).
+    const c = String(s?.cpl || '').trim().replace(/^cpl[\s_.-]*/i, '');
+    rum = set(rum, 3, BARIS.sub + i, c ? `CPL-${c}` : null); }
 
   for (let j = 0; j < SLOT.item; j++) bb = set(bb, BB.kol + j, BB.judul, ases[j]?.nama || null);
   for (let i = 0; i < SLOT.sub; i++) {

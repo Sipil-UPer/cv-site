@@ -2,10 +2,11 @@
 // pemilik 2026-12-14: dibuat di peramban dosen dari berkas nilai kelasnya, NIM tidak disimpan di situs).
 // Rumus = Lampiran I 7.1, sama dengan cpl/pedoman.py (run_cpl): Sub-CPMK = rata-rata berbobot butir; CPMK = rata-rata berbobot
 // Sub-CPMK-nya (bobot Sub-CPMK = jumlah bobot butirnya); CPL di MK = rata-rata berbobot Sub-CPMK yang dipetakan ke CPL itu.
-// CPL tiap Sub-CPMK: mk_struktur.sub[].cpl (halaman CPMK); bila kosong, CPL tunggal CPMK induknya di Bobot_Indikator.
+// CPL tiap Sub-CPMK: mk_struktur.sub[].cpl (halaman CPMK); bila kosong, Rumusan kolom C di templat (CPL-2026.12.14);
+// bila kosong juga, CPL tunggal CPMK induknya di Bobot_Indikator.
 // Tanpa impor dan tanpa DOM (diuji di Node: tests/js/portofolio_cpl.test.mjs).
 
-// Tata letak slot templat CPL-2026.10.09 (sama dengan cpl/template.py dan templat-cpl.js).
+// Tata letak slot templat CPL-2026.10.09 dan CPL-2026.12.14 (sama dengan cpl/template.py dan templat-cpl.js).
 const N = { item: 50, sub: 50, cpmk: 10, ind: 40, cpl: 12, mhs: 120 };
 const RUM = { cpl: 6, ind: 21, cpmk: 64, sub: 77 };
 const BB = { judul: 4, awal: 5, kol: 3 }, BI = { awal: 5, kol: 2 }, NL = { awal: 5, kol: 3 };
@@ -25,6 +26,7 @@ export function bacaTemplatCPL(wb){
   const blok = (awal, n, kol = 1) => Array.from({ length: n }, (_, i) => teks(v('Rumusan', awal + i, kol)));
   const butir = Array.from({ length: N.item }, (_, j) => teks(v('Bobot_Butir', BB.judul, BB.kol + j)));
   const sub = blok(RUM.sub, N.sub).map((kode, i) => ({ kode, teks: teks(v('Rumusan', RUM.sub + i, 2)),
+    cpl: normCpl(v('Rumusan', RUM.sub + i, 3)),   // kosong untuk templat sebelum CPL-2026.12.14
     cpmk: teks(v('Bobot_Butir', BB.awal + i, 2)),
     bobot: Array.from({ length: N.item }, (_, j) => angka(v('Bobot_Butir', BB.awal + i, BB.kol + j)) || 0) }));
   const cpmk = blok(RUM.cpmk, N.cpmk).map((kode, i) => ({ kode, teks: teks(v('Rumusan', RUM.cpmk + i, 2)),
@@ -52,7 +54,9 @@ export function cplSub(T, struktur = null){
   const peta = {}, tanpa = [];
   for (const s of T.sub) {
     if (!s.kode || !(s.bobot.reduce((a, b) => a + b, 0) > 0)) continue;
-    const c = situs.get(s.kode.toLowerCase()) || dariCpmk.get(String(s.cpmk).toLowerCase()) || '';
+    const k = situs.get(s.kode.toLowerCase()) || s.cpl || dariCpmk.get(String(s.cpmk).toLowerCase()) || '';
+    // Huruf besar/kecil tidak membedakan CPL (sama dengan casefold di cpl/pedoman.py): pakai penulisan daftar CPL templat.
+    const c = (k && T.cpl.find(x => sama(x.kode, k))?.kode) || k;
     if (c) peta[s.kode] = c; else tanpa.push(s.kode);
   }
   return { peta, tanpa };

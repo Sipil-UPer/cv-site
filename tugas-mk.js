@@ -1,7 +1,7 @@
 // Tugas saya untuk koordinator MK dan pengampu kelas (pemilik 2026-11-17; OBE O2 dan O3).
 // Hanya yang belum punya pengingat lain: CPMK/RPS (cpmk.html) dan unggahan portofolio (portofolio.html).
 // Berkas nilai CPL dan refleksi evaluasi sudah diingatkan tugas-saya.js / evaluasi-pembelajaran.js.
-import { periksaStruktur } from './templat-cpl.js?v=53574046';
+import { periksaStruktur } from './templat-cpl.js?v=76a476c9';
 import { cplMK, dataTemplat, statusStruktur } from './cpmk.js?v=af8c24d6';
 import { bolehTinjau, cariTinjauan, statusTindak, petaRps, daftarSemester as semesterTinjau, mkSemester as mkTinjau } from './tinjauan-rps.js?v=cd1785ab';
 import { kelengkapan, mkSemester, daftarSemester } from './portofolio.js?v=ca66d12e';
