@@ -24,6 +24,7 @@
   /* Ditugaskan ke (162, pemilik 2026-11-24) */
   details.tugas{margin:10px 0} details.tugas summary{cursor:pointer}
   details.lain{margin-top:6px;font-size:13.5px}
+  #kIngat{border-top:1px solid var(--line);margin-top:14px;padding-top:10px} #kIngat textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace} #kIngat input[type=text]{width:100%}
   .dosen-pilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;margin-top:6px;font-size:13.5px}
   .b{font:12.5px/1.4 var(--sans);padding:4px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 4px 4px 0}
   .b:hover{border-color:var(--biru);color:var(--biru)}
@@ -76,10 +77,10 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=7e3c3e70">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
-<link rel="modulepreload" href="kalender.js?v=1c41b246">
+<link rel="modulepreload" href="kalender.js?v=8f8a05e3">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="kalender-saya.js?v=c90cedfe">
+<link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
@@ -129,10 +130,10 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=7e3c3e70';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
-import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan } from './kalender.js?v=1c41b246';
+import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan, pengingatKegiatan } from './kalender.js?v=8f8a05e3';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
 import { hariISO } from './jadwal-berhalangan.js?v=97a94331';
-import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=c90cedfe';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=2ed03f13';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -148,6 +149,7 @@ let SAYA = null, ADMIN = false, DATA = {}, ACARA = [], KEGIATAN = [], ADA_TABEL 
 // Kalender saya (162, pemilik 2026-11-24): ?saya=1 = hanya yang menyangkut pengguna ini; panel admin disembunyikan.
 const PRIBADI = new URLSearchParams(location.search).has('saya');
 let DOSEN = [], TUGAS = new Map(), ADA162 = true;   // TUGAS: kegiatan_id -> Set dosen_id (kegiatan_dosen)
+let INGAT = null;   // 280: { k, penerima, subjek, isi } kegiatan yang panel pengingatnya terbuka
 let LIBUR = [], PETA_LIBUR = new Map(), ADA_LIBUR = true, TAHUN_LIBUR = kini.getFullYear();   // 139-patch-hari-libur.sql
 // Tampilan hari/pekan/bulan/daftar (pemilik 2026-12-02: "bisa dicek per pekan atau bulan dan hari"); pilihan terakhir diingat peramban ini.
 const MODE_SAH = ['hari', 'pekan', 'bulan', 'daftar'];
@@ -235,6 +237,60 @@ function htmlPilihDosen(pilih){
       <div class="dosen-pilih">${lain.map(cek).join('')}</div></details>` : ''}`;
 }
 
+// Pengingat ke dosen yang terlibat (280, pemilik 2026-12-14): admin, kegiatan yang belum lewat; dikirim lewat kirim_pengingat.
+const belumLewat = x => String(x.selesai || x.mulai || '').slice(0, 10) >= HARI_INI;
+const waktuID = t => { const d = new Date(t); return isNaN(d) ? String(t)
+  : `${tglID(isoTanggal(d.getFullYear(), d.getMonth() + 1, d.getDate()))} ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`; };
+function bukaPengingat(k){
+  const situs = new URL('.', location.href).href;
+  INGAT = { k, ...pengingatKegiatan(k, DOSEN, TUGAS.get(k.id) || new Set(), { situs, prodi: PRODI }) };
+}
+function htmlPengingat(){
+  if (!INGAT) return '';
+  const { k, penerima, subjek, isi } = INGAT, ada = (TUGAS.get(k.id) || new Set()).size > 0;
+  const tanpa = DOSEN.filter(d => !d.email).map(d => d.nama);
+  return `<div id="kIngat"><h3 style="margin:0 0 4px">Kirim pengingat: ${esc(k.judul)}</h3>
+    <p class="ket">Tercentang: ${ada ? 'dosen yang ditugaskan' : 'semua DTPS aktif (Ditugaskan ke kosong)'}. Email dikirim dari akun Google prodi,
+      balasan masuk ke email Anda; paling banyak 30 sekali kirim. <code>{nama}</code> diganti nama tiap penerima.${k.pengingat_dikirim
+      ? ` <b>Pengingat sudah pernah dikirim ${esc(waktuID(k.pengingat_dikirim))}.</b>` : ''}</p>
+    <div class="dosen-pilih">${penerima.map((p, i) => `<label title="${esc(p.email)}"><input type="checkbox" data-ip="${i}"${p.cek ? ' checked' : ''}> ${esc(p.nama)}</label>`).join('')
+      || '<span class="ket">Tidak ada dosen dengan email.</span>'}</div>
+    ${tanpa.length ? `<p class="ket">Tanpa email (tidak bisa dikirimi): ${esc(tanpa.join(', '))}.</p>` : ''}
+    <p><label>Subjek<br><input type="text" id="i_subjek" maxlength="200" value="${esc(subjek)}"></label></p>
+    <p><label>Isi<br><textarea id="i_isi">${esc(isi)}</textarea></label></p>
+    <p><button class="b utama" id="i_kirim">Kirim ke yang dicentang</button><button class="b" id="i_tutup">Tutup</button><span class="msg" id="i_msg"></span></p></div>`;
+}
+
+async function kirimPengingat(){
+  const m = $('i_msg'), { k, penerima } = INGAT;
+  const pilih = [...document.querySelectorAll('[data-ip]:checked')].map(c => penerima[+c.dataset.ip]);
+  const subjek = $('i_subjek').value.trim(), pola = $('i_isi').value;
+  const galat = !pilih.length ? 'Belum ada penerima yang dicentang.' : pilih.length > 30 ? 'Paling banyak 30 sekali kirim.'
+    : !subjek ? 'Subjek wajib diisi.' : !window.UPLOAD_URL ? 'Apps Script belum disiapkan (UPLOAD_URL di config.js).' : '';
+  if (galat) { m.className = 'msg buruk'; m.textContent = galat; return; }
+  if (!confirm(`Kirim pengingat "${k.judul}" ke ${pilih.length} dosen dari akun Google prodi?${k.pengingat_dikirim ? '\nPengingat untuk kegiatan ini sudah pernah dikirim.' : ''}`)) return;
+  const pesan = pilih.map(p => ({ ke: p.email, subjek, isi: pola.split('{nama}').join(p.nama) }));
+  $('i_kirim').disabled = true; m.className = 'msg'; m.textContent = 'Mengirim…';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Sesi masuk habis. Muat ulang halaman.');
+    const res = await fetch(window.UPLOAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: session.access_token, kind: 'kirim_pengingat', pengirim: PRODI || 'Program Studi', pesan }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Gagal mengirim.');
+    let catat = '';
+    if (out.terkirim) {
+      const kini = new Date().toISOString();
+      const { error } = await sb.from('kegiatan').update({ pengingat_dikirim: kini, pengingat_jumlah: out.terkirim }).eq('id', k.id);
+      if (error) catat = /pengingat_/.test(error.message) ? ' Catatan waktu kirim tidak tersimpan: jalankan supabase/280-patch-pengingat-kegiatan.sql.' : ` Catatan waktu kirim gagal: ${error.message}`;
+      else { k.pengingat_dikirim = kini; k.pengingat_jumlah = out.terkirim; }
+    }
+    const teks = `${out.terkirim} terkirim${out.gagal?.length ? `; gagal: ${out.gagal.join('; ')}` : ''}. Sisa kuota hari ini: ${out.sisa}.${catat}`;
+    gambar(); $('kIngat')?.scrollIntoView({ block: 'nearest' });
+    $('i_msg').className = out.gagal?.length || catat ? 'msg buruk' : 'msg ok'; $('i_msg').textContent = teks;
+  } catch (e) { $('i_kirim').disabled = false; m.className = 'msg buruk'; m.textContent = e.message || String(e); }
+}
+
 function htmlAdmin(){
   if (!ADMIN) return '';
   if (!ADA_TABEL) return `<section class="kartu"><h2>Kegiatan prodi</h2><p class="kosong">Tabel kegiatan belum ada: jalankan supabase/64-patch-kegiatan.sql.</p></section>`;
@@ -265,9 +321,10 @@ function htmlAdmin(){
       ${daftar.map(x => `<tr><td>${esc(tglID(String(x.mulai).slice(0, 10)))}${x.selesai ? '–' + esc(tglID(String(x.selesai).slice(0, 10))) : ''}</td>
         <td>${esc(x.judul)}${x.tempat ? `<div class="ket">${esc(x.tempat)}</div>` : ''}${x.ditugaskan?.length
           ? `<div class="ket">Ditugaskan: ${esc(x.ditugaskan.join(', '))}</div>` : ''}${x.rapat_id
-          ? `<div class="ket"><a href="rapat.html?id=${x.rapat_id}">Draf notulen di Rapat dan notulen</a></div>` : ''}</td><td>${esc(JENIS_KEGIATAN[x.jenis] || x.jenis)}</td>
-        <td style="white-space:nowrap"><button class="b" data-ubah="${x.id}">Ubah</button><button class="b bahaya" data-hapus="${x.id}">Hapus</button></td></tr>`).join('')}
-      </tbody></table></div>` : '<p class="kosong">Belum ada kegiatan manual.</p>'}</section>`;
+          ? `<div class="ket"><a href="rapat.html?id=${x.rapat_id}">Draf notulen di Rapat dan notulen</a></div>` : ''}${x.pengingat_dikirim
+          ? `<div class="ket">Pengingat terakhir dikirim ${esc(waktuID(x.pengingat_dikirim))}${x.pengingat_jumlah ? ` ke ${x.pengingat_jumlah} dosen` : ''}</div>` : ''}</td><td>${esc(JENIS_KEGIATAN[x.jenis] || x.jenis)}</td>
+        <td style="white-space:nowrap">${belumLewat(x) ? `<button class="b" data-ingat="${x.id}">Kirim pengingat</button>` : ''}<button class="b" data-ubah="${x.id}">Ubah</button><button class="b bahaya" data-hapus="${x.id}">Hapus</button></td></tr>`).join('')}
+      </tbody></table></div>` : '<p class="kosong">Belum ada kegiatan manual.</p>'}${htmlPengingat()}</section>`;
 }
 
 // Hari libur (139, pemilik 2026-11-21): admin mengisi; dipakai email pemeriksa, Kalender saya, dan Cari waktu rapat.
@@ -383,6 +440,10 @@ function pasangAdmin(){
     UBAH = null; await muat(); $('f_msg').className = 'msg ok'; $('f_msg').textContent = pesan;
   };
   if ($('f_batal')) $('f_batal').onclick = () => { UBAH = null; gambar(); };
+  document.querySelectorAll('[data-ingat]').forEach(b => b.onclick = () => {
+    bukaPengingat(KEGIATAN.find(x => String(x.id) === b.dataset.ingat)); gambar(); $('kIngat').scrollIntoView({ behavior: 'smooth' });
+  });
+  if ($('i_kirim')) { $('i_kirim').onclick = kirimPengingat; $('i_tutup').onclick = () => { INGAT = null; gambar(); }; }
   document.querySelectorAll('[data-ubah]').forEach(b => b.onclick = () => {
     UBAH = KEGIATAN.find(x => String(x.id) === b.dataset.ubah); gambar(); $('kAdmin').scrollIntoView({ behavior: 'smooth' });
   });
@@ -465,13 +526,14 @@ async function muat(){
   LIBUR = lb.data; PETA_LIBUR = petaLibur(LIBUR);
   // 162: dosen yang ditugasi per kegiatan (tanpa patch: semua kegiatan untuk semua) dan nama dosen untuk keterangan.
   const [kd, ds] = await Promise.all([baca(sb.from('kegiatan_dosen').select('kegiatan_id,dosen_id')),
-    baca(sb.from('dosen').select('id,nama,aktif,peran,dtps').order('nama'))]);
+    baca(sb.from('dosen').select('id,nama,aktif,peran,dtps,email').order('nama'))]);
   ADA162 = !(kd.error && /does not exist|schema cache/i.test(kd.error.message || ''));
   DOSEN = ds.data.filter(d => d.aktif !== false && d.peran !== 'asesor');
   TUGAS = new Map();
   for (const x of kd.data) { if (!TUGAS.has(x.kegiatan_id)) TUGAS.set(x.kegiatan_id, new Set()); TUGAS.get(x.kegiatan_id).add(x.dosen_id); }
   const nama = new Map(ds.data.map(d => [d.id, d.nama]));
   KEGIATAN = kg.data.map(k => ({ ...k, ditugaskan: [...(TUGAS.get(k.id) || [])].map(id => nama.get(id)).filter(Boolean).sort() }));
+  if (INGAT) { const k = KEGIATAN.find(x => x.id === INGAT.k.id); if (k) bukaPengingat(k); else INGAT = null; }   // 280: panel ikut data baru
   DATA = { kegiatan: KEGIATAN, rapat: rp.data, panggilan: pg.data, hibah: hb.data, tindak: td.data, temuan: tm.data, tindakEval: te.data, libur: lb.data,
            kuliah: await muatKuliahSaya(sb, SAYA, lb.data) };
   if (PRIBADI) {

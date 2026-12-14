@@ -258,3 +258,39 @@ export function keIcs(acara, { nama = 'Kalender prodi', domain = 'cv-prodi', kin
   L.push('END:VCALENDAR');
   return L.map(lipat).join('\r\n') + '\r\n';
 }
+
+// Pengingat kegiatan ke dosen yang terlibat (280, pemilik 2026-12-14). Penerima tercentang: yang ditugaskan; bila tidak ada,
+// semua DTPS aktif (sama dengan peserta draf rapat, 252). Dosen lain tetap tampil tanpa centang. Tanpa email = tidak bisa dikirim.
+const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+export function tanggalHari(iso){
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(iso || '');
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return `${HARI_ID[d.getUTCDay()]}, ${+m[3]} ${BULAN_ID[+m[2] - 1]} ${m[1]}`;
+}
+const jamTitik = j => String(j || '').slice(0, 5).replace(':', '.');
+
+/** k: baris kegiatan; dosen: [{id,nama,email,dtps}] (sudah tersaring aktif); tugas: Set id dosen yang ditugaskan.
+ *  -> { penerima: [{id,nama,email,dtps,cek}], subjek, isi } dengan {nama} untuk diganti per penerima. */
+export function pengingatKegiatan(k, dosen = [], tugas = new Set(), { situs = '', prodi = '' } = {}){
+  const ada = tugas && tugas.size > 0;
+  const cek = d => ada ? tugas.has(d.id) : !!d.dtps;
+  const penerima = (dosen || []).filter(d => d.email).map(d => ({ id: d.id, nama: d.nama, email: d.email, dtps: !!d.dtps, cek: cek(d) }))
+    .sort((a, b) => (b.cek - a.cek) || String(a.nama).localeCompare(String(b.nama), 'id'));
+  const mulai = String(k.mulai || '').slice(0, 10), selesai = String(k.selesai || '').slice(0, 10);
+  const tanggal = selesai && selesai !== mulai ? `${tanggalHari(mulai)} s.d. ${tanggalHari(selesai)}` : tanggalHari(mulai);
+  const jam = k.jam_mulai ? `${jamTitik(k.jam_mulai)}${k.jam_selesai ? '–' + jamTitik(k.jam_selesai) : ''} WIB` : 'sepanjang hari';
+  const jenis = JENIS_KEGIATAN[k.jenis] || 'Kegiatan';
+  const rapat = k.rapat_id && situs ? `${situs}rapat.html?id=${k.rapat_id}` : '';
+  const isi = ['Yth. {nama},', '',
+    `Dengan hormat, kami mengingatkan ${String(k.jenis || '').startsWith('rapat') ? 'rapat' : 'kegiatan'} berikut:`, '',
+    `Kegiatan : ${k.judul || ''}`, `Jenis    : ${jenis}`, `Hari/tgl : ${tanggal}`, `Waktu    : ${jam}`,
+    k.tempat ? `Tempat   : ${k.tempat}` : null, k.tautan ? `Tautan   : ${k.tautan}` : null,
+    ...(k.keterangan ? ['', 'Agenda/keterangan:', k.keterangan] : []),
+    ...(rapat ? ['', 'Agenda dan draf notulen (masuk dengan akun dosen Anda):', rapat] : []),
+    ...(situs ? ['', `Jadwal ini juga tampil di Ruang kerja › Kalender saya: ${situs}kalender.html?saya=1`] : []),
+    '', 'Terima kasih.', '', prodi || 'Program Studi'].filter(x => x !== null).join('\n');
+  const subjek = `Pengingat: ${k.judul || jenis}, ${tanggalHari(mulai)}${k.jam_mulai ? ' ' + jamTitik(k.jam_mulai) + ' WIB' : ''}`;
+  return { penerima, subjek, isi };
+}

@@ -9651,40 +9651,6 @@
    "status": "selesai"
   },
   {
-   "id": 156,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-14",
-   "jam": "10.00-11.00",
-   "ruang": "Ruang Rapat Dosen 8204",
-   "daring": false,
-   "judul": "ANALISIS KINERJA SIMPANG BERSINYAL MENGGUNAKAN SOFTWARE \nPTV VISSIM STUDENT VERSION DENGAN METODE PKJI 2023 \n(STUDI KASUS : SIMPANG TIGA JALAN RAWA BELONG – PALMERAH \nBARAT, JAKARTA BARAT)",
-   "mahasiswa": [
-    "Mohammad Afriansyah Yudha Pratama"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Ir. Adita Utami, S.T., M.T.",
-     "slug": "adita-utami"
-    },
-    {
-     "nama": "Dr. Ir. Vani Arliani, ST, MT",
-     "slug": "vani-arliani"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Dr. Ir. Arianta, IPM",
-     "slug": "arianta"
-    },
-    {
-     "nama": "Fera Dwi Setyani, M.T.",
-     "slug": "fera-dwi-setyani"
-    }
-   ],
-   "status": "terjadwal"
-  },
-  {
    "id": 154,
    "tahap": "seminar_proposal",
    "tahap_label": "Seminar proposal",
@@ -9808,6 +9774,40 @@
     {
      "nama": "Nurul Fajar Januriyadi, Ph.D",
      "slug": "nurul-fajar-januriyadi"
+    }
+   ],
+   "status": "terjadwal"
+  },
+  {
+   "id": 156,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-21",
+   "jam": "14.00-15.00",
+   "ruang": "Ruang Rapat Dosen 8204",
+   "daring": false,
+   "judul": "ANALISIS KINERJA SIMPANG BERSINYAL MENGGUNAKAN SOFTWARE \nPTV VISSIM STUDENT VERSION DENGAN METODE PKJI 2023 \n(STUDI KASUS : SIMPANG TIGA JALAN RAWA BELONG – PALMERAH \nBARAT, JAKARTA BARAT)",
+   "mahasiswa": [
+    "Mohammad Afriansyah Yudha Pratama"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    },
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Dr. Ir. Arianta, IPM",
+     "slug": "arianta"
+    },
+    {
+     "nama": "Fera Dwi Setyani, M.T.",
+     "slug": "fera-dwi-setyani"
     }
    ],
    "status": "terjadwal"

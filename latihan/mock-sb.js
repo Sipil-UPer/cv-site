@@ -1591,6 +1591,14 @@ function pmAppsScript(q){
     p.diperbarui = new Date().toISOString(); simpan(); return { ok: true, name: b.nama };
   }
   if (q.kind === 'mhs_kabari') return { ok: true, terkirim: false, antre: true };   // 263: email diantre 4 jam
+  // Pengingat email (Code.gs kirimPengingat_): khusus admin, paling banyak 30; situs latihan tidak mengirim apa pun.
+  if (q.kind === 'kirim_pengingat') {
+    if ((DB.dosen || []).find(d => d.email === email())?.peran !== 'admin') return { ok: false, error: 'Mengirim pengingat khusus peran admin.' };
+    const xs = q.pesan || [];
+    if (!xs.length) return { ok: false, error: 'Tidak ada pesan.' };
+    if (xs.length > 30) return { ok: false, error: 'Paling banyak 30 email sekali kirim.' };
+    return { ok: true, terkirim: xs.length, gagal: [], sisa: 1500 - xs.length };
+  }
   // 266: lampiran insentif (sama dengan insentif_lampiran_url 266 + insentifLampiran_ 265): pengklaim, admin, atau Kaprodi aktif;
   // naskah, korespondensi (bila pengklaim penulis korespondensi), lalu spesimen tanda tangan pengklaim. Tautan Drive diisi PDF contoh.
   if (q.kind === 'insentif_lampiran') {
@@ -1843,7 +1851,7 @@ window.fetch = (u, o) => {
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
   const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
-    || q.kind === 'rps_review_kabari' || q.kind === 'insentif_lampiran' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
+    || q.kind === 'rps_review_kabari' || q.kind === 'insentif_lampiran' || q.kind === 'kirim_pengingat' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
   return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(out))), 500));
