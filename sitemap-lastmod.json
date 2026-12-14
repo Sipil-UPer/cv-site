@@ -1,0 +1,862 @@
+{
+"alumni.html": [
+"688158e1b2659970",
+"2026-12-14"
+],
+"asisten.html": [
+"475d916ded3e8825",
+"2026-12-14"
+],
+"biaya-beasiswa.html": [
+"7166b9e607a147b1",
+"2026-12-14"
+],
+"bidang-manajemen-dan-rekayasa-konstruksi.html": [
+"2592040ee39b4a94",
+"2026-12-14"
+],
+"bidang-rekayasa-geoteknik.html": [
+"7287322e590abcdb",
+"2026-12-14"
+],
+"bidang-rekayasa-struktur-dan-material.html": [
+"a7d7b21afec593b6",
+"2026-12-14"
+],
+"bidang-rekayasa-sumber-daya-air.html": [
+"1cc7507af61966a3",
+"2026-12-14"
+],
+"bidang-rekayasa-transportasi.html": [
+"91cbee1215107771",
+"2026-12-14"
+],
+"calon-mahasiswa.html": [
+"8dcd4bfcabd21c53",
+"2026-12-14"
+],
+"course-01101-religion-and-ethics.html": [
+"22c18a1c8d7db2d2",
+"2026-12-14"
+],
+"course-01102-pancasila.html": [
+"1900903d64ea490e",
+"2026-12-14"
+],
+"course-01103-civics.html": [
+"c6350eedb3f1bca1",
+"2026-12-14"
+],
+"course-01104-indonesian-language.html": [
+"f9324df18b5ed4c7",
+"2026-12-14"
+],
+"course-01205-energy-literacy.html": [
+"e2f240ef1434195f",
+"2026-12-14"
+],
+"course-01206-innovation-and-entrepreneurship.html": [
+"31bb0c4f4b9778ed",
+"2026-12-14"
+],
+"course-01207-english-1.html": [
+"1366420d2373b3d3",
+"2026-12-14"
+],
+"course-01208-english-2.html": [
+"252315794e72879c",
+"2026-12-14"
+],
+"course-01209-digital-literacy.html": [
+"d77a8d835612128f",
+"2026-12-14"
+],
+"course-01210-sustainable-development.html": [
+"401d3bb464a4ad02",
+"2026-12-14"
+],
+"course-01211-integrative-thinking.html": [
+"839128cf3dbed250",
+"2026-12-14"
+],
+"course-01212-studium-generale.html": [
+"5fbea1958df0aea6",
+"2026-12-14"
+],
+"course-01214-engineering-ethics.html": [
+"21dc32c6899d5916",
+"2026-12-14"
+],
+"course-41301-calculus-1.html": [
+"32f44b0c26212084",
+"2026-12-14"
+],
+"course-41302-basic-physics-1.html": [
+"d1a79501728b67d7",
+"2026-12-14"
+],
+"course-41303-general-physics-laboratory-1.html": [
+"07428962bf7a9fd9",
+"2026-12-14"
+],
+"course-41304-basic-geology.html": [
+"cf93615dd71505e9",
+"2026-12-14"
+],
+"course-41305-basic-physics-2.html": [
+"3eb6c8ba7220a532",
+"2026-12-14"
+],
+"course-41306-calculus-2.html": [
+"45cf47a472b0da88",
+"2026-12-14"
+],
+"course-41307-introduction-to-surveying-and-mapping.html": [
+"a499d494b675b2cf",
+"2026-12-14"
+],
+"course-41308-engineering-drawing.html": [
+"5948b1947e58375e",
+"2026-12-14"
+],
+"course-41309-engineering-drawing-laboratory.html": [
+"94b00cc42e435784",
+"2026-12-14"
+],
+"course-41310-general-physics-laboratory-2.html": [
+"9e29b1f4190a75ae",
+"2026-12-14"
+],
+"course-41311-computer-programming-and-applications.html": [
+"0142695d4e1c6012",
+"2026-12-14"
+],
+"course-41312-statistics.html": [
+"eebcca19f34b4336",
+"2026-12-14"
+],
+"course-41313-analysis-of-certain-static-structures.html": [
+"44fcf2bce1d12cc6",
+"2026-12-14"
+],
+"course-41314-materials-engineering.html": [
+"a01f20fec8e69c04",
+"2026-12-14"
+],
+"course-41315-materials-technology-laboratory.html": [
+"03fed0069191fb41",
+"2026-12-14"
+],
+"course-41316-fluid-and-hydraulic-mechanics.html": [
+"b12523032a24c29c",
+"2026-12-14"
+],
+"course-41317-fluid-and-hydraulic-mechanics-laboratory.html": [
+"a5344996e2bfa5b0",
+"2026-12-14"
+],
+"course-41318-traffic-engineering-and-transportation-systems.html": [
+"4dc658dfe77a77ee",
+"2026-12-14"
+],
+"course-41319-differential-equation.html": [
+"e41faa42cafcab0c",
+"2026-12-14"
+],
+"course-41320-material-mechanics.html": [
+"500880410395e939",
+"2026-12-14"
+],
+"course-41321-soil-mechanics-1.html": [
+"d211df788650d4a3",
+"2026-12-14"
+],
+"course-41322-soil-mechanics-laboratory-1.html": [
+"db916e9c08575974",
+"2026-12-14"
+],
+"course-41323-hydrology.html": [
+"bf38085b0edddb91",
+"2026-12-14"
+],
+"course-41324-road-geometry.html": [
+"9f93df5b7cc58a74",
+"2026-12-14"
+],
+"course-41325-ocean-wave-mechanics.html": [
+"d4ee10cfc0ffba21",
+"2026-12-14"
+],
+"course-41337-numerical-method.html": [
+"fa7253f14e7d88e6",
+"2026-12-14"
+],
+"course-41338-steel-structure.html": [
+"634c1d4632dfa4ee",
+"2026-12-14"
+],
+"course-41339-soil-mechanics-2.html": [
+"2773f8270a92580e",
+"2026-12-14"
+],
+"course-41340-soil-mechanics-laboratory-2.html": [
+"796f798df34e5304",
+"2026-12-14"
+],
+"course-41341-structural-analysis-with-matrix.html": [
+"3d1fe0d73af6fc0f",
+"2026-12-14"
+],
+"course-41342-concrete-structure.html": [
+"13cd72964b4912de",
+"2026-12-14"
+],
+"course-41343-road-pavement-engineering.html": [
+"48001a78671af9c5",
+"2026-12-14"
+],
+"course-41344-road-pavement-materials-laboratory.html": [
+"4ad66673b33b8480",
+"2026-12-14"
+],
+"course-41345-offshore-platform-steel-structure-design.html": [
+"790c61e571529d61",
+"2026-12-14"
+],
+"course-41346-foundation-engineering.html": [
+"3dd772c40040bde8",
+"2026-12-14"
+],
+"course-41347-earthquake-resistant-concrete-structure.html": [
+"f9df4ad785bbf689",
+"2026-12-14"
+],
+"course-41348-construction-implementation-methods-and-hse.html": [
+"0e7df762f598e949",
+"2026-12-14"
+],
+"course-41349-dam-hydrology-and-water-energy.html": [
+"b956c0aabde282a6",
+"2026-12-14"
+],
+"course-41350-internship.html": [
+"8cef9a73a9f6f7f5",
+"2026-12-14"
+],
+"course-41351-building-design-and-civil-engineering-innovation.html": [
+"30c72ca5d50828e9",
+"2026-12-14"
+],
+"course-41352-research-methodology.html": [
+"26e3e77ae049cebd",
+"2026-12-14"
+],
+"course-41353-final-project.html": [
+"3c8efafee047a79a",
+"2026-12-14"
+],
+"course-41401-structural-dynamics.html": [
+"b71e49abf853f913",
+"2026-12-14"
+],
+"course-41404-offshore-platform-construction-analysis.html": [
+"729338bb5b6e095a",
+"2026-12-14"
+],
+"course-41405-design-of-floating-structure.html": [
+"c9c5e54bfd5bd771",
+"2026-12-14"
+],
+"course-41406-construction-management-and-legal-aspects-of-the-project.html": [
+"45cbeb9395800b03",
+"2026-12-14"
+],
+"course-41407-international-standards-in-construction-management.html": [
+"5eee6c342a0e9824",
+"2026-12-14"
+],
+"course-41408-advanced-foundation-engineering.html": [
+"7ba702dca4fcee8d",
+"2026-12-14"
+],
+"course-41409-advanced-soil-mechanics.html": [
+"46e3d96d2d28394b",
+"2026-12-14"
+],
+"course-41410-geotechnical-earthquake-engineering.html": [
+"b1689e4bb0821c93",
+"2026-12-14"
+],
+"course-41411-soil-improvement-and-stabilization.html": [
+"e3238892e65e9701",
+"2026-12-14"
+],
+"course-41412-transportation-modelling-and-analysis.html": [
+"2308b6696355497d",
+"2026-12-14"
+],
+"course-41413-airport-engineering.html": [
+"2e772541d687a3b1",
+"2026-12-14"
+],
+"course-41414-sustainable-transportation.html": [
+"53b78b9b554af3df",
+"2026-12-14"
+],
+"course-41415-advanced-hydrology.html": [
+"0a598253270e60a2",
+"2026-12-14"
+],
+"course-41416-port-engineering.html": [
+"85de3fde6fa07b8c",
+"2026-12-14"
+],
+"course-41417-drainage-planning.html": [
+"1cf70c7aca22f8f6",
+"2026-12-14"
+],
+"course-41418-water-resources-model.html": [
+"a180e17bed2e6443",
+"2026-12-14"
+],
+"course-41419-coastal-process-and-structure.html": [
+"86c0c172eb7a8e8f",
+"2026-12-14"
+],
+"course-41420-coastal-planning-management.html": [
+"7c5815943290f01a",
+"2026-12-14"
+],
+"course-41421-aspects-of-disaster-and-infrastructure-failure.html": [
+"0d4c51db62447c04",
+"2026-12-14"
+],
+"course-41501-introduction-to-infrastructure.html": [
+"336b4b5980e1706d",
+"2026-12-14"
+],
+"course-41502-construction-management.html": [
+"8be49e1c431a5463",
+"2026-12-14"
+],
+"course-41503-engineering-economics.html": [
+"fb6b78b06c257f62",
+"2026-12-14"
+],
+"course-41504-finite-element-method.html": [
+"61203f7386b6b8bb",
+"2026-12-14"
+],
+"course-41505-design-of-offshore-pipeline.html": [
+"51787d8c6b093fec",
+"2026-12-14"
+],
+"course-51502-basic-chemistry.html": [
+"4c4a09289784cb53",
+"2026-12-14"
+],
+"course-51503-general-chemistry-laboratory.html": [
+"8702338a43161605",
+"2026-12-14"
+],
+"daftar.html": [
+"62db9b0a37e37a17",
+"2026-12-14"
+],
+"dosen/adita-utami.html": [
+"1b85273307afe298",
+"2026-12-14"
+],
+"dosen/arianta.html": [
+"fd69f19636c43fc9",
+"2026-12-14"
+],
+"dosen/arlyn-aristo.html": [
+"1266dcfbc95a5cf5",
+"2026-12-14"
+],
+"dosen/fera-dwi-setyani.html": [
+"b3271e1754f136f5",
+"2026-12-14"
+],
+"dosen/gati-annisa-hayu.html": [
+"244904512ca80334",
+"2026-12-14"
+],
+"dosen/m-fanshurullah-asa.html": [
+"367d2ba27e54a955",
+"2026-12-14"
+],
+"dosen/nurul-fajar-januriyadi.html": [
+"0016f9701ddbebc1",
+"2026-12-14"
+],
+"dosen/ranny-adriana.html": [
+"b241d2fedcaf7003",
+"2026-12-14"
+],
+"dosen/teuku-mahlil.html": [
+"dcb7c98d2104b283",
+"2026-12-14"
+],
+"dosen/vani-arliani.html": [
+"8fd567be31af65c8",
+"2026-12-14"
+],
+"dosen/wirman-hidayat.html": [
+"b967d3a9d3edf19c",
+"2026-12-14"
+],
+"ekuivalensi-kurikulum.html": [
+"d5a7466bef426b70",
+"2026-12-14"
+],
+"english.html": [
+"3e24403e5432349c",
+"2026-12-14"
+],
+"galeri.html": [
+"03353b0b3f0901f7",
+"2026-12-14"
+],
+"hasil-survei.html": [
+"1598b97007226847",
+"2026-12-14"
+],
+"index.html": [
+"49866c766a04ce18",
+"2026-12-14"
+],
+"kabar-1-survei-pengguna-lrt-jabodebek-dan-transjakarta-untuk.html": [
+"db124ab17c6b284c",
+"2026-12-14"
+],
+"kabar-2-mengenal-biosoil-mechanics-bersama-prof-toshiro-hata-dari.html": [
+"3052ee3fa7290c12",
+"2026-12-14"
+],
+"kabar-3-mengukur-debit-sesaat-sungai-angke-dan-sungai-bekasi-untuk.html": [
+"45a228522d34ae42",
+"2026-12-14"
+],
+"kabar-4-integrated-community-based-water-harvesting-system-teknologi.html": [
+"cc82e26a6ed9e3eb",
+"2026-12-14"
+],
+"kabar.html": [
+"7bd6a7d4ff520abd",
+"2026-12-14"
+],
+"karier.html": [
+"86c3c04f22105c99",
+"2026-12-14"
+],
+"keahlian.html": [
+"913c451e9ac11976",
+"2026-12-14"
+],
+"kerja-praktik.html": [
+"f5a142945bce6d20",
+"2026-12-14"
+],
+"kerja-sama.html": [
+"157ec20c0a10a0ef",
+"2026-12-14"
+],
+"kinerja.html": [
+"6acfce6a4a01654e",
+"2026-12-14"
+],
+"kontak.html": [
+"9c83d28e4fb16532",
+"2026-12-14"
+],
+"kurikulum.html": [
+"54f182a5ff465b10",
+"2026-12-14"
+],
+"lab-1-mekanika-tanah.html": [
+"5ea1ad85071ee820",
+"2026-12-14"
+],
+"lab-2-rekayasa-transportasi.html": [
+"500e7e97a6aa53d7",
+"2026-12-14"
+],
+"lab-3-teknologi-bahan.html": [
+"eced31fa2fdbbdd7",
+"2026-12-14"
+],
+"laboratorium.html": [
+"ecfe20ae5f373416",
+"2026-12-14"
+],
+"laporan-tahunan.html": [
+"addbb81c095e757e",
+"2026-12-14"
+],
+"layanan-mahasiswa.html": [
+"a8755e47ed30d9f0",
+"2026-12-14"
+],
+"mk-01101-agama-dan-etika.html": [
+"49c897f11bdb7543",
+"2026-12-14"
+],
+"mk-01102-pancasila.html": [
+"e9301c407a7e3519",
+"2026-12-14"
+],
+"mk-01103-kewarganegaraan.html": [
+"e8ce96050e449e7b",
+"2026-12-14"
+],
+"mk-01104-bahasa-indonesia.html": [
+"9e63fd48f7f5dd62",
+"2026-12-14"
+],
+"mk-01205-literasi-energi.html": [
+"5f5bb78d2cbcec3d",
+"2026-12-14"
+],
+"mk-01206-inovasi-dan-kewirausahaan.html": [
+"e798478a7cdf65c6",
+"2026-12-14"
+],
+"mk-01207-bahasa-inggris-1.html": [
+"6c450a96c6ed66ea",
+"2026-12-14"
+],
+"mk-01208-bahasa-inggris-2.html": [
+"7f493248a89ff81f",
+"2026-12-14"
+],
+"mk-01209-literasi-digital.html": [
+"a4c4cc9f958bf85b",
+"2026-12-14"
+],
+"mk-01210-pembangunan-berkelanjutan.html": [
+"b2a4ef80a4987ba2",
+"2026-12-14"
+],
+"mk-01211-berpikir-integratif.html": [
+"214de20efae833b7",
+"2026-12-14"
+],
+"mk-01212-studium-generale.html": [
+"7fe094e211e2ff62",
+"2026-12-14"
+],
+"mk-01214-etika-profesi-keinsinyuran.html": [
+"aa093a2995b40bec",
+"2026-12-14"
+],
+"mk-41301-kalkulus-1.html": [
+"5d82181e916f9f4f",
+"2026-12-14"
+],
+"mk-41302-fisika-dasar-1.html": [
+"b75f8d68df6b3bee",
+"2026-12-14"
+],
+"mk-41303-praktikum-fisika-dasar-1.html": [
+"3a7f6581473ca791",
+"2026-12-14"
+],
+"mk-41304-geologi-dasar.html": [
+"b3a6b15ce2b169d5",
+"2026-12-14"
+],
+"mk-41305-fisika-dasar-2.html": [
+"2fc68f99c6cf3605",
+"2026-12-14"
+],
+"mk-41306-kalkulus-2.html": [
+"a835ecab22bdc2b8",
+"2026-12-14"
+],
+"mk-41307-pengantar-surveying-dan-pemetaan.html": [
+"95f4b1e5a79b5dca",
+"2026-12-14"
+],
+"mk-41308-gambar-teknik.html": [
+"e66dd4874eb751c0",
+"2026-12-14"
+],
+"mk-41309-praktikum-gambar-teknik.html": [
+"c0cb61e1a02e9a03",
+"2026-12-14"
+],
+"mk-41310-praktikum-fisika-dasar-2.html": [
+"7803ded0ccfed137",
+"2026-12-14"
+],
+"mk-41311-pemrograman-dan-aplikasi-komputer.html": [
+"815233a67beac090",
+"2026-12-14"
+],
+"mk-41312-statistika.html": [
+"20ed8bc34088aede",
+"2026-12-14"
+],
+"mk-41313-analisis-struktur-statis-tertentu.html": [
+"6d8d3a223ee49056",
+"2026-12-14"
+],
+"mk-41314-rekayasa-bahan.html": [
+"aacf067ca28c517f",
+"2026-12-14"
+],
+"mk-41315-praktikum-teknologi-bahan.html": [
+"ce010f5aa0451580",
+"2026-12-14"
+],
+"mk-41316-mekanika-fluida-dan-hidraulika.html": [
+"e61ef9eed7f71462",
+"2026-12-14"
+],
+"mk-41317-praktikum-mekanika-fluida-dan-hidraulika.html": [
+"0fd704a97ef3286a",
+"2026-12-14"
+],
+"mk-41318-rekayasa-lalulintas-dan-sistem-transportasi.html": [
+"be22bb413544a61e",
+"2026-12-14"
+],
+"mk-41319-persamaan-diferensial.html": [
+"6688507747123329",
+"2026-12-14"
+],
+"mk-41320-mekanika-bahan.html": [
+"b866e003a778ed7c",
+"2026-12-14"
+],
+"mk-41321-mekanika-tanah-1.html": [
+"fe6abeceb4c00187",
+"2026-12-14"
+],
+"mk-41322-praktikum-mekanika-tanah-1.html": [
+"cf4f46735ccd6345",
+"2026-12-14"
+],
+"mk-41323-hidrologi.html": [
+"4fb2d64f4cc145ed",
+"2026-12-14"
+],
+"mk-41324-geometri-jalan-raya.html": [
+"25b4cc74ebf53342",
+"2026-12-14"
+],
+"mk-41325-mekanika-gelombang-laut.html": [
+"c6f425f8bd6c5f28",
+"2026-12-14"
+],
+"mk-41337-metoda-numerik.html": [
+"8a752b0d01fe6f63",
+"2026-12-14"
+],
+"mk-41338-struktur-baja.html": [
+"a2d613343b42502c",
+"2026-12-14"
+],
+"mk-41339-mekanika-tanah-2.html": [
+"5da152fe37666041",
+"2026-12-14"
+],
+"mk-41340-praktikum-mekanika-tanah-2.html": [
+"85c279e7ddf3a8fa",
+"2026-12-14"
+],
+"mk-41341-analisis-struktur-dengan-matriks.html": [
+"ef865b8798da5b36",
+"2026-12-14"
+],
+"mk-41342-struktur-beton.html": [
+"85216883fe7ca854",
+"2026-12-14"
+],
+"mk-41343-rekayasa-perkerasan-jalan.html": [
+"ff3e5acff4273cd8",
+"2026-12-14"
+],
+"mk-41344-praktikum-bahan-perkerasan-jalan.html": [
+"ee60923af0b93cbd",
+"2026-12-14"
+],
+"mk-41345-desain-struktur-baja-lepas-pantai.html": [
+"12e81c352ea7dbc7",
+"2026-12-14"
+],
+"mk-41346-rekayasa-fondasi.html": [
+"b4aad883c23e64e3",
+"2026-12-14"
+],
+"mk-41347-desain-struktur-beton-tahan-gempa.html": [
+"f170c98f867c8fcf",
+"2026-12-14"
+],
+"mk-41348-metode-pelaksanaan-konstruksi-dan-k3.html": [
+"2570a2e20fe63fa8",
+"2026-12-14"
+],
+"mk-41349-hidrologi-bendungan-dan-energi-air.html": [
+"db16d81ab4f12465",
+"2026-12-14"
+],
+"mk-41350-kerja-praktik.html": [
+"b8c0402f7dfd8e50",
+"2026-12-14"
+],
+"mk-41351-perancangan-bangunan-dan-inovasi-teknik-sipil.html": [
+"376d078da4654055",
+"2026-12-14"
+],
+"mk-41352-metodologi-penelitian.html": [
+"039c337a83ccfe5b",
+"2026-12-14"
+],
+"mk-41353-tugas-akhir.html": [
+"ab6cccf7feb7ee87",
+"2026-12-14"
+],
+"mk-41401-dinamika-struktur.html": [
+"00e3f521d6b143b4",
+"2026-12-14"
+],
+"mk-41404-analisis-konstruksi-anjungan-lepas-pantai.html": [
+"80dd1504788396e0",
+"2026-12-14"
+],
+"mk-41405-desain-bangunan-terapung.html": [
+"8a91faede82bbf46",
+"2026-12-14"
+],
+"mk-41406-manajemen-konstruksi-dan-aspek-hukum-proyek.html": [
+"2b20249a5213a8cd",
+"2026-12-14"
+],
+"mk-41407-standar-internasional-dalam-manajemen-konstruksi.html": [
+"5ec3a085f168a9c0",
+"2026-12-14"
+],
+"mk-41408-rekayasa-fondasi-lanjut.html": [
+"510a7a2aef864106",
+"2026-12-14"
+],
+"mk-41409-mekanika-tanah-lanjut.html": [
+"db5e21ffae3f4ff8",
+"2026-12-14"
+],
+"mk-41410-rekayasa-gempa-dalam-geoteknik.html": [
+"66bf6d34b277aaa8",
+"2026-12-14"
+],
+"mk-41411-perbaikan-tanah.html": [
+"e4d32110c56defb0",
+"2026-12-14"
+],
+"mk-41412-analisis-kebutuhan-pergerakan.html": [
+"15290cb1ea9e206d",
+"2026-12-14"
+],
+"mk-41413-rekayasa-bandara.html": [
+"2f6d2e7b8901d7ee",
+"2026-12-14"
+],
+"mk-41414-transportasi-berkelanjutan.html": [
+"8ef7fb9a5e4b15ee",
+"2026-12-14"
+],
+"mk-41415-hidrologi-lanjut.html": [
+"619cf00cfd956fb0",
+"2026-12-14"
+],
+"mk-41416-rekayasa-pelabuhan.html": [
+"d58c0c18cf4b99bd",
+"2026-12-14"
+],
+"mk-41417-perencanaan-drainase.html": [
+"119afbe03991f16a",
+"2026-12-14"
+],
+"mk-41418-model-sumberdaya-air.html": [
+"7d5997a4a8a8ddd0",
+"2026-12-14"
+],
+"mk-41419-proses-dan-bangunan-pantai.html": [
+"594b60b374135661",
+"2026-12-14"
+],
+"mk-41420-manajemen-perencanaan-pesisir.html": [
+"54d209d7d445d2fd",
+"2026-12-14"
+],
+"mk-41421-aspek-kebencanaan-dan-kegagalan-infrastruktur.html": [
+"277718726f2711e6",
+"2026-12-14"
+],
+"mk-41501-pengantar-infrastruktur.html": [
+"3761c293c211b6db",
+"2026-12-14"
+],
+"mk-41502-manajemen-konstruksi.html": [
+"089583294fb72470",
+"2026-12-14"
+],
+"mk-41503-ekonomi-rekayasa.html": [
+"5b949916b512115b",
+"2026-12-14"
+],
+"mk-41504-metoda-elemen-hingga.html": [
+"2bdd41455e9b23e1",
+"2026-12-14"
+],
+"mk-41505-desain-pipa-bawah-laut.html": [
+"db7c769404b5df7f",
+"2026-12-14"
+],
+"mk-51502-kimia-dasar.html": [
+"5865cdf1596833e7",
+"2026-12-14"
+],
+"mk-51503-praktikum-kimia-dasar.html": [
+"1f0079b7eb1be50b",
+"2026-12-14"
+],
+"peminatan.html": [
+"a35e4d4b7e98201c",
+"2026-12-14"
+],
+"pengajuan.html": [
+"69454ebe0d919215",
+"2026-12-14"
+],
+"permintaan-uji.html": [
+"0cb1804407da23b7",
+"2026-12-14"
+],
+"peta-situs.html": [
+"3cc869ef51208e7a",
+"2026-12-14"
+],
+"pinjam-alat.html": [
+"ca9a5e01f63c26a8",
+"2026-12-14"
+],
+"prestasi.html": [
+"e91240863373ed00",
+"2026-12-14"
+],
+"privasi.html": [
+"3cf1ec28f564ba2d",
+"2026-12-14"
+],
+"profil-prodi.html": [
+"fde8a6b07db2ed34",
+"2026-12-14"
+],
+"sdgs.html": [
+"d605e53f06b65303",
+"2026-12-14"
+]
+}
