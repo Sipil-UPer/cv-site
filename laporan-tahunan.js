@@ -5,11 +5,12 @@
 // perkiraan status akreditasi, serta Temuan AMI. Versi publik (publik: true) tidak memuat bagian khusus admin.
 import { hitungSumber } from './iku-otomatis.js?v=0c5f02bb';
 import { SDGS } from './form-karya.js?v=3b949884';
-import { run, para, judul, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
+import { run, para, judul, teks, tabel, gambar, buatDocx } from './docx-dasar.js?v=d9254d42';
 import { rekapSurvei, aspekTindakLanjut, kesenjanganCPL, labelKelompok, labelAspek, lengkapiCPL } from './survei-kepuasan.js?v=a9538eb4';
 import { rekapMasukan, perKategori, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
 import { rekapLab } from './lab.js?v=2784c341';
 import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';
+import { svgGrafik } from './grafik-laporan.js?v=3a94eea5';
 
 const angka = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('id-ID');
 const diTS = (xs, ts) => (xs || []).filter(x => +x.tahun_ts === +ts);
@@ -35,7 +36,8 @@ function statusIKU(tg, cp, arah){
  * Model isi laporan. C = { D (data.json), ts, survei (baris survei_rekap) | undefined, iku (lkps_target_kinerja) | null,
  * NA, status, langkah: [{no, n, label, pihak, naik}], temuan (ami_temuan) | null }.
  * opsi.publik: tanpa IKU/IKT, kesiapan akreditasi, dan tindak lanjut internal.
- * Hasil: [{sampul: [baris]}, {h: 1|2, t}, {p, i}, {tabel: [[kepala], ...baris]}].
+ * Hasil: [{sampul: [baris]}, {h: 1|2, t}, {p, i}, {tabel: [[kepala], ...baris]}, {grafik: {judul, jenis, kategori, seri}}].
+ * Grafik (pemilik 2026-12-15) hanya ditambahkan bila ada angka > 0; datanya juga ada di tabel bagian yang sama.
  */
 export function susunLaporan(C, { publik = false, kalender = false } = {}){
   const { D, ts } = C, out = [];
@@ -48,6 +50,7 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   let no = 0;
   const h1 = t => out.push({ h: 1, t: `${++no}. ${t}` }), h2 = t => out.push({ h: 2, t });
   const p = (t, i = false) => out.push({ p: t, i }), tb = rows => out.push({ tabel: rows });
+  const gr = grafik => { if (grafik.kategori.length >= 2 && grafik.seri.some(s => s.nilai.some(v => +v > 0))) out.push({ grafik }); };
   const A = D.akreditasi || {};
   out.push({ sampul: ['LAPORAN KINERJA TAHUNAN PROGRAM STUDI',[D.prodi, D.institusi].filter(Boolean).join(' '),
     kal ? `Tahun ${ts} (1 Januari – 31 Desember)` : `Tahun akademik ${ta(ts)}`, `Disusun otomatis dari situs kinerja prodi pada ${new Date().toLocaleDateString('id-ID',
@@ -85,6 +88,15 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     ['Lulusan terlacak (tracer)', tr ? `${angka(tr.terlacak)} dari ${angka(tr.lulusan)}` : '—',
       tr ? `lulusan ${tr.tahun_lulus}; rata-rata waktu tunggu ${angka(tr.waktu_tunggu_bulan)} bulan` : 'belum ada tracer lulusan TS-1']]);
 
+  // Tren lima periode terakhir (sampai periode laporan): karya dosen.
+  const lima = [4, 3, 2, 1, 0].map(k => +ts - k);
+  const diTahun = (xs, y) => (xs || []).filter(x => kal ? +x.tahun === y : +x.tahun_ts === y);
+  gr({ judul: `Karya dosen, lima ${kal ? 'tahun' : 'tahun akademik'} terakhir`, jenis: 'kolom',
+    kategori: lima.map(y => kal ? String(y) : `${String(y - 1).slice(2)}/${String(y).slice(2)}`),
+    seri: [{ nama: 'Publikasi', nilai: lima.map(y => diTahun(D.publikasi, y).length) },
+      { nama: 'Penelitian', nilai: lima.map(y => diTahun(D.kegiatan, y).filter(k => k.kategori === 'penelitian').length) },
+      { nama: 'PkM', nilai: lima.map(y => diTahun(D.kegiatan, y).filter(k => k.kategori === 'pkm').length) }] });
+
   // 2. Mahasiswa dan lulusan
   h1('Mahasiswa dan lulusan');
   const kohort = (A.kohort || []).filter(x => +x.tahun_masuk <= (kal ? +ts : +ts - 1)).sort((a, b) => +b.tahun_masuk - +a.tahun_masuk).slice(0, 7);
@@ -93,6 +105,9 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     tb([['Tahun masuk', 'Mahasiswa baru', 'Lulus', 'Lulus 3,5–4,5 tahun', 'Lulus 4,5–5,5 tahun', 'Lulus > 5,5 tahun'],
       ...kohort.map(k => [String(k.tahun_masuk), angka(k.masuk), angka(k.lulus), angka(k.lulus_3_5_sd_4_5), angka(k.lulus_4_5_sd_5_5),
         angka((+k.lulus_5_5_sd_6_5 || 0) + (+k.lulus_6_5_sd_8 || 0))])]);
+    const naik = [...kohort].reverse();
+    gr({ judul: 'Mahasiswa baru dan lulusan per angkatan', jenis: 'kolom', kategori: naik.map(k => String(k.tahun_masuk)),
+      seri: [{ nama: 'Mahasiswa baru', nilai: naik.map(k => +k.masuk || 0) }, { nama: 'Lulus', nilai: naik.map(k => +k.lulus || 0) }] });
   } else p('Data kohort belum ada.', true);
   h2(`Tracer study lulusan ${ts - 1}`);
   if (tr) {
@@ -103,6 +118,8 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
       ['Waktu tunggu < 3 / 3–18 / > 18 bulan', `${angka(tr.wt_kurang_3)} / ${angka(tr.wt_3_18)} / ${angka(tr.wt_lebih_18)} (dari ${angka(kerja)} yang bekerja)`],
       ['Kesesuaian bidang tinggi / sedang / rendah', `${angka(tr.kesesuaian_tinggi)} / ${angka(tr.kesesuaian_sedang)} / ${angka(tr.kesesuaian_rendah)}`],
       ['Tempat kerja internasional / nasional / wilayah', `${angka(tr.kerja_internasional)} / ${angka(tr.kerja_nasional)} / ${angka(tr.kerja_wilayah)}`]]);
+    gr({ judul: `Waktu tunggu kerja lulusan ${tr.tahun_lulus}`, jenis: 'batang', kategori: ['< 3 bulan', '3–18 bulan', '> 18 bulan'],
+      seri: [{ nama: 'Lulusan', nilai: [+tr.wt_kurang_3 || 0, +tr.wt_3_18 || 0, +tr.wt_lebih_18 || 0] }] });
   } else p(`Belum ada data tracer study lulusan ${ts - 1}.`, true);
 
   // 3. Prestasi
@@ -110,6 +127,8 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   if (prestasi.length) {
     const per = [...new Set(prestasi.map(x => x.tingkat || 'tanpa tingkat'))].map(t => [t, prestasi.filter(x => (x.tingkat || 'tanpa tingkat') === t).length]);
     p(`${prestasi.length} prestasi pada ${PER}: ${per.map(([t, n]) => `${n} tingkat ${rapi(t)}`).join(', ')}.`);
+    gr({ judul: `Prestasi mahasiswa per tingkat, ${PER}`, jenis: 'batang', kategori: per.map(([t]) => kapital(t)),
+      seri: [{ nama: 'Prestasi', nilai: per.map(([, n]) => n) }] });
     tb([['Kegiatan', 'Tingkat', 'Capaian', 'Mahasiswa'], ...prestasi.map(x => [
       [x.kegiatan, x.penyelenggara].filter(Boolean).join(' — '), kapital(x.tingkat), x.capaian || '',
       (x.mahasiswa || []).join(', ')])]);
@@ -247,6 +266,11 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     p('Rerata 1–5 tingkat kepentingan dan penguasaan tiap CPL; selisih ≥ 1 menjadi prioritas peninjauan kurikulum.');
     tb([['CPL', 'Kelompok', 'Penting', 'Dikuasai', 'Selisih', 'Prioritas'], ...cpl.map(x => [`CPL-${x.kode}`, x.kelompok,
       angka(x.penting), angka(x.kuasai), angka(x.selisih), x.selisih != null && x.selisih >= 1 ? 'ya' : ''])]);
+    // Grafik: rerata semua kelompok responden per CPL.
+    const kodeCpl = [...new Set(cpl.map(x => x.kode))], rr = (k, f) => { const v = cpl.filter(x => x.kode === k && x[f] != null).map(x => +x[f]);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+    gr({ judul: 'Tingkat kepentingan dan penguasaan CPL (skala 1–5)', jenis: 'kolom', kategori: kodeCpl.map(k => `CPL-${k}`),
+      seri: [{ nama: 'Penting', nilai: kodeCpl.map(k => rr(k, 'penting')) }, { nama: 'Dikuasai', nilai: kodeCpl.map(k => rr(k, 'kuasai')) }] });
   } else p('Belum ada survei dengan pertanyaan CPL yang rekapnya diterbitkan pada periode ini.', true);
 
   // 6. IKU/IKT (admin)
@@ -280,7 +304,11 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   const karya = [...pub, ...keg, ...lua];
   const sdg = SDGS.map(([n, nama]) => [n, nama, karya.filter(k => (k.sdgs || []).includes(n)).length]).filter(x => x[2]);
   p(`${karya.filter(k => (k.sdgs || []).length).length} dari ${karya.length} karya ${PER} terkait SDGs.`);
-  if (sdg.length) tb([['SDG', 'Tujuan', 'Jumlah karya'], ...sdg.map(([n, nama, j]) => [String(n), nama, angka(j)])]);
+  if (sdg.length) {
+    tb([['SDG', 'Tujuan', 'Jumlah karya'], ...sdg.map(([n, nama, j]) => [String(n), nama, angka(j)])]);
+    gr({ judul: `Karya per SDG, ${PER}`, jenis: 'batang', kategori: sdg.map(([n, nama]) => `${n}. ${nama}`.slice(0, 38)),
+      seri: [{ nama: 'Karya', nilai: sdg.map(([, , j]) => j) }] });
+  }
 
   // Kegiatan prodi
   h1('Kegiatan program studi');
@@ -289,6 +317,11 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
 
   // Karya
   h1('Publikasi');
+  if (pub.length) {
+    const idx = [...new Set(pub.map(x => rapi(x.indeksasi || x.tingkat) || 'lainnya'))];
+    gr({ judul: `Publikasi per indeksasi/tingkat, ${PER}`, jenis: 'batang', kategori: idx.map(kapital),
+      seri: [{ nama: 'Publikasi', nilai: idx.map(t => pub.filter(x => (rapi(x.indeksasi || x.tingkat) || 'lainnya') === t).length) }] });
+  }
   if (pub.length) tb([['Judul', 'Terbitan', 'Indeksasi/tingkat', 'Penulis'], ...pub.map(x => [x.judul, x.terbitan || '',
     rapi(x.indeksasi || x.tingkat), (x.penulis || []).map(a => a.nama).join(', ')])]);
   else p('Belum ada publikasi terverifikasi.', true);
@@ -323,11 +356,15 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
 /** XML badan dokumen Word dari model. */
 export function docxDariBlok(bloks){
   return bloks.map(b => {
-    if (b.sampul) return [para(run(b.sampul[0], { b: true, sz: 32 }), { jc: 'center', before: 0, after: 60 }),
+    if (b.sampul) return [b.logo ? para(gambar('rIdLogo', 1260000, 915060, 99, 'Logo'), { jc: 'center', after: 240 }) : '',
+      para(run(b.sampul[0], { b: true, sz: 32 }), { jc: 'center', before: 0, after: 60 }),
       para(run(b.sampul[1], { b: true, sz: 26 }), { jc: 'center', after: 60 }), para(run(b.sampul[2], { sz: 24 }), { jc: 'center', after: 60 }),
       para(run(b.sampul[3], { i: true, sz: 18, warna: '595959' }), { jc: 'center', after: 240 })].join('');
     if (b.h) return judul(b.t, b.h);
     if (b.tabel) return tabel(b.tabel);
+    // Grafik di Word: PNG yang disiapkan buatLaporanTahunan (b.png = {rid, cx, cy, id}); tanpa PNG (mis. di uji Node) dilewati,
+    // karena datanya sudah ada di tabel bagian yang sama.
+    if (b.grafik) return b.png ? para(gambar(b.png.rid, b.png.cx, b.png.cy, b.png.id, b.grafik.judul), { jc: 'center', before: 120, after: 160 }) : '';
     return teks(b.p, b.i ? { i: true } : undefined);
   }).join('');
 }
@@ -338,6 +375,7 @@ export function htmlDariBlok(bloks){
   return bloks.map(b => {
     if (b.sampul) return '';
     if (b.h) return b.h === 1 ? `<h2>${esc(b.t)}</h2>` : `<h3>${esc(b.t)}</h3>`;
+    if (b.grafik) { const s = svgGrafik(b.grafik, 720); return s ? `<figure class="grafik">${s.svg}</figure>` : ''; }
     if (b.tabel) return `<div class="gulir"><table><thead><tr>${b.tabel[0].map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${
       b.tabel.slice(1).map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return `<p${b.i ? ' class="ket"' : ''}>${esc(b.p)}</p>`;
@@ -347,8 +385,34 @@ export function htmlDariBlok(bloks){
 /** XML badan dokumen (laporan admin; dipakai tes). */
 export const isiLaporan = (C, opsi) => docxDariBlok(susunLaporan(C, opsi));
 /** Berkas .docx (Blob). */
-export async function buatLaporanTahunan(C, opsi){
-  return buatDocx(isiLaporan(C, opsi));
+export async function buatLaporanTahunan(C, opsi, { logo = null } = {}){
+  const bloks = susunLaporan(C, opsi), gambarDoc = [];
+  // Di peramban: tiap grafik SVG -> PNG (kanvas, 2x untuk ketajaman), lebar isi halaman Word 16 cm.
+  if (typeof document !== 'undefined') {
+    let n = 0;
+    for (const b of bloks.filter(x => x.grafik)) {
+      const s = svgGrafik(b.grafik, 720);
+      if (!s) continue;
+      const png = await svgKePng(s.svg, s.lebar, s.tinggi).catch(() => null);
+      if (!png) continue;
+      const rid = `rIdGrafik${++n}`, cx = 5760000, cy = Math.round(cx * s.tinggi / s.lebar);
+      b.png = { rid, cx, cy, id: 100 + n }; gambarDoc.push({ rid, png });
+    }
+    if (logo) { gambarDoc.push({ rid: 'rIdLogo', png: logo }); bloks[0].logo = true; }
+  }
+  return buatDocx(docxDariBlok(bloks), { gambar: gambarDoc });
+}
+
+/** SVG -> PNG (Uint8Array) lewat kanvas peramban. */
+async function svgKePng(svg, w, h, skala = 2){
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const img = await new Promise((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = gagal; i.src = url; });
+    const cv = document.createElement('canvas'); cv.width = w * skala; cv.height = h * skala;
+    const g = cv.getContext('2d'); g.scale(skala, skala); g.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally { URL.revokeObjectURL(url); }
 }
 /** Pilihan tahun kalender: dari tahun terbaru yang punya data, mundur sampai 5 tahun; tahun ini ditandai berjalan. */
 export function pilihanTahun(D, kini = new Date()){

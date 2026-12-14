@@ -38,11 +38,14 @@
   .isi th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px}
   .isi td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
   .kosong{color:var(--muted);font-size:14px;margin:16px 0}
+  /* Grafik (pemilik 2026-12-15): SVG dari grafik-laporan.js, lebar mengikuti kolom isi. */
+  .isi figure.grafik{margin:14px 0 20px;padding:14px 16px;background:#fff;border:1px solid var(--line-soft);max-width:760px}
+  .isi figure.grafik svg{display:block;width:100%;height:auto}
   .catatan{margin-top:30px;color:var(--muted);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=6ed19af4">
-<link rel="modulepreload" href="laporan-tahunan.js?v=4fe5f5d8">
+<link rel="modulepreload" href="laporan-tahunan.js?v=79863753">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -53,6 +56,7 @@
 <link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
 <link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
+<link rel="modulepreload" href="grafik-laporan.js?v=3a94eea5">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
@@ -92,7 +96,7 @@ addEventListener('error', function (e) {
         kepuasan pemangku kepentingan, capaian pembelajaran, penelitian, pengabdian, dan publikasi.</p></div>
     <div class="alat"><label for="pilihPer">Periode</label><select id="pilihPer"><option value="ts">Tahun akademik</option>
       <option value="kalender">Tahun kalender</option></select><select id="pilihTS" aria-label="Tahun"></select>
-      <button type="button" id="unduh">Unduh Word</button></div>
+      <button type="button" id="unduh" hidden>Unduh Word</button></div>
   </div></div>
   <div class="isi" id="isi"><p class="kosong">Memuat…</p></div>
 </main>
@@ -102,7 +106,7 @@ addEventListener('error', function (e) {
 import { pasangKerangka, isiKerangka } from './kerangka.js?v=6ed19af4';
 pasangKerangka({ aktif: 'kinerja' });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=4fe5f5d8';
+import { susunLaporan, htmlDariBlok, buatLaporanTahunan, pilihanTS, pilihanTahun } from './laporan-tahunan.js?v=79863753';
 
 const $ = id => document.getElementById(id);
 let D = null, SURVEI = [], TS = null, KAL = false;
@@ -124,11 +128,16 @@ function isiPilihan(minta){
 }
 $('pilihTS').onchange = e => { TS = +e.target.value; simpanUrl(); gambar(); };
 $('pilihPer').onchange = e => { KAL = e.target.value === 'kalender'; isiPilihan(null); simpanUrl(); gambar(); };
+// Unduh Word hanya untuk yang sudah masuk (pemilik 2026-12-15); pengunjung umum membaca di halaman.
+const logoPng = () => fetch('logo-uper.png').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Uint8Array(b)).catch(() => null);
+if (sb) sb.auth.getSession().then(({ data }) => { if (data?.session) $('unduh').hidden = false; }, () => {});
 $('unduh').onclick = async () => {
   const b = $('unduh'), asli = b.textContent;
   b.disabled = true; b.textContent = 'Menyusun…';
   try {
-    const blob = await buatLaporanTahunan({ D, ts: TS, survei: SURVEI }, { publik: true, kalender: KAL });
+    const { data } = sb ? await sb.auth.getSession() : { data: null };
+    if (!data?.session) throw new Error('masuk dulu untuk mengunduh');
+    const blob = await buatLaporanTahunan({ D, ts: TS, survei: SURVEI }, { publik: true, kalender: KAL }, { logo: await logoPng() });
     const u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = KAL ? `laporan-kinerja-tahun-${TS}.docx` : `laporan-kinerja-${TS - 1}-${TS}.docx`; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 5000);
