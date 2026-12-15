@@ -2,7 +2,10 @@
 // ikon pintasan. Logika murni, dites di Node (tests/js/beranda_kerja.test.mjs). Ikon: SVG garis sebaris (tanpa pustaka luar).
 
 // Jenis tugas (tugas-saya.js) yang meminta keputusan atau pemeriksaan pengguna.
-export const PERSETUJUAN = new Set(['pengajuan_mhs', 'bimbingan_ta', 'bimbingan_kp', 'review', 'kp_tetapkan_pembimbing', 'surat']);
+// 2026-12-15 (pemilik: "memudahkan semua pihak"; penelusuran): semua jenis yang menunggu keputusan/pemeriksaan ikut dihitung,
+// termasuk form yudisium, ubah TA, seminar dan dispensasi KP, tanda tangan, nilai TA, dan revisi TA.
+export const PERSETUJUAN = new Set(['pengajuan_mhs', 'bimbingan_ta', 'bimbingan_kp', 'review', 'kp_tetapkan_pembimbing', 'surat',
+  'yudisium_form', 'yudisium_periksa', 'ubah_ta', 'seminar_kp', 'dispensasi_kp', 'ttd', 'nilai_ta', 'revisi_ta']);
 
 /** Sapaan menurut jam WIB (UTC+7). */
 export function sapaan(kini = new Date()){
@@ -115,7 +118,7 @@ const IKON = [
   [/^(pengajuan-mahasiswa|kelola-layanan-mahasiswa)\.html$/, 'clipboard', 'layanan'], [/^verifikasi\.html$/, 'check', 'layanan'],
   [/^tanda-tangan-dokumen\.html$/, 'pen', 'layanan'], [/^pengingat\.html$/, 'bell', 'layanan'], [/^data-prodi\.html$/, 'db', 'layanan'],
   [/^kelola-permintaan-uji\.html$/, 'inbox', 'layanan'], [/^(rapat|kabar-kegiatan)\.html$/, 'message', 'layanan'], [/^kelola-survei\.html$/, 'chat', 'layanan'],
-  [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
+  [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^(persetujuan-)?yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
   [/^rekap-kp\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],
   [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^kelas\.html$/, 'door', 'jadwal'], [/^persiapan-semester\.html$/, 'check', 'jadwal'],
   [/^dasbor\.html$/, 'gauge', 'pantau'], [/^monitoring\.html$/, 'trend', 'pantau'], [/^pantauan-semester\.html$/, 'eye', 'pantau'], [/^pjp\.html$/, 'target', 'pantau'],

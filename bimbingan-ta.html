@@ -38,7 +38,7 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -52,7 +52,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -86,7 +86,7 @@ addEventListener('error', function (e) {
 // per tahap (syarat mendaftar seminar/sidang). 238 (pemilik 2026-12-02): konfirmasi hanya dosen pembimbing; Koordinator TA
 // menggantikan bila catatan sudah 7 hari menunggu; peran admin tidak mengonfirmasi.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=5a703369';
+import { gerbang } from './menu.js?v=c224307e';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
 import { punya } from './koordinator.js?v=462902c1';
@@ -161,7 +161,7 @@ async function kirim(ids, setuju, catatan, idPesan){
 function gambarRekap(){
   const xs = REKAP.filter(r => SEMUA || r.tahap_lulus !== 'sidang_akhir');
   $('rekap').innerHTML = `<div class="saring"><label><input type="checkbox" id="semua"${SEMUA ? ' checked' : ''}> tampilkan juga yang sudah lulus sidang</label></div>
-    ${!xs.length ? '<p class="kosong">Belum ada mahasiswa TA.</p>' : `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Pembimbing</th>
+    ${!xs.length ? `<p class="kosong">${KOOR ? 'Belum ada mahasiswa TA.' : 'Belum ada mahasiswa TA bimbingan Anda. Pembimbing ditetapkan Koordinator TA dari pengajuan mahasiswa; hubungi Koordinator TA bila ada yang belum tercantum.'}</p>` : `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Pembimbing</th>
       <th class="n">Terkonfirmasi</th><th class="n">Menunggu</th><th class="n">Dikembalikan</th><th>Bimbingan terakhir</th><th>Tahap lulus</th><th></th></tr></thead>
       <tbody>${xs.map(r => { const h = hariSejak(r.terakhir);
         // 278: SK pembimbing/penguji yang lampirannya (dari Excel) memuat NIM ini; dosen biasa: hanya baris dirinya.

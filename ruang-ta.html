@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex, nofollow">
-<title>Tugas Akhir — Ruang kerja</title>
+<title>Alur Tugas Akhir — Ruang kerja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
@@ -45,14 +45,14 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <div class="hero-inst" data-identitas></div>
-  <h1>Tugas Akhir</h1>
+  <h1>Alur Tugas Akhir</h1>
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
@@ -75,7 +75,7 @@ addEventListener('error', function (e) {
 // Tugas Akhir (pemilik 2026-11-25: susunan situs dirapikan): satu pintu ke halaman TA menurut alur, pekerjaan yang menunggu
 // (ta_nilai_tugas 173/177/178, ta_bimbingan_menunggu 175), dan tautan untuk mahasiswa. Hanya membaca.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=5a703369';
+import { gerbang } from './menu.js?v=c224307e';
 import { punya } from './koordinator.js?v=462902c1';
 
 const $ = id => document.getElementById(id);
@@ -108,17 +108,21 @@ async function mulai(){
 
     <h2>Pekerjaan saya</h2>
     <div class="kerja">${kerja.map(([h, x, l]) => `<a href="${h}" class="${x ? '' : 'nol'}"><b>${x}</b>${esc(l)}</a>`).join('')}</div>
+    <p class="ket">Angka di atas khusus TA. Semua yang menunggu Anda (termasuk KP, revisi, ubah TA, dan form yudisium) ada di
+      <a href="ruang-kerja.html?saring=setuju">Tugas saya › Persetujuan dan pemeriksaan</a>; mahasiswa bimbingan Anda satu per satu di
+      <a href="bimbingan-saya.html">Mahasiswa bimbingan saya</a>.</p>
 
     <h2>Sebagai dosen pembimbing atau penguji</h2>
-    ${kartu([['bimbingan-ta.html', 'Bimbingan TA', 'Konfirmasi catatan bimbingan mahasiswa; rekap dan riwayat bimbingan.'],
+    ${kartu([['bimbingan-saya.html', 'Mahasiswa bimbingan saya', 'Klik nama mahasiswa: konfirmasi bimbingan, seminar/sidang, revisi, dan pengajuannya di satu halaman.'],
+      ['bimbingan-ta.html', 'Bimbingan TA', 'Konfirmasi catatan bimbingan semua mahasiswa sekaligus; rekap dan riwayat bimbingan.'],
       ['pengajuan-mahasiswa.html', 'Pengajuan mahasiswa', 'Periksa pendaftaran seminar/sidang mahasiswa bimbingan (pembimbing 1).'],
-      ['penilaian-ta.html', 'Penilaian TA', 'Isi nilai seminar/sidang dan proses bimbingan; unduh nilai untuk SIUP.'],
-      ['rekap-ta.html#revisi', 'Jadwal, revisi, peringatan dini', 'Jadwal mendatang, tandai revisi mahasiswa bimbingan selesai, peringatan dini, daftar Metopen.']])}
+      ['penilaian-ta.html', 'Penilaian seminar dan sidang TA', 'Isi nilai seminar/sidang dan proses bimbingan; unduh nilai untuk SIUP.'],
+      ['rekap-ta.html#revisi', 'Rekap seminar/sidang TA', 'Jadwal mendatang, revisi berjalan, peringatan dini, daftar Metopen.']])}
 
     ${koor ? `<h2>Sebagai koordinator TA</h2>
     ${kartu([['mahasiswa-ta.html', 'Daftar mahasiswa TA', 'Mahasiswa terdaftar TA per semester dan tahapannya; tetapkan penguji (Koordinator TA), isi jadwal dan ruang (admin).'],
       ['pengajuan-mahasiswa.html', 'Pengajuan mahasiswa', 'Tetapkan atau ganti pembimbing; tetapkan penguji seminar/sidang (penguji 1 = ketua sidang akhir).'],
-      ['rekap-ta.html', 'Rekap TA', 'Jadwal mendatang, revisi berjalan, beban dosen, kuota per semester, berkas per tahap.'],
+      ['rekap-ta.html', 'Rekap seminar/sidang TA', 'Jadwal mendatang, revisi berjalan, beban dosen, kuota per semester, berkas per tahap.'],
       ['penilaian-ta.html#form-penilaian', 'Form penilaian dan CPL', 'Komponen, bobot, rubrik, dan tanda CPL tiap tahap.'],
       ['bimbingan-ta.html#arsip-ta', 'Arsip TA dan minimal bimbingan', 'Simpan arsip mahasiswa lulus; atur minimal bimbingan per tahap.'],
       ['jadwal-berhalangan.html', 'Jadwal berhalangan dosen', 'Cari waktu seminar/sidang yang kosong bagi pembimbing dan penguji.']])}` : ''}

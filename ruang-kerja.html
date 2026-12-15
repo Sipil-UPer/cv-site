@@ -180,18 +180,18 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="jurnal.js?v=a51cc0c7">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=89579738">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
 <link rel="modulepreload" href="kalender.js?v=8f8a05e3">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=4b135263">
+<link rel="modulepreload" href="tugas-saya.js?v=2840c0d3">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
@@ -287,18 +287,18 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=5a703369';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=c224307e';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=2b15ca22';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=a51cc0c7';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=89579738';
-import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=9d725d45';
+import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=05c9c6f6';
 import { muatPekanSaya } from './kalender-saya.js?v=2ed03f13';
 import { JENIS_ACARA } from './kalender.js?v=8f8a05e3';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=4b135263';
+import { tugasSaya } from './tugas-saya.js?v=2840c0d3';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
 import { fiturAktif, halamanAktif } from './fitur.js?v=dadd3520';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
@@ -314,7 +314,8 @@ const q = new URLSearchParams(location.search);
 // ?ke= : halaman yang diminta sebelum login (dari gerbang di menu.js).
 // ?tolak= : halaman yang tidak boleh dibuka peran ini.
 const KE = q.get('ke'), TOLAK = q.get('tolak');
-let siap = false, PRODI = '', TUGAS = [], SARING = null;
+// ?saring=lewat|dekat|setuju: buka Tugas saya langsung tersaring (pemilik 2026-12-15; dari halaman Tugas Akhir dll.).
+let siap = false, PRODI = '', TUGAS = [], SARING = ['lewat', 'dekat', 'setuju'].includes(q.get('saring')) ? q.get('saring') : null;
 // Pintasan (tahap 3): bawaan per peran, susunan saya (242), mode sunting.
 let SB_SAYA = null, PIN_BAWAAN = [], SEMUA_HAL = [], PIN_SAYA = null, SUNTING = false, DRAF = [], BOLEH_ATUR = false, NVERIF = 0, MODUL = [];
 
@@ -479,7 +480,7 @@ async function muatTugas(saya){
     // 257: berkas (status periksa) untuk tugas "Periksa berkas yudisium".
     pengajuanMhs: baca(sb.from('pengajuan_mahasiswa').select('id,nama,jenis,status,tahap,data,pembimbing_id,diperbarui,pengajuan_berkas(periksa,url,dibuat)')
       .in('status', ['pembimbing', 'admin']).limit(500)),
-    revisiTa: baca(sb.from('jadwal_ta').select('id,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
+    revisiTa: baca(sb.from('jadwal_ta').select('id,nim,nama_mahasiswa,judul,pembimbing,hasil,batas_revisi,revisi_selesai')
       .eq('hasil', 'lulus_revisi').is('revisi_selesai', null).limit(500)),
     nilaiTa: sb.rpc('ta_nilai_tugas').then(r => (Array.isArray(r.data) ? r.data : []), () => []),
     bimbinganTa: sb.rpc('ta_bimbingan_menunggu').then(r => (Array.isArray(r.data) ? r.data : []), () => []),

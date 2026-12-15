@@ -36,7 +36,7 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="bimbingan-saya.js?v=7ffff1dd">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
@@ -47,7 +47,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -78,7 +78,7 @@ addEventListener('error', function (e) {
 // Mahasiswa bimbingan saya (pemilik 2026-11-30): TA (pembimbing 1 atau 2) dan KP yang dibimbing dosen yang masuk,
 // dari bimbingan_saya() (222-patch-bimbingan-saya.sql). Tindakan per mahasiswa di mahasiswa-bimbingan.html (klik nama).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=5a703369';
+import { gerbang } from './menu.js?v=c224307e';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=7ffff1dd';
 import { HASIL_TA } from './pengajuan-mhs.js?v=5a84f3eb';
 // Klik nama/angka membuka halaman satu mahasiswa (pemilik 2026-12-15: "langsung klik mahasiswa bimbingannya").
@@ -112,13 +112,13 @@ function gambar(){
       ${ta.map(x => { const k = keadaanTA(x);
         return `<tr${selesaiTA(x) ? ' class="selesai"' : ''}><td>${namaTautan(x)}<div class="kecil">${esc(x.nim)} · pembimbing ${esc(x.peran)}</div></td>
           <td>${esc(x.judul || '—')}</td>
-          <td>${esc(k.lulus)}${k.jalan ? `<div class="kecil">${esc(k.jalan)}</div>` : ''}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">perlu diperiksa</a>` : ''}</td>
+          <td>${esc(k.lulus)}${k.jalan ? `<div class="kecil">${esc(k.jalan)}</div>` : ''}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">menunggu Anda</a>` : ''}</td>
           <td>${x.jadwal ? `${esc(NAMA_TAHAP_TA[x.jadwal.tahap] || x.jadwal.tahap)}<div class="kecil">${esc(tgl(x.jadwal.tanggal))}${x.jadwal.jam ? ' · ' + esc(x.jadwal.jam) : ''}</div>` : '—'}</td>
           <td class="n">${tautanMahasiswa(x.nim)
               ? `<a href="${esc(tautanMahasiswa(x.nim))}" title="Catatan bimbingan ${esc(x.nama)}">${esc(x.sah)} terkonfirmasi</a>`
               : `${esc(x.sah)} terkonfirmasi`}${Number(x.menunggu) ? `<div><a class="tag perlu" href="${esc(tautanMahasiswa(x.nim) || 'bimbingan-ta.html#menunggu-konfirmasi')}">${esc(x.menunggu)} menunggu konfirmasi</a></div>` : ''}
             ${x.terakhir ? `<div class="kecil">terakhir ${esc(tgl(x.terakhir))}</div>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
-      : `<p class="kosong">${D.ta.length ? 'Semua mahasiswa TA bimbingan Anda sudah lulus sidang akhir.' : 'Belum ada mahasiswa TA bimbingan Anda di situs.'}</p>`}
+      : `<p class="kosong">${D.ta.length ? 'Semua mahasiswa TA bimbingan Anda sudah lulus sidang akhir.' : 'Belum ada mahasiswa TA bimbingan Anda di situs. Pembimbing TA ditetapkan Koordinator TA dari pengajuan mahasiswa; bila ada mahasiswa Anda yang belum tercantum, minta ia mengajukan penetapan pembimbing lewat formulir pengajuan mahasiswa (pengajuan.html), atau hubungi Koordinator TA.'}</p>`}
     <h2 id="uji">Mahasiswa yang saya uji</h2>
     ${uji.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Seminar/sidang</th><th>Jadwal</th><th>Hasil</th></tr></thead><tbody>
       ${uji.map(x => `<tr${x.selesai ? ' class="selesai"' : ''}><td><a href="penilaian-ta.html#j=${x.id}" title="Penilaian ${esc(x.nama)}">${esc(x.nama)}</a><div class="kecil">${esc(x.nim)}</div></td>
@@ -134,9 +134,9 @@ function gambar(){
       ${kp.map(x => { const k = keadaanKP(x);
         return `<tr${x.selesai ? ' class="selesai"' : ''}><td>${namaTautan(x)}<div class="kecil">${esc(x.nim)}</div></td>
           <td>${esc(x.instansi || '—')}<div class="kecil">${esc(labelProgram(x.program))}</div></td>
-          <td>${esc(k.teks)}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">perlu diperiksa</a>` : ''}</td>
+          <td>${esc(k.teks)}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">menunggu Anda</a>` : ''}</td>
           <td>${x.mulai ? esc(tgl(x.mulai)) : '—'}${x.selesai_tgl ? ' s.d. ' + esc(tgl(x.selesai_tgl)) : ''}</td></tr>`; }).join('')}</tbody></table></div>`
-      : `<p class="kosong">${D.kp.length ? 'Semua KP bimbingan Anda sudah selesai.' : 'Belum ada mahasiswa KP bimbingan Anda di situs.'}</p>`}`;
+      : `<p class="kosong">${D.kp.length ? 'Semua KP bimbingan Anda sudah selesai.' : 'Belum ada mahasiswa KP bimbingan Anda di situs. Mahasiswa KP memilih pembimbing saat mengajukan KP; bila ada yang belum tercantum, hubungi Koordinator KP.'}</p>`}`;
   if ($('fSemua')) $('fSemua').onchange = e => { SEMUA = e.target.checked; gambar(); };
 }
 

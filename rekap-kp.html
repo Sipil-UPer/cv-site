@@ -43,7 +43,7 @@
   .msg{font-size:13px;margin-left:6px} .msg.ok{color:var(--hijau)} .msg.err{color:var(--merah)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
@@ -54,7 +54,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -88,7 +88,7 @@ addEventListener('error', function (e) {
 //   koordinator KP / admin : atur kuota (kp_atur_kuota), bakukan nama instansi, usulkan menjadi mitra atau tidak, bukti KP selesai + tautan asesor;
 //   asesor (akun)   : bukti KP selesai (laporan KP, surat selesai).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=5a703369';
+import { gerbang } from './menu.js?v=c224307e';
 import { punya } from './koordinator.js?v=462902c1';
 import { appsScript, bukaIsi, bukaBerkas, waktuPengajuan } from './pengajuan-mhs.js?v=5a84f3eb';
 import { rekapKP, buktiSelesai, dariRekap, rapiNama, barisKuota } from './rekap-kp.js?v=be8e5bf0';
@@ -145,7 +145,7 @@ function gambar(){
       <th class="n">Diperiksa</th><th class="n">Dilaksanakan</th><th class="n">Selesai</th><th class="n">Ditolak</th><th class="n">Magang</th></tr></thead>
     <tbody>${r.tahun.map(x => `<tr><td>${x.tahun || '—'}</td><td class="n">${x.semua}</td><td class="n">${x.proses}</td><td class="n">${x.berjalan}</td>
       <td class="n">${x.selesai}</td><td class="n">${x.ditolak}</td><td class="n">${x.magang}</td></tr>`).join('')}</tbody></table></div>`
-    : '<p class="kosong">Belum ada pengajuan KP pada periode ini.</p>';
+    : '<p class="kosong">Belum ada pengajuan KP pada periode ini. Coba pilih periode lain.</p>';
   gambarInstansi(r.instansi);
   const maks = Math.max(1, ...r.dosen.map(d => d.aktif));
   $('beban').innerHTML = r.dosen.length ? `<p class="ket">Rata-rata ${String(r.rata).replace('.', ',')} mahasiswa aktif per dosen (diperiksa + dilaksanakan).

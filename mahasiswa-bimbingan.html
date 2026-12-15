@@ -46,7 +46,7 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="menu.js?v=c224307e">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
 <link rel="modulepreload" href="bimbingan-saya.js?v=7ffff1dd">
@@ -59,7 +59,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -90,7 +90,7 @@ addEventListener('error', function (e) {
 // Mahasiswa bimbingan saya (klik nama). Konfirmasi catatan memakai RPC yang sama dengan Bimbingan TA (ta_bimbingan_konfirmasi)
 // dan Pengajuan mahasiswa (kp_bimbingan_konfirmasi); server tetap memeriksa hak.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=5a703369';
+import { gerbang } from './menu.js?v=c224307e';
 import { punya } from './koordinator.js?v=462902c1';
 import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
 import { NAMA_TAHAP_TA, keadaanTA, keadaanKP } from './bimbingan-saya.js?v=7ffff1dd';
@@ -139,8 +139,19 @@ function htmlCatatan(kunci, xs, hak, kosong){
       : `<span class="msg" id="m_${kunci}" role="status"></span>`}`;
 }
 
+// Revisi setelah seminar/sidang (95): pembimbing (NIDN tercantum) atau admin menandai selesai, RPC yang sama dengan Rekap TA.
+const bolehRevisi = j => SAYA.peran === 'admin' || (!!SAYA.nidn && (j.pembimbing || []).includes(SAYA.nidn));
+function htmlRevisi(j){
+  if (j.hasil !== 'lulus_revisi') return '';
+  if (j.revisi_selesai) return '<div class="kecil">Revisi selesai</div>';
+  return `<div class="kecil">Revisi: batas ${esc(j.batas_revisi ? tgl(j.batas_revisi) : 'belum diisi')}${j.catatan_revisi ? ` · ${esc(j.catatan_revisi)}` : ''}</div>${
+    bolehRevisi(j) ? `<button type="button" class="b kecil" data-revisi="${j.id}">Tandai revisi selesai</button>` : ''}`;
+}
+
 function gambar(){
-  const m = M, ta = m.ta, k = ta ? keadaanTA(ta) : null, perlu = jumlahPerlu(m);
+  const m = M, ta = m.ta, k = ta ? keadaanTA(ta) : null;
+  const revisi = m.jadwal.filter(j => j.hasil === 'lulus_revisi' && !j.revisi_selesai && bolehRevisi(j));
+  const perlu = jumlahPerlu(m) + revisi.length;
   $('hJudul').textContent = m.nama || `NIM ${NIM}`;
   document.title = `${m.nama || NIM} — Mahasiswa bimbingan — Ruang kerja`;
   $('hSub').textContent = `${NIM}${ta ? ` · Anda pembimbing ${ta.peran} TA` : ''}${m.kp.length ? ' · pembimbing KP' : ''}`;
@@ -158,6 +169,8 @@ function gambar(){
     </div>
     ${perlu ? `<div class="kotak perlu"><b>Yang perlu Anda lakukan</b><ul>
       ${m.menungguTA.length ? `<li><a href="#catatan-ta">${m.menungguTA.length} catatan bimbingan TA menunggu konfirmasi</a></li>` : ''}
+      ${revisi.map(j => `<li><a href="#jadwal">Revisi ${esc((TAHAP_JADWAL[j.tahap] || j.tahap).toLowerCase())}: periksa lalu tandai selesai</a>
+        <span class="kecil">(batas ${esc(j.batas_revisi ? tgl(j.batas_revisi) : 'belum diisi')})</span></li>`).join('')}
       ${m.menungguKP.length ? `<li><a href="#kp">${m.menungguKP.length} catatan bimbingan KP menunggu konfirmasi</a></li>` : ''}
       ${m.pengajuanPerlu.map(p => `<li><a href="${esc(tautanPengajuan(NIM))}">Periksa ${esc((JENIS[p.jenis]?.singkat || p.jenis))}: ${esc(judulPengajuan(p))}</a>
         <span class="kecil">(${esc(labelStatus(p))})</span></li>`).join('')}</ul></div>`
@@ -174,7 +187,7 @@ function gambar(){
       ${m.jadwal.length ? `<div class="lebar-tabel"><table><thead><tr><th>Tahap</th><th>Tanggal</th><th>Keadaan</th><th></th></tr></thead><tbody>
         ${m.jadwal.map(j => `<tr${j.status === 'selesai' ? ' class="selesai"' : ''}><td>${esc(TAHAP_JADWAL[j.tahap] || j.tahap)}</td>
           <td>${esc(tgl(j.tanggal))}<div class="kecil">${esc([j.jam, j.ruang].filter(Boolean).join(' · '))}</div></td>
-          <td>${esc(j.status === 'selesai' ? (HASIL_TA[j.hasil] || 'Selesai') : (STATUS_JADWAL[j.status] || j.status || ''))}</td>
+          <td>${esc(j.status === 'selesai' ? (HASIL_TA[j.hasil] || 'Selesai') : (STATUS_JADWAL[j.status] || j.status || ''))}${htmlRevisi(j)}</td>
           <td><a class="tag" href="penilaian-ta.html#j=${j.id}">${j.status === 'selesai' ? 'lihat nilai' : 'penilaian'}</a></td></tr>`).join('')}</tbody></table></div>`
         : '<p class="kosong">Belum ada seminar atau sidang tercatat.</p>'}` : ''}
 
@@ -199,6 +212,13 @@ function gambar(){
 
 function pasang(){
   document.querySelectorAll('[data-ok],[data-balik]').forEach(b => { b.onclick = () => kirim(b.dataset.ok || b.dataset.balik, !!b.dataset.ok, b); });
+  document.querySelectorAll('[data-revisi]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Nyatakan revisi mahasiswa ini selesai?')) return;
+    b.disabled = true;
+    const { error } = await sb.rpc('ta_revisi_selesai', { p_id: +b.dataset.revisi, p_selesai: true });
+    if (error) { alert(error.message); b.disabled = false; return; }
+    await muat(); gambar();
+  }; });
 }
 async function kirim(kunci, setuju, tombol){
   const ids = [...document.querySelectorAll(`[data-c="${kunci}"]:checked`)].map(x => +x.value);
@@ -225,7 +245,7 @@ async function muat(){
   const [bs, ct, jd, pg] = await Promise.all([
     sb.rpc('bimbingan_saya'),
     sb.from('ta_bimbingan').select('*').eq('nim', NIM).order('tanggal', { ascending: false }).order('id', { ascending: false }),
-    sb.from('jadwal_ta').select('id,nim,nama_mahasiswa,tahap,tanggal,jam,ruang,status,hasil').eq('nim', NIM),
+    sb.from('jadwal_ta').select('id,nim,nama_mahasiswa,tahap,tanggal,jam,ruang,status,hasil,pembimbing,batas_revisi,revisi_selesai,catatan_revisi').eq('nim', NIM),
     sb.from('pengajuan_mahasiswa').select('id,jenis,nim,nama,status,tahap,data,pembimbing_id,dibuat,diperbarui').eq('nim', NIM)
       .order('diperbarui', { ascending: false }).limit(200)]);
   if (bs.error) throw bs.error;

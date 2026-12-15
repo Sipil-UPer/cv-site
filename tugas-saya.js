@@ -226,7 +226,7 @@ export function tugasSaya(d, kini = new Date()){
   for (const r of d.revisiTa || []) {
     if (!s.nidn || !(r.pembimbing || []).includes(s.nidn) || r.revisi_selesai || r.hasil !== 'lulus_revisi') continue;
     const hari = r.batas_revisi ? Math.round((Date.parse(r.batas_revisi + 'T00:00:00Z') - Date.parse(kini.toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5) : null;
-    tambah('revisi_ta', `Revisi TA ${r.nama_mahasiswa}`, `${r.judul}${r.batas_revisi ? `; batas ${r.batas_revisi}` : '; batas belum diisi'}`, 'rekap-ta.html#revisi', hari);
+    tambah('revisi_ta', `Revisi TA ${r.nama_mahasiswa}`, `${r.judul}${r.batas_revisi ? `; batas ${r.batas_revisi}` : '; batas belum diisi'}`, tautanMahasiswa(r.nim) || 'rekap-ta.html#revisi', hari);   // tombol Tandai selesai di halaman mahasiswa (2026-12-15)
   }
 
   // Penilaian seminar/sidang TA (173): penilai yang belum menilai (sejak hari seminar), koordinator TA/admin yang belum

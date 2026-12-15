@@ -57,7 +57,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=9d725d45';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=05c9c6f6';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -174,7 +174,7 @@ export const MODUL = [
       ket: 'Form penghapusan mata kuliah (dosen wali, Kaprodi) dan form pengumpulan draft publikasi (pembimbing) yang menunggu persetujuan ber-QR.' },
     // Rekap SDGs dengan bukti (pemilik 2026-11-16); halaman publik sdgs.html tanpa bukti.
     // Tugas Akhir (pemilik 2026-11-25: susunan dirapikan): satu pintu ke halaman TA menurut alur, lalu halaman TA urut alur.
-    { sub: 'Pembimbing dan penguji', href: 'ruang-ta.html', judul: 'Tugas Akhir', boleh: s => s.peran !== 'asesor',
+    { sub: 'Pembimbing dan penguji', href: 'ruang-ta.html', judul: 'Alur Tugas Akhir', boleh: s => s.peran !== 'asesor',
       ket: 'Alur TA, pekerjaan saya yang menunggu, dan tautan ke bimbingan, penilaian, rekap, serta halaman mahasiswa.' },
     // Perwalian (186-patch-perwalian.sql, pemilik 2026-11-26): dosen wali mencatat pertemuan (minimal 2 per semester); rekap untuk
     // admin, Kaprodi, pimpinan; admin mengunggah daftar mahasiswa aktif dari SIAKAD dan menetapkan wali.
@@ -192,6 +192,10 @@ export const MODUL = [
     // Rekap KP dan magang (105-patch-ruang-kp.sql, pemilik 2026-11-18): angka untuk semua staf; bukti untuk koordinator/admin/asesor.
     { sub: 'Koordinasi KP', href: 'rekap-kp.html', judul: 'Rekap KP dan magang', boleh: () => true, tampil: koorKP,
       ket: 'Per tahun dan instansi, mitra kerja sama, beban bimbingan KP per dosen, bukti KP selesai untuk asesor.' },
+    // Pengajuan KP untuk Koordinator KP (pemilik 2026-12-15, penelusuran): penetapan pembimbing, dispensasi, seminar KP ada di
+    // Pengajuan mahasiswa; entri kedua ini membukanya tersaring KP. Hak buka sama dengan entri Pengajuan mahasiswa.
+    { sub: 'Koordinasi KP', href: 'pengajuan-mahasiswa.html#jenis=kp', judul: 'Pengajuan KP', boleh: s => s.peran !== 'asesor', tampil: koorKP,
+      ket: 'Pengajuan dan laporan KP: tetapkan pembimbing, dispensasi kuliah, seminar KP, dan surat pengantar.' },
     // Layanan mahasiswa (77, 78; pemilik 2026-11-16): pengumuman teks, tanya-jawab, kotak masuk pertanyaan/masukan.
     // Email alternatif mahasiswa (104): juga koordinator KP/TA dan pembina kemahasiswaan (hanya bagian itu).
     { sub: 'Layanan dan karier', href: 'kelola-layanan-mahasiswa.html', judul: 'Kelola layanan mahasiswa',
@@ -354,7 +358,7 @@ export const PINTASAN = [
   // layanan -> mahasiswa -> jadwal -> dosen -> pantauan. Isi tidak berubah.
   { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
     'mahasiswa-ta.html', 'yudisium.html', 'persiapan-semester.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
-  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
+  { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persetujuan-yudisium.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
@@ -365,8 +369,9 @@ export const PINTASAN = [
   { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'kelola-permintaan-uji.html', 'lab-inventaris.html', 'kelola-karier.html'] },
   { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
   // 2026-12-11 (pemilik): bimbingan TA dan KP dengan statusnya tampil di depan; angka = yang menunggu saya sebagai pembimbing.
+  // 2026-12-15 (penelusuran): Alur TA diganti Penilaian (pekerjaan penguji) dan Perwalian; Kaprodi + form yudisium.
   { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html',
-    'bimbingan-saya.html', 'bimbingan-ta.html', 'ruang-ta.html', 'kalender.html', 'jadwal-berhalangan.html', 'tanda-tangan-dokumen.html#menunggu'] },
+    'bimbingan-saya.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'perwalian.html', 'kalender.html', 'jadwal-berhalangan.html', 'tanda-tangan-dokumen.html#menunggu'] },
 ];
 
 /** Kelompok pintasan untuk `saya`: [{label, halaman: [{href, judul, ket}]}]; hanya halaman yang boleh dan aktif. */
