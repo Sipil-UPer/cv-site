@@ -54,7 +54,8 @@ export function langkahPengklaim(klaim, karya, bukti = []){
 
 /**
  * Tugas saya. d = { saya: {id}, klaim: insentif_publikasi yang terbaca, karya: Map id -> {judul, status, karya_penulis}, bukti: Map karya_id -> [{jenis}],
- * pengelola: boolean (admin/Kaprodi aktif), ttd: Set id klaim bertanda tangan QR milik pengguna (272) }. Hasil [{ jenis, judul, rinci, href }].
+ * pengelola: boolean (admin/Kaprodi aktif), ttd: Set id klaim bertanda tangan QR milik pengguna (272), nama: Map dosen id -> nama (pengaju) }.
+ * Hasil [{ jenis, judul, rinci, href }].
  */
 export function tugasInsentif(d){
   const out = [], milik = (d.klaim || []).filter(k => k.pengklaim_id === d.saya?.id);
@@ -81,9 +82,20 @@ export function tugasInsentif(d){
       href: 'insentif.html' });
   }
   if (d.pengelola) {
-    const periksa = (d.klaim || []).filter(k => k.status === 'diklaim');
-    if (periksa.length) out.push({ jenis: 'insentif', n: periksa.length, judul: `Insentif publikasi: ${periksa.length} klaim menunggu pemeriksaan`,
-      rinci: 'Periksa berkas dan verifikasi publikasinya, lalu tandai siap atau kembalikan.', href: 'insentif.html' });
+    // 2026-12-15 (pemilik: "peringatan ke admin ... untuk mengecek yang mengajukan"): nama pengaju dan judul; yang siap diperiksa
+    // (publikasi terverifikasi, berkas lengkap) dipisah dari yang masih menunggu verifikasi publikasi; klaim siap = ajukan ke fakultas.
+    const siapa = k => `${d.nama?.get(k.pengklaim_id) || 'Dosen'} — ${d.karya?.get(k.karya_id)?.judul || 'Publikasi'}`;
+    const daftar = xs => xs.slice(0, 3).map(siapa).join('; ') + (xs.length > 3 ? `; dan ${xs.length - 3} lainnya` : '') + '.';
+    const diklaim = (d.klaim || []).filter(k => k.status === 'diklaim');
+    const layak = diklaim.filter(k => d.karya?.get(k.karya_id)?.status === 'terverifikasi' && !kurangDi(k).length);
+    const tunggu = diklaim.filter(k => !layak.includes(k));
+    if (layak.length) out.push({ jenis: 'insentif_periksa', n: layak.length, judul: `Insentif publikasi: periksa ${layak.length} klaim`,
+      rinci: daftar(layak) + ' Publikasi terverifikasi dan berkas lengkap: tandai siap atau kembalikan.', href: 'insentif.html#periksa' });
+    if (tunggu.length) out.push({ jenis: 'insentif_periksa', n: tunggu.length, judul: `Insentif publikasi: ${tunggu.length} klaim menunggu verifikasi publikasi atau berkas`,
+      rinci: daftar(tunggu) + ' Verifikasi publikasinya di Verifikasi, atau kembalikan bila berkasnya kurang.', href: 'insentif.html#periksa' });
+    const siap = (d.klaim || []).filter(k => k.status === 'siap');
+    if (siap.length) out.push({ jenis: 'insentif_ajukan', n: siap.length, judul: `Insentif publikasi: ajukan ${siap.length} klaim ke fakultas`,
+      rinci: daftar(siap) + ' Buat pengajuan dari yang dicentang; rekap Excel terunduh.', href: 'insentif.html#siap' });
   }
   return out;
 }

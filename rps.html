@@ -127,7 +127,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}.dua,.pustaka{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c224307e">
+<link rel="modulepreload" href="menu.js?v=755126db">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -139,7 +139,7 @@
 <link rel="modulepreload" href="rps-prompt.js?v=8d47eb6d">
 <link rel="modulepreload" href="rps-excel.js?v=c7b038ff">
 <link rel="modulepreload" href="review-docx.js?v=7f6206af">
-<link rel="modulepreload" href="pengingat-rps.js?v=89579738">
+<link rel="modulepreload" href="pengingat-rps.js?v=22e5d0ee">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
 <link rel="modulepreload" href="portofolio-cpl.js?v=3dc05ed5">
@@ -149,7 +149,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -181,7 +181,7 @@ addEventListener('error', function (e) {
 // Penyusun = koordinator MK atau pengampu kelas MK semester terakhir (boleh_rps, 112); GKM dan admin hanya melihat.
 // Pengesahan (112): dosen mengajukan -> Kaprodi aktif mengesahkan atau mengembalikan; daftar revisi (bagian F) otomatis.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c224307e';
+import { gerbang } from './menu.js?v=755126db';
 import { bolehMutu, aktifPada, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
@@ -195,7 +195,7 @@ import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { promptRps } from './rps-prompt.js?v=8d47eb6d';
 import { lembarRps, bacaRpsExcel, bagianBerubah, LEBAR_KOLOM, templatKunci } from './rps-excel.js?v=c7b038ff';
 import { modelBerkasReview, buatReviewDocx, namaBerkasReview } from './review-docx.js?v=7f6206af';
-import { tenggatReview, hariKe, teksHari, mkTenggatRps, HARI_REVIEW_BAWAAN } from './pengingat-rps.js?v=89579738';
+import { tenggatReview, hariKe, teksHari, mkTenggatRps, HARI_REVIEW_BAWAAN } from './pengingat-rps.js?v=22e5d0ee';
 import { pngPeta, pngQr, entryPeta } from './rps-word.js?v=80e0e916';
 import { buatRpsDocx } from './rps-docx.js?v=9eecce1d';
 import { evaluasiDariPortofolio } from './portofolio-cpl.js?v=3dc05ed5';
@@ -220,6 +220,8 @@ let F_TETAP = false;
 const tungguTetap = r => !!(r && r.status === 'disahkan' && 'tetap_pada' in r && !r.tetap_pada);
 const cocokMenunggu = r => (F_TETAP ? tungguTetap(r) : r?.status === 'diajukan');
 if (URL_AWAL_TETAP()) { F_MENUNGGU = true; F_TETAP = true; }
+// ?menunggu=1 (Tugas saya Kaprodi, 2026-12-15): daftar RPS yang menunggu pemeriksaan Kaprodi.
+else if (new URLSearchParams(location.search).get('menunggu') === '1') F_MENUNGGU = true;
 function URL_AWAL_TETAP(){ return new URLSearchParams(location.search).get('tetap') === '1'; }
 // Kurikulum daftar (pemilik 2026-11-19): pilih K21, K26, atau kurikulum berikutnya; bawaan terbaru, diingat di ?kur=.
 let KUR_DAFTAR = '';

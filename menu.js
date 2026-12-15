@@ -57,7 +57,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=05c9c6f6';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=5e54d99d';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -344,9 +344,11 @@ export function halamanBoleh(saya){
 // halaman ruang kerja (dipakai ruang-kerja.html untuk menolak ?ke= asing).
 export function bolehBuka(saya, href){
   const b = berkas(href);
-  const h = MODUL.flatMap(m => m.halaman).find(x => berkas(x.href) === b);
-  if (!h) return null;
-  return halamanAktif(h.href) && bolehHalaman(saya, h) && (!h.lam || BUTIR_LAM_TEKNIK);
+  // Satu berkas bisa muncul di beberapa entri (mis. kalender.html?saya=1 dan kalender.html): boleh bila salah satunya boleh
+  // (penelusuran 2026-12-15: dulu entri pertama saja, sehingga asesor ditolak di Kalender kegiatan yang tampil di menunya).
+  const hs = MODUL.flatMap(m => m.halaman).filter(x => berkas(x.href) === b);
+  if (!hs.length) return null;
+  return hs.some(h => halamanAktif(h.href) && bolehHalaman(saya, h) && (!h.lam || BUTIR_LAM_TEKNIK));
 }
 
 // Pintasan di halaman depan ruang kerja (pemilik 2026-11-20, tahap 3): per peran/jabatan, jabatan lebih dulu,

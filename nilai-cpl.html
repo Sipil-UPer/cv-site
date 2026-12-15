@@ -42,7 +42,7 @@
   textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:12.5px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c224307e">
+<link rel="modulepreload" href="menu.js?v=755126db">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="portofolio-cpl.js?v=3dc05ed5">
@@ -55,7 +55,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
@@ -92,7 +92,7 @@ addEventListener('error', function (e) {
 // di Drive prodi lewat Apps Script. Admin mengimpor daftar kelas, memantau yang belum,
 // dan mengirim pengingat. run_cpl.py mengunduh berkas dengan kunci CPL_KUNCI.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c224307e';
+import { gerbang } from './menu.js?v=755126db';
 import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian, tindakLalu, ringkasTL, STATUS_TL } from './portofolio-cpl.js?v=3dc05ed5';
@@ -190,7 +190,7 @@ function htmlPeriksaPorto(st){
   const xs = ADMIN ? st.map(k => ({ k, r: PORTO.find(x => x.kelas_id === k.id) }))
     : [...PORTO].sort((a, b) => String(b.periode).localeCompare(String(a.periode)) || String(a.kode_mk).localeCompare(String(b.kode_mk)))
         .map(r => ({ k: { kode_mk: r.kode_mk, kelas: r.kelas, nama_mk: r.periode }, r }));
-  return `<div class="kartu"><h2>Pemeriksaan portofolio CPL (${ADMIN ? `${xs.filter(x => x.r).length} dari ${xs.length} kelas` : `${xs.filter(x => x.r.status !== 'diperiksa').length} menunggu`})</h2>
+  return `<div class="kartu" id="periksa-porto"><h2>Pemeriksaan portofolio CPL (${ADMIN ? `${xs.filter(x => x.r).length} dari ${xs.length} kelas` : `${xs.filter(x => x.r.status !== 'diperiksa').length} menunggu`})</h2>
     <p class="ket">Portofolio Ketercapaian CPL (UP-SPMI/FR101/R00) disusun dosen paling lambat dua minggu setelah reevaluasi, diperiksa Kaprodi,
       lalu dilaporkan ke Dekan (Peraturan Rektor 17/UPER-R/PER/HK.00/X/2026, Lampiran I bagian 8). Angka di sini tanpa data per mahasiswa.</p>
     <p><button class="b utama" id="unduhRekap">Unduh rekap ${esc(ta)} ${esc(sem)} untuk Dekan (Word)</button>
@@ -515,6 +515,8 @@ async function mulai(){
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   await muat();
   gambar();
+  // #periksa-porto dari Tugas saya (penelusuran 2026-12-15).
+  if (location.hash === '#periksa-porto') $('periksa-porto')?.scrollIntoView({ block: 'start' });
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>

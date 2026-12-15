@@ -7,8 +7,8 @@ import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=ff6261ad';
 import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=3736677c';
 import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { bolehPengajuan } from './koordinator.js?v=462902c1';
-import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=89579738';
-import { tugasInsentif } from './insentif.js?v=f63a10d4';
+import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tugasPeriksaKaprodi, tanggalPanjang as tglRv } from './pengingat-rps.js?v=22e5d0ee';
+import { tugasInsentif } from './insentif.js?v=f1ed4bd3';
 import { tugasMK } from './tugas-mk.js?v=945e116d';
 import { tugasPerwalian } from './perwalian.js?v=72556840';
 import { halamanAktif } from './fitur.js?v=dadd3520';
@@ -165,6 +165,13 @@ export function tugasSaya(d, kini = new Date()){
   if (d.dataLaporan) for (const x of tugasLaporan(d.dataLaporan)) tambah(x.jenis, x.judul, x.rinci, x.href);
   // Insentif publikasi (163, pemilik 2026-11-24): klaim dikembalikan / berkas kurang (pengklaim); menunggu pemeriksaan (admin/Kaprodi).
   if (d.insentif) for (const x of tugasInsentif({ saya: s, ...d.insentif })) tambah(x.jenis, x.judul, x.rinci, x.href, null, x.n);
+  // Verifikasi (penelusuran 2026-12-15): d.verifikasi = hitungVerifikasi(); tautan ke tab dengan antrean terbanyak.
+  if (d.verifikasi?.total) {
+    const v = d.verifikasi, LABEL = { karya: 'karya', bkd: 'BKD', prestasi: 'prestasi mahasiswa', profil: 'ubah profil' };
+    const ada = Object.keys(LABEL).filter(t => v[t] > 0).sort((a, b) => v[b] - v[a]);
+    tambah('verifikasi', `Verifikasi: ${v.total} menunggu keputusan`, ada.map(t => `${LABEL[t]} ${v[t]}`).join(', ')
+      + '. Entri baru baru dihitung di skor dan LKPS setelah diverifikasi.', `verifikasi.html#${ada[0]}`, null, v.total);
+  }
 
   // Review sejawat RPS (118/119, pemilik 2026-11-19): reviewer yang ditunjuk dan belum mengirim; penyusun RPS yang reviewnya
   // belum ditanggapi (admin tidak menanggapi atas nama penyusun). Tanpa tenggat resmi: tidak ditandai lewat.
@@ -173,6 +180,27 @@ export function tugasSaya(d, kini = new Date()){
   for (const x of tugasTenggatRps({ mk: d.mkRef || [], rps: d.rpsStatus || new Map(), bolehRps: d.bolehRps || [], tenggat: d.tenggatRps || {}, kini }))
     tambah(x.jenis, x.judul, x.rinci, x.href, x.hari);
   // Dekan aktif (Penugasan koordinator): RPS disahkan Kaprodi yang menunggu penetapan.
+  // Kabar kegiatan dosen dan portofolio CPL yang menunggu (penelusuran 2026-12-15).
+  const kab = d.kabarAju || [];
+  if (kab.length) tambah('kabar_terbit', `Kabar kegiatan: ${kab.length} menunggu terbit`,
+    kab.slice(0, 3).map(x => x.judul).join('; ') + (kab.length > 3 ? `; dan ${kab.length - 3} lainnya` : '') + '. Terbitkan, minta perbaikan, atau tolak.',
+    'kabar-kegiatan.html#antre', null, kab.length);
+  const por = d.portoAju || [];
+  if (por.length) tambah('porto_periksa', `Portofolio CPL: ${por.length} kelas menunggu pemeriksaan`,
+    'Baca capaian dan rekomendasi tiap kelas, lalu Tandai diperiksa (boleh dengan catatan).', 'nilai-cpl.html#periksa-porto', null, por.length);
+  // Silabus dan tinjauan RPS diajukan (penelusuran 2026-12-15): menunggu keputusan Kaprodi; satu = langsung ke MK-nya.
+  const nmMK = x => `${x.kode_mk} ${(d.mkNama || new Map()).get(`${x.kurikulum}|${x.kode_mk}`) || ''}`.trim();
+  const ringkasMK = xs => xs.slice(0, 5).map(nmMK).join('; ') + (xs.length > 5 ? `; dan ${xs.length - 5} lainnya` : '') + '.';
+  const sil = d.silabusAju || [];
+  if (sil.length) tambah('silabus_periksa', `Periksa silabus: ${sil.length} mata kuliah menunggu pengesahan Anda`, ringkasMK(sil),
+    `silabus.html?kur=${encodeURIComponent(sil[0].kurikulum)}${sil.length === 1 ? `&kode=${encodeURIComponent(sil[0].kode_mk)}` : '&status=diajukan'}`, null, sil.length);
+  const tin = d.tinjauanAju || [];
+  if (tin.length) { const t0 = tin[0], term = encodeURIComponent(`${t0.tahun_akademik} ${t0.semester}`);
+    tambah('tinjauan_periksa', `Setujui tinjauan RPS: ${tin.length} mata kuliah menunggu Anda`, ringkasMK(tin),
+      tin.length === 1 ? `tinjauan-rps.html?term=${term}&kur=${encodeURIComponent(t0.kurikulum)}&kode=${encodeURIComponent(t0.kode_mk)}`
+        : `tinjauan-rps.html?term=${term}`, null, tin.length); }
+  if ((s.koordinator || []).includes('kaprodi')) for (const x of tugasPeriksaKaprodi({ rps: d.rpsStatus || new Map(), mkNama: d.mkNama || new Map() }))
+    tambah(x.jenis, x.judul, x.rinci, x.href, null, x.n);
   if ((s.koordinator || []).includes('dekan')) for (const x of tugasTetapDekan({ rps: d.rpsStatus || new Map(), mkNama: d.mkNama || new Map() }))
     tambah(x.jenis, x.judul, x.rinci, x.href);
 

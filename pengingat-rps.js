@@ -99,6 +99,17 @@ export function tugasTetapDekan({ rps = new Map(), mkNama = new Map() } = {}){
     href: 'rps.html?tetap=1' }];
 }
 
+/** Tugas saya Kaprodi (penelusuran 2026-12-15): RPS berstatus diajukan menunggu pemeriksaan/pengesahan Kaprodi. */
+export function tugasPeriksaKaprodi({ rps = new Map(), mkNama = new Map() } = {}){
+  const xs = [...rps].filter(([, r]) => r?.status === 'diajukan').map(([k]) => k);
+  if (!xs.length) return [];
+  const nm = k => `${k.split('|')[1]} ${mkNama.get(k) || ''}`.trim();
+  const [kur, kode] = xs[0].split('|');
+  return [{ jenis: 'rps_periksa', n: xs.length, judul: `Periksa RPS: ${xs.length} mata kuliah menunggu pengesahan Anda`,
+    rinci: xs.slice(0, 5).map(nm).join('; ') + (xs.length > 5 ? `; dan ${xs.length - 5} lainnya` : '') + '. Diajukan koordinator MK.',
+    href: xs.length === 1 ? `rps.html?kur=${encodeURIComponent(kur)}&kode=${encodeURIComponent(kode)}` : 'rps.html?menunggu=1' }];
+}
+
 /** Tugas saya: satu tugas per semester bertenggat untuk MK yang boleh saya susun (rps_boleh_saya). */
 export function tugasTenggatRps({ mk = [], rps = new Map(), bolehRps = [], tenggat = {}, kini = new Date() } = {}){
   const saya = new Set(bolehRps.map(b => `${b.kurikulum}|${b.kode_mk}`));

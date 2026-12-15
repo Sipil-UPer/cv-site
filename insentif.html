@@ -43,8 +43,8 @@
   .formulir .pilih{font-weight:400;display:inline;margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c224307e">
-<link rel="modulepreload" href="insentif.js?v=f63a10d4">
+<link rel="modulepreload" href="menu.js?v=755126db">
+<link rel="modulepreload" href="insentif.js?v=f1ed4bd3">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
@@ -60,7 +60,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -93,8 +93,8 @@ addEventListener('error', function (e) {
 // umum; format fakultas menyusul), catat hasilnya (disetujui / ditolak / cair / tarik kembali). Semua perubahan lewat fungsi
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c224307e';
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=f63a10d4';
+import { gerbang } from './menu.js?v=755126db';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=f1ed4bd3';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=f4f243d5';
@@ -180,10 +180,10 @@ function gambar(){
       : '<p class="kosong">Belum ada klaim. Klaim dibuat di Karya saya.</p>'}
     ${BUKA_FORM ? editorFormulir(KLAIM.find(k => k.id === BUKA_FORM)) : ''}
     ${PENGELOLA ? `
-    <h2>Perlu diperiksa (${periksa.length})</h2>
+    <h2 id="periksa">Perlu diperiksa (${periksa.length})</h2>
     <p class="ket"><b>Tandai siap</b> hanya bisa bila publikasinya terverifikasi dan berkas wajibnya ada. <b>Kembalikan</b> wajib dengan catatan untuk dosen.</p>
     ${tabel(periksa, k => (k.status === 'diklaim' ? `<button class="b utama" data-siap="${k.id}">Tandai siap</button><button class="b" data-kembali="${k.id}">Kembalikan</button>` : '<span class="ket">menunggu dosen</span>') + tombolFormulir(k))}
-    <h2>Siap diajukan ke fakultas (${siap.length})</h2>
+    <h2 id="siap">Siap diajukan ke fakultas (${siap.length})</h2>
     ${siap.length ? `<p><input class="judul" id="judulAju" value="Pengajuan insentif publikasi ${esc(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))}">
       <button class="b utama" id="ajukan">Buat pengajuan dari yang dicentang</button><span class="msg" id="mAju"></span></p>` : ''}
     ${tabel(siap, k => `<input type="checkbox" data-pilih="${k.id}" checked> |<button class="b" data-kembali="${k.id}">Kembalikan</button>${tombolFormulir(k)}`)}
@@ -390,6 +390,8 @@ async function mulai(){
   if (fq && KLAIM.some(k => k.id === fq)) BUKA_FORM = fq;
   gambar();
   if (BUKA_FORM) $('formulir')?.scrollIntoView({ block: 'start' });
+  // #periksa / #siap dari Tugas saya (pemilik 2026-12-15): bagian digambar sesudah muat, jadi gulir di sini.
+  else if (/^#(periksa|siap)$/.test(location.hash)) $(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">${esc(e.message)}</p>`; });
 </script>

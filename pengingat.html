@@ -68,7 +68,7 @@
   .tampil-aman table.bl tr.aman{display:table-row}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c224307e">
+<link rel="modulepreload" href="menu.js?v=755126db">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="kelengkapan.js?v=7c689dbc">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
@@ -80,7 +80,7 @@
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="rekap-ta.js?v=a613691c">
-<link rel="modulepreload" href="pengingat-rps.js?v=89579738">
+<link rel="modulepreload" href="pengingat-rps.js?v=22e5d0ee">
 <link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -90,7 +90,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=05c9c6f6">
+<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="butir-data.js?v=1200f2d8">
 <link rel="modulepreload" href="led-isi.js?v=6c023f76">
@@ -150,7 +150,7 @@ addEventListener('error', function (e) {
 // Script (Code.gs kind 'kirim_pengingat', maks. 30 per kirim). Tidak ada yang
 // terkirim tanpa tombol Kirim.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c224307e';
+import { gerbang } from './menu.js?v=755126db';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { tugasPerPihak } from './kelengkapan.js?v=7c689dbc';
 import { PIHAK } from './unsur-butir.js?v=f4b9c436';
@@ -162,7 +162,7 @@ import { penerimaHibah, penerimaPanggilan, HARI_PENGINGAT } from './hibah.js?v=f
 import { kelengkapanBerhalangan, penerimaBerhalangan, semesterBerikut, tanggalSemester } from './jadwal-berhalangan.js?v=97a94331';
 import { penerimaRefleksi, penerimaTindakEval, HARI_TINDAK_EVAL, semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { penerimaRevisi, HARI_REVISI } from './rekap-ta.js?v=a613691c';
-import { penerimaTenggatRps, penerimaReviewBelum, penerimaTanggapBelum, isoDari, HARI_TAMPIL } from './pengingat-rps.js?v=89579738';
+import { penerimaTenggatRps, penerimaReviewBelum, penerimaTanggapBelum, isoDari, HARI_TAMPIL } from './pengingat-rps.js?v=22e5d0ee';
 import { tanggalPanjang } from './rps-docx.js?v=9eecce1d';
 import { penerimaTarget } from './target-kinerja.js?v=55c85b90';
 

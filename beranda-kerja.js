@@ -5,7 +5,9 @@
 // 2026-12-15 (pemilik: "memudahkan semua pihak"; penelusuran): semua jenis yang menunggu keputusan/pemeriksaan ikut dihitung,
 // termasuk form yudisium, ubah TA, seminar dan dispensasi KP, tanda tangan, nilai TA, dan revisi TA.
 export const PERSETUJUAN = new Set(['pengajuan_mhs', 'bimbingan_ta', 'bimbingan_kp', 'review', 'kp_tetapkan_pembimbing', 'surat',
-  'yudisium_form', 'yudisium_periksa', 'ubah_ta', 'seminar_kp', 'dispensasi_kp', 'ttd', 'nilai_ta', 'revisi_ta']);
+  'yudisium_form', 'yudisium_periksa', 'ubah_ta', 'seminar_kp', 'dispensasi_kp', 'ttd', 'nilai_ta', 'revisi_ta',
+  'insentif_periksa', 'insentif_ajukan', 'verifikasi', 'rps_periksa', 'silabus_periksa', 'tinjauan_periksa',
+  'kabar_terbit', 'porto_periksa']);
 
 /** Sapaan menurut jam WIB (UTC+7). */
 export function sapaan(kini = new Date()){
