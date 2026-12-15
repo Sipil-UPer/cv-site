@@ -82,6 +82,15 @@ window.FITUR_MATI = [];
    ===================================================================== */
 window.KODE_KELAS = 'CV';
 /* =====================================================================
+   Keluar otomatis akun admin (menu.js)
+   -------------------------------------------------------------------
+   Jam tanpa aktivitas sebelum akun ADMIN dikeluarkan di perangkat itu.
+   Nilai sah: angka >= 0; 0 = tidak pernah, tetap masuk sampai menekan
+   Keluar. Peran lain tidak pernah dikeluarkan otomatis.
+   Asal: pemilik 2026-11-20 (Sipil, 2 jam) dan 2026-12-15 (prodi lain: 0).
+   ===================================================================== */
+window.KELUAR_OTOMATIS_JAM = 2;
+/* =====================================================================
    Logo di kepala halaman publik (kerangka.js), berurutan dari kiri, seperti
    kepala situs universitas (pemilik 2026-11-16). Tanpa baris ini: logo.png.
    w/h = ukuran asli gambar, agar halaman tidak bergeser saat logo dimuat.

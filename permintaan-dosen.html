@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Permintaan surat dosen — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 20px 80px}
+  .kosong,.ket{color:var(--muted)} .ket{font-size:13px}
+  .kartu{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:16px}
+  .kartu h2{font-size:17px;margin:0 0 8px;color:var(--biru)}
+  .b{font:12px/1.4 var(--sans);padding:4px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 3px 3px 0}
+  .b:hover{border-color:var(--biru);color:var(--biru)}
+  .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .b:disabled{opacity:.55;cursor:default}
+  input[type=text],input[type=date],input[type=search],select,textarea{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+  textarea{width:100%;min-height:54px;resize:vertical}
+  .isian{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:14px}
+  .isian input[type=text]{width:100%}
+  .tanggal{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .pilih{max-height:170px;overflow:auto;border:1px solid var(--line-soft);padding:6px 8px;margin-top:6px}
+  .pilih label{display:block;padding:2px 0}
+  .pilih label[hidden]{display:none}
+  .berkas{list-style:none;margin:4px 0;padding:0} .berkas li{margin:2px 0;overflow-wrap:anywhere}
+  .tab{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+  .tab button{font:13px/1.4 var(--sans);padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .tab button[aria-pressed=true]{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .item{border:1px solid var(--line-soft);border-left:4px solid var(--line);padding:10px 14px;margin:10px 0;background:var(--bg);scroll-margin-top:80px}
+  .item.selesai{border-left-color:var(--hijau)} .item.giliran{border-left-color:var(--merah)}
+  .item .kepala{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+  .item .judul{font-weight:600;font-size:15px;margin:2px 0}
+  .item dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:2px 12px;margin:6px 0;font-size:14px}
+  .item dt{color:var(--muted);font-size:13px} .item dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+  .langkah{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;margin:8px 0;padding:0;font-size:13px}
+  .langkah li{border:1px solid var(--line);padding:2px 10px;color:var(--muted)}
+  .langkah .lewat{color:var(--hijau);border-color:var(--hijau)} .langkah .kini{background:var(--biru);border-color:var(--biru);color:#fff}
+  .langkah .henti{color:var(--merah);border-color:var(--merah)}
+  .catatan{border-left:3px solid var(--merah);padding:4px 10px;margin:6px 0;white-space:pre-line}
+  .item.selesai .catatan{border-left-color:var(--hijau)}
+  .proses{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+  details{font-size:13.5px;margin:6px 0} summary{cursor:pointer;color:var(--biru)}
+  .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  @media(max-width:640px){.item dl,.isian{grid-template-columns:minmax(0,1fr)}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=80d91d6b">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="permintaan-dosen.js?v=ba68b8e3">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Permintaan surat dosen</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Permintaan dosen ke admin prodi (285-patch-permintaan-dosen.sql, pemilik 2026-12-15): dosen meminta surat tugas atau surat lain
+// dengan undangannya, lalu melacak statusnya; admin/Kaprodi memproses, mengunduh undangan sebagai satu PDF lampiran memo (memo
+// dibuat di Andin), dan mengunggah surat yang sudah jadi. Logika murni: permintaan-dosen.js.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=80d91d6b';
+import { appsScript } from './pengajuan-mhs.js?v=907888f9';
+import { JENIS_PERMINTAAN, STATUS_PERMINTAAN, EKSTENSI, PDFLIB, periksaBerkas, periksaIsian, tahapan, teksMemo, urutPermintaan, rentang,
+  gabungLampiran, namaLampiran } from './permintaan-dosen.js?v=ba68b8e3';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
+const MAKS_MB = Number(window.UPLOAD_MAX_MB) || 20, TERIMA = EKSTENSI.map(x => '.' + x).join(',');
+const waktu = iso => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const tgl = iso => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const keB64 = f => new Promise((ok, no) => { const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(f); });
+const rpc = async (nama, arg) => { const { data, error } = await sb.rpc(nama, arg); if (error) throw new Error(error.message); return data; };
+
+let SAYA = null, KELOLA = false, AJUKAN = false, DATA = [], NAMA = [], BERKAS = [], JEJAK = [], DOSEN = [], UBAH = null;
+const TAB = [['jalan', 'Berjalan'], ['selesai', 'Selesai'], ['', 'Semua']];
+let tab = 'jalan';
+const JALAN = ['draf', 'diajukan', 'diproses', 'dikembalikan'];
+const orang = id => DOSEN.find(d => d.id === id), nama = id => { const d = orang(id); return d ? d.nama_gelar || d.nama : '—'; };
+const milik = r => r.diajukan_oleh === SAYA.id;
+const ditugaskan = r => NAMA.filter(n => n.permintaan_id === r.id).map(n => orang(n.dosen_id)).filter(Boolean);
+const berkasDari = (r, macam) => BERKAS.filter(b => b.permintaan_id === r.id && b.macam === macam);
+const giliran = r => (KELOLA && ['diajukan', 'diproses'].includes(r.status)) || (milik(r) && ['draf', 'dikembalikan'].includes(r.status));
+
+// ---------- Formulir dosen ----------
+function htmlForm(){
+  if (!AJUKAN) return '';
+  const x = UBAH || { jenis: 'surat_tugas' }, pilih = new Set(UBAH ? ditugaskan(UBAH).map(d => d.id) : [SAYA.id]);
+  const ada = UBAH ? berkasDari(UBAH, 'lampiran') : [];
+  const daftar = DOSEN.filter(d => (d.aktif !== false && d.peran !== 'asesor') || pilih.has(d.id));
+  return `<section class="kartu" id="form"><h2>${UBAH ? `Lengkapi permintaan #${UBAH.id}` : 'Ajukan permintaan surat'}</h2>
+    <p class="ket">Admin prodi memproses permintaan ini. Undangan yang Anda unggah menjadi lampiran memo. Perkembangannya terlihat di daftar permintaan pada halaman ini.</p>
+    <div class="isian">
+      <label for="fJenis">Jenis surat</label><select id="fJenis">${Object.entries(JENIS_PERMINTAAN).map(([k, l]) => `<option value="${k}"${k === x.jenis ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <label for="fPerihal">Perihal</label><input type="text" id="fPerihal" maxlength="300" value="${esc(x.perihal)}" placeholder="mis. Narasumber seminar infrastruktur tahan gempa">
+      <label for="fPeny">Penyelenggara</label><input type="text" id="fPeny" maxlength="300" value="${esc(x.penyelenggara)}" placeholder="Instansi yang mengundang">
+      <label for="fMulai">Tanggal kegiatan</label><span class="tanggal"><input type="date" id="fMulai" value="${esc(x.mulai)}"> <label for="fSelesai">s.d.</label> <input type="date" id="fSelesai" value="${esc(x.selesai)}">
+        <span class="ket">Kosongkan tanggal kedua bila satu hari.</span></span>
+      <label for="fTempat">Tempat</label><input type="text" id="fTempat" maxlength="300" value="${esc(x.tempat)}" placeholder="Kota dan lokasi, atau daring">
+      <span id="lDosen">Yang ditugaskan</span><div role="group" aria-labelledby="lDosen"><input type="search" id="fCari" placeholder="Saring nama dosen" aria-label="Saring nama dosen">
+        <div class="pilih" id="fDosen">${daftar.map(d => `<label data-n="${esc((d.nama_gelar || d.nama).toLowerCase())}"><input type="checkbox" value="${esc(d.id)}"${pilih.has(d.id) ? ' checked' : ''}> ${esc(d.nama_gelar || d.nama)}</label>`).join('')}</div></div>
+      <label for="fLain">Nama lain</label><textarea id="fLain" maxlength="1000" placeholder="Mahasiswa atau tendik yang ikut ditugaskan, satu nama per baris (opsional)">${esc(x.nama_lain)}</textarea>
+      <label for="fButuh">Dibutuhkan paling lambat</label><span><input type="date" id="fButuh" value="${esc(x.dibutuhkan)}"></span>
+      <label for="fKet">Keterangan</label><textarea id="fKet" maxlength="3000" placeholder="Hal lain yang perlu diketahui admin">${esc(x.keterangan)}</textarea>
+      <label for="fBerkas">Undangan</label><div>${ada.length ? `<ul class="berkas">${ada.map(b => `<li>${esc(b.nama)} <button type="button" class="b" data-hapus="${b.id}">Hapus</button></li>`).join('')}</ul>` : ''}
+        <input type="file" id="fBerkas" multiple accept="${TERIMA}"><div class="ket">PDF, JPG, atau PNG, maksimal ${MAKS_MB} MB per berkas; boleh lebih dari satu. Wajib untuk surat tugas.</div></div>
+      <span></span><span><button type="button" class="b utama" id="fKirim">Kirim ke admin</button> <button type="button" class="b" id="fDraf">Simpan draf</button>
+        ${UBAH ? '<button type="button" class="b" id="fTutup">Tutup</button>' : ''} <span class="msg" id="fMsg" role="status"></span></span>
+    </div></section>`;
+}
+const bacaForm = () => ({ jenis: $('fJenis').value, perihal: $('fPerihal').value.trim(), penyelenggara: $('fPeny').value.trim(), tempat: $('fTempat').value.trim(),
+  mulai: $('fMulai').value, selesai: $('fSelesai').value, dibutuhkan: $('fButuh').value, nama_lain: $('fLain').value.trim(), keterangan: $('fKet').value.trim(),
+  dosen: [...$('fDosen').querySelectorAll('input:checked')].map(i => i.value) });
+
+async function simpanForm(kirim){
+  const lapor = (k, s) => { const m = $('fMsg'); m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = s; };
+  const x = bacaForm(), files = [...$('fBerkas').files], lama = UBAH ? berkasDari(UBAH, 'lampiran').length : 0;
+  const g = files.map(f => periksaBerkas(f, MAKS_MB)).find(Boolean)
+    || (kirim ? periksaIsian(x, files.length + lama) : x.perihal.length < 3 ? 'Tulis perihal (paling sedikit 3 huruf).' : '');
+  if (g) return lapor('buruk', g);
+  $('fKirim').disabled = $('fDraf').disabled = true;
+  let id = UBAH?.id ?? null;
+  try {
+    lapor('', 'Menyimpan…');
+    id = await rpc('permintaan_dosen_simpan', { p_id: id, p: x });
+    for (const [i, f] of files.entries()) {
+      lapor('', `Mengunggah ${i + 1} dari ${files.length}…`);
+      await appsScript({ kind: 'permintaan_unggah', token: await sesi(), id, macam: 'lampiran', filename: f.name, data: await keB64(f) });
+    }
+    if (kirim) await rpc('permintaan_dosen_kirim', { p_id: id });
+    await muat(); UBAH = null; tab = 'jalan'; gambar();
+    const el = $(`p-${id}`); if (el) { pesan(el, 'ok', kirim ? 'Terkirim ke admin prodi.' : 'Draf tersimpan; belum dikirim ke admin.'); el.scrollIntoView({ block: 'center' }); }
+  } catch (e) {
+    // Yang sudah tersimpan tidak hilang: formulir dilanjutkan dari permintaan itu, berkas yang sudah masuk tidak diunggah ulang.
+    if (id) { await muat().catch(() => {}); UBAH = DATA.find(r => r.id === id) || UBAH; gambar(); }
+    lapor('buruk', (e.message || String(e)) + (id ? ' Isian sudah tersimpan; pilih lagi berkas yang belum masuk daftar, lalu kirim.' : ''));
+  } finally { if ($('fKirim')) $('fKirim').disabled = $('fDraf').disabled = false; }
+}
+
+// ---------- Daftar dan pelacakan ----------
+const pesan = (el, k, s) => { const m = el.querySelector('.msg'); m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = s; };
+const htmlBerkas = (xs, hapus) => `<ul class="berkas">${xs.map(b => `<li><button type="button" class="b" data-aksi="buka" data-b="${b.id}">Unduh</button> ${esc(b.nama)}${
+  hapus ? ` <button type="button" class="b" data-aksi="buang" data-b="${b.id}">Hapus</button>` : ''}</li>`).join('')}</ul>`;
+
+function htmlItem(r){
+  const lam = berkasDari(r, 'lampiran'), has = berkasDari(r, 'hasil'), jejak = JEJAK.filter(j => j.permintaan_id === r.id);
+  const orangnya = [...ditugaskan(r).map(d => d.nama_gelar || d.nama), ...String(r.nama_lain || '').split(/\n+/).filter(Boolean)].join('\n');
+  const baris = [['Pengaju', milik(r) ? 'Anda' : nama(r.diajukan_oleh)], ['Penyelenggara', r.penyelenggara], ['Tanggal kegiatan', rentang(r)], ['Tempat', r.tempat],
+    ['Yang ditugaskan', orangnya], ['Dibutuhkan', r.dibutuhkan ? `paling lambat ${tgl(r.dibutuhkan)}` : ''], ['Keterangan', r.keterangan], ['Nomor memo', r.nomor_memo]].filter(([, v]) => v);
+  const proses = KELOLA && ['diajukan', 'diproses'].includes(r.status);
+  return `<article class="item ${esc(r.status)}${giliran(r) ? ' giliran' : ''}" id="p-${r.id}" data-id="${r.id}">
+    <div class="kepala"><span>#${r.id}</span><span>${esc(JENIS_PERMINTAAN[r.jenis] || r.jenis)}</span>${r.diajukan ? `<span>diajukan ${waktu(r.diajukan)}</span>` : ''}</div>
+    <div class="judul">${esc(r.perihal)}</div>
+    <ol class="langkah" aria-label="Status: ${esc(STATUS_PERMINTAAN[r.status])}">${r.status === 'draf' ? '<li class="kini" aria-current="step">Draf, belum dikirim</li>'
+      : tahapan(r.status).map(t => `<li class="${t.keadaan}"${['kini', 'henti'].includes(t.keadaan) ? ' aria-current="step"' : ''}>${t.keadaan === 'lewat' ? '✓ ' : ''}${esc(t.label)}</li>`).join('')}</ol>
+    ${r.catatan ? `<div class="catatan"><b>Catatan admin:</b> ${esc(r.catatan)}</div>` : ''}
+    ${has.length ? `<div><b>Surat jadi</b>${htmlBerkas(has, KELOLA)}</div>` : ''}
+    <dl>${baris.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${lam.length ? `<div><b>Undangan dan lampiran</b>${htmlBerkas(lam, false)}</div>` : ''}
+    ${jejak.length ? `<details><summary>Riwayat (${jejak.length})</summary><ul class="berkas">${jejak.map(j => `<li>${waktu(j.waktu)} · <b>${esc(j.status === 'diajukan' ? 'Diajukan' : STATUS_PERMINTAAN[j.status] || j.status)}</b> · ${esc(nama(j.oleh))}${j.catatan ? `: ${esc(j.catatan)}` : ''}</li>`).join('')}</ul></details>` : ''}
+    <div>${milik(r) && ['draf', 'dikembalikan'].includes(r.status) ? `<button type="button" class="b utama" data-aksi="ubah">${r.status === 'draf' ? 'Lanjutkan' : 'Perbaiki'}</button>` : ''}
+      ${milik(r) && ['draf', 'diajukan', 'dikembalikan'].includes(r.status) ? '<button type="button" class="b" data-aksi="batal">Batalkan</button>' : ''}
+      ${KELOLA && lam.length ? '<button type="button" class="b" data-aksi="memo">Unduh lampiran memo (satu PDF)</button>' : ''}
+      ${KELOLA ? '<button type="button" class="b" data-aksi="salin">Salin rincian untuk memo</button>' : ''}</div>
+    ${proses ? `<div class="proses"><div class="isian">
+        <label for="m${r.id}">Nomor memo Andin</label><input type="text" id="m${r.id}" data-k="memo" maxlength="120" value="${esc(r.nomor_memo)}" placeholder="Opsional">
+        <label for="c${r.id}">Catatan untuk dosen</label><textarea id="c${r.id}" data-k="catatan" maxlength="2000" placeholder="Wajib bila dikembalikan atau ditolak"></textarea>
+        ${r.status === 'diproses' ? `<label for="h${r.id}">Surat jadi</label><input type="file" id="h${r.id}" data-k="hasil" multiple accept="${TERIMA}">` : ''}</div>
+      <button type="button" class="b${r.status === 'diajukan' ? ' utama' : ''}" data-aksi="diproses">${r.status === 'diajukan' ? 'Mulai proses' : 'Simpan nomor dan catatan'}</button>
+      ${r.status === 'diproses' ? '<button type="button" class="b utama" data-aksi="selesai">Selesai</button>' : ''}
+      <button type="button" class="b" data-aksi="dikembalikan">Kembalikan ke dosen</button>
+      <button type="button" class="b" data-aksi="ditolak">Tolak</button></div>` : ''}
+    <span class="msg" role="status"></span></article>`;
+}
+
+function gambar(){
+  // Draf orang lain tidak ditampilkan ke admin: belum dikirim.
+  const tampak = DATA.filter(r => r.status !== 'draf' || milik(r));
+  const di = (r, k) => !k || (k === 'jalan' ? JALAN.includes(r.status) : r.status === 'selesai');
+  const xs = urutPermintaan(tampak.filter(r => di(r, tab)), KELOLA);
+  const daftar = `<section class="kartu" id="daftar"><h2>${KELOLA ? 'Permintaan masuk' : 'Permintaan saya'}</h2>
+    <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} (${tampak.filter(r => di(r, k)).length})</button>`).join('')}</div>
+    ${xs.map(htmlItem).join('') || `<p class="kosong">${tampak.length ? 'Tidak ada permintaan di bagian ini.' : 'Belum ada permintaan.'}</p>`}</section>`;
+  // Admin datang untuk memproses: daftar dulu. Dosen: formulir dulu.
+  $('isi').innerHTML = KELOLA && !UBAH ? daftar + htmlForm() : htmlForm() + daftar;
+  $('isi').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; gambar(); }; });
+  $('daftar').addEventListener('click', klik);
+  if (!AJUKAN) return;
+  $('fKirim').onclick = () => simpanForm(true); $('fDraf').onclick = () => simpanForm(false);
+  if ($('fTutup')) $('fTutup').onclick = () => { UBAH = null; gambar(); };
+  $('fCari').oninput = () => { const q = $('fCari').value.trim().toLowerCase(); $('fDosen').querySelectorAll('label').forEach(l => { l.hidden = !!q && !l.dataset.n.includes(q); }); };
+  $('form').querySelectorAll('[data-hapus]').forEach(b => { b.onclick = async () => {
+    b.disabled = true;
+    try { await appsScript({ kind: 'permintaan_hapus', token: await sesi(), berkas: +b.dataset.hapus }); BERKAS = BERKAS.filter(y => y.id !== +b.dataset.hapus); b.closest('li').remove(); }
+    catch (e) { b.disabled = false; $('fMsg').className = 'msg buruk'; $('fMsg').textContent = e.message; } }; });
+}
+
+function unduhBytes(u8, mime, namaBerkas){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([u8], { type: mime })); a.download = namaBerkas;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const ambil = async b => ({ ...(await appsScript({ kind: 'permintaan_buka', token: await sesi(), berkas: b.id })), nama: b.nama });
+
+async function klik(ev){
+  const t = ev.target.closest('[data-aksi]'); if (!t) return;
+  let el = t.closest('.item'); const r = DATA.find(x => String(x.id) === el.dataset.id), a = t.dataset.aksi;
+  const nilai = k => el.querySelector(`[data-k=${k}]`)?.value.trim() || '';
+  t.disabled = true;
+  try {
+    let kabar = '';
+    if (a === 'buka') {
+      pesan(el, '', 'Mengunduh…');
+      const x = await ambil(BERKAS.find(b => b.id === +t.dataset.b));
+      unduhBytes(Uint8Array.from(atob(x.data), c => c.charCodeAt(0)), x.mime, x.nama); pesan(el, 'ok', 'Terunduh.'); return;
+    }
+    if (a === 'memo') {
+      pesan(el, '', 'Menggabungkan lampiran…');
+      const isi = []; for (const b of berkasDari(r, 'lampiran')) isi.push(await ambil(b));
+      const { bytes, gagal } = await gabungLampiran(await import(PDFLIB), isi);
+      unduhBytes(bytes, 'application/pdf', namaLampiran(r));
+      pesan(el, gagal.length ? 'buruk' : 'ok', gagal.length ? `Terunduh, tetapi tidak bisa digabung: ${gagal.join(', ')}. Unduh berkas itu terpisah.` : 'Lampiran memo terunduh.'); return;
+    }
+    if (a === 'salin') { await navigator.clipboard.writeText(teksMemo(r, ditugaskan(r))); pesan(el, 'ok', 'Rincian tersalin; tempel di memo Andin.'); return; }
+    if (a === 'ubah') { UBAH = r; gambar(); $('form').scrollIntoView({ block: 'start' }); return; }
+    if (a === 'batal') {
+      if (!confirm(`Batalkan permintaan "${r.perihal}"?`)) return;
+      await rpc('permintaan_dosen_batalkan', { p_id: r.id }); tab = ''; kabar = 'Dibatalkan.';
+    } else if (a === 'buang') {
+      if (!confirm('Hapus berkas surat ini?')) return;
+      await appsScript({ kind: 'permintaan_hapus', token: await sesi(), berkas: +t.dataset.b }); kabar = 'Berkas dihapus.';
+    } else {
+      const catatan = nilai('catatan'), memo = nilai('memo'), files = a === 'selesai' ? [...(el.querySelector('[data-k=hasil]')?.files || [])] : [];
+      const g = files.map(f => periksaBerkas(f, MAKS_MB)).find(Boolean); if (g) throw new Error(g);
+      if (['dikembalikan', 'ditolak'].includes(a) && catatan.length < 5) throw new Error('Tulis alasannya di Catatan untuk dosen (paling sedikit 5 huruf).');
+      if (a === 'ditolak' && !confirm(`Tolak permintaan "${r.perihal}"? Dosen harus mengajukan baru.`)) return;
+      for (const f of files) { pesan(el, '', `Mengunggah ${f.name}…`);
+        await appsScript({ kind: 'permintaan_unggah', token: await sesi(), id: r.id, macam: 'hasil', filename: f.name, data: await keB64(f) }); }
+      await rpc('permintaan_dosen_putuskan', { p_id: r.id, p_status: a, p_catatan: catatan, p_nomor_memo: memo });
+      if (a === 'selesai') tab = 'selesai'; else if (a === 'ditolak') tab = '';
+      kabar = { diproses: 'Tersimpan; dosen melihat status Diproses admin.', selesai: 'Selesai; dosen bisa melihat hasilnya di sini.', dikembalikan: 'Dikembalikan ke dosen.', ditolak: 'Ditolak.' }[a];
+    }
+    await muat(); gambar(); el = $(`p-${r.id}`);
+    if (el) { pesan(el, 'ok', kabar); el.scrollIntoView({ block: 'nearest' }); }
+  } catch (e) { pesan(el, 'buruk', e.message || String(e)); }
+  finally { if (t.isConnected) t.disabled = false; }
+}
+
+async function muat(){
+  const baca = (t, urut) => sb.from(t).select('*').order(urut, { ascending: false }).limit(1000);
+  const [p, n, b, j] = await Promise.all([baca('permintaan_dosen', 'id'), baca('permintaan_dosen_nama', 'permintaan_id'), baca('permintaan_dosen_berkas', 'id'), baca('permintaan_dosen_jejak', 'id')]);
+  const g = [p, n, b, j].find(x => x.error);
+  if (g) throw new Error(/permintaan_dosen|schema cache/.test(g.error.message) ? 'Tabel belum ada: jalankan supabase/285-patch-permintaan-dosen.sql.' : g.error.message);
+  [DATA, NAMA, BERKAS, JEJAK] = [p.data || [], n.data || [], (b.data || []).reverse(), (j.data || []).reverse()];
+}
+
+async function mulai(){
+  SAYA = await gerbang(sb);
+  if (!SAYA) return;
+  $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
+  KELOLA = SAYA.peran === 'admin' || (SAYA.koordinator || []).includes('kaprodi'); AJUKAN = KELOLA || SAYA.peran === 'dosen';
+  const [d] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran').order('nama'), muat()]);
+  if (d.error) throw new Error(d.error.message);
+  DOSEN = d.data || [];
+  const id = +(location.hash.match(/^#p-(\d+)$/) || [])[1], r = DATA.find(x => x.id === id);
+  if (r && !JALAN.includes(r.status)) tab = r.status === 'selesai' ? 'selesai' : '';
+  gambar();
+  if (r) {
+    $(`p-${id}`)?.scrollIntoView({ block: 'start' });
+    // Hasil sudah dilihat pengaju: hilang dari Tugas saya.
+    if (milik(r) && ['selesai', 'ditolak'].includes(r.status) && !r.dilihat) rpc('permintaan_dosen_dilihat', { p_id: id }).catch(() => {});
+  }
+}
+mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

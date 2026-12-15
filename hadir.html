@@ -29,7 +29,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
-<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
@@ -46,7 +46,7 @@
 <body>
 <div class="kepala" role="region" aria-label="Pembuka halaman"><h1 id="judul">Daftar hadir rapat</h1><p id="sub">Memuat…</p></div>
 <main class="wrap" id="isi"></main>
-<script src="config.js?v=698ad8ac"></script>
+<script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script>
 addEventListener('error', function (e) {
@@ -63,7 +63,7 @@ addEventListener('error', function (e) {
 // Hanya berlaku dengan token rapat yang masih dibuka. Satu perangkat dicatat sekali (klien acak di peramban).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { tanggalPanjang } from './rapat.js?v=c983b1ba';
-import { jagaHalaman } from './fitur.js?v=dadd3520';
+import { jagaHalaman } from './fitur.js?v=bacabfcb';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

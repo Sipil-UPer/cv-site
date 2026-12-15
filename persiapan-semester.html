@@ -39,16 +39,16 @@
   @media(max-width:560px){ol.langkah li{grid-template-columns:32px 1fr}ol.langkah a.buka{grid-column:2}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7bcf1095">
+<link rel="modulepreload" href="menu.js?v=80d91d6b">
 <link rel="modulepreload" href="persiapan-semester.js?v=422f5c39">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
+<link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -59,7 +59,7 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="ket">Memuat…</p></main>
-<script src="config.js?v=698ad8ac"></script>
+<script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
@@ -78,7 +78,7 @@ addEventListener('error', function (e) {
 // Persiapan semester (pemilik 2026-12-11): urutan kerja sebelum semester dimulai, status dibaca dari tabel yang sudah ada.
 // Logika: persiapan-semester.js. Tabel yang belum ada / tidak terbaca = langkah ditandai "tidak terbaca", bukan "belum".
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7bcf1095';
+import { gerbang } from './menu.js?v=80d91d6b';
 import { pilihanSemester, langkahSemester, ringkasLangkah } from './persiapan-semester.js?v=422f5c39';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

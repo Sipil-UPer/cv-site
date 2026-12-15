@@ -67,10 +67,10 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=76ff21df">
+<link rel="modulepreload" href="kerangka.js?v=c51075d5">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
-<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -81,7 +81,7 @@
   <h1>Pendaftaran yudisium</h1><div class="prodi" id="hProdi"></div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=698ad8ac"></script>
+<script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script>
 addEventListener('error', function (e) {
@@ -98,11 +98,11 @@ addEventListener('error', function (e) {
 // Mahasiswa tidak masuk akun: tanpa token = buat pengajuan (tautan pribadi ke email kampus) atau minta tautan lagi;
 // #t=<token> = isi tiga form (259) dan unggah berkas satu per satu; tiap berkas diperiksa admin prodi (257).
 // Nama berkas diberi otomatis <Label>_<Nama Lengkap>_<NIM> oleh Apps Script (258).
-import { pasangKerangka } from './kerangka.js?v=76ff21df';
+import { pasangKerangka } from './kerangka.js?v=c51075d5';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=c4672de3')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=cd0c08c6')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=907888f9';
 import { buatPdfForm, kurangDaftar, muatLogo, tanggalForm } from './form-yudisium.js?v=93a1fe35';

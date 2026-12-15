@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Profil dosen</title>
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
-<script src="config.js?v=698ad8ac"></script>
+<script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
@@ -29,14 +29,14 @@ addEventListener('error', function (e) {
 // Profil dosen kini satu halaman saja: dosen/<slug>.html (halaman_publik.py, pemilik 2026-12-09).
 // Halaman ini hanya meneruskan tautan lama dosen.html?d=<slug> supaya tidak putus; situs publik
 // dimatikan (templat akreditasi) -> alihkanBilaMati yang mengalihkan.
-import { alihkanBilaMati } from './fitur.js?v=dadd3520';
+import { alihkanBilaMati } from './fitur.js?v=bacabfcb';
 if (!alihkanBilaMati()) {
   const d = new URLSearchParams(location.search).get('d') || '';
   location.replace(/^[a-z0-9-]+$/.test(d) ? 'dosen/' + d + '.html' + location.hash : 'daftar.html?jenis=dosen');
 }
 </script>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <!-- /muat-awal -->
 </head>
 <body style="margin:40px 20px;font-family:var(--sans);color:var(--ink)">

@@ -51,13 +51,13 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=dadd3520';
+import { halamanAktif } from './fitur.js?v=bacabfcb';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=ed346bec';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=a9c2f7c7';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -85,6 +85,9 @@ export const MODUL = [
     // Tanda tangan Kaprodi (268, pemilik 2026-12-05): dosen mengajukan PDF dan mengunduh hasilnya; admin/Kaprodi lewat Pengelolaan.
     { href: 'tanda-tangan-dokumen.html#menunggu', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
       ket: 'Unggah PDF yang perlu ditandatangani Kaprodi; unduh hasilnya setelah ditandatangani.' },
+    // Permintaan surat ke admin (285, pemilik 2026-12-15): dosen mengajukan dan melacak; admin/Kaprodi lewat Pengelolaan.
+    { href: 'permintaan-dosen.html#saya', judul: 'Permintaan surat', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
+      ket: 'Minta surat tugas atau surat lain ke admin prodi dengan undangannya, lalu lacak statusnya sampai suratnya jadi.' },
     // Jadwal berhalangan (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20): dosen mengisi slot yang tidak bisa; pengatur jadwal mencari slot kosong.
     { href: 'jadwal-berhalangan.html', judul: 'Jadwal berhalangan', boleh: isiKarya,
       ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
@@ -297,6 +300,8 @@ export const MODUL = [
     { sub: 'Surat dan dokumen', href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
       tampil: s => admin(s) || kaprodi(s),
       ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
+    { sub: 'Surat dan dokumen', href: 'permintaan-dosen.html', judul: 'Permintaan surat dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
+      ket: 'Permintaan surat tugas dan surat lain dari dosen: undangan digabung jadi satu PDF lampiran memo, status, dan unggah surat yang sudah jadi.' },
     { sub: 'Surat dan dokumen', href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
       ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
     // Profil prodi (84-patch-profil-prodi.sql, pemilik 2026-11-16): sambutan, sejarah, pengelola.
@@ -359,7 +364,7 @@ export const PINTASAN = [
   // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
   // 2026-12-07 (pemilik: "susunannya dibuat bagus"): urut alur kerja, sejenis berdampingan (warna ikon beranda-kerja.js):
   // layanan -> mahasiswa -> jadwal -> dosen -> pantauan. Isi tidak berubah.
-  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
+  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'permintaan-dosen.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
     'mahasiswa-ta.html', 'yudisium.html', 'persiapan-semester.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persetujuan-yudisium.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
@@ -375,7 +380,7 @@ export const PINTASAN = [
   // 2026-12-11 (pemilik): bimbingan TA dan KP dengan statusnya tampil di depan; angka = yang menunggu saya sebagai pembimbing.
   // 2026-12-15 (penelusuran): Alur TA diganti Penilaian (pekerjaan penguji) dan Perwalian; Kaprodi + form yudisium.
   { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html',
-    'bimbingan-saya.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'perwalian.html', 'kalender.html', 'jadwal-berhalangan.html', 'tanda-tangan-dokumen.html#menunggu'] },
+    'bimbingan-saya.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'perwalian.html', 'kalender.html', 'jadwal-berhalangan.html', 'permintaan-dosen.html#saya', 'tanda-tangan-dokumen.html#menunggu'] },
 ];
 
 /** Kelompok pintasan untuk `saya`: [{label, halaman: [{href, judul, ket}]}]; hanya halaman yang boleh dan aktif. */
@@ -593,23 +598,25 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=89bd5f08').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=488db0ad').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); kotak.focus(); }
   });
   // Keluar otomatis khusus admin (pemilik 2026-11-20): komputer yang ditinggal atau tercuri sesinya tidak terbuka terus.
-  if (u.saya.peran === 'admin') pasangKeluarOtomatis(sb);
+  // Hanya bila config.js menyetelnya (Sipil); prodi lain tetap masuk sampai menekan Keluar (pemilik 2026-12-15).
+  if (u.saya.peran === 'admin' && KELUAR_OTOMATIS_JAM > 0) pasangKeluarOtomatis(sb);
   return u.saya;
 }
 
 // ---------- Keluar otomatis admin (pemilik 2026-11-20) ----------
 // Aktivitas (klik, ketik, gulir, sentuh) di tab ruang kerja mana pun dicatat di penyimpanan peramban; lewat
 // KELUAR_OTOMATIS_JAM tanpa aktivitas = keluar di perangkat ini saja, lalu ke ruang-kerja.html?habis=1.
-export const KELUAR_OTOMATIS_JAM = 2;   // default Claude 2026-11-20
+// Batasnya window.KELUAR_OTOMATIS_JAM di config.js; 0 atau tidak ada = tidak pernah keluar sendiri.
+export const KELUAR_OTOMATIS_JAM = Number(globalThis.KELUAR_OTOMATIS_JAM) || 0;
 export const perluKeluarOtomatis = (terakhir, kini = Date.now(), jam = KELUAR_OTOMATIS_JAM) =>
-  !!terakhir && kini - terakhir > jam * 3600e3;
+  jam > 0 && !!terakhir && kini - terakhir > jam * 3600e3;
 let keluarOtomatisTerpasang = false;
 function pasangKeluarOtomatis(sb){
   if (keluarOtomatisTerpasang) return;

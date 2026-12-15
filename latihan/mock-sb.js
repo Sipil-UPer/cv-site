@@ -1844,13 +1844,80 @@ function ttdAppsScript(q){
   return null;
 }
 
+// 285: permintaan surat dosen (tiruan supabase/285 + Code.gs permintaan*_); isi berkas disimpan di peramban (maks. 2 MB).
+const pdKelola = s => !!s && (s.peran === 'admin' || ttdKaprodi() === s.id);
+const pdBaca = r => { const s = ttdSaya(); return !!r && !!s && (pdKelola(s) || r.diajukan_oleh === s.id || (!['draf', 'dibatalkan'].includes(r.status)
+  && (DB.permintaan_dosen_nama || []).some(n => n.permintaan_id === r.id && n.dosen_id === s.id))); };
+const pdCari = id => (DB.permintaan_dosen ||= []).find(x => x.id === +id);
+const pdJejak = (r, catatan = null) => (DB.permintaan_dosen_jejak ||= []).push({ id: baru(), permintaan_id: r.id, status: r.status, catatan, oleh: ttdSaya().id, waktu: new Date().toISOString() });
+function permintaanRpc(nama, a){
+  const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
+  const s = ttdSaya(), r = pdCari(a.p_id), milik = !!r && r.diajukan_oleh === s?.id, kini = new Date().toISOString();
+  DB.permintaan_dosen_nama ||= []; DB.permintaan_dosen_berkas ||= [];
+  if (nama === 'permintaan_dosen_simpan') {
+    const p = a.p || {}, n = k => String(p[k] || '').trim() || null;
+    if (!ttdBolehAjukan(s)) return gagal('Permintaan diajukan dosen atau admin prodi yang sudah masuk.');
+    if ((n('perihal') || '').length < 3) return gagal('Tulis perihal (paling sedikit 3 huruf).');
+    if (a.p_id != null && !(milik && ['draf', 'dikembalikan'].includes(r.status))) return gagal('Hanya draf atau permintaan Anda yang dikembalikan yang bisa diubah.');
+    const x = r || { id: baru(), status: 'draf', diajukan_oleh: s.id, dibuat: kini, diajukan: null, diputuskan: null, diputuskan_oleh: null, catatan: null, nomor_memo: null, dikabari: null, dilihat: null };
+    for (const k of ['jenis', 'perihal', 'penyelenggara', 'tempat', 'mulai', 'selesai', 'dibutuhkan', 'nama_lain', 'keterangan']) x[k] = n(k);
+    if (!r) DB.permintaan_dosen.push(x);
+    DB.permintaan_dosen_nama = DB.permintaan_dosen_nama.filter(y => y.permintaan_id !== x.id).concat((p.dosen || []).map(d => ({ permintaan_id: x.id, dosen_id: (DB.dosen || []).find(y => String(y.id) === String(d))?.id ?? d })));
+    return ok(x.id);
+  }
+  if (nama === 'permintaan_dosen_kirim') {
+    if (!milik || !['draf', 'dikembalikan'].includes(r.status)) return gagal('Permintaan tidak ditemukan atau sudah dikirim.');
+    if (r.jenis === 'surat_tugas') {
+      if (!r.mulai) return gagal('Isi tanggal kegiatan untuk surat tugas.');
+      if (!r.nama_lain && !DB.permintaan_dosen_nama.some(y => y.permintaan_id === r.id)) return gagal('Pilih siapa yang ditugaskan.');
+      if (!DB.permintaan_dosen_berkas.some(b => b.permintaan_id === r.id && b.macam === 'lampiran')) return gagal('Unggah undangan atau surat permintaannya (lampiran memo).');
+    } else if (!r.keterangan) return gagal('Jelaskan kebutuhan suratnya di Keterangan.');
+    Object.assign(r, { status: 'diajukan', diajukan: kini, dikabari: null }); pdJejak(r); return ok('diajukan');
+  }
+  if (nama === 'permintaan_dosen_batalkan') {
+    if (!milik || !['draf', 'diajukan', 'dikembalikan'].includes(r.status)) return gagal('Hanya permintaan Anda yang belum diproses yang bisa dibatalkan. Hubungi admin prodi.');
+    r.status = 'dibatalkan'; pdJejak(r); return ok('dibatalkan');
+  }
+  if (nama === 'permintaan_dosen_dilihat') { if (milik && ['selesai', 'ditolak'].includes(r.status) && !r.dilihat) r.dilihat = kini; return ok('dicatat'); }
+  if (nama === 'permintaan_dosen_putuskan') {
+    const c = String(a.p_catatan || '').trim() || null, m = String(a.p_nomor_memo || '').trim() || null;
+    if (!pdKelola(s)) return gagal('Permintaan diproses admin prodi atau Kaprodi aktif.');
+    if (!r || !['diajukan', 'diproses'].includes(r.status)) return gagal('Permintaan ini tidak sedang menunggu diproses.');
+    if (['dikembalikan', 'ditolak'].includes(a.p_status) && (c || '').length < 5) return gagal('Tulis alasannya untuk dosen (paling sedikit 5 huruf).');
+    if (a.p_status === 'selesai' && !c && !DB.permintaan_dosen_berkas.some(b => b.permintaan_id === r.id && b.macam === 'hasil')) return gagal('Unggah surat yang sudah jadi, atau tulis catatan cara mengambilnya.');
+    const ket = [m && m !== r.nomor_memo ? 'Memo ' + m : '', c].filter(Boolean).join(' · ') || null;
+    Object.assign(r, { status: a.p_status, catatan: c, nomor_memo: m || r.nomor_memo, diputuskan: kini, diputuskan_oleh: s.id }); pdJejak(r, ket); return ok(a.p_status);
+  }
+  return gagal('mock-sb: RPC ' + nama + ' tidak ditiru.');
+}
+function permintaanAppsScript(q){
+  const tolak = error => ({ ok: false, error }), s = ttdSaya(), ISI = (DB.berkas_isi ||= {}), B = (DB.permintaan_dosen_berkas ||= []);
+  if (!s) return tolak('Belum masuk. Muat ulang halaman lalu masuk lagi.');
+  const boleh = (r, macam) => !!r && (macam === 'hasil' ? pdKelola(s) && ['diproses', 'selesai'].includes(r.status) : r.diajukan_oleh === s.id && ['draf', 'dikembalikan'].includes(r.status));
+  if (q.kind === 'permintaan_unggah') {
+    const macam = q.macam === 'hasil' ? 'hasil' : 'lampiran';
+    if (!boleh(pdCari(q.id), macam)) return tolak('Berkas tidak bisa ditambahkan pada status ini.');
+    if (!/\.(pdf|jpe?g|png)$/i.test(q.filename || '')) return tolak('Berkas harus PDF, JPG, atau PNG.');
+    if (String(q.data || '').length > 2.8e6) return tolak('Situs coba: berkas paling besar 2 MB.');
+    const b = { id: baru(), permintaan_id: +q.id, macam, nama: q.filename, url: ttdUrl(), oleh: s.id, dibuat: new Date().toISOString() };
+    B.push(b); ISI['pd:' + b.id] = q.data; simpan(); return { ok: true, id: b.id };
+  }
+  const b = B.find(x => x.id === +q.berkas);
+  if (q.kind === 'permintaan_buka') {
+    if (!b || !pdBaca(pdCari(b.permintaan_id))) return tolak('Berkas tidak ditemukan, atau Anda tidak berhak membukanya.');
+    return { ok: true, name: b.nama, mime: /\.pdf$/i.test(b.nama) ? 'application/pdf' : /\.png$/i.test(b.nama) ? 'image/png' : 'image/jpeg', data: ISI['pd:' + b.id] || pdfContoh('Berkas contoh') };
+  }
+  if (!b || !boleh(pdCari(b.permintaan_id), b.macam)) return tolak('Berkas tidak bisa dihapus pada status ini.');
+  DB.permintaan_dosen_berkas = B.filter(x => x !== b); delete ISI['pd:' + b.id]; simpan(); return { ok: true };
+}
+
 // Apps Script tiruan: unggah selalu berhasil, berkas tidak ke mana-mana.
 const asli = window.fetch.bind(window);
 window.fetch = (u, o) => {
   if (!String(u).includes('script.google.com')) return asli(u, o);
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
-  const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
+  const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('permintaan_') ? permintaanAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
     || q.kind === 'rps_review_kabari' || q.kind === 'insentif_lampiran' || q.kind === 'kirim_pengingat' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
@@ -1954,6 +2021,7 @@ function q(t){
       if (op === 'baca') {
         let xs = DB[t].filter(cocok).map(r => lengkapi(t, r, rel));
         if (t === 'ttd_dokumen') xs = xs.filter(ttdBolehBaca);   // 268
+        if (t.startsWith('permintaan_dosen')) xs = xs.filter(r => pdBaca(t === 'permintaan_dosen' ? r : pdCari(r.permintaan_id)));   // 285
         for (const [c, v] of anak) { const [a, k] = c.split('.'); xs = xs.filter(r => (r[a] || []).some(y => y[k] === v)); }
         for (const [c, naik] of [...urut].reverse()) xs = [...xs].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (naik ? 1 : -1));
         count = xs.length;
@@ -2407,6 +2475,7 @@ function klienAsli(){
       }
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
+      if (String(nama).startsWith('permintaan_dosen_')) return Promise.resolve(permintaanRpc(nama, a || {}));   // 285
       if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);

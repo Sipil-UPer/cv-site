@@ -22,7 +22,7 @@ export function penanggungJawab(koordinator, jabatan, kini = new Date()){
   return { nama: xs.map(k => k.dosen?.nama).filter(Boolean), peringatan };
 }
 
-// d = { koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval, permintaanUji, pinjamAju, ttd, kotak }
+// d = { koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval, permintaanUji, pinjamAju, ttd, permintaan, kotak }
 // (baris yang terbaca; tabel tak terbaca = kosong).
 // perluTL/tanpaBaris: evaluasi_perlu_tl() dan cpl_belum_tanpa_evaluasi() (101); tindakEval: evaluasi_tindak {status, tenggat}.
 // Hasil: [{ bidang, jabatan, pj, item: [{ label, n, lewat, href }] }]; lewat > 0 = perlu perhatian.
@@ -78,6 +78,9 @@ export function ringkasDasbor(d, kini = new Date()){
     { bidang: 'Administrasi prodi', jabatan: null, item: [
       { label: 'Permohonan surat mahasiswa', ...antre(tunggu('surat', 'admin'), 'pengajuan-mahasiswa.html#jenis=surat') },
       { label: 'Pengajuan yudisium menunggu pemeriksaan', ...antre(tunggu('yudisium', 'admin'), 'yudisium.html#menunggu') },
+      // 285: terlambat = tanggal dibutuhkan sudah lewat (akhir hari WIB).
+      { label: 'Permintaan surat dari dosen', n: (d.permintaan || []).length,
+        lewat: (d.permintaan || []).filter(r => r.dibutuhkan && Date.parse(r.dibutuhkan) + 17 * 3600e3 < +kini).length, href: 'permintaan-dosen.html' },
       { label: 'Dokumen menunggu tanda tangan Kaprodi', n: (d.ttd || []).length, lewat: 0, href: 'tanda-tangan-dokumen.html#menunggu' },
       { label: 'Kotak masuk mahasiswa belum dijawab', n: (d.kotak || []).length,
         lewat: (d.kotak || []).filter(k => k.dikirim && umur(k.dikirim, kini) > HARI_ANTRE).length, href: 'kelola-layanan-mahasiswa.html#kotak' },

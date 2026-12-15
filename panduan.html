@@ -45,15 +45,15 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7bcf1095">
+<link rel="modulepreload" href="menu.js?v=80d91d6b">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
+<link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -634,6 +634,18 @@
       <li><b>Cari SK</b>: semua dosen dapat mencari SK prodi yang sudah disahkan atau diarsipkan (bukan surat tugas atau surat lain),
         menurut tahun akademik, semester, kategori, nomor, perihal, atau nama dosen, lalu menyalin tautannya.</li>
     </ol>
+    <h3 id="permintaan-surat">Dosen meminta surat tugas atau surat lain</h3>
+    <ol>
+      <li><b>Dosen</b>: buka <b>Data saya ▾ › Permintaan surat</b>. Pilih jenis surat, isi perihal, tanggal, tempat, dan siapa yang ditugaskan, unggah
+        <b>undangannya</b> (PDF, JPG, atau PNG; wajib untuk surat tugas), lalu <b>Kirim ke admin</b>.</li>
+      <li><b>Lacak</b>: daftar di halaman yang sama menunjukkan tahapnya (Diajukan, Diproses admin, Selesai), catatan admin, dan riwayatnya. Yang
+        perlu diperbaiki dan yang sudah selesai juga muncul di Tugas saya. Dosen lain yang ditugaskan ikut melihat permintaan itu.</li>
+      <li><b>Admin atau Kaprodi</b>: buka <b>Pengelolaan ▾ › Permintaan surat dosen</b>, tekan <b>Mulai proses</b>. <b>Unduh lampiran memo</b>
+        menggabungkan semua undangan menjadi satu PDF; <b>Salin rincian untuk memo</b> menyalin perihal, tanggal, tempat, dan nama. Memo tetap
+        dibuat di Andin; nomornya bisa dicatat di permintaan.</li>
+      <li>Setelah suratnya terbit, pilih berkasnya di <b>Surat jadi</b> lalu tekan <b>Selesai</b>; dosen mengunduhnya dari permintaan itu.
+        <b>Kembalikan</b> dan <b>Tolak</b> wajib dengan alasan.</li>
+    </ol>
   </section>
 
   <section id="karier">
@@ -706,7 +718,7 @@
       <li>Tambah dosen: email (untuk masuk), NIDN, nama, peran, pendidikan, jabatan. Staf tanpa NIDN memakai nomor pegawai.</li>
       <li>Peran: <span class="tbl">dosen</span> mengisi karya; <span class="tbl">admin</span> semua halaman;
         <span class="tbl">pimpinan</span> melihat skor dan rincian per dosen; <span class="tbl">asesor</span> hanya melihat.</li>
-      <li><b>Aktif</b> = boleh masuk situs. <b>DTPS</b> = dihitung sebagai dosen tetap prodi (pembagi NDTPS). Dosen yang pindah dinonaktifkan, jangan dihapus.</li>
+      <li><b>Aktif</b> = boleh masuk situs. <b>DTPS</b> = dihitung sebagai dosen tetap prodi (pembagi NDTPS). Dosen yang pindah dinonaktifkan. Tombol <b>Hapus</b> (bila tersedia) hanya untuk salah input: situs menolak bila datanya sudah dipakai.</li>
       <li><b>Ajuan perubahan profil</b> dari dosen diputuskan di halaman <b>Verifikasi</b>, tab Profil dosen.</li>
       <li><b>Profil untuk LKPS (Tabel 4.a)</b> pada formulir ubah: <b>kategori dosen</b> (Dosen Tetap, Dosen Tidak Tetap,
         Dosen Industri; kosong untuk staf dan asesor) dan dua penilaian prodi: sesuai kompetensi inti PS, dan
@@ -867,7 +879,7 @@
   </div>
 </main>
 
-<script src="config.js?v=698ad8ac"></script>
+<script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
@@ -885,7 +897,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7bcf1095';
+import { gerbang } from './menu.js?v=80d91d6b';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
