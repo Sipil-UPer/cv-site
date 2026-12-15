@@ -221,6 +221,37 @@ export const bolehBatalMhs = p => (p.tahap || 'pengajuan') === 'pengajuan' && ['
 export const bolehBatalProdi = p => !['dibatalkan', 'ditolak'].includes(p.status)
   && !(p.status === 'disetujui' && ((p.tahap || 'pengajuan') === 'selesai' || p.jenis !== 'kp'));
 
+// 286 (pemilik 2026-12-16): TA satu pengajuan per tahap; sama dengan ta_pengajuan_kembar (SQL). Yang tidak dihitung: ditolak,
+// dibatalkan, serta yang disetujui sebelum seminar mengulang atau sebelum pembimbing 1/judul diganti (data.ganti_pada).
+const nimTA = x => String(x?.nim || '').trim().toUpperCase();
+const tglWIB = s => { const t = Date.parse(s || ''); return Number.isNaN(t) ? '' : new Date(t + 7 * 3600e3).toISOString().slice(0, 10); };
+/** Pengajuan yang masih berlaku untuk NIM dan tahap TA itu: yang sudah dikirim dulu, lalu yang terbaru. */
+export function pengajuanTABerlaku(pengajuan, jadwal, nim, tahap){
+  const n = nimTA({ nim }), ta = (pengajuan || []).filter(x => x.jenis === 'ta' && nimTA(x) === n);
+  const ulang = (jadwal || []).filter(j => j.status === 'selesai' && j.hasil === 'mengulang');
+  let batas = '';
+  if (TAHAP_TA.some(([t]) => t === tahap)) {
+    const pen = ta.filter(x => penetapanTA(x) && x.status === 'disetujui').sort((a, b) => String(b.diperbarui).localeCompare(String(a.diperbarui)))[0];
+    batas = [pen?.data?.ganti_pada || '', ...ulang.filter(j => nimTA(j) === n && j.tahap === tahap).map(j => String(j.tanggal))].sort().at(-1);
+  }
+  return ta.filter(x => (x.data?.tahap_ta || '') === (tahap || '')
+    && (['draf', 'dikembalikan', 'pembimbing', 'admin'].includes(x.status)
+      || (x.status === 'disetujui' && tglWIB(x.dibuat) >= batas && !ulang.some(j => j.pengajuan_id === x.id))))
+    .sort((a, b) => (a.status === 'draf') - (b.status === 'draf') || String(b.dibuat).localeCompare(String(a.dibuat)));
+}
+/** id semua pengajuan TA yang ganda (dua atau lebih masih berlaku pada tahap yang sama). */
+export function idTAGanda(pengajuan, jadwal){
+  const out = new Set(), sudah = new Set();
+  for (const p of (pengajuan || []).filter(x => x.jenis === 'ta')) {
+    const k = nimTA(p) + '|' + (p.data?.tahap_ta || '');
+    if (sudah.has(k)) continue;
+    sudah.add(k);
+    const xs = pengajuanTABerlaku(pengajuan, jadwal, p.nim, p.data?.tahap_ta);
+    if (xs.length > 1) xs.forEach(x => out.add(x.id));
+  }
+  return out;
+}
+
 export const TINGKAT = [['internasional', 'Internasional'], ['nasional', 'Nasional'], ['wilayah_lokal', 'Wilayah/lokal']];
 export const BIDANG = [['akademik', 'Akademik'], ['non_akademik', 'Non-akademik']];
 

@@ -183,6 +183,10 @@ const pmKetSipil = p => {
   if (luar.length === o.length) return 'Tidak ada mahasiswa Teknik Sipil (NIM tidak ada di data mahasiswa); baris LKPS tetap dibuat apa adanya, periksa di Data prodi.';
   return 'Tidak dimasukkan ke tabel LKPS (bukan mahasiswa Teknik Sipil): ' + luar.map(x => x.nama + (x.nim ? ` (${x.nim})` : ' (tanpa NIM)')).join(', ') + '.';
 };
+// 286: satu pengajuan TA per tahap, tiruan ringkas (disetujui yang jadwalnya mengulang tidak dihitung). Hasil = pesan tolak atau null.
+const taKembarCoba = (nim, tahap) => PM().some(o => o.jenis === 'ta' && o.nim === nim && (o.data?.tahap_ta || '') === (tahap || '')
+    && !['ditolak', 'dibatalkan'].includes(o.status) && !(DB.jadwal_ta || []).some(j => j.pengajuan_id === o.id && j.hasil === 'mengulang'))
+  ? 'NIM ini sudah punya pengajuan TA pada tahap ini. Satu mahasiswa hanya satu pengajuan untuk tiap tahap TA: buka pengajuan itu dari tautan di email kampus Anda. Tautan hilang? Minta tautan baru. Bila pengajuan itu keliru, hubungi admin prodi.' : null;
 const pmRiwayat = (p, status, oleh, catatan = null) => (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status, oleh, catatan,
   tahap: p.tahap || 'pengajuan', waktu: new Date().toISOString() });
 const pmGagal = message => ({ data: null, error: { message } });
@@ -722,6 +726,23 @@ function pmRpc(nama, a){
     p.status = 'dibatalkan'; p.diperbarui = new Date().toISOString();
     pmRiwayat(p, 'dibatalkan', saya.nama, 'Dibatalkan prodi atas permintaan: ' + al + '.'); simpan();
     return { data: 'dibatalkan', error: null };
+  }
+  // 286: hapus pengajuan TA oleh admin, tiruan (sama dengan pengajuan_hapus; tanpa pemeriksaan surat dan ta_ubah).
+  if (nama === 'pengajuan_hapus') {
+    const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
+    if (saya?.peran !== 'admin') return pmGagal('Pengajuan hanya bisa dihapus admin prodi.');
+    if (!p) return pmGagal('Pengajuan tidak ditemukan.');
+    if (p.jenis !== 'ta') return pmGagal('Hapus hanya untuk pengajuan TA; jenis lain dibatalkan.');
+    if (String(a.p_alasan || '').trim().length < 5) return pmGagal('Tulis alasan penghapusan (mis. pendaftaran ganda).');
+    if ((DB.jadwal_ta || []).some(j => j.pengajuan_id === p.id && j.status !== 'batal'))
+      return pmGagal('Pengajuan ini punya jadwal seminar/sidang. Ubah status jadwalnya menjadi batal dulu (Data prodi, Jadwal seminar/sidang TA), lalu hapus.');
+    const lain = PM().filter(o => o.jenis === 'ta' && o.id !== p.id && o.nim === p.nim), pen = x => x.data?.tahap_ta === 'penetapan_pembimbing' && x.status === 'disetujui';
+    if (pen(p) && !lain.some(pen) && lain.some(o => !['ditolak', 'dibatalkan'].includes(o.status)))
+      return pmGagal('Ini satu-satunya penetapan pembimbing mahasiswa itu, dan tahap TA lainnya masih memakainya.');
+    PM().splice(PM().indexOf(p), 1);
+    for (const t of ['pengajuan_riwayat', 'pengajuan_berkas']) DB[t] = (DB[t] || []).filter(r => r.pengajuan_id !== p.id);
+    simpan();
+    return { data: 'dihapus', error: null };
   }
   if (nama === 'pengajuan_putuskan') {
     const p = PM().find(x => x.id === a.p_id), saya = (DB.dosen || []).find(d => d.email === email());
@@ -1264,6 +1285,7 @@ function pmRpc(nama, a){
     if (!pen) return pmGagal('Pembimbing TA Anda belum ditetapkan; ajukan pembimbing TA dulu dan tunggu disetujui.');
     const lama = PM().find(o => o.jenis === 'ta' && o.nim === p.nim && o.data?.tahap_ta === a.p_tahap && ['draf', 'dikembalikan', 'pembimbing', 'admin'].includes(o.status));
     if (lama) return { data: lama.token, error: null };
+    const tolak = taKembarCoba(p.nim, a.p_tahap); if (tolak) return pmGagal(tolak);   // 286
     const d = Object.fromEntries(['judul', 'kk_ta', 'pembimbing_2', 'pembimbing_2_lain', 'pembimbing_2_instansi', 'pembimbing_2_jabatan']
       .filter(k => pen.data?.[k] != null).map(k => [k, pen.data[k]]));
     const kini = new Date().toISOString(), o = { id: baru(), jenis: 'ta', nim: pen.nim, nama: pen.nama, email: pen.email, pembimbing_id: pen.pembimbing_id,
@@ -1517,6 +1539,7 @@ function pmAppsScript(q){
     // 106/107: satu KP aktif per NIM.
     if (q.jenis === 'kp' && PM().some(o => o.nim === q.nim && o.jenis === 'kp' && !['ditolak', 'dibatalkan'].includes(o.status) && !(o.tahap === 'selesai' && o.status === 'disetujui')))
       return { ok: false, error: 'NIM ini masih punya KP yang dalam proses; satu mahasiswa hanya satu KP aktif. Bila surat pengantar ditolak instansi, buka tautan pengajuan itu dan laporkan di "Jawaban instansi" (ditolak); sesudah itu pengajuan baru bisa dibuat. Tautan hilang? Minta tautan baru.' };
+    if (q.jenis === 'ta') { const tolak = taKembarCoba(q.nim, q.data?.tahap_ta); if (tolak) return { ok: false, error: tolak }; }   // 286
     const t = 'tokencoba' + baru() + 'x'.repeat(30), p = { id: baru(), jenis: q.jenis, nim: q.nim, nama: q.nama, email: q.nim + '@student.contoh.ac.id',
       pembimbing_id: q.pembimbing_id, data: q.data, status: 'draf', token: t, dibuat: new Date().toISOString(), diperbarui: new Date().toISOString() };
     pmTandaiSipil(p); PM().push(p); pmRiwayat(p, 'draf', 'mahasiswa'); simpan();

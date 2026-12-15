@@ -5,7 +5,7 @@ import { periksaStruktur } from './templat-cpl.js?v=76a476c9';
 import { cplMK, dataTemplat, statusStruktur } from './cpmk.js?v=af8c24d6';
 import { bolehTinjau, cariTinjauan, statusTindak, petaRps, daftarSemester as semesterTinjau, mkSemester as mkTinjau } from './tinjauan-rps.js?v=cd1785ab';
 import { kelengkapan, mkSemester, daftarSemester } from './portofolio.js?v=ca66d12e';
-import { luarProdi } from './koordinator-mk.js?v=e3f53863';
+import { luarProdi } from './koordinator-mk.js?v=db96eb26';
 
 const kecil = s => String(s || '').trim().toLowerCase();
 // Jurnal perkuliahan (206): d.jurnal = Map `${ta}|${semester}|${KODE}|${kelas}` -> rekapJurnal; lengkap memenuhi komponen BAP.

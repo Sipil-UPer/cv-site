@@ -55,7 +55,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=8971c410">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <link rel="modulepreload" href="permintaan-dosen.js?v=f650b3ff">
 <link rel="modulepreload" href="insentif.js?v=f1ed4bd3">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -101,7 +102,8 @@ addEventListener('error', function (e) {
 // dibuat di Andin), dan mengunggah surat yang sudah jadi. Logika murni: permintaan-dosen.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=8971c410';
-import { appsScript } from './pengajuan-mhs.js?v=907888f9';
+import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
+import { appsScript } from './pengajuan-mhs.js?v=90161fd9';
 import { JENIS_PERMINTAAN, STATUS_PERMINTAAN, EKSTENSI, PDFLIB, periksaBerkas, periksaIsian, tahapan, teksMemo, urutPermintaan, rentang,
   gabungLampiran, namaLampiran, tahapanInsentif, bagianInsentif, giliranInsentif, tautanInsentif, urutInsentif } from './permintaan-dosen.js?v=f650b3ff';
 import { STATUS_INSENTIF } from './insentif.js?v=f1ed4bd3';
@@ -130,9 +132,9 @@ const giliran = r => (KELOLA && ['diajukan', 'diproses'].includes(r.status)) || 
 // ---------- Formulir dosen ----------
 function htmlForm(){
   if (!AJUKAN) return '';
-  const x = UBAH || { jenis: 'surat_tugas' }, pilih = new Set(UBAH ? ditugaskan(UBAH).map(d => d.id) : [SAYA.id]);
+  const x = UBAH || { jenis: 'surat_tugas' }, pilih = new Set(UBAH ? ditugaskan(UBAH).map(d => d.id) : pilihanDosen(DOSEN).filter(d => d.id === SAYA.id).map(d => d.id));
   const ada = UBAH ? berkasDari(UBAH, 'lampiran') : [];
-  const daftar = DOSEN.filter(d => (d.aktif !== false && d.peran !== 'asesor') || pilih.has(d.id));
+  const daftar = pilihanDosen(DOSEN, pilih);   // DTPS saja; yang lain diketik di Nama lain (pemilik 2026-12-16)
   return `<section class="kartu" id="form"><h2>${UBAH ? `Lengkapi permintaan #${UBAH.id}` : 'Ajukan permintaan surat'}</h2>
     <p class="ket">Admin prodi memproses permintaan ini. Undangan yang Anda unggah menjadi lampiran memo. Perkembangannya terlihat di daftar permintaan pada halaman ini.
       <b>Insentif publikasi</b> diklaim di <a href="karya.html">Karya saya</a>; klaimnya juga tampil di daftar ini.</p>
@@ -145,7 +147,7 @@ function htmlForm(){
       <label for="fTempat">Tempat</label><input type="text" id="fTempat" maxlength="300" value="${esc(x.tempat)}" placeholder="Kota dan lokasi, atau daring">
       <span id="lDosen">Yang ditugaskan</span><div role="group" aria-labelledby="lDosen"><input type="search" id="fCari" placeholder="Saring nama dosen" aria-label="Saring nama dosen">
         <div class="pilih" id="fDosen">${daftar.map(d => `<label data-n="${esc((d.nama_gelar || d.nama).toLowerCase())}"><input type="checkbox" value="${esc(d.id)}"${pilih.has(d.id) ? ' checked' : ''}> ${esc(d.nama_gelar || d.nama)}</label>`).join('')}</div></div>
-      <label for="fLain">Nama lain</label><textarea id="fLain" maxlength="1000" placeholder="Mahasiswa atau tendik yang ikut ditugaskan, satu nama per baris (opsional)">${esc(x.nama_lain)}</textarea>
+      <label for="fLain">Nama lain</label><textarea id="fLain" maxlength="1000" placeholder="Dosen di luar prodi, tendik, atau mahasiswa yang ikut ditugaskan, satu nama per baris (opsional)">${esc(x.nama_lain)}</textarea>
       <label for="fButuh">Dibutuhkan paling lambat</label><span><input type="date" id="fButuh" value="${esc(x.dibutuhkan)}"></span>
       <label for="fKet">Keterangan</label><textarea id="fKet" maxlength="3000" placeholder="Hal lain yang perlu diketahui admin">${esc(x.keterangan)}</textarea>
       <label for="fBerkas">Undangan</label><div>${ada.length ? `<ul class="berkas">${ada.map(b => `<li>${esc(b.nama)} <button type="button" class="b" data-hapus="${b.id}">Hapus</button></li>`).join('')}</ul>` : ''}
@@ -334,7 +336,7 @@ async function mulai(){
   if (!SAYA) return;
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   KELOLA = SAYA.peran === 'admin' || (SAYA.koordinator || []).includes('kaprodi'); AJUKAN = KELOLA || SAYA.peran === 'dosen';
-  const [d] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran').order('nama'), muat(), muatKlaim()]);
+  const [d] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran,dtps').order('nama'), muat(), muatKlaim()]);
   if (d.error) throw new Error(d.error.message);
   DOSEN = d.data || [];
   const id = +(location.hash.match(/^#p-(\d+)$/) || [])[1], r = DATA.find(x => x.id === id);

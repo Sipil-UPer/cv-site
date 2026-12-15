@@ -93,11 +93,11 @@
 <link rel="modulepreload" href="rincian.js?v=6813f251">
 <link rel="modulepreload" href="menu.js?v=8971c410">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="data-butir.js?v=67337b8a">
+<link rel="modulepreload" href="data-butir.js?v=1adaaf96">
 <link rel="modulepreload" href="butir-data.js?v=1200f2d8">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
-<link rel="modulepreload" href="bkd.js?v=175e98f0">
+<link rel="modulepreload" href="bkd.js?v=748708db">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -106,11 +106,11 @@
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
-<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
-<link rel="modulepreload" href="prestasi.js?v=81fde2e3">
+<link rel="modulepreload" href="prestasi.js?v=4c770713">
 <link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
@@ -155,11 +155,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { BUTIR, isiPetaBukti, cariBukti, daftarBukti, kolomBukti } from './rincian.js?v=6813f251';
 import { pasangMenu } from './menu.js?v=8971c410';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { dataButir, pendukungButir, ambilDataButir, htmlTabelData, BUTIR_RINCIAN_DATA } from './data-butir.js?v=67337b8a';
+import { dataButir, pendukungButir, ambilDataButir, htmlTabelData, BUTIR_RINCIAN_DATA } from './data-butir.js?v=1adaaf96';
 import { BUTIR_DATA } from './butir-data.js?v=1200f2d8';
 import { BUTIR_MANUAL, kunciButir } from './butir-manual.js?v=d3f77753';
 import { htmlRencana, buktiButir } from './rencana-bukti.js?v=6ca842ca';
-import { bukaLKD } from './bkd.js?v=175e98f0';
+import { bukaLKD } from './bkd.js?v=748708db';
 // Penelusuran 2026-12-15: asesor tidak boleh membuka Isian butir; tautannya diganti teks agar tidak buntu.
 let ISI_BUTIR = true;
 const tautIsi = t => ISI_BUTIR ? `<a href="input-butir.html">${t}</a>` : `${t} (diisi admin prodi/GKM)`;

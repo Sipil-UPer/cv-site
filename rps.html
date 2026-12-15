@@ -128,12 +128,13 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="rps-prompt.js?v=8d47eb6d">
@@ -182,6 +183,7 @@ addEventListener('error', function (e) {
 // Pengesahan (112): dosen mengajukan -> Kaprodi aktif mengesahkan atau mengembalikan; daftar revisi (bagian F) otomatis.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=8971c410';
+import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { bolehMutu, aktifPada, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { cplMK } from './cpmk.js?v=af8c24d6';
@@ -189,7 +191,7 @@ import { JENIS_ASESMEN, JENIS_MK, DIREKTORI, jenisAsesmen, bloom, hots, rapikanR
   namaBerkasRps, penyusunMK, jalurUniversitas, luaranDosen, sitasiKarya, kodePustaka, revisiDariLog, tanggalLokal, waktuLokal, evaluasiDariData, BENTUK, SCL, rekapRps, BENTUK_INTEGRASI,
   bedaRps, salinRps, rpsDariSilabus, ASESMEN_TES, BUTIR_REVIEW, SKALA_REVIEW, KESIMPULAN_REVIEW, rerataReview, butirKosongReview, faktaReview, STATUS_TANGGAPAN, butirTanggapan, sudahDitanggapi, PEMANDU_REVIEW, JAWAB_PEMANDU, kunciTanya, jawabanPemandu, ringkasPemandu, saranSkor, saranKesimpulan, periksaKirimReview, rubrikKosong, kriteriaKosong, rentangPekan, susunanMK, jenisMK, bagiParitas, saringMK, ringkasSemester, htmlRingkasSemester, htmlSaringan, ubahSaringan, esignRps, paritas } from './rps.js?v=2b15ca22';
 import { JENIS_PETA, relasiPeta, petaSvg, usulPeta } from './rps-peta.js?v=ee0d0f80';
-import { keB64 } from './pengajuan-mhs.js?v=907888f9';
+import { keB64 } from './pengajuan-mhs.js?v=90161fd9';
 import { bacaTinjauan, bahanTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { promptRps } from './rps-prompt.js?v=8d47eb6d';
@@ -247,10 +249,10 @@ addEventListener('beforeunload', e => { if (KOTOR) { e.preventDefault(); e.retur
 async function muat(){
   // Percepat (pemilik 2026-12-03): semua bacaan dikirim BERSAMAAN (dulu 7 gelombang berurutan); cadangan kolom tetap berurutan
   // di dalam masing-masing pembacanya.
-  const kolomDosen = 'id,nama,nidn,email,peran,aktif,nip,nama_gelar';
+  const kolomDosen = 'id,nama,nidn,email,peran,aktif,nip,nama_gelar,dtps';
   const bacaDosen = async () => {
     const dq = await sb.from('dosen').select(kolomDosen).order('nama');
-    return dq.error ? sb.from('dosen').select('id,nama,nidn,email,peran,aktif,nip').order('nama') : dq;   // sebelum patch 111
+    return dq.error ? sb.from('dosen').select('id,nama,nidn,email,peran,aktif,nip,dtps').order('nama') : dq;   // sebelum patch 111
   };
   // Kolom pengesahan (112); sebelum patch itu dibaca tanpa kolom tersebut.
   const bacaRps = async () => {
@@ -1235,7 +1237,7 @@ $('isi').addEventListener('input', e => { const d = e.target.closest?.('details.
 function htmlReview(){
   if (!REVIEW) return '';
   const pengembang = RPS.get(PILIH)?.data?.pengembang || R?.pengembang, saya = REVIEW.find(v => v.saya);
-  const calon = DOSEN.filter(d => d.id !== pengembang && !REVIEW.some(v => v.reviewer_id === d.id));
+  const calon = pilihanDosen(DOSEN).filter(d => d.id !== pengembang && !REVIEW.some(v => v.reviewer_id === d.id));
   const baris = REVIEW.map(v => { const rr = rerataReview(v.skor);
     return `<tr><td>${esc(v.nama)}${v.saya ? ' <span class="ket">(Anda)</span>' : ''}</td>
       <td>${v.kirim_pada ? `terkirim ${esc(waktuLokal(v.kirim_pada))}${v.revisi > 1 ? ` <span class="ket">(RPS rev. ${v.revisi - 1})</span>` : ''}${

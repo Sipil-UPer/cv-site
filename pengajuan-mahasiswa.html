@@ -81,16 +81,16 @@
 <link rel="modulepreload" href="menu.js?v=8971c410">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
-<link rel="modulepreload" href="rekap-kp.js?v=8b7c5ecc">
+<link rel="modulepreload" href="rekap-kp.js?v=a12f4306">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=b75809e2">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=526c8e62">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
-<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -148,16 +148,16 @@ import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksA
          semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
          labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
-         SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=907888f9';
+         idTAGanda, SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=90161fd9';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=8b7c5ecc';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=a12f4306';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=b75809e2';
+import { isiTA } from './ta-jadwal-isi.js?v=526c8e62';
 import { bubuhkanQR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
-import { calonTA } from './dosen-hitung.js?v=882cfc5f';
+import { calonTA } from './dosen-hitung.js?v=c9911183';
 import { statusBimbingan, sahBimbingan, labelCara } from './bimbingan-ta.js?v=19b55c55';
 import { ASPEK_INSTANSI, ASPEK_PRODI, BOBOT_INSTANSI, nilaiLengkap, nilaiAkhir, bacaNilai, kurangSeminar, seminarBerlaku } from './seminar-kp.js?v=8482948d';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -178,6 +178,7 @@ let BATAS = BATAS_KEMIRIPAN;   // 185: batas persen kemiripan sidang akhir (ta_k
 // Seminar/sidang TA (94): daftar dosen (NIDN, nama) untuk penguji; jadwal per pengajuan.
 let MKP = [];   // 196: MK pilihan K26 dari data.json
 let DOSEN = [], CALON = [], JADWAL = new Map(), SEMUA_JADWAL = [], MODEL = null;   // MODEL: mesin Cari pembimbing (usulan penguji)
+let GANDA = new Set();   // 286: id pengajuan TA yang ganda
 // Pembimbing KP ditetapkan koordinator KP/admin (107): beban dan kuota per TS (kp_beban), Map ts -> baris.
 let BEBAN = new Map();
 const tsKP = p => tsDari(String(acuanSemesterKP(p.data) || geserLiburKP(p.data_selesai?.tanggal_mulai || p.data?.tanggal_mulai || p.data?.rencana_mulai || '')
@@ -229,6 +230,17 @@ async function batalProdi(id, tombol){
   await muat(); gambar(); gambarRekap();
 }
 
+// 286 (pemilik 2026-12-16): TA satu pengajuan per tahap; yang terlanjur ganda dihapus permanen oleh admin (salinan isian di jejak).
+async function hapusTA(id, tombol){
+  const p = DATA.find(x => x.id === id);
+  const alasan = (prompt(`HAPUS PERMANEN ${labelJenisKartu(p)} ${p.nama} (${p.nim}), dibuat ${tgl(p.dibuat)}, ${labelStatus(p)}?\nRiwayatnya ikut terhapus dan tidak bisa dikembalikan; berkas tetap di Drive prodi.\n\nTulis alasan (wajib), mis. "pendaftaran ganda".`) || '').trim();
+  if (!alasan) return;
+  tombol.disabled = true;
+  const { error } = await sb.rpc('pengajuan_hapus', { p_id: id, p_alasan: alasan });
+  if (error) { tombol.disabled = false; return alert(/function.*pengajuan_hapus/.test(error.message) ? 'Patch 286 belum dijalankan.' : error.message); }
+  await muat(); gambar(); gambarRekap();
+}
+
 // 250: pengajuan lomba/luaran yang belum selesai dicocokkan dengan data mahasiswa saat ini (cek_nim_sipil, maks. 50 NIM per
 // panggilan); yang sudah selesai memakai tanda tersimpan. Gagal (mis. patch 247 belum jalan): tanda tersimpan saja.
 async function cocokSipil(xs){
@@ -276,6 +288,7 @@ async function muat(){
   DOSEN = (dq.data || []).filter(d => d.aktif && d.nidn);
   CALON = DOSEN.filter(d => calonTA(d));
   SEMUA_JADWAL = jq.error ? [] : jq.data || [];
+  GANDA = idTAGanda(DATA, SEMUA_JADWAL);   // 286
   JADWAL = new Map(SEMUA_JADWAL.filter(j => j.pengajuan_id).map(j => [j.pengajuan_id, j]));
   // Beban/kuota hanya untuk TS pengajuan KP yang pembimbingnya bisa ditetapkan; sebelum patch 107: kosong.
   BEBAN = new Map();
@@ -383,7 +396,7 @@ function kartu(p){
       <span class="judul">${esc(judulPengajuan(p))}</span><span class="meta">${esc(p.nama)} · ${esc(p.nim)} · ${layanan(p) ? (p.dosen?.nama ? 'dosen wali ' + esc(p.dosen.nama) : p.jenis === 'cuti' ? 'dosen wali belum ditentukan' : 'ke Kaprodi')
         : JENIS[p.jenis]?.tanpaPembimbing ? 'tanpa pembimbing'
         : p.jenis === 'kabar' && !p.dosen?.nama ? 'tanpa dosen pendamping' : esc(p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—')}</span>
-      <span class="lencana${saya ? ' saya' : ''}">${esc(labelStatus(p))}${saya ? ' · menunggu Anda' : ''}</span>
+      <span class="lencana${saya ? ' saya' : ''}">${esc(labelStatus(p))}${saya ? ' · menunggu Anda' : ''}</span>${GANDA.has(p.id) ? '<span class="lencana saya">ganda</span>' : ''}
       <span class="meta">${esc(tgl(p.diperbarui))}</span></summary>
     <div class="badan">
       <div><h3>Isian</h3><dl>${ringkas(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -392,7 +405,11 @@ function kartu(p){
         ${boleh(p) ? `<p style="margin:8px 0 0"><a class="b" href="pengajuan.html?pratinjau=${p.id}" target="_blank" rel="noopener"
           title="Halaman pengajuan ini persis seperti dilihat mahasiswa (hanya-baca), dan apakah tombol Kirim akan berhasil">Lihat seperti mahasiswa</a>
           ${bolehBatalProdi(p) ? `<button type="button" class="b" data-batal-prodi="${p.id}"
-            title="Atas permintaan mahasiswa (mis. salah jalur). Alasan wajib; berkas tetap di folder Drive prodi.">Batalkan pengajuan</button>` : ''}</p>` : ''}
+            title="Atas permintaan mahasiswa (mis. salah jalur). Alasan wajib; berkas tetap di folder Drive prodi.">Batalkan pengajuan</button>` : ''}
+          ${p.jenis === 'ta' && SAYA.peran === 'admin' ? `<button type="button" class="b" data-hapus-ta="${p.id}"
+            title="Untuk pendaftaran ganda. Terhapus permanen; alasan wajib.">Hapus pengajuan</button>` : ''}</p>
+        ${GANDA.has(p.id) ? `<p class="ket"><b>Ganda:</b> mahasiswa ini punya pengajuan lain pada tahap TA yang sama. ${SAYA.peran === 'admin' ? 'Simpan satu, hapus yang lain.'
+          : 'Minta admin prodi menghapus yang keliru.'}${JADWAL.get(p.id) && JADWAL.get(p.id).status !== 'batal' ? ' Pengajuan ini punya jadwal: batalkan dulu di <a href="data-prodi.html?tab=jadwal_ta">Jadwal seminar/sidang TA</a> sebelum menghapusnya.' : ''}</p>` : ''}` : ''}
         ${p.prestasi_id ? '<p class="ket">Sudah tercatat di Prestasi mahasiswa (Data prodi).</p>' : ''}
         ${p.jenis === 'kabar' && p.status === 'disetujui' ? '<p class="ket">Sudah terbit di <a href="kabar-kegiatan.html">Kabar kegiatan</a> (tampil di situs publik setelah situs dibangun ulang).</p>' : ''}</div>
       <div><h3>Berkas</h3>${p.jenis === 'kabar' ? htmlFotoKabar(berkas) : ''}<ul class="polos">${berkas.map(b => `<li><div class="isi">${esc(labelBerkas(b.jenis, [...YUD, ...BERKAS_TA]))}
@@ -945,6 +962,10 @@ function gambar(){
     && (!cari || `${p.nama} ${p.nim} ${judulPengajuan(p)} ${p.dosen?.nama || ''}`.toLowerCase().includes(cari)));
   // Jenis = Semua: dikelompokkan per jenis dengan judul dan jumlah (pemilik 2026-11-30).
   const gs = kelompokJenis(xs);
+  const ganda = new Set(DATA.filter(p => GANDA.has(p.id)).map(p => p.nim));
+  $('taGanda').innerHTML = ganda.size ? `<div class="kotak-rekap"><b>${ganda.size} mahasiswa punya pengajuan TA ganda</b> (satu pengajuan per tahap): ${
+    [...ganda].map(n => `<button type="button" class="b" data-ganda="${esc(n)}">${esc(DATA.find(p => p.nim === n).nama)}</button>`).join(' ')}</div>` : '';
+  document.querySelectorAll('[data-ganda]').forEach(b => { b.onclick = () => { TAB = 'semua'; $('fJenis').value = 'ta'; $('fCari').value = b.dataset.ganda; gambar(); }; });
   $('daftar').innerHTML = !xs.length ? '<p class="kosong">Tidak ada pengajuan untuk saringan ini.</p>'
     : jenis || gs.length < 2 ? xs.map(kartu).join('')
     : gs.map(g => `<h3 class="kelompok-jenis"><span class="lencana jenis j-${esc(g.jenis)}">${esc(g.nama)}</span><span class="n">${g.xs.length} pengajuan</span></h3>${g.xs.map(kartu).join('')}`).join('');
@@ -952,6 +973,7 @@ function gambar(){
   document.querySelectorAll('details.kartu').forEach(d => { d.ontoggle = () => { d.open ? BUKA.add(+d.dataset.id) : BUKA.delete(+d.dataset.id); }; });
   document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(b); });
   document.querySelectorAll('[data-batal-prodi]').forEach(b => { b.onclick = () => batalProdi(+b.dataset.batalProdi, b); });
+  document.querySelectorAll('[data-hapus-ta]').forEach(b => { b.onclick = () => hapusTA(+b.dataset.hapusTa, b); });   // 286
   document.querySelectorAll('[data-aksi]').forEach(b => { b.onclick = () => putuskan(+b.dataset.p, b.dataset.aksi, b); });
   ISI.pasang($('daftar'));   // 249: penguji dan jadwal seminar/sidang
   document.querySelectorAll('[data-tetapkan]').forEach(b => { b.onclick = () => tetapkan(+b.dataset.tetapkan, b); });
@@ -1162,6 +1184,7 @@ async function mulai(){
       <input id="fCari" type="search" placeholder="Cari nama, NIM, instansi, lomba" aria-label="Cari">
     </div>
     <p class="msg ok" id="mAtas" role="status"></p>
+    <div id="taGanda"></div>
     <div id="daftar"></div>`;
   gambarRekap();
   pasangUbahDosen($('taUbah'), sb, SAYA, koorTA()).catch(() => {});   // 276: formulir ganti pembimbing / ubah judul TA

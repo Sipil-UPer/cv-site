@@ -9,7 +9,7 @@
      lingkup  umum, C1..C7 (kriteria), b1..b60 (butir)
    Isian tersimpan ditulis dengan token ⟪teks⟫: tampil tanpa sorot di Word.
    ===================================================================== */
-import { dokumenKriteria, labelDokumenLED, tokenTautan } from './led-isi.js?v=7edb0fd3';
+import { dokumenKriteria, labelDokumenLED, tokenTautan } from './led-isi.js?v=4cdde1c4';
 
 const rentangNo = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
 export const KRITERIA = {
@@ -272,7 +272,8 @@ export const penulisNarasi = dosen => (dosen || []).filter(d => d.aktif !== fals
 
 // Yang bisa dicentang masuk tim. Admin selalu boleh menulis, jadi centangnya hanya
 // menentukan namanya tertulis di LED. Asesor tidak pernah masuk tim.
-export const calonTim = dosen => (dosen || []).filter(d => d.aktif !== false && d.peran !== 'asesor');
+// Pemilik 2026-12-16: hanya DTPS; yang sudah dicentang tetap tampil supaya bisa dilepas.
+export const calonTim = dosen => (dosen || []).filter(d => d.aktif !== false && d.peran !== 'asesor' && (d.dtps !== false || d.tim_penyusun));
 
 // Susunan sesudah satu anggota digeser (arah -1 naik, 1 turun); di ujung tidak berubah.
 export function geserTim(ids, id, arah){

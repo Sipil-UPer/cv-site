@@ -77,10 +77,10 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=8971c410">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
-<link rel="modulepreload" href="kalender.js?v=8f8a05e3">
+<link rel="modulepreload" href="kalender.js?v=7e427fc8">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
-<link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
+<link rel="modulepreload" href="jadwal-berhalangan.js?v=a8c87ced">
+<link rel="modulepreload" href="kalender-saya.js?v=d8ac5e9b">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -130,10 +130,10 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=8971c410';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
-import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan, pengingatKegiatan } from './kalender.js?v=8f8a05e3';
+import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan, pengingatKegiatan } from './kalender.js?v=7e427fc8';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
-import { hariISO } from './jadwal-berhalangan.js?v=97a94331';
-import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=2ed03f13';
+import { hariISO } from './jadwal-berhalangan.js?v=a8c87ced';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=d8ac5e9b';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

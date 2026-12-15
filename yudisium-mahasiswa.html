@@ -68,7 +68,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=c51075d5">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -102,9 +102,9 @@ import { pasangKerangka } from './kerangka.js?v=c51075d5';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=1bbd2c1f')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=3606e968')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
-import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=907888f9';
+import { BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, keB64, bukaBerkas, appsScript, tglIndo } from './pengajuan-mhs.js?v=90161fd9';
 import { buatPdfForm, kurangDaftar, muatLogo, tanggalForm } from './form-yudisium.js?v=93a1fe35';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

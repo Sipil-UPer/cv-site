@@ -52,12 +52,13 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="karier.js?v=2e811355">
-<link rel="modulepreload" href="kelas.js?v=a2004de5">
+<link rel="modulepreload" href="kelas.js?v=213aa5a3">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -74,7 +75,6 @@
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="rps-docx.js?v=9eecce1d">
-<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
@@ -109,6 +109,7 @@ addEventListener('error', function (e) {
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=8971c410';
+import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
 import { punya } from './koordinator.js?v=462902c1';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
@@ -117,7 +118,7 @@ import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, har
   from './surat.js?v=2ac1342a';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { drafSkAsisten } from './karier.js?v=2e811355';
-import { drafSkPengajaran, tandaGolongan } from './kelas.js?v=a2004de5';
+import { drafSkPengajaran, tandaGolongan } from './kelas.js?v=213aa5a3';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -135,6 +136,13 @@ const jenisDari = k => JENIS.find(j => j.kode === k) || { kode: k, nama: k, pena
 // 278 (pemilik 2026-12-10): SK tidak disahkan di situs; draf SK = lampiran untuk memo ke fakultas, lalu SK bertanda tangan diunggah.
 const SK_JENIS = k => jenisDari(k).urutan === 'sk';
 const namaDosen = id => { const d = DOSEN.find(x => x.id === id); return d ? (d.nama_gelar || d.nama) : '?'; };
+// Pilihan dosen (pemilik 2026-12-16): DTPS saja; non-DTPS dan staf di lipatan, terbuka bila ada yang dicentang (mis. dosen luar di SK pengajaran).
+function htmlPilihDosen(pilih){
+  const cek = d => `<label data-nama="${esc((d.nama_gelar || d.nama).toLowerCase())}"><input type="checkbox" value="${d.id}"${pilih.has(d.id) ? ' checked' : ''}> ${esc(d.nama_gelar || d.nama)}</label>`;
+  const utama = new Set(pilihanDosen(DOSEN).map(d => d.id)), lain = DOSEN.filter(d => !utama.has(d.id));
+  return DOSEN.filter(d => utama.has(d.id)).map(cek).join('') + (lain.length ? `<details class="lain" style="column-span:all;grid-column:1/-1"${lain.some(d => pilih.has(d.id)) ? ' open' : ''}><summary>Di luar DTPS (${lain.length})</summary>${lain.map(cek).join('')}</details>` : '');
+}
+const bukaLain = () => document.querySelectorAll('#fDosen details.lain').forEach(x => { if (x.querySelector('input:checked')) x.open = true; });
 function tulis(id, k, t){ const m = $(id); if (m) { m.className = 'pesan ' + k; m.textContent = t; } }
 // Unggah berkas SK (pemilik 2026-11-28): pustaka dokumen prodi lewat Apps Script; Apps Script menerima admin (dan koordinator
 // bidangnya), jadi tombol unggah hanya untuk admin. Konfigurasi sama dengan halaman lain (config.js UPLOAD_*).
@@ -239,8 +247,7 @@ function htmlForm(){
         <div class="alat" style="margin:4px 0"><input type="search" id="fCariDosen" placeholder="Saring nama dosen">
           <label class="b kecil" title="Nama dosen di PDF SK (dengan atau tanpa gelar) atau NIDN-nya dicentang otomatis">Baca nama dari PDF
             <input type="file" id="fBacaPdf" accept=".pdf,application/pdf" hidden></label><span class="pesan" id="mBacaPdf" role="status"></span></div>
-        <div class="pilih-dosen" id="fDosen">${DOSEN.map(d => `<label data-nama="${esc((d.nama_gelar || d.nama).toLowerCase())}"><input type="checkbox" value="${d.id}"${
-          (x.dosen_ids || []).includes(d.id) ? ' checked' : ''}> ${esc(d.nama_gelar || d.nama)}</label>`).join('')}</div></div>
+        <div class="pilih-dosen" id="fDosen">${htmlPilihDosen(new Set(x.dosen_ids || []))}</div></div>
       <div class="lebar" id="fRincian">${htmlRincian()}</div>
       <label class="lebar">Lampiran atau konsep (tautan https, mis. Google Drive; opsional)
         <input type="url" id="fLampiran" value="${esc(x.lampiran_url || '')}"></label>
@@ -282,7 +289,7 @@ function pasangRincian(){
     const d = await ambilDrafKelas(ta, sm).catch(e => ({ galat: e.message }));
     if (d.galat) { $('bRincian').disabled = false; return tulis('mRincian', 'galat', d.galat); }
     RINCIAN = d.rincian;
-    document.querySelectorAll('#fDosen input').forEach(c => { c.checked = d.dosen_ids.includes(c.value); });
+    document.querySelectorAll('#fDosen input').forEach(c => { c.checked = d.dosen_ids.includes(c.value); }); bukaLain();
     $('fRincian').innerHTML = htmlRincian(); pasangRincian();
     tulis('mRincian', 'ok', `Lampiran diperbarui: ${d.nDosen} dosen, ${d.nKelas} kelas; daftar dosen disesuaikan. Klik Simpan.`
       + (d.tanpaDosen.length ? ` ${d.tanpaDosen.length} kelas belum punya dosen: ${d.tanpaDosen.join(', ')}.` : ''));
@@ -302,7 +309,7 @@ function pasangRincian(){
       const h = bacaLampiranExcel(rows, DOSEN, tandaGolongan);
       if (!h.rincian.length) return tulis('mRincian', 'galat', h.galat.join(' '));
       RINCIAN = h.rincian;
-      document.querySelectorAll('#fDosen input').forEach(c => { if (h.ids.includes(c.value)) c.checked = true; });
+      document.querySelectorAll('#fDosen input').forEach(c => { if (h.ids.includes(c.value)) c.checked = true; }); bukaLain();
       $('fRincian').innerHTML = htmlRincian(); pasangRincian();
       tulis('mRincian', h.galat.length ? 'galat' : 'ok', `Lampiran dari Excel: ${h.rincian.length} baris, ${h.ids.length} dosen (dicentang). Klik Simpan.`
         + (h.galat.length ? ' Dilewati: ' + h.galat.slice(0, 5).join(' ') + (h.galat.length > 5 ? ` (+${h.galat.length - 5} lagi)` : '') : ''));
@@ -317,7 +324,7 @@ async function centangDariPdf(f){
     const teks = await bacaTeksPdf(f);
     if (!teks.trim()) return tulis('mBacaPdf', 'galat', 'PDF tidak memuat teks (hasil pindaian); centang nama secara manual.');
     const xs = namaDosenDariTeks(teks, DOSEN), ids = xs.map(x => x.id), nomor = nomorSkDariTeks(teks);
-    document.querySelectorAll('#fDosen input').forEach(c => { if (ids.includes(c.value)) c.checked = true; });
+    document.querySelectorAll('#fDosen input').forEach(c => { if (ids.includes(c.value)) c.checked = true; }); bukaLain();
     if (nomor && $('fNomor') && !$('fNomor').value.trim()) $('fNomor').value = nomor;   // diperiksa admin
     tulis('mBacaPdf', xs.length ? 'ok' : 'galat', xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}. Periksa sebelum simpan.`
       : 'Tidak ada nama dosen yang dikenali di PDF; centang secara manual.');
@@ -540,8 +547,7 @@ function pasang(){
     if (el.dataset.panelSk) { el.innerHTML = ''; delete el.dataset.panelSk; return; }
     el.dataset.panelSk = '1';   // bukan data-tercatat: pemilih tombol tidak boleh mengenai panel
     const lampiran = new Set([...(s.dosen_ids || []), ...(s.rincian || []).map(r => r.dosen_id)]);
-    const daftar = pilih => DOSEN.map(d => `<label data-nama="${esc((d.nama_gelar || d.nama).toLowerCase())}"><input type="checkbox" value="${d.id}"${
-      pilih.has(d.id) ? ' checked' : ''}> ${esc(d.nama_gelar || d.nama)}</label>`).join('');
+    const daftar = htmlPilihDosen;
     el.innerHTML = `<div class="form" style="margin:6px 0">
         <label>Nomor SK (dari fakultas) <input type="text" id="${p}Nomor" maxlength="120"></label>
         <label>Tanggal SK <input type="date" id="${p}Tanggal"></label>
@@ -622,7 +628,8 @@ function pasang(){
     const aturAjukan = () => { if ($('bSimpanAjukan')) $('bSimpanAjukan').style.display = $('fArsip').checked || SK_JENIS($('fJenis').value) ? 'none' : ''; };
     $('fArsip').onchange = e => { $('fArsipIsi').style.display = e.target.checked ? '' : 'none'; aturAjukan(); };
     $('fJenis').addEventListener('change', aturAjukan);
-    $('fCariDosen').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#fDosen label').forEach(l => { l.style.display = l.dataset.nama.includes(q) ? '' : 'none'; }); };
+    $('fCariDosen').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#fDosen label').forEach(l => { l.style.display = l.dataset.nama.includes(q) ? '' : 'none'; });
+      const l = document.querySelector('#fDosen details.lain'); if (l && q) l.open = [...l.querySelectorAll('label')].some(x => x.style.display !== 'none'); };
     $('fBacaPdf').onchange = e => centangDariPdf(e.target.files[0]);
     if ($('fBerkasUnggah')) $('fBerkasUnggah').addEventListener('change', e => centangDariPdf(e.target.files[0]));   // 278
   }
@@ -774,7 +781,7 @@ async function mulai(){
   SAYA = await gerbang(sb);
   if (!SAYA) return;
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
-  const [ds, dj] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,aktif,peran').order('nama'),
+  const [ds, dj] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,aktif,peran,dtps').order('nama'),
     fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
   DOSEN = (ds.data || []).filter(d => d.aktif !== false && !['asesor'].includes(d.peran));
   // 278: golongan dosen untuk kolom status lampiran dari Excel (DTPS/DT/DTT); gagal = semua DTPS.
