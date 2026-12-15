@@ -42,7 +42,7 @@
   textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:12.5px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=755126db">
+<link rel="modulepreload" href="menu.js?v=750f0ace">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="portofolio-cpl.js?v=3dc05ed5">
@@ -92,7 +92,7 @@ addEventListener('error', function (e) {
 // di Drive prodi lewat Apps Script. Admin mengimpor daftar kelas, memantau yang belum,
 // dan mengirim pengingat. run_cpl.py mengunduh berkas dengan kunci CPL_KUNCI.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=755126db';
+import { gerbang } from './menu.js?v=750f0ace';
 import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { bacaTemplatCPL, hitungPortofolio, ringkasanSimpan, periksaIsian, tindakLalu, ringkasTL, STATUS_TL } from './portofolio-cpl.js?v=3dc05ed5';
@@ -153,7 +153,7 @@ function gambar(){
     <div class="kartu"><h2>${ADMIN ? 'Semua kelas' : 'Kelas saya'}</h2>
       ${tampil.length ? `<div class="gulir"><table class="ds"><thead><tr><th>MK</th><th>Kelas</th>${ADMIN ? '<th>Dosen</th>' : ''}<th>Status</th><th>Unggah</th></tr></thead><tbody>
       ${tampil.map(k => { const boleh = ADMIN || milik.includes(k);
-        return `<tr><td><b>${esc(k.kode_mk)}</b> ${esc(k.nama_mk || '')}<br><a class="ket" href="cpmk.html?kode=${encodeURIComponent(k.kode_mk)}&kelas=${k.id}">templat terisi</a></td><td>${esc(k.kelas)}</td>
+        return `<tr id="kelas-${k.id}"><td><b>${esc(k.kode_mk)}</b> ${esc(k.nama_mk || '')}<br><a class="ket" href="cpmk.html?kode=${encodeURIComponent(k.kode_mk)}&kelas=${k.id}">templat terisi</a></td><td>${esc(k.kelas)}</td>
           ${ADMIN ? `<td>${esc(DOSEN.get(k.dosen_email.toLowerCase()) || k.dosen_email)}<br><small class="ket">${esc(k.dosen_email)}</small></td>` : ''}
           <td>${k.terakhir ? `<span class="sudah">sudah</span><br><small class="ket">${esc(tgl(k.terakhir.diunggah))} · versi ${k.versi}${ADMIN && k.terakhir.oleh ? ` · ${esc(k.terakhir.oleh)}` : ''}</small>
             ${ADMIN ? `<br><a href="${esc(k.terakhir.url)}" target="_blank" rel="noopener">buka berkas</a>` : ''}` : '<span class="belum">belum</span>'}</td>
@@ -517,6 +517,9 @@ async function mulai(){
   gambar();
   // #periksa-porto dari Tugas saya (penelusuran 2026-12-15).
   if (location.hash === '#periksa-porto') $('periksa-porto')?.scrollIntoView({ block: 'start' });
+  // #kelas-<id> dari Mata kuliah saya (2026-12-15): gulir ke baris kelas itu dan sorot.
+  const kl = /^#kelas-\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (kl) { kl.scrollIntoView({ block: 'center' }); kl.style.outline = '2px solid #2563eb'; }
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
 </script>

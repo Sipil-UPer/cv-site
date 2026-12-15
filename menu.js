@@ -258,7 +258,7 @@ export const MODUL = [
     { sub: 'Siklus mutu', href: 'mutu-data.html', judul: 'Mutu data', boleh: mutu,
       ket: 'Data yang perlu diperbaiki: karya tanpa bukti, DOI ganda, judul mirip, ID dosen, RPS, tracer.' },
     // Dasbor operasional (pemilik 2026-11-17): antrean dan keterlambatan per bidang dan penanggung jawabnya.
-    { sub: 'Pemantauan', href: 'dasbor.html', judul: 'Dasbor operasional', boleh: s => admin(s) || s.peran === 'pimpinan' || kaprodi(s),   // Kaprodi: 2026-12-02
+    { sub: 'Pemantauan', href: 'dasbor.html', judul: 'Dasbor operasional', boleh: s => admin(s) || s.peran === 'pimpinan' || kaprodi(s) || mutu(s),   // Kaprodi: 2026-12-02; GKM: 2026-12-15 (bidang mutu)
       ket: 'Per bidang (TA, KP, kemahasiswaan, mutu, lab, administrasi): penanggung jawab, antrean, dan yang terlambat.' },
     { sub: 'Pemantauan', href: 'monitoring.html', judul: 'Pemantauan kinerja', tampil: pemantau,
       ket: 'Rekap per tahun atau TS, per dosen, dan syarat unggul.' },
@@ -363,7 +363,7 @@ export const PINTASAN = [
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persetujuan-yudisium.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
-  { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
+  { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['dasbor.html', 'skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
   { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'bimbingan-saya.html', 'rekap-kp.html', 'jadwal-berhalangan.html',
     'kelola-layanan-mahasiswa.html'] },
   { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'mahasiswa-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },

@@ -22,7 +22,8 @@ export function penanggungJawab(koordinator, jabatan, kini = new Date()){
   return { nama: xs.map(k => k.dosen?.nama).filter(Boolean), peringatan };
 }
 
-// d = { koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval } (baris yang terbaca admin).
+// d = { koordinator, pengajuan, jadwal, temuan, tindak, karya, kabar, perluTL, tanpaBaris, tindakEval, permintaanUji, pinjamAju, ttd, kotak }
+// (baris yang terbaca; tabel tak terbaca = kosong).
 // perluTL/tanpaBaris: evaluasi_perlu_tl() dan cpl_belum_tanpa_evaluasi() (101); tindakEval: evaluasi_tindak {status, tenggat}.
 // Hasil: [{ bidang, jabatan, pj, item: [{ label, n, lewat, href }] }]; lewat > 0 = perlu perhatian.
 export function ringkasDasbor(d, kini = new Date()){
@@ -39,21 +40,21 @@ export function ringkasDasbor(d, kini = new Date()){
     { bidang: 'Tugas Akhir', jabatan: 'koordinator_ta', item: [
       // 110: pengajuan pembimbing TA (tahap_ta penetapan_pembimbing) diperiksa koordinator TA.
       { label: 'Pengajuan pembimbing TA menunggu koordinator', ...antre(p => p.jenis === 'ta' && p.tahap_ta === 'penetapan_pembimbing'
-          && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html') },
-      { label: 'Menunggu pembimbing', ...antre(p => tunggu('ta', 'pembimbing')(p) && p.tahap_ta !== 'penetapan_pembimbing', 'pengajuan-mahasiswa.html') },
-      { label: 'Menunggu jadwal', ...antre(p => tunggu('ta', 'admin')(p) && p.tahap_ta !== 'penetapan_pembimbing', 'pengajuan-mahasiswa.html') },
+          && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html#jenis=ta') },
+      { label: 'Menunggu pembimbing', ...antre(p => tunggu('ta', 'pembimbing')(p) && p.tahap_ta !== 'penetapan_pembimbing', 'pengajuan-mahasiswa.html#jenis=ta') },
+      { label: 'Menunggu jadwal', ...antre(p => tunggu('ta', 'admin')(p) && p.tahap_ta !== 'penetapan_pembimbing', 'pengajuan-mahasiswa.html#jenis=ta') },
       { label: 'Seminar/sidang 14 hari ke depan', n: J.filter(j => j.status === 'terjadwal' && j.tanggal >= hari && j.tanggal <= tambahHari(kini, 14)).length,
         lewat: 0, href: 'rekap-ta.html' },
       { label: 'Revisi belum selesai', n: revisi.length, lewat: revisi.filter(j => j.batas_revisi && j.batas_revisi < hari).length,
         href: 'rekap-ta.html#revisi' }] },
     { bidang: 'Kerja Praktik/Magang', jabatan: 'koordinator_kp', item: [
-      { label: 'Pengajuan menunggu koordinator', ...antre(tunggu('kp', 'admin'), 'pengajuan-mahasiswa.html') },
-      { label: 'Menunggu pembimbing', ...antre(tunggu('kp', 'pembimbing'), 'pengajuan-mahasiswa.html') },
+      { label: 'Pengajuan menunggu koordinator', ...antre(tunggu('kp', 'admin'), 'pengajuan-mahasiswa.html#jenis=kp') },
+      { label: 'Menunggu pembimbing', ...antre(tunggu('kp', 'pembimbing'), 'pengajuan-mahasiswa.html#jenis=kp') },
       { label: 'KP dilaksanakan (pelaporan selesai belum masuk)', n: P.filter(p => p.jenis === 'kp' && p.status === 'disetujui' && (p.tahap || 'pengajuan') === 'pengajuan').length,
-        lewat: 0, href: 'pengajuan-mahasiswa.html' }] },
+        lewat: 0, href: 'pengajuan-mahasiswa.html#jenis=kp' }] },
     { bidang: 'Kemahasiswaan', jabatan: 'pembina_kemahasiswaan', item: [
-      { label: 'Laporan lomba menunggu', ...antre(p => p.jenis === 'lomba' && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html') },
-      { label: 'Publikasi/luaran menunggu', ...antre(p => p.jenis === 'luaran' && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html') }] },
+      { label: 'Laporan lomba menunggu', ...antre(p => p.jenis === 'lomba' && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html#jenis=lomba') },
+      { label: 'Publikasi/luaran menunggu', ...antre(p => p.jenis === 'luaran' && ['pembimbing', 'admin'].includes(p.status), 'pengajuan-mahasiswa.html#jenis=luaran') }] },
     { bidang: 'Mutu dan akreditasi', jabatan: 'gkm', item: [
       { label: 'Temuan AMI belum selesai', n: (d.temuan || []).filter(t => !['selesai', 'ditutup'].includes(t.status)).length,
         lewat: (d.temuan || []).filter(t => !['selesai', 'ditutup'].includes(t.status) && t.tenggat && t.tenggat < hari).length, href: 'siklus-ppepp.html' },
@@ -69,14 +70,22 @@ export function ringkasDasbor(d, kini = new Date()){
       { label: 'Tindak lanjut evaluasi pembelajaran terbuka', n: (d.tindakEval || []).filter(t => t.status !== 'selesai').length,
         lewat: (d.tindakEval || []).filter(t => t.status !== 'selesai' && t.tenggat && t.tenggat < hari).length,
         href: 'evaluasi-pembelajaran.html' }] },
-    { bidang: 'Laboratorium', jabatan: 'kepala_lab', item: [] },
+    // Penelusuran 2026-12-15: bidang ini dulu selalu kosong. lab_permintaan baru (244), lab_pinjam diajukan (204).
+    { bidang: 'Laboratorium', jabatan: 'kepala_lab', item: [
+      { label: 'Permintaan pengujian baru (publik)', n: (d.permintaanUji || []).length,
+        lewat: (d.permintaanUji || []).filter(p => p.diajukan_pada && umur(p.diajukan_pada, kini) > HARI_ANTRE).length, href: 'kelola-permintaan-uji.html' },
+      { label: 'Pengajuan pinjam alat menunggu', n: (d.pinjamAju || []).length, lewat: 0, href: 'lab-inventaris.html' }] },
     { bidang: 'Administrasi prodi', jabatan: null, item: [
-      { label: 'Permohonan surat mahasiswa', ...antre(tunggu('surat', 'admin'), 'pengajuan-mahasiswa.html') },
+      { label: 'Permohonan surat mahasiswa', ...antre(tunggu('surat', 'admin'), 'pengajuan-mahasiswa.html#jenis=surat') },
+      { label: 'Pengajuan yudisium menunggu pemeriksaan', ...antre(tunggu('yudisium', 'admin'), 'yudisium.html#menunggu') },
+      { label: 'Dokumen menunggu tanda tangan Kaprodi', n: (d.ttd || []).length, lewat: 0, href: 'tanda-tangan-dokumen.html#menunggu' },
+      { label: 'Kotak masuk mahasiswa belum dijawab', n: (d.kotak || []).length,
+        lewat: (d.kotak || []).filter(k => k.dikirim && umur(k.dikirim, kini) > HARI_ANTRE).length, href: 'kelola-layanan-mahasiswa.html#kotak' },
       // RPS K26 (112, pemilik 2026-11-18): diajukan dosen, menunggu pengesahan Kaprodi.
-      { label: 'RPS menunggu pengesahan Kaprodi', n: (d.rps || []).filter(r => r.status === 'diajukan').length, lewat: 0, href: 'rps.html' },
+      { label: 'RPS menunggu pengesahan Kaprodi', n: (d.rps || []).filter(r => r.status === 'diajukan').length, lewat: 0, href: 'rps.html?menunggu=1' },
       { label: 'Tinjauan RPS menunggu persetujuan Kaprodi', n: (d.tinjauan || []).filter(t => t.status === 'diajukan').length, lewat: 0, href: 'tinjauan-rps.html' },
-      { label: 'Karya dosen menunggu verifikasi', n: (d.karya || []).filter(k => k.status === 'diajukan').length, lewat: 0, href: 'verifikasi.html' },
-      { label: 'Kabar kegiatan menunggu terbit', n: (d.kabar || []).filter(k => k.status === 'diajukan').length, lewat: 0, href: 'kabar-kegiatan.html' },
+      { label: 'Karya dosen menunggu verifikasi', n: (d.karya || []).filter(k => k.status === 'diajukan').length, lewat: 0, href: 'verifikasi.html#karya' },
+      { label: 'Kabar kegiatan menunggu terbit', n: (d.kabar || []).filter(k => k.status === 'diajukan').length, lewat: 0, href: 'kabar-kegiatan.html#antre' },
       { label: 'Tindak lanjut rapat terbuka', n: (d.tindak || []).filter(t => ['terbuka', 'proses'].includes(t.status)).length,
         lewat: (d.tindak || []).filter(t => ['terbuka', 'proses'].includes(t.status) && t.tenggat && t.tenggat < hari).length, href: 'rapat.html' }] },
   ];

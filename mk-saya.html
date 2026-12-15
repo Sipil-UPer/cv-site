@@ -31,16 +31,18 @@
   .st{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);white-space:nowrap;text-decoration:none;color:var(--muted)}
   .st.hijau{color:var(--hijau);border-color:currentColor} .st.biru{color:var(--biru-2);border-color:currentColor}
   .st.kuning{color:#8A5A00;border-color:currentColor}
+  .periksa{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-width:520px} .perhatian{color:#8A5A00}
   .peran{font-size:11px;font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--biru-2)}
   .tautan a{margin-right:10px;font-size:12.5px;white-space:nowrap}
   .gulir{overflow-x:auto}
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=755126db">
+<link rel="modulepreload" href="menu.js?v=750f0ace">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
+<link rel="modulepreload" href="kelas-periksa.js?v=d83d159a">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -51,8 +53,12 @@
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
+<link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
+<link rel="modulepreload" href="jurnal.js?v=a51cc0c7">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
+<link rel="modulepreload" href="rps.js?v=2b15ca22">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -82,10 +88,11 @@ addEventListener('error', function (e) {
 // silabus/CPMK/RPS dengan tautan langsung, dan kelas semester berjalan (Penyusunan kelas) dengan tautan nilai CPL, portofolio,
 // dan evaluasi. Hanya membaca; tugas yang tertunda tetap diingatkan di Tugas saya.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=755126db';
+import { gerbang } from './menu.js?v=750f0ace';
 import { petaStatus, statusMK, mkSaya, luarProdi, LABEL_STATUS } from './koordinator-mk.js?v=e3f53863';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { langkahKelas } from './nilai-cpl.js?v=a3b1026f';
+import { muatPeriksaKelas, langkahPeriksa, ringkasPeriksa } from './kelas-periksa.js?v=d83d159a';
 import { skKategori, skKelas, tautanSister, htmlDaftarSk, pasangSalinSk } from './surat.js?v=2ac1342a';
 
 const $ = id => document.getElementById(id);
@@ -120,10 +127,14 @@ async function mulai(){
     .map(k => ({ ...k, peran: kd.find(x => x.kelas_id === k.id)?.peran, nama: MK.find(m => m.kode === k.kode_mk && m.kurikulum === k.kurikulum)?.nama || '' }))
     .sort((a, b) => String(a.kode_mk).localeCompare(String(b.kode_mk)) || String(a.kelas).localeCompare(String(b.kelas)));
   const kelasIni = langkahKelas(kelasIni0, cplKelas, cplBerkas, porto);
-  const stNilai = k => !k.cpl ? '<span class="ket">tidak terdaftar</span>' : k.cpl.nilai ? '<a class="st hijau" href="nilai-cpl.html">terunggah</a>'
-    : '<a class="st kuning" href="nilai-cpl.html">belum</a>';
-  const stPorto = k => !k.cpl ? '<span class="ket">—</span>' : `<a class="st ${{ diperiksa: 'hijau', diajukan: 'biru', belum: 'kuning' }[k.cpl.porto]}" href="nilai-cpl.html">${
-    { diperiksa: 'diperiksa Kaprodi', diajukan: 'diajukan', belum: 'belum' }[k.cpl.porto]}</a>`;
+  // Daftar periksa per kelas (penelusuran 2026-12-15): aturan Pantauan semester untuk kelas saya; RPS lengkap hanya MK kelas saya.
+  const kodeKelas = [...new Set(kelasIni.map(k => k.kode_mk))];
+  const rpsKelas = kodeKelas.length ? await baca(sb.from('mk_rps').select('kurikulum,kode_mk,status,sah,data').in('kode_mk', kodeKelas)) : [];
+  const PERIKSA = await muatPeriksaKelas(sb, { ta, sm, kelas: kelasIni, mk: MK, rps: rpsKelas }).catch(() => new Map());
+  const htmlPeriksa = k => { const b = PERIKSA.get(k.id), L = langkahPeriksa(b, k, ta, sm), r = ringkasPeriksa(L, b);
+    if (!L.length) return '<span class="ket">—</span>';
+    return `<div class="ket"><b>${r.beres} dari ${r.total} beres</b>${r.perhatian.length ? ` · <span class="perhatian">${esc(r.perhatian.join('; '))}</span>` : ''}</div>`
+      + `<div class="periksa">${L.map(l => `<a class="st ${l.ok ? 'hijau' : 'kuning'}" href="${l.href}" title="${esc(l.teks)}">${l.ok ? '✓' : '•'} ${esc(l.label)}: ${esc(l.teks)}</a>`).join('')}</div>`; };
   const tae = encodeURIComponent(ta), sme = encodeURIComponent(sm);
 
   $('isi').innerHTML = `
@@ -147,11 +158,12 @@ async function mulai(){
         <a href="koordinator-mk.html">Koordinator dan tim MK</a>.</p>`}
 
     <h2>Kelas saya, ${esc(ta)} ${esc(sm)}</h2>
-    ${kelasIni.length ? `<div class="gulir"><table class="t"><thead><tr><th>Kelas</th><th>Peran</th><th>4 Langkah semester ini</th><th>Nilai CPL</th><th>Portofolio CPL</th><th>SK pengajaran</th></tr></thead><tbody>
+    ${kelasIni.length ? `<div class="gulir"><table class="t"><thead><tr><th>Kelas</th><th>Peran</th><th>Daftar periksa semester ini</th><th>Buka</th><th>SK pengajaran</th></tr></thead><tbody>
       ${kelasIni.map(k => `<tr><td>${esc(k.kode_mk)} ${esc(k.nama)} · kelas ${esc(k.kelas)}</td>
         <td><span class="peran">${k.peran === 'koordinator' ? 'koordinator kelas' : 'anggota'}</span></td>
-        <td class="tautan"><a href="nilai-cpl.html">Berkas nilai CPL</a><a href="jurnal-kuliah.html?kelas=${k.id}">Jurnal</a><a href="portofolio.html?ta=${tae}&sm=${sme}&kode=${encodeURIComponent(k.kode_mk)}">Portofolio</a>
-          <a href="evaluasi-pembelajaran.html?ta=${tae}&sm=${sme}">Evaluasi</a></td><td>${stNilai(k)}</td><td>${stPorto(k)}</td><td class="sk-kelas" data-kode="${esc(k.kode_mk)}" data-kelas="${esc(k.kelas)}">…</td></tr>`).join('')}
+        <td>${htmlPeriksa(k)}</td>
+        <td class="tautan"><a href="jurnal-kuliah.html?kelas=${k.id}">Jurnal</a><a href="portofolio.html?ta=${tae}&sm=${sme}&kode=${encodeURIComponent(k.kode_mk)}">Portofolio MK</a>
+          ${k.cpl ? `<a href="cpmk.html?kur=${encodeURIComponent(k.kurikulum || '')}&kode=${encodeURIComponent(k.kode_mk)}&kelas=${k.cpl.id}">Templat nilai</a>` : ''}<a href="ujian.html#saya">Soal ujian</a></td><td class="sk-kelas" data-kode="${esc(k.kode_mk)}" data-kelas="${esc(k.kelas)}">…</td></tr>`).join('')}
       </tbody></table></div>`
       : `<p class="kosong">Belum ada kelas atas nama Anda untuk ${esc(ta)} ${esc(sm)} di <a href="kelas.html">Penyusunan kelas</a>.</p>`}
     <h2>SK pengajaran ${esc(ta)} ${esc(sm)}</h2><div id="skAjar"><p class="kosong">Memuat…</p></div>`;
