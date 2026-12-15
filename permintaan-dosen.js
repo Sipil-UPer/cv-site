@@ -105,3 +105,24 @@ export async function gabungLampiran(L, berkas){
   return { bytes: await doc.save(), gagal };
 }
 export const namaLampiran = r => `Lampiran_Memo_${r.id}_${String(r.perihal || '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60)}.pdf`;
+
+// ---------- Klaim insentif publikasi di daftar yang sama (pemilik 2026-12-15) ----------
+// Hanya pelacakan: klaim dibuat di Karya saya dan diproses di insentif.html (163), supaya tidak ada dua jalur.
+const LANGKAH_INS = ['Diklaim', 'Siap diajukan', 'Di fakultas', 'Disetujui', 'Cair'];
+const DI_INS = { diklaim: 0, siap: 1, diajukan: 2, disetujui: 3, cair: 5 };   // 5 = semua langkah sudah lewat
+export function tahapanInsentif(status){
+  if (status === 'dikembalikan') return [{ label: 'Diklaim', keadaan: 'lewat' }, { label: 'Dikembalikan', keadaan: 'henti' },
+    ...LANGKAH_INS.slice(1).map(label => ({ label, keadaan: 'nanti' }))];
+  if (status === 'ditolak') return [...LANGKAH_INS.slice(0, 3).map(label => ({ label, keadaan: 'lewat' })), { label: 'Ditolak fakultas', keadaan: 'henti' }];
+  const n = DI_INS[status] ?? 0;
+  return LANGKAH_INS.map((label, i) => ({ label, keadaan: i < n ? 'lewat' : i === n ? 'kini' : 'nanti' }));
+}
+/** Bagian daftar: 'jalan', 'selesai' (cair), atau 'ditolak' (hanya di Semua). */
+export const bagianInsentif = status => (status === 'cair' ? 'selesai' : status === 'ditolak' ? 'ditolak' : 'jalan');
+/** Menunggu tindakan pengguna ini? Pengelola: periksa atau ajukan; pengklaim: perbaiki yang dikembalikan. */
+export const giliranInsentif = (k, { pengelola = false, saya = null } = {}) =>
+  (pengelola && ['diklaim', 'siap'].includes(k.status)) || (k.pengklaim_id === saya && k.status === 'dikembalikan');
+export const tautanInsentif = (k, pengelola) => 'insentif.html' + (pengelola ? { diklaim: '#periksa', siap: '#siap' }[k.status] || '' : '');
+/** Yang menunggu pengguna ini dulu, lalu klaim terbaru. */
+export const urutInsentif = (xs, peran) => [...xs].sort((a, b) => giliranInsentif(b, peran) - giliranInsentif(a, peran)
+  || String(b.diklaim_pada).localeCompare(String(a.diklaim_pada)));

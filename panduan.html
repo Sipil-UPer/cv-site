@@ -45,7 +45,7 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=80d91d6b">
+<link rel="modulepreload" href="menu.js?v=8971c410">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -645,6 +645,8 @@
         dibuat di Andin; nomornya bisa dicatat di permintaan.</li>
       <li>Setelah suratnya terbit, pilih berkasnya di <b>Surat jadi</b> lalu tekan <b>Selesai</b>; dosen mengunduhnya dari permintaan itu.
         <b>Kembalikan</b> dan <b>Tolak</b> wajib dengan alasan.</li>
+      <li><b>Insentif publikasi</b>: klaim dari Karya saya juga tampil di halaman ini beserta tahapnya, untuk dosen (klaim sendiri atau sebagai
+        penulis) dan admin (semua klaim). Pemeriksaannya tetap di halaman Insentif publikasi; tombol di tiap klaim membukanya.</li>
     </ol>
   </section>
 
@@ -897,7 +899,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=80d91d6b';
+import { gerbang } from './menu.js?v=8971c410';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;

@@ -20,7 +20,7 @@
   .kosong,.ket{color:var(--muted)} .ket{font-size:13px}
   .kartu{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:16px}
   .kartu h2{font-size:17px;margin:0 0 8px;color:var(--biru)}
-  .b{font:12px/1.4 var(--sans);padding:4px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 3px 3px 0}
+  .b{font:12px/1.4 var(--sans);padding:4px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;margin:0 3px 3px 0}
   .b:hover{border-color:var(--biru);color:var(--biru)}
   .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
   .b:disabled{opacity:.55;cursor:default}
@@ -54,9 +54,10 @@
   @media(max-width:640px){.item dl,.isian{grid-template-columns:minmax(0,1fr)}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=80d91d6b">
+<link rel="modulepreload" href="menu.js?v=8971c410">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
-<link rel="modulepreload" href="permintaan-dosen.js?v=ba68b8e3">
+<link rel="modulepreload" href="permintaan-dosen.js?v=f650b3ff">
+<link rel="modulepreload" href="insentif.js?v=f1ed4bd3">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -66,7 +67,10 @@
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
+<link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
+<link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -96,10 +100,11 @@ addEventListener('error', function (e) {
 // dengan undangannya, lalu melacak statusnya; admin/Kaprodi memproses, mengunduh undangan sebagai satu PDF lampiran memo (memo
 // dibuat di Andin), dan mengunggah surat yang sudah jadi. Logika murni: permintaan-dosen.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=80d91d6b';
+import { gerbang } from './menu.js?v=8971c410';
 import { appsScript } from './pengajuan-mhs.js?v=907888f9';
 import { JENIS_PERMINTAAN, STATUS_PERMINTAAN, EKSTENSI, PDFLIB, periksaBerkas, periksaIsian, tahapan, teksMemo, urutPermintaan, rentang,
-  gabungLampiran, namaLampiran } from './permintaan-dosen.js?v=ba68b8e3';
+  gabungLampiran, namaLampiran, tahapanInsentif, bagianInsentif, giliranInsentif, tautanInsentif, urutInsentif } from './permintaan-dosen.js?v=f650b3ff';
+import { STATUS_INSENTIF } from './insentif.js?v=f1ed4bd3';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -112,7 +117,7 @@ const keB64 = f => new Promise((ok, no) => { const r = new FileReader();
   r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(f); });
 const rpc = async (nama, arg) => { const { data, error } = await sb.rpc(nama, arg); if (error) throw new Error(error.message); return data; };
 
-let SAYA = null, KELOLA = false, AJUKAN = false, DATA = [], NAMA = [], BERKAS = [], JEJAK = [], DOSEN = [], UBAH = null;
+let SAYA = null, KELOLA = false, AJUKAN = false, DATA = [], NAMA = [], BERKAS = [], JEJAK = [], DOSEN = [], UBAH = null, KLAIM = [], JUDUL = new Map(), GALAT_KLAIM = '';
 const TAB = [['jalan', 'Berjalan'], ['selesai', 'Selesai'], ['', 'Semua']];
 let tab = 'jalan';
 const JALAN = ['draf', 'diajukan', 'diproses', 'dikembalikan'];
@@ -129,7 +134,8 @@ function htmlForm(){
   const ada = UBAH ? berkasDari(UBAH, 'lampiran') : [];
   const daftar = DOSEN.filter(d => (d.aktif !== false && d.peran !== 'asesor') || pilih.has(d.id));
   return `<section class="kartu" id="form"><h2>${UBAH ? `Lengkapi permintaan #${UBAH.id}` : 'Ajukan permintaan surat'}</h2>
-    <p class="ket">Admin prodi memproses permintaan ini. Undangan yang Anda unggah menjadi lampiran memo. Perkembangannya terlihat di daftar permintaan pada halaman ini.</p>
+    <p class="ket">Admin prodi memproses permintaan ini. Undangan yang Anda unggah menjadi lampiran memo. Perkembangannya terlihat di daftar permintaan pada halaman ini.
+      <b>Insentif publikasi</b> diklaim di <a href="karya.html">Karya saya</a>; klaimnya juga tampil di daftar ini.</p>
     <div class="isian">
       <label for="fJenis">Jenis surat</label><select id="fJenis">${Object.entries(JENIS_PERMINTAAN).map(([k, l]) => `<option value="${k}"${k === x.jenis ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <label for="fPerihal">Perihal</label><input type="text" id="fPerihal" maxlength="300" value="${esc(x.perihal)}" placeholder="mis. Narasumber seminar infrastruktur tahan gempa">
@@ -213,14 +219,33 @@ function htmlItem(r){
     <span class="msg" role="status"></span></article>`;
 }
 
+// Klaim insentif publikasi (163): dilacak di sini, diproses di insentif.html.
+const peranIns = () => ({ pengelola: KELOLA, saya: SAYA.id });
+function htmlKlaim(k){
+  const g = giliranInsentif(k, peranIns());
+  return `<article class="item ${esc(k.status)}${g ? ' giliran' : ''}" id="i-${k.id}">
+    <div class="kepala"><span>Insentif publikasi</span><span>diklaim ${waktu(k.diklaim_pada)}</span></div>
+    <div class="judul">${esc(JUDUL.get(k.karya_id) || 'Publikasi')}</div>
+    <ol class="langkah" aria-label="Status: ${esc(STATUS_INSENTIF[k.status] || k.status)}">${tahapanInsentif(k.status).map(t =>
+      `<li class="${t.keadaan}"${['kini', 'henti'].includes(t.keadaan) ? ' aria-current="step"' : ''}>${t.keadaan === 'lewat' ? '✓ ' : ''}${esc(t.label)}</li>`).join('')}</ol>
+    ${k.catatan ? `<div class="catatan"><b>Catatan:</b> ${esc(k.catatan)}</div>` : ''}
+    <dl><dt>Pengklaim</dt><dd>${k.pengklaim_id === SAYA.id ? 'Anda' : esc(nama(k.pengklaim_id))}</dd><dt>Status</dt><dd>${esc(STATUS_INSENTIF[k.status] || k.status)}</dd></dl>
+    <div><a class="b${g ? ' utama' : ''}" href="${tautanInsentif(k, KELOLA)}">${KELOLA && g ? (k.status === 'siap' ? 'Ajukan ke fakultas' : 'Periksa klaim') : g ? 'Perbaiki klaim' : 'Buka di Insentif publikasi'}</a></div></article>`;
+}
+
 function gambar(){
   // Draf orang lain tidak ditampilkan ke admin: belum dikirim.
   const tampak = DATA.filter(r => r.status !== 'draf' || milik(r));
   const di = (r, k) => !k || (k === 'jalan' ? JALAN.includes(r.status) : r.status === 'selesai');
   const xs = urutPermintaan(tampak.filter(r => di(r, tab)), KELOLA);
+  const diK = (k, t) => !t || bagianInsentif(k.status) === t, ks = urutInsentif(KLAIM.filter(k => diK(k, tab)), peranIns());
   const daftar = `<section class="kartu" id="daftar"><h2>${KELOLA ? 'Permintaan masuk' : 'Permintaan saya'}</h2>
-    <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} (${tampak.filter(r => di(r, k)).length})</button>`).join('')}</div>
-    ${xs.map(htmlItem).join('') || `<p class="kosong">${tampak.length ? 'Tidak ada permintaan di bagian ini.' : 'Belum ada permintaan.'}</p>`}</section>`;
+    <div class="tab" role="group" aria-label="Status">${TAB.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} (${tampak.filter(r => di(r, k)).length + KLAIM.filter(x => diK(x, k)).length})</button>`).join('')}</div>
+    <h3>Surat (${xs.length})</h3>
+    ${xs.map(htmlItem).join('') || `<p class="kosong">${tampak.length ? 'Tidak ada permintaan di bagian ini.' : 'Belum ada permintaan.'}</p>`}
+    <h3 id="insentif">Insentif publikasi (${ks.length})</h3>
+    ${GALAT_KLAIM ? `<p class="kosong">Klaim insentif gagal dimuat: ${esc(GALAT_KLAIM)}</p>`
+      : ks.map(htmlKlaim).join('') || `<p class="kosong">${KLAIM.length ? 'Tidak ada klaim di bagian ini.' : 'Belum ada klaim insentif.'}</p>`}</section>`;
   // Admin datang untuk memproses: daftar dulu. Dosen: formulir dulu.
   $('isi').innerHTML = KELOLA && !UBAH ? daftar + htmlForm() : htmlForm() + daftar;
   $('isi').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; gambar(); }; });
@@ -294,17 +319,28 @@ async function muat(){
   [DATA, NAMA, BERKAS, JEJAK] = [p.data || [], n.data || [], (b.data || []).reverse(), (j.data || []).reverse()];
 }
 
+// Klaim yang terbaca: milik sendiri, sebagai penulis, atau semua bagi admin/Kaprodi (RLS 163). Galatnya tidak menutup daftar surat.
+async function muatKlaim(){
+  const { data, error } = await sb.from('insentif_publikasi').select('id,karya_id,pengklaim_id,status,catatan,diklaim_pada').order('id', { ascending: false }).limit(1000);
+  if (error) { GALAT_KLAIM = error.message; return; }
+  KLAIM = data || [];
+  const ids = [...new Set(KLAIM.map(k => k.karya_id))], bagian = [];
+  for (let i = 0; i < ids.length; i += 100) bagian.push(sb.from('karya').select('id,judul').in('id', ids.slice(i, i + 100)));
+  for (const b of await Promise.all(bagian)) for (const x of b.data || []) JUDUL.set(x.id, x.judul);
+}
+
 async function mulai(){
   SAYA = await gerbang(sb);
   if (!SAYA) return;
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   KELOLA = SAYA.peran === 'admin' || (SAYA.koordinator || []).includes('kaprodi'); AJUKAN = KELOLA || SAYA.peran === 'dosen';
-  const [d] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran').order('nama'), muat()]);
+  const [d] = await Promise.all([sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran').order('nama'), muat(), muatKlaim()]);
   if (d.error) throw new Error(d.error.message);
   DOSEN = d.data || [];
   const id = +(location.hash.match(/^#p-(\d+)$/) || [])[1], r = DATA.find(x => x.id === id);
   if (r && !JALAN.includes(r.status)) tab = r.status === 'selesai' ? 'selesai' : '';
   gambar();
+  if (location.hash === '#insentif') $('insentif')?.scrollIntoView({ block: 'start' });
   if (r) {
     $(`p-${id}`)?.scrollIntoView({ block: 'start' });
     // Hasil sudah dilihat pengaju: hilang dari Tugas saya.

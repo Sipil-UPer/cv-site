@@ -87,7 +87,7 @@ export const MODUL = [
       ket: 'Unggah PDF yang perlu ditandatangani Kaprodi; unduh hasilnya setelah ditandatangani.' },
     // Permintaan surat ke admin (285, pemilik 2026-12-15): dosen mengajukan dan melacak; admin/Kaprodi lewat Pengelolaan.
     { href: 'permintaan-dosen.html#saya', judul: 'Permintaan surat', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
-      ket: 'Minta surat tugas atau surat lain ke admin prodi dengan undangannya, lalu lacak statusnya sampai suratnya jadi.' },
+      ket: 'Minta surat tugas atau surat lain ke admin prodi dengan undangannya, lalu lacak statusnya sampai suratnya jadi. Klaim insentif publikasi juga dilacak di sini.' },
     // Jadwal berhalangan (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20): dosen mengisi slot yang tidak bisa; pengatur jadwal mencari slot kosong.
     { href: 'jadwal-berhalangan.html', judul: 'Jadwal berhalangan', boleh: isiKarya,
       ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
@@ -301,7 +301,7 @@ export const MODUL = [
       tampil: s => admin(s) || kaprodi(s),
       ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
     { sub: 'Surat dan dokumen', href: 'permintaan-dosen.html', judul: 'Permintaan surat dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
-      ket: 'Permintaan surat tugas dan surat lain dari dosen: undangan digabung jadi satu PDF lampiran memo, status, dan unggah surat yang sudah jadi.' },
+      ket: 'Permintaan surat tugas dan surat lain dari dosen: undangan digabung jadi satu PDF lampiran memo, status, dan unggah surat yang sudah jadi. Klaim insentif publikasi juga tampil di sini.' },
     { sub: 'Surat dan dokumen', href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
       ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
     // Profil prodi (84-patch-profil-prodi.sql, pemilik 2026-11-16): sambutan, sejarah, pengelola.

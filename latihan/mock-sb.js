@@ -2021,6 +2021,9 @@ function q(t){
       if (op === 'baca') {
         let xs = DB[t].filter(cocok).map(r => lengkapi(t, r, rel));
         if (t === 'ttd_dokumen') xs = xs.filter(ttdBolehBaca);   // 268
+        // 163: klaim insentif terbaca pengklaim, penulis karyanya, dan admin/Kaprodi.
+        if (t === 'insentif_publikasi') { const s = ttdSaya(); xs = xs.filter(r => pdKelola(s) || (!!s && (r.pengklaim_id === s.id
+          || (DB.karya_penulis || []).some(p => p.karya_id === r.karya_id && p.dosen_id === s.id)))); }
         if (t.startsWith('permintaan_dosen')) xs = xs.filter(r => pdBaca(t === 'permintaan_dosen' ? r : pdCari(r.permintaan_id)));   // 285
         for (const [c, v] of anak) { const [a, k] = c.split('.'); xs = xs.filter(r => (r[a] || []).some(y => y[k] === v)); }
         for (const [c, naik] of [...urut].reverse()) xs = [...xs].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (naik ? 1 : -1));

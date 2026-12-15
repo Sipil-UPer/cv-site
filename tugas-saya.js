@@ -24,7 +24,7 @@ import { tugasJurnal } from './pantauan-semester.js?v=601f2570';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
-import { tugasPermintaan } from './permintaan-dosen.js?v=ba68b8e3';
+import { tugasPermintaan } from './permintaan-dosen.js?v=f650b3ff';
 import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
 // Tugas untuk satu mahasiswa langsung ke mahasiswa itu (pemilik 2026-12-15, "memudahkan semua pihak"); lebih dari satu: halaman umum.
