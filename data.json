@@ -1726,46 +1726,6 @@
    ]
   },
   {
-   "judul": "Evaluation of Land Subsidence Prevention to Minimize the Flood Risk in a Port City",
-   "tahun": 2024,
-   "tahun_ts": 2024,
-   "dari_kegiatan": null,
-   "jenis": "prosiding",
-   "terbitan": "International Conference on Emerging Smart Cities",
-   "tingkat": "internasional",
-   "volume": null,
-   "nomor": null,
-   "halaman": "145–153",
-   "indeksasi": "scopus_q4",
-   "doi": "10.1007/978-981-99-1111-0_13",
-   "url": "https://doi.org/10.1007/978-981-99-1111-0_13",
-   "mitra": [],
-   "mahasiswa": 0,
-   "sdgs": [],
-   "topik": [
-    {
-     "t": "Flood Risk Assessment and Management",
-     "s": "Global and Planetary Change"
-    },
-    {
-     "t": "Synthetic Aperture Radar (SAR) Applications and Techniques",
-     "s": "Geophysics"
-    },
-    {
-     "t": "Urban Stormwater Management Solutions",
-     "s": "Environmental Engineering"
-    }
-   ],
-   "penulis": [
-    {
-     "nama": "Nurul Fajar Januriyadi",
-     "slug": "nurul-fajar-januriyadi",
-     "peran": "penulis_pertama",
-     "korespondensi": true
-    }
-   ]
-  },
-  {
    "judul": "Impact of Internal Accessibility on Value Creation in TOD Area",
    "tahun": 2024,
    "tahun_ts": 2024,
@@ -9779,6 +9739,36 @@
    "status": "terjadwal"
   },
   {
+   "id": 159,
+   "tahap": "seminar_proposal",
+   "tahap_label": "Seminar proposal",
+   "tanggal": "2026-12-17",
+   "jam": "09.30-10.30",
+   "ruang": "Ruang Rapat Dosen",
+   "daring": false,
+   "judul": "ANALISIS GEOMETRI SISI UDARA (AIRSIDE) BANDARA MALEO MOROWALI BERDASARKAN STANDAR ICAO",
+   "mahasiswa": [
+    "Muhammad Agung Syaifullah"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    }
+   ],
+   "penguji": [
+    {
+     "nama": "Dr. Ir. Vani Arliani, ST, MT",
+     "slug": "vani-arliani"
+    },
+    {
+     "nama": "Nurul Fajar Januriyadi, Ph.D",
+     "slug": "nurul-fajar-januriyadi"
+    }
+   ],
+   "status": "terjadwal"
+  },
+  {
    "id": 156,
    "tahap": "seminar_proposal",
    "tahap_label": "Seminar proposal",
@@ -10203,10 +10193,6 @@
    },
    {
     "slug": "gati-annisa-hayu",
-    "tahun": 2024
-   },
-   {
-    "slug": "nurul-fajar-januriyadi",
     "tahun": 2024
    },
    {
@@ -10961,7 +10947,7 @@
     "na4": 3,
     "nb1": 0,
     "nb2": 3,
-    "nb3": 3
+    "nb3": 2
    },
    {
     "tahun": 2023,

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
 <style>
   /* Layanan mahasiswa, publik (pemilik 2026-11-16; patch 76, 77, 78). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -309,7 +309,7 @@ function gambarJadwal(xs){
 // Kalender akademik (bangun.py kalender_publik): per semester menurut urutan tanggal; yang sedang berlangsung ditandai,
 // yang sudah lewat dipudarkan.
 const KATEGORI_KAL = { registrasi: 'Registrasi/KRS', perkuliahan: 'Perkuliahan', ujian: 'Ujian', tugas_akhir: 'Tugas akhir',
-  kerja_praktik: 'Kerja praktik', yudisium: 'Yudisium/wisuda', libur: 'Libur', lainnya: '' };
+  kerja_praktik: 'Kerja praktik', reevaluasi_nilai: 'Reevaluasi nilai', yudisium: 'Yudisium/wisuda', libur: 'Libur', lainnya: '' };
 function gambarKalender(xs, resmi){
   const sec = $('kalender'), tautan = document.querySelector('[data-ada="kalender"]');
   if (!xs.length && !resmi) return;

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
@@ -48,10 +48,11 @@
   .dua{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
   @media (max-width:560px){.dua{grid-template-columns:1fr}}
   .jebakan{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-  button.b{font:inherit;font-weight:600;font-size:14px;border-radius:7px;padding:9px 18px;cursor:pointer;border:1px solid var(--biru);background:var(--panel);color:var(--biru)}
-  button.utama{background:var(--biru);color:#fff}
+  button.b,a.b{font:inherit;font-weight:600;font-size:14px;border-radius:7px;padding:9px 18px;cursor:pointer;border:1px solid var(--biru);background:var(--panel);color:var(--biru)}
+  a.b{display:inline-block;text-decoration:none}   /* tautan berbentuk tombol (Laporkan KP selesai, dll.), pemilik 2026-12-15 */
+  button.utama,a.b.utama{background:var(--biru);color:#fff}
   button.b:disabled{opacity:.6;cursor:default}
-  button.b:focus-visible{outline:2px solid var(--biru);outline-offset:2px}
+  button.b:focus-visible,a.b:focus-visible{outline:2px solid var(--biru);outline-offset:2px}
   .msg{font-size:14px;margin-left:8px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
   /* Batalkan pengajuan (161) */
   details.kotak.batal>summary{cursor:pointer;font-weight:600;color:var(--merah)}
@@ -91,6 +92,8 @@
   .daftar{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
   .daftar li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line-soft);font-size:14px}
   .daftar li:last-child{border-bottom:0}
+  .daftar li.perlu{border-left:4px solid var(--kuning,#8a5a00);background:var(--kuning-m3,#fff4d6)}
+  .semua-aju h2{margin-top:0}
   .daftar .isi{flex:1;min-width:0;overflow-wrap:anywhere}
   .daftar .meta{font-size:12.5px;color:var(--muted)}
   .daftar li.prodi-berkas{background:var(--bg)}
@@ -116,8 +119,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=76ff21df">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
+<link rel="modulepreload" href="rekap-kp.js?v=8b7c5ecc">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -203,8 +206,9 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
-         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=5a84f3eb';
-import { saranInstansi } from './rekap-kp.js?v=be8e5bf0';
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil,
+         urutPengajuanMhs } from './pengajuan-mhs.js?v=907888f9';
+import { saranInstansi } from './rekap-kp.js?v=8b7c5ecc';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=19b55c55';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -1137,10 +1141,21 @@ function halamanSaya(){
     ['Ringkasan', ds.ringkasan]];
   const pengantar = p.berkas.filter(b => b.jenis === 'surat_pengantar' || b.jenis === 'surat_jadi');
   const tahapTA = new Map((KEM?.pengajuan || []).map(x => [x.id, x.tahap_ta]));   // 182: pengajuan pembimbing vs seminar
-  const semua = [{ id: p.id, jenis: p.jenis, status: p.status, tahap: p.tahap, judul: judulPengajuan(p), data: p.data, ini: true },
-    ...(p.lain || []).map(x => ({ ...x, data: { tahap_ta: tahapTA.get(x.id) } }))];
+  const semua = urutPengajuanMhs([{ id: p.id, jenis: p.jenis, status: p.status, tahap: p.tahap, judul: judulPengajuan(p), data: p.data, ini: true },
+    ...(p.lain || []).map(x => ({ ...x, data: { tahap_ta: tahapTA.get(x.id) } }))]);
+  // Satu tempat untuk semua pengajuan (pemilik 2026-12-15): di atas halaman bila lebih dari satu; yang menunggu Anda ditandai.
+  const nPerlu = semua.filter(x => x.perlu && !x.ini).length;
+  const htmlSemua = semua.length < 2 ? '' : `<section class="kotak semua-aju" aria-labelledby="h-semua">
+    <h2 id="h-semua">Semua pengajuan Anda (${semua.length})</h2>
+    <p class="ket">NIM ${esc(p.nim)}.${nPerlu ? ` <b>${nPerlu} pengajuan lain menunggu Anda</b> (perbaiki atau kirim).` : ''}
+      ${KEM ? 'Tekan <b>Buka</b> untuk pindah tanpa membuka email.' : 'Tiap pengajuan dibuka dengan tautannya sendiri dari email.'}</p>
+    <ul class="daftar">${semua.map(x => `<li${x.perlu ? ' class="perlu"' : ''}><div class="isi">${esc(x.jenis === 'ta' && x.data?.tahap_ta === TAHAP_PEMBIMBING_TA ? 'Pembimbing TA'
+        : x.jenis === 'ta' && x.data?.tahap_ta ? (TAHAP_TA.find(t => t[0] === x.data.tahap_ta) || [, 'TA'])[1] : JENIS[x.jenis]?.singkat || x.jenis)}: ${esc(x.judul || '—')}
+      <div class="meta">${x.perlu ? '<b>Menunggu Anda</b> · ' : ''}${esc(labelStatus(x))}${x.ini ? ' · sedang dibuka' : ''}</div></div>
+      ${KEM && !x.ini ? `<button type="button" class="b kecil${x.perlu ? ' utama' : ''}" data-pindah="${x.id}">Buka</button>` : ''}</li>`).join('')}</ul></section>`;
   $('isi').innerHTML = `
     <p class="ket">Halaman ini terbuka dengan tautan pribadi dari email kampus Anda. Jangan bagikan alamatnya.</p>
+    ${htmlSemua}
     <h2>${esc(J.label)}${p.jenis === 'yudisium' ? (d.judul ? ': ' + esc(d.judul) : '') : ': ' + esc(judulPengajuan(p))}</h2>
     <div>Status: <span class="status">${esc(labelStatus(p))}</span> · ${esc(p.nama)} (${esc(p.nim)})
       ${J.tanpaPembimbing ? '' : (p.jenis === 'kabar' ? '· dosen pendamping ' : '· pembimbing ') + esc(namaPembimbing(p) || '—')}</div>
@@ -1229,14 +1244,9 @@ function halamanSaya(){
         membuat pengajuan baru (mis. lewat <a href="pengajuan.html?lapor=kp">pelaporan KP yang sudah selesai</a>).</p>
       <div class="fld"><label for="b_alasan">Alasan (opsional)</label><input id="b_alasan" maxlength="300" placeholder="mis. salah memilih jalur KP"></div>
       <p><button type="button" class="b awas" id="b_batal">Ya, batalkan pengajuan</button><span class="msg" id="m_batal" role="status"></span></p></details>` : ''}
-    <h2>Semua pengajuan Anda</h2>
-    <p class="ket">Semua pengajuan dengan NIM ${esc(p.nim)}. ${KEM ? 'Tekan <b>Buka</b> untuk membuka pengajuan lain dari halaman ini.'
-      : 'Tiap pengajuan dibuka dengan tautannya sendiri dari email.'} Tautan hilang? <a href="pengajuan.html">Minta tautan baru</a> untuk semuanya sekaligus.</p>
-    <ul class="daftar">${semua.map(x => `<li><div class="isi">${esc(x.jenis === 'ta' && x.data?.tahap_ta === TAHAP_PEMBIMBING_TA ? 'Pembimbing TA'
-        : x.jenis === 'ta' && x.data?.tahap_ta ? (TAHAP_TA.find(t => t[0] === x.data.tahap_ta) || [, 'TA'])[1] : JENIS[x.jenis]?.singkat || x.jenis)}: ${esc(x.judul || '—')}
-      <div class="meta">${esc(labelStatus(x))}${x.ini ? ' · sedang dibuka' : ''}</div></div>
-      ${KEM && !x.ini ? `<button type="button" class="b kecil" data-pindah="${x.id}">Buka</button>` : ''}</li>`).join('')}</ul>
-    <p class="ket"><a href="pengajuan.html">Buat pengajuan baru</a> (tautannya dikirim ke email kampus).</p>`;
+    <p class="ket">${semua.length > 1 ? '<a href="#h-semua">Semua pengajuan Anda</a> ada di atas halaman. ' : ''}Tautan hilang?
+      <a href="pengajuan.html#tautan">Minta tautan baru</a> untuk semua pengajuan sekaligus. <a href="pengajuan.html">Buat pengajuan baru</a>
+      (tautannya dikirim ke email kampus).</p>`;
   document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(+b.dataset.buka, b); });
   document.querySelectorAll('[data-pindah]').forEach(b => { b.onclick = () => pindah(+b.dataset.pindah, b); });
   document.querySelectorAll('[data-daftar-ta]').forEach(b => { b.onclick = () => daftarTA(b.dataset.daftarTa, b); });   // 229

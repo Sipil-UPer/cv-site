@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
@@ -191,7 +191,7 @@
 <link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
 <link rel="modulepreload" href="kalender.js?v=8f8a05e3">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=6b8168a2">
+<link rel="modulepreload" href="tugas-saya.js?v=efee9d82">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
@@ -221,7 +221,7 @@
 <link rel="modulepreload" href="pemangku.js?v=8d7239fc">
 <link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="laporan-semester.js?v=1deaa263">
+<link rel="modulepreload" href="laporan-semester.js?v=0a1eb284">
 <link rel="modulepreload" href="pantauan-semester.js?v=601f2570">
 <link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
@@ -237,7 +237,7 @@
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
 <link rel="modulepreload" href="portofolio.js?v=ca66d12e">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=907888f9">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
@@ -298,7 +298,7 @@ import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikon
 import { muatPekanSaya } from './kalender-saya.js?v=2ed03f13';
 import { JENIS_ACARA } from './kalender.js?v=8f8a05e3';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=6b8168a2';
+import { tugasSaya } from './tugas-saya.js?v=efee9d82';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
 import { fiturAktif, halamanAktif } from './fitur.js?v=dadd3520';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
@@ -549,14 +549,16 @@ async function muatTugas(saya){
       em ? baca(sb.from('ami_temuan').select('kode,siklus,uraian,status,tenggat,pj_email').ilike('pj_email', em)) : [],
       em ? baca(sb.from('cpl_kelas').select('id,tahun_akademik,semester,kode_mk,nama_mk,kelas').ilike('dosen_email', em)) : []]);
     const ids = karya.filter(k => k.status === 'terverifikasi' && !k.bukti_url).map(k => k.id);
-    const [bukti, berkasCpl, portoCpl] = await Promise.all([
+    const [bukti, berkasCpl, portoCpl, kalenderAkademik] = await Promise.all([
       ids.length ? baca(sb.from('karya_bukti').select('karya_id').in('karya_id', ids.slice(0, 300))) : [],
       kelasCpl.length ? baca(sb.from('cpl_berkas').select('kelas_id,diunggah').in('kelas_id', kelasCpl.map(k => k.id))) : [],
       // 281: portofolio CPL kelas saya (tanpa patch = kosong, tugas portofolio tidak muncul karena tabelnya belum ada).
-      kelasCpl.length ? sb.from('cpl_portofolio').select('kelas_id').in('kelas_id', kelasCpl.map(k => k.id)).then(r => (r.error ? null : r.data || []), () => null) : []]);
+      kelasCpl.length ? sb.from('cpl_portofolio').select('kelas_id').in('kelas_id', kelasCpl.map(k => k.id)).then(r => (r.error ? null : r.data || []), () => null) : [],
+      // 283: tanggal reevaluasi nilai (Kalender akademik) untuk tenggat Portofolio CPL.
+      kelasCpl.length ? baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai').eq('kategori', 'reevaluasi_nilai')) : []]);
     // Lebih dari 300 karya tanpa bukti_url: sisanya dianggap berbukti (tidak dilaporkan keliru).
     const berBukti = new Set([...bukti.map(b => b.karya_id), ...ids.slice(300)]);
-    return { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, berBukti };
+    return { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, kalenderAkademik, berBukti };
   })();
   const bMK = (async () => {
     const mkRef = await P.mkRef;
@@ -681,7 +683,7 @@ async function muatTugas(saya){
     }
     return { dataLaporan };
   })();
-  const { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, berBukti } = await bKarya;
+  const { karya, draf, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, kalenderAkademik, berBukti } = await bKarya;
   // Target kinerja tahun berjalan (66-patch-target-dosen.sql); tanpa tabel atau tanpa target = tidak tampil.
   const [tBaku, tKhusus, tKarya, tHibah, tSkema] = await P.target;
   const kel = new Map(tSkema.map(s => [s.kode, s.kelompok]));
@@ -759,7 +761,7 @@ async function muatTugas(saya){
   const verifikasi = SEMUA_HAL.some(h => h.href === 'verifikasi.html') ? await hitungVerifikasi(sb).catch(() => null) : null;
   const [silabusAju, tinjauanAju] = await P.sahKaprodi;
   const [kabarAju, portoAju] = [await P.kabarAju, await P.portoAju];
-  return tugasSaya({ saya, verifikasi, silabusAju, tinjauanAju, kabarAju, portoAju, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, target, tahunTarget: th,
+  return tugasSaya({ saya, verifikasi, silabusAju, tinjauanAju, kabarAju, portoAju, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, kalenderAkademik, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, ubahTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }

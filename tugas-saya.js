@@ -19,7 +19,7 @@ import { tugasSurat } from './surat.js?v=2ac1342a';
 import { tugasPemangku } from './pemangku.js?v=8d7239fc';
 import { tugasLab } from './lab.js?v=2784c341';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=1deaa263';
+import { tugasLaporan } from './laporan-semester.js?v=0a1eb284';
 import { tugasJurnal } from './pantauan-semester.js?v=601f2570';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
@@ -32,8 +32,24 @@ const satuNim = xs => new Set(xs.map(x => String(x.nim ?? '').trim()).filter(Boo
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
-// Portofolio CPL: 14 hari sejak unggahan berkas nilai terakhir (Peraturan Rektor 17/2026: 2 minggu setelah reevaluasi).
+// Portofolio CPL: 2 minggu setelah reevaluasi (Peraturan Rektor 17/2026). Tanggal reevaluasi dari Kalender akademik
+// (kategori reevaluasi_nilai, patch 283); bila semester itu belum punya, 14 hari sejak unggahan berkas nilai terakhir.
 export const HARI_PORTOFOLIO_CPL = 14;
+const hariWib = t => new Date(t.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+const tambahHariIso = (iso, n) => new Date(Date.parse(String(iso).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+/**
+ * Tenggat portofolio satu kelas CPL -> { batas: 'YYYY-MM-DD', dasar: 'reevaluasi' | 'unggah' } atau null.
+ * kalender: baris kalender_akademik (semester "Ganjil 2026/2027"); unggah: waktu unggahan berkas nilai terakhir kelas itu.
+ */
+export function batasPortofolio(k, kalender = [], unggah = null){
+  const nama = `${k.semester} ${k.tahun_akademik}`.toLowerCase();
+  const re = (kalender || []).filter(r => r.kategori === 'reevaluasi_nilai'
+    && String(r.semester || '').toLowerCase().replace(/\s+/g, ' ').trim() === nama)
+    .map(r => String(r.selesai || r.mulai).slice(0, 10)).sort().pop();
+  if (re) return { batas: tambahHariIso(re, HARI_PORTOFOLIO_CPL), dasar: 'reevaluasi' };
+  if (unggah) return { batas: tambahHariIso(new Date(new Date(unggah).getTime() + 7 * 3600e3).toISOString(), HARI_PORTOFOLIO_CPL), dasar: 'unggah' };
+  return null;
+}
 
 const SELESAI_AMI = new Set(['selesai', 'ditutup']);
 const tingkat = h => h == null ? 'biasa' : h < 0 ? 'lewat' : h <= HARI_DEKAT ? 'dekat' : 'biasa';
@@ -136,18 +152,20 @@ export function tugasSaya(d, kini = new Date()){
   for (const k of belum)
     tambah('cpl', `Unggah berkas nilai CPL ${k.kode_mk} kelas ${k.kelas}`, `${k.nama_mk || k.kode_mk}, ${k.tahun_akademik} ${k.semester}`, 'nilai-cpl.html');
   // Portofolio Ketercapaian CPL (281; Peraturan Rektor 17/2026 Lampiran I bagian 8, pemilik 2026-12-14): kelas yang nilainya sudah
-  // diunggah tetapi portofolionya belum disimpan. Tenggat 14 hari sejak unggahan nilai terakhir (pendekatan "2 minggu setelah
-  // reevaluasi"; tanggal reevaluasi tidak tercatat di situs). portoCpl null = tabel belum ada: tidak diingatkan.
+  // diunggah tetapi portofolionya belum disimpan. Tenggat: batasPortofolio (reevaluasi + 14 hari, atau unggahan + 14 hari).
+  // portoCpl null = tabel belum ada: tidak diingatkan.
   if (Array.isArray(d.portoCpl)) {
     const adaPorto = new Set(d.portoCpl.map(p => p.kelas_id));
     const unggah = new Map();
     for (const b of d.berkasCpl || []) if (b.diunggah && String(b.diunggah) > String(unggah.get(b.kelas_id) || '')) unggah.set(b.kelas_id, b.diunggah);
     for (const k of (d.kelasCpl || []).filter(k => sudah.has(k.id) && !adaPorto.has(k.id))) {
-      const u = unggah.get(k.id), batas = u ? new Date(new Date(u).getTime() + HARI_PORTOFOLIO_CPL * 864e5) : null;
-      const h = batas ? Math.ceil((batas - kini) / 864e5) : null;
+      const b = batasPortofolio(k, d.kalenderAkademik, unggah.get(k.id));
+      const h = b ? Math.round((Date.parse(b.batas + 'T00:00:00Z') - Date.parse(hariWib(kini) + 'T00:00:00Z')) / 864e5) : null;
+      const dasar = !b ? '' : b.dasar === 'reevaluasi' ? ' (2 minggu setelah reevaluasi)'
+        : ' (14 hari sejak unggahan nilai; tanggal reevaluasi semester ini belum diisi di Kalender akademik)';
       tambah('cpl', `Susun Portofolio CPL ${k.kode_mk} kelas ${k.kelas}`,
-        `${k.nama_mk || k.kode_mk}, ${k.tahun_akademik} ${k.semester}: Berkas nilai CPL › Portofolio CPL${batas ? `; paling lambat ${tglID(batas.toISOString().slice(0, 10))}` : ''}.`,
-        'nilai-cpl.html', h);
+        `${k.nama_mk || k.kode_mk}, ${k.tahun_akademik} ${k.semester}: Berkas nilai CPL › Portofolio CPL${b ? `; paling lambat ${tglID(b.batas)}${dasar}` : ''}.`,
+        `nilai-cpl.html#kelas-${k.id}`, h);
     }
   }
 

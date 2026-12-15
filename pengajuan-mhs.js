@@ -312,6 +312,13 @@ const info = r => r ? { waktu: r.waktu, oleh: r.oleh, catatan: r.catatan || '' }
 
 // Status yang masih boleh diubah mahasiswa.
 export const bolehUbah = s => s === 'draf' || s === 'dikembalikan';
+/** Daftar semua pengajuan mahasiswa (pemilik 2026-12-15): yang menunggu tindakan mahasiswa (draf, dikembalikan) diberi
+ *  `perlu` dan diurutkan paling atas; yang ditutup (disetujui, ditolak, dibatalkan) paling bawah; urutan asli dipertahankan. */
+export function urutPengajuanMhs(xs = []){
+  const kelas = x => bolehUbah(x.status) ? 0 : ['disetujui', 'ditolak', 'dibatalkan'].includes(x.status) ? 2 : 1;
+  return xs.map((x, i) => ({ ...x, perlu: bolehUbah(x.status), _i: i }))
+    .sort((a, b) => kelas(a) - kelas(b) || a._i - b._i).map(({ _i, ...x }) => x);
+}
 
 // Anggota tim lomba dari teks, satu orang per baris: "104123011 - Nama", "104123011 Nama", atau "Nama".
 export function bacaAnggota(teks){

@@ -75,6 +75,16 @@
 .logo-deret{display:flex;line-height:0;margin-bottom:16px;max-width:100%}
 .logo-deret img{height:64px;width:auto;display:block}
 @media (max-width:420px){ .logo-deret img{height:48px} }
+/* Ponsel (pemilik 2026-12-15): huruf isian 16px supaya iPhone tidak memperbesar layar saat isian disentuh; tombol
+   cukup tinggi untuk jari. Pita mode latihan dikecualikan. */
+@media (max-width:640px){
+  /* !important: aturan halaman (.fld select, label select, ...) lebih spesifik; di ponsel 16px harus menang. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important}
+  button.b,a.b{min-height:40px}
+  button.b.kecil,a.b.kecil,label.b.kecil{min-height:36px;padding-top:6px;padding-bottom:6px}
+  label.b{display:inline-block}
+  .pita-latihan .b{min-height:0}
+}
 
 /* Tautan isian -> kartu butir di skor.html (tautan-butir.js, pemilik 2026-11-07). */
 .ke-butir-data{font-size:12px;color:var(--muted)}
