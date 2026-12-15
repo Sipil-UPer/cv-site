@@ -4,7 +4,7 @@
 import { rekapUjian } from './ujian.js?v=f1b4b201';
 import { rekapSdm, JENIS_SDM } from './sdm.js?v=db513edb';
 import { rekapLab } from './lab.js?v=2784c341';
-import { rekapMasukan, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=ef7e9e3f';
+import { rekapMasukan, kategoriSumber, TOPIK_MASUKAN, KATEGORI_PEMANGKU } from './pemangku.js?v=8d7239fc';
 
 const angka = v => (v == null ? '—' : String(Math.round(+v * 100) / 100).replace('.', ','));
 const ta = t => `${t - 1}/${t}`;

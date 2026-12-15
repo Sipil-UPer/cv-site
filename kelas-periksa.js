@@ -1,7 +1,7 @@
 // Daftar periksa per kelas untuk dosen (penelusuran 2026-12-15, pemilik: "lanjutkan nomor 1"): status tiap langkah semester
 // kelas saya di Mata kuliah saya. Aturannya sama dengan Pantauan semester (pantauan-semester.js pantauanSemester); bedanya hanya
 // data yang dimuat: kelas milik dosen itu saja. Tabel yang belum terbaca = langkah itu tidak ditampilkan (null), bukan "belum".
-import { pantauanSemester, teksJurnal, LABEL_JURNAL } from './pantauan-semester.js?v=fbfce0fa';
+import { pantauanSemester, teksJurnal, LABEL_JURNAL } from './pantauan-semester.js?v=601f2570';
 import { rencanaRps } from './jurnal.js?v=a51cc0c7';
 
 const hariIniWib = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -50,7 +50,7 @@ export function langkahPeriksa(b, k, ta, sm){
       teks: { diperiksa: 'diperiksa Kaprodi', diajukan: 'diajukan', belum: 'belum' }[k.cpl.porto] || '—', href: `nilai-cpl.html#kelas-${k.cpl.id}` });
   }
   if (b) out.push({ kunci: 'refleksi', label: 'Refleksi evaluasi', ok: b.refleksi, teks: b.refleksi ? 'terisi' : 'belum',
-    href: `evaluasi-pembelajaran.html?ta=${tae}&sm=${sme}` });
+    href: `evaluasi-pembelajaran.html?ta=${tae}&sm=${sme}&cari=${kode}` });
   return out;
 }
 

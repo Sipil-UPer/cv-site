@@ -65,8 +65,12 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
     const st = await muatBuktiKarya(sb, data);
     await SKJ;
     box.className = '';
-    box.innerHTML = data.map(k => baris(k,
-      `<label class="cek" style="margin-right:6px" title="Karya mendukung visi keilmuan prodi. Hilangkan centang bila di luar bidang — karya tetap tampil di profil dosen, hanya tidak dihitung pada butir akreditasi prodi.">
+    // Aksi massal (penelusuran 2026-12-15): verifikasi beberapa entri sekaligus; penolakan tetap satu per satu (perlu alasan).
+    box.innerHTML = `<div class="saring" style="margin-bottom:8px"><label class="cek"><input type="checkbox" id="vfSemua"> pilih semua (${data.length})</label>
+        <button class="btn sm" id="vfMassal" disabled>Verifikasi terpilih</button> <span class="ket" id="vfMsg"></span></div>`
+      + data.map(k => baris(k,
+      `<label class="cek" style="margin-right:6px" title="Pilih untuk verifikasi massal"><input type="checkbox" data-pilih="${k.id}"> pilih</label>
+       <label class="cek" style="margin-right:6px" title="Karya mendukung visi keilmuan prodi. Hilangkan centang bila di luar bidang — karya tetap tampil di profil dosen, hanya tidak dihitung pada butir akreditasi prodi.">
          <input type="checkbox" data-r="${k.id}" ${k.relevan_visi === false ? '' : 'checked'}>
          sesuai visi</label>
        ${mungkinLuar(k) ? '<span class="tag" style="background:#FFF3D6;color:#7A5A00" title="Judul tidak memuat satu pun kata kunci visi keilmuan — periksa relevansinya.">periksa relevansi</span>' : ''}
@@ -99,6 +103,25 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
     };
     box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => ubah(b.dataset.v, 'terverifikasi'));
     box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => ubah(b.dataset.x, 'ditolak'));
+
+    const pilihan = () => [...box.querySelectorAll('[data-pilih]')].filter(c => c.checked).map(c => c.dataset.pilih);
+    const segarkan = () => { const n = pilihan().length; const t = box.querySelector('#vfMassal');
+      t.disabled = !n; t.textContent = n ? `Verifikasi terpilih (${n})` : 'Verifikasi terpilih'; };
+    box.querySelectorAll('[data-pilih]').forEach(c => c.onchange = segarkan);
+    box.querySelector('#vfSemua').onchange = e => { box.querySelectorAll('[data-pilih]').forEach(c => { c.checked = e.target.checked; }); segarkan(); };
+    box.querySelector('#vfMassal').onclick = async () => {
+      const ids = pilihan();
+      if(!ids.length || !confirm(`Verifikasi ${ids.length} karya terpilih? Centang "sesuai visi" tiap karya ikut tersimpan.`)) return;
+      const msg = box.querySelector('#vfMsg'); let gagal = 0;
+      for(const [i, id] of ids.entries()){
+        msg.textContent = `Menyimpan ${i + 1} dari ${ids.length}…`;
+        const cek = box.querySelector(`[data-r="${id}"]`);
+        const { error } = await sb.from('karya').update({ status: 'terverifikasi', relevan_visi: cek ? cek.checked : true }).eq('id', id);
+        if(error) gagal++;
+      }
+      if(gagal) alert(`${ids.length - gagal} karya terverifikasi, ${gagal} gagal. Coba lagi untuk yang tersisa.`);
+      muatMenunggu();
+    };
   }
 
   async function muatAjuanHapus(){

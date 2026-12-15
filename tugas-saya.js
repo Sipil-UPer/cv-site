@@ -14,13 +14,13 @@ import { tugasPerwalian } from './perwalian.js?v=72556840';
 import { halamanAktif } from './fitur.js?v=dadd3520';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
-import { tugasKarier } from './karier.js?v=35750f43';
+import { tugasKarier } from './karier.js?v=2e811355';
 import { tugasSurat } from './surat.js?v=2ac1342a';
-import { tugasPemangku } from './pemangku.js?v=ef7e9e3f';
+import { tugasPemangku } from './pemangku.js?v=8d7239fc';
 import { tugasLab } from './lab.js?v=2784c341';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=aed98fb2';
-import { tugasJurnal } from './pantauan-semester.js?v=fbfce0fa';
+import { tugasLaporan } from './laporan-semester.js?v=1deaa263';
+import { tugasJurnal } from './pantauan-semester.js?v=601f2570';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
@@ -117,7 +117,7 @@ export function tugasSaya(d, kini = new Date()){
   for (const a of (d.hibah || []).filter(a => (a.hibah_tim || []).some(x => x.dosen_id === s.id))) {
     const t = tenggatBerikut(a, kini);
     if (!t || t.hari < -HARI_LEWAT) continue;
-    tambah('hibah', `${t.label}: ${a.judul}`, `Tenggat ${tglID(t.tanggal)}, ${teksHari(t.hari)}`, 'hibah.html', t.hari);
+    tambah('hibah', `${t.label}: ${a.judul}`, `Tenggat ${tglID(t.tanggal)}, ${teksHari(t.hari)}`, `hibah.html#aj=${a.id}`, t.hari);
   }
 
   // Temuan AMI ber-PJ email saya. Status diubah admin, jadi tugasnya melapor ke admin.

@@ -125,14 +125,14 @@
 <link rel="modulepreload" href="kerangka.js?v=76ff21df">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
-<link rel="modulepreload" href="lacak.js?v=a84bfc0c">
+<link rel="modulepreload" href="lacak.js?v=5017d6fa">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
-<link rel="modulepreload" href="karier.js?v=35750f43">
+<link rel="modulepreload" href="karier.js?v=2e811355">
 <link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
@@ -154,7 +154,7 @@
   <h1>Layanan mahasiswa</h1><div class="prodi" id="hProdi">&nbsp;</div>
   <nav class="pintu" aria-label="Layanan utama">
     <a class="utama" href="pengajuan.html">Ajukan<small>KP, seminar/sidang TA, lomba, luaran, kabar kegiatan, surat</small></a>
-    <a href="pengajuan.html#tautan">Cek pengajuan saya<small>tautan hilang? kirim ulang ke email kampus</small></a>
+    <a href="pengajuan.html#tautan">Cek pengajuan saya<small>status ada di tautan pada email kampus; hilang? minta ulang</small></a>
     <a href="#jadwal-ta">Jadwal seminar/sidang<small>proposal, kemajuan, sidang akhir</small></a>
     <a href="#kirim">Tanya prodi<small>pertanyaan atau masukan</small></a>
   </nav>
@@ -281,7 +281,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { infoJenis } from './rencana-bukti.js?v=6ca842ca';
 import { pasangPembimbing } from './pembimbing.js?v=4c38598d';
-import { lacakSemua, htmlLacak } from './lacak.js?v=a84bfc0c';
+import { lacakSemua, htmlLacak, tautanLacak, kodeDariAlamat } from './lacak.js?v=5017d6fa';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -442,7 +442,8 @@ $('frm').addEventListener('submit', async e => {
   if (/^[A-Z0-9]{10}$/.test(kode || '')) {
     $('k_kode').hidden = false;
     $('k_kode').innerHTML = `Kode lacak Anda: <b>${esc(kode)}</b> <button type="button" class="b" id="k_salin">Salin</button>
-      <span class="ket">Simpan kode ini; status dan tindak lanjutnya bisa dilihat di <a href="#lacak">Lacak kiriman</a>.</span>`;
+      <span class="ket">Simpan kode ini, atau simpan <a href="${tautanLacak('layanan-mahasiswa.html', kode)}">tautan lacak ini</a>
+        (mis. sebagai markah); status dan tindak lanjutnya bisa dilihat di <a href="#lacak">Lacak kiriman</a>.</span>`;
     $('k_salin').onclick = () => navigator.clipboard?.writeText(kode).then(() => { $('k_salin').textContent = 'Tersalin'; }, () => {});
   }
 });
@@ -465,6 +466,9 @@ $('frmLacak').addEventListener('submit', async e => {
   // Satu kotak untuk semua kode lacak (pemilik 2026-11-28): kiriman (193), lamaran asisten (202), peminjaman alat (204).
   out.innerHTML = htmlLacak(await lacakSemua(sb, kode));
 });
+// Tautan lacak (?kode=XXXX#lacak): kode langsung dicari.
+{ const k = kodeDariAlamat(location.search);
+  if (k) { $('l_kode').value = k; $('frmLacak').requestSubmit(); $('lacak').scrollIntoView(); } }
 // Nilai kepuasan layanan (194): rerata per jenis 12 bulan, tanpa komentar; tanpa patch = tidak tampil.
 const NAMA_LAYANAN = { kp: 'Kerja praktik', lomba: 'Laporan lomba', surat: 'Surat', ta: 'Seminar/sidang TA', luaran: 'Publikasi/luaran',
   yudisium: 'Yudisium', kabar: 'Kabar kegiatan' };

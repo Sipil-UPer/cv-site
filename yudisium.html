@@ -53,7 +53,7 @@
   @media(max-width:640px){ul.butir > li{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=750f0ace">
+<link rel="modulepreload" href="menu.js?v=7bcf1095">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="yudisium.js?v=f8a65e34">
@@ -65,7 +65,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
+<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -97,7 +97,7 @@ addEventListener('error', function (e) {
 // ditolak dengan alasan; semua wajib benar = lengkap otomatis. Daftar kelengkapan diunduh (CSV/Excel) untuk fakultas, dan
 // berkas benar disalin ke folder Drive fakultas (<NIM>_<Nama>/<urut>_<label>), sekali per berkas.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=750f0ace';
+import { gerbang } from './menu.js?v=7bcf1095';
 import { appsScript, bukaBerkas, BERKAS_YUDISIUM_BAWAAN, tglIndo } from './pengajuan-mhs.js?v=5a84f3eb';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { folderIdDrive, rekapYudisium, SARING_YUD, saringYudisium, lembarKelengkapan, csvDari, formDaftarSiap } from './yudisium.js?v=f8a65e34';
@@ -326,6 +326,8 @@ function gambar(){
         ${r.ditolak.length ? `<span class="lencana tolak">${r.ditolak.length} ditolak</span>` : ''}</summary>
       ${htmlFormMhs(r)}
       <ul class="butir">${r.butir.map(b => htmlButir(r, b)).join('')}</ul>
+      ${r.menunggu > 1 ? `<p><button class="b benar" data-semua="${r.id}">Benar semua yang menunggu (${r.menunggu})</button>
+        <span class="ket">Pakai setelah semua berkasnya Anda buka.</span></p>` : ''}
       <div class="saring"><label>Pindah ke periode <select data-pindah="${r.id}">${PERIODE.filter(p => p.aktif).map(p => `<option value="${p.id}"${p.id === PILIH ? ' selected' : ''}>${esc(p.nama)}</option>`).join('')}</select></label>
         <span class="msg" id="m${r.id}" role="status"></span></div></details>`).join('')
     || '<p class="kosong">Tidak ada mahasiswa pada saringan ini.</p>';
@@ -334,6 +336,7 @@ function gambar(){
     try { await bukaBerkas('mhs_buka_prodi:' + b.dataset.buka, async () => appsScript({ kind: 'mhs_buka_prodi', token: await sesi(), berkas: +b.dataset.buka })); }
     catch (e) { alert(e.message); } }; });
   d.querySelectorAll('[data-benar]').forEach(b => { b.onclick = () => periksa(b, +b.dataset.benar, true); });
+  d.querySelectorAll('[data-semua]').forEach(b => { b.onclick = () => benarSemua(b, +b.dataset.semua); });
   d.querySelectorAll('[data-tolak]').forEach(b => { b.onclick = () => { const s = $('t' + b.dataset.tolak); s.hidden = !s.hidden; if (!s.hidden) s.querySelector('input').focus(); }; });
   d.querySelectorAll('[data-tolak-kirim]').forEach(b => { b.onclick = () => periksa(b, +b.dataset.tolakKirim, false, $('t' + b.dataset.tolakKirim).querySelector('input').value); });
   d.querySelectorAll('[data-lihat-daftar]').forEach(b => { b.onclick = () => lihatDaftar(+b.dataset.lihatDaftar); });
@@ -356,12 +359,30 @@ function gambar(){
     await muat(); }; });
 }
 
+// Aksi massal (penelusuran 2026-12-15): semua berkas menunggu satu mahasiswa ditandai benar; alur sesudahnya sama dengan periksa().
+async function benarSemua(btn, pid){
+  const r = ROWS.find(x => x.id === pid);
+  const ids = (r?.butir || []).flatMap(b => b.berkas).filter(f => !f.periksa).map(f => f.id);
+  if (!ids.length || !confirm(`Tandai ${ids.length} berkas ${r.nama} sebagai benar?`)) return;
+  btn.disabled = true;
+  for (const [i, id] of ids.entries()) {
+    tulis('m' + pid, '', `Menyimpan ${i + 1} dari ${ids.length}…`);
+    const { error } = await sb.rpc('yudisium_periksa', { p_berkas: id, p_benar: true, p_catatan: null });
+    if (error) { btn.disabled = false; return tulis('m' + pid, 'buruk', `Berhenti di berkas ke-${i + 1}: ${error.message}`); }
+  }
+  await sesudahPeriksa(pid, true);
+}
+
 async function periksa(btn, id, benar, catatan = null){
   const box = btn.closest('details'); btn.disabled = true;
   const { error } = await sb.rpc('yudisium_periksa', { p_berkas: id, p_benar: benar, p_catatan: catatan });
   if (error) { btn.disabled = false; return tulis('m' + box.dataset.id, 'buruk', error.message); }
+  await sesudahPeriksa(+box.dataset.id, benar);
+}
+
+async function sesudahPeriksa(pid, benar){
   const buka = [...document.querySelectorAll('details.mhs[open]')].map(x => x.dataset.id);
-  const pid = +box.dataset.id, sebelum = formDaftarSiap(ROWS.find(x => x.id === pid), DATA[pid]?.data || {}).siap;
+  const sebelum = formDaftarSiap(ROWS.find(x => x.id === pid), DATA[pid]?.data || {}).siap;
   await muat();
   // 259 (pemilik 2026-12-04, paraf otomatis): berkas wajib lain terakhir benar -> form pendaftaran langsung dibuat.
   const r = ROWS.find(x => x.id === pid), siap = r && formDaftarSiap(r, DATA[pid]?.data || {});

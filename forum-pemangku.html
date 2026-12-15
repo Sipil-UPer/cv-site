@@ -44,16 +44,16 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=750f0ace">
+<link rel="modulepreload" href="menu.js?v=7bcf1095">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="pemangku.js?v=ef7e9e3f">
+<link rel="modulepreload" href="pemangku.js?v=8d7239fc">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
+<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -83,9 +83,9 @@ addEventListener('error', function (e) {
 // Forum pemangku kepentingan (200, pemilik 2026-11-27): anggota, pertemuan (Rapat jenis 'pemangku'), masukan dan tindak
 // lanjutnya. Admin, Kaprodi, GKM mengelola; pimpinan membaca; dosen PJ melihat masukan yang ditugaskan. Logika: pemangku.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=750f0ace';
+import { gerbang } from './menu.js?v=7bcf1095';
 import { punya } from './koordinator.js?v=462902c1';
-import { KATEGORI_PEMANGKU, SALURAN, TOPIK_MASUKAN, STATUS_MASUKAN, rekapMasukan, perKategori, kategoriSumber, csvMasukan } from './pemangku.js?v=ef7e9e3f';
+import { KATEGORI_PEMANGKU, SALURAN, TOPIK_MASUKAN, STATUS_MASUKAN, rekapMasukan, perKategori, kategoriSumber, csvMasukan } from './pemangku.js?v=8d7239fc';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);

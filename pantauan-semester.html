@@ -39,26 +39,27 @@
   .st.ok{color:#00753F;border-color:#00753F}   /* --hijau #00954E di atas putih = 3,9 < 4,5 (axe 2026-11-29) */
   .st.kurang{color:#8A5A00;border-color:#8A5A00}
   .st.awas{color:var(--merah);border-color:var(--merah)}
+  a.st{text-decoration:none} a.st:hover,a.st:focus{text-decoration:underline}
   .st.netral{color:var(--muted)}
   ul.perhatian{margin:0;padding-left:16px;color:var(--merah);font-size:12.5px}
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=750f0ace">
+<link rel="modulepreload" href="menu.js?v=7bcf1095">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="waktu-layanan.js?v=8e9321d9">
-<link rel="modulepreload" href="laporan-semester.js?v=aed98fb2">
+<link rel="modulepreload" href="laporan-semester.js?v=1deaa263">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jurnal.js?v=a51cc0c7">
-<link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
+<link rel="modulepreload" href="pantauan-semester.js?v=601f2570">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
+<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -97,15 +98,15 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=750f0ace';
+import { gerbang } from './menu.js?v=7bcf1095';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { episodeLayanan, rekapWaktuLayanan, TARGET_BAWAAN } from './waktu-layanan.js?v=8e9321d9';
-import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=aed98fb2';
+import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=1deaa263';
 import { punya, aktifPada } from './koordinator.js?v=462902c1';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { rencanaRps } from './jurnal.js?v=a51cc0c7';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
-  from './pantauan-semester.js?v=fbfce0fa';
+  from './pantauan-semester.js?v=601f2570';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -152,8 +153,12 @@ function tersaring(){
 }
 
 const kelasStatus = { selesai: 'ok', sesuai: 'ok', tertinggal: 'awas', belum_mulai: 'netral' };
+// Label status = tautan ke tempat urusan itu diselesaikan (penelusuran 2026-12-15: sel belum bisa diklik).
+const tautSt = (href, kelas, teks) => `<a class="st ${kelas}" href="${href}">${esc(teks)}</a>`;
+const semQ = () => { const [ta, sm] = SEM.split('|'); return `ta=${encodeURIComponent(ta)}&sm=${encodeURIComponent(sm)}`; };
 function selRps(b){
-  return `<span class="st ${b.rps.ok ? 'ok' : b.rps.kode === 'diajukan' ? 'kurang' : 'awas'}">${esc(b.rps.label)}</span>`;
+  return tautSt(`rps.html?kur=${encodeURIComponent(b.kurikulum)}&kode=${encodeURIComponent(b.kode_mk)}`,
+    b.rps.ok ? 'ok' : b.rps.kode === 'diajukan' ? 'kurang' : 'awas', b.rps.label);
 }
 function selJurnal(b){
   const j = b.jurnal;
@@ -166,13 +171,14 @@ function selJurnal(b){
 function selSoal(b){
   const k = { layak: 'ok', diajukan: 'kurang', revisi: 'awas', belum: 'netral' }[b.soal.kode];
   const uj = b.ujian.map(u => `${u.jenis.toUpperCase()} ${tglPendek(String(u.tanggal).slice(0, 10))}`).join(', ');
-  return `<span class="st ${k}">${esc(b.soal.label)}</span>${uj ? `<div class="ket">${esc(uj)}</div>` : ''}`;
+  return `${tautSt('ujian.html#validasi', k, b.soal.label)}${uj ? `<div class="ket">${esc(uj)}</div>` : ''}`;
 }
 function selNilai(b){
   const k = b.nilai === 'ada' ? 'ok' : HASIL.selesaiMasa ? 'awas' : 'netral';
-  return `<span class="st ${k}">${esc(LABEL_NILAI[b.nilai])}</span>`;
+  return b.cplId ? tautSt(`nilai-cpl.html#kelas-${b.cplId}`, k, LABEL_NILAI[b.nilai]) : `<span class="st ${k}">${esc(LABEL_NILAI[b.nilai])}</span>`;
 }
-const selRefleksi = b => `<span class="st ${b.refleksi ? 'ok' : HASIL.selesaiMasa ? 'awas' : 'netral'}">${b.refleksi ? 'ada' : 'belum'}</span>`;
+const selRefleksi = b => tautSt(`evaluasi-pembelajaran.html?${semQ()}&cari=${encodeURIComponent(b.kode_mk)}`,
+  b.refleksi ? 'ok' : HASIL.selesaiMasa ? 'awas' : 'netral', b.refleksi ? 'ada' : 'belum');
 
 function gambar(){
   const [ta, sm] = SEM.split('|');

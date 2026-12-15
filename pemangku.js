@@ -44,7 +44,8 @@ export function tugasPemangku(xs = [], sayaId, pengelola = false, kini = new Dat
     rinci: pj.map(x => `${TOPIK_MASUKAN[x.topik] || x.topik}: ${String(x.isi).slice(0, 80)} (tenggat ${x.tenggat})`).join('; '),
     hari: Math.min(...pj.map(x => selisih(x.tenggat, t))) });
   if (pengelola) {
-    const lama = xs.filter(x => x.status === 'baru' && selisih(t, x.tanggal) > HARI_MASUKAN);
+    // Penelusuran 2026-12-15: masukan baru langsung menjadi tugas (sebelumnya baru setelah HARI_MASUKAN); HARI_MASUKAN = target kajian.
+    const lama = xs.filter(x => x.status === 'baru');
     if (lama.length) out.push({ judul: `Masukan pemangku belum dikaji: ${lama.length}`,
       rinci: `Tertua ${Math.max(...lama.map(x => selisih(t, x.tanggal)))} hari. Tetapkan PJ dan tenggat, lalu putuskan diadopsi atau tidak (dengan alasan).`,
       hari: HARI_MASUKAN - Math.max(...lama.map(x => selisih(t, x.tanggal))) });

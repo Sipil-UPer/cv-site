@@ -38,11 +38,11 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=750f0ace">
+<link rel="modulepreload" href="menu.js?v=7bcf1095">
 <link rel="modulepreload" href="koordinator-mk.js?v=e3f53863">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
-<link rel="modulepreload" href="kelas-periksa.js?v=d83d159a">
+<link rel="modulepreload" href="kelas-periksa.js?v=b0e27534">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -51,9 +51,9 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
+<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
-<link rel="modulepreload" href="pantauan-semester.js?v=fbfce0fa">
+<link rel="modulepreload" href="pantauan-semester.js?v=601f2570">
 <link rel="modulepreload" href="jurnal.js?v=a51cc0c7">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
@@ -88,11 +88,11 @@ addEventListener('error', function (e) {
 // silabus/CPMK/RPS dengan tautan langsung, dan kelas semester berjalan (Penyusunan kelas) dengan tautan nilai CPL, portofolio,
 // dan evaluasi. Hanya membaca; tugas yang tertunda tetap diingatkan di Tugas saya.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=750f0ace';
+import { gerbang } from './menu.js?v=7bcf1095';
 import { petaStatus, statusMK, mkSaya, luarProdi, LABEL_STATUS } from './koordinator-mk.js?v=e3f53863';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { langkahKelas } from './nilai-cpl.js?v=a3b1026f';
-import { muatPeriksaKelas, langkahPeriksa, ringkasPeriksa } from './kelas-periksa.js?v=d83d159a';
+import { muatPeriksaKelas, langkahPeriksa, ringkasPeriksa } from './kelas-periksa.js?v=b0e27534';
 import { skKategori, skKelas, tautanSister, htmlDaftarSk, pasangSalinSk } from './surat.js?v=2ac1342a';
 
 const $ = id => document.getElementById(id);

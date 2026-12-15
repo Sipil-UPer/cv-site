@@ -57,7 +57,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=5e54d99d';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=ed346bec';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -196,6 +196,9 @@ export const MODUL = [
     // Pengajuan mahasiswa; entri kedua ini membukanya tersaring KP. Hak buka sama dengan entri Pengajuan mahasiswa.
     { sub: 'Koordinasi KP', href: 'pengajuan-mahasiswa.html#jenis=kp', judul: 'Pengajuan KP', boleh: s => s.peran !== 'asesor', tampil: koorKP,
       ket: 'Pengajuan dan laporan KP: tetapkan pembimbing, dispensasi kuliah, seminar KP, dan surat pengantar.' },
+    // Berkas yudisium per berkas (257, pemilik 2026-12-03): periode, periksa benar/tolak, daftar untuk fakultas, salin ke Drive fakultas.
+    { sub: 'Yudisium', href: 'yudisium.html', judul: 'Berkas yudisium', boleh: admin,
+      ket: 'Periode yudisium, periksa berkas mahasiswa satu per satu (benar/tolak), unduh kelengkapan untuk fakultas, salin berkas ke folder Drive fakultas.' },
     // Layanan mahasiswa (77, 78; pemilik 2026-11-16): pengumuman teks, tanya-jawab, kotak masuk pertanyaan/masukan.
     // Email alternatif mahasiswa (104): juga koordinator KP/TA dan pembina kemahasiswaan (hanya bagian itu).
     { sub: 'Layanan dan karier', href: 'kelola-layanan-mahasiswa.html', judul: 'Kelola layanan mahasiswa',
@@ -263,55 +266,53 @@ export const MODUL = [
     { sub: 'Pemantauan', href: 'monitoring.html', judul: 'Pemantauan kinerja', tampil: pemantau,
       ket: 'Rekap per tahun atau TS, per dosen, dan syarat unggul.' },
   ]},
-  { judul: 'Pengelolaan', ket: 'Verifikasi, data prodi, dosen, koordinator, pengingat, jejak, profil prodi, laboratorium, situs publik, dan pemakaian.', halaman: [
-    { href: 'verifikasi.html', judul: 'Verifikasi data', boleh: admin,
+  { judul: 'Pengelolaan', ket: 'Data dan verifikasi, laboratorium, surat dan dokumen, situs dan sistem.', halaman: [
+    // Subjudul Pengelolaan (penelusuran kemudahan, pemilik 2026-12-15).
+    { sub: 'Data dan verifikasi', href: 'verifikasi.html', judul: 'Verifikasi data', boleh: admin,
       ket: 'Karya dosen, profil dosen, BKD, dan prestasi mahasiswa yang menunggu keputusan admin.' },
-    { href: 'data-prodi.html', judul: 'Data prodi', boleh: dataProdi,
+    { sub: 'Data dan verifikasi', href: 'data-prodi.html', judul: 'Data prodi', boleh: dataProdi,
       ket: 'Mahasiswa, lulusan, tracer, kerja sama, BKD, prestasi mahasiswa.' },
-    { href: 'kelola-dosen.html', judul: 'Kelola dosen', boleh: admin,
+    { sub: 'Data dan verifikasi', href: 'kelola-dosen.html', judul: 'Kelola dosen', boleh: admin,
       ket: 'Daftar dosen dan staf: peran, akses masuk, tugas belajar, dan hitungan DTPS/DT/DTT per TS.' },
-    { href: 'koordinator.html', judul: 'Penugasan koordinator', boleh: admin,
+    { sub: 'Data dan verifikasi', href: 'koordinator.html', judul: 'Penugasan koordinator', boleh: admin,
       ket: 'Penugasan koordinator TA, KP/magang, kemahasiswaan, kepala lab, GKM: periode dan SK; wewenang per bidang.' },
-    { href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
-      ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
     // Jejak perubahan (65-patch-jejak.sql, pemilik 2026-11-12): khusus admin, termasuk paket akreditasi.
-    { href: 'jejak.html', judul: 'Jejak perubahan', boleh: admin,
+    { sub: 'Data dan verifikasi', href: 'jejak.html', judul: 'Jejak perubahan', boleh: admin,
       ket: 'Siapa mengubah apa dan kapan pada data penting (karya, dosen, LKPS, bukti, LED); disimpan 3 tahun.' },
-    // Profil prodi (84-patch-profil-prodi.sql, pemilik 2026-11-16): sambutan, sejarah, pengelola.
-    { href: 'kelola-profil.html', judul: 'Kelola profil prodi', boleh: admin,
-      ket: 'Sambutan, sejarah, dan pengelola program studi untuk halaman publik Profil.' },
     // Laboratorium (82-patch-laboratorium.sql, pemilik 2026-11-16): profil lab untuk situs publik; kepala lab miliknya.
-    { href: 'kelola-laboratorium.html', judul: 'Kelola laboratorium', boleh: kalab,
+    { sub: 'Laboratorium', href: 'kelola-laboratorium.html', judul: 'Kelola laboratorium', boleh: kalab,
       ket: 'Profil laboratorium untuk situs publik: ringkasan, koordinator, praktikum, layanan pengujian dan tarif, foto.' },
     // Permintaan pengujian dari publik (244, pemilik 2026-12-02): kepala lab labnya dan admin yang dosen menanggapi; admin lain melihat.
-    { href: 'kelola-permintaan-uji.html', judul: 'Kelola permintaan pengujian', boleh: kalab,
+    { sub: 'Laboratorium', href: 'kelola-permintaan-uji.html', judul: 'Kelola permintaan pengujian', boleh: kalab,
       ket: 'Permintaan pengujian dari pihak luar lewat situs: data pemohon, layanan, status (baru, diproses, selesai), rekap CSV.' },
     // Inventaris, perawatan, peminjaman alat, dan induksi K3 (199, pemilik 2026-11-27): dosen membaca inventaris.
-    { href: 'lab-inventaris.html', judul: 'Inventaris dan K3 laboratorium', boleh: s => s.peran !== 'asesor', tampil: s => kalab(s) || pengelola(s) || mutu(s),
+    { sub: 'Laboratorium', href: 'lab-inventaris.html', judul: 'Inventaris dan K3 laboratorium', boleh: s => s.peran !== 'asesor', tampil: s => kalab(s) || pengelola(s) || mutu(s),
       ket: 'Alat per laboratorium (kondisi, kalibrasi), riwayat perawatan, peminjaman, dan induksi K3 mahasiswa; rekap butir 38–39.' },
     // Surat dan SK prodi (201, pemilik 2026-11-28): admin/Kaprodi menyusun; SK disahkan Dekan, lainnya Kaprodi; nomor otomatis, QR.
-    { href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || punyaJ(s, 'dekan'),
+    { sub: 'Surat dan dokumen', href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || punyaJ(s, 'dekan'),
       ket: 'Agenda surat prodi: susun, ajukan, tanda tangan elektronik ber-QR (SK oleh Dekan, surat lain oleh Kaprodi), nomor otomatis, arsip.' },
     // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): Kaprodi aktif menandatangani; 272 (2026-12-08): tanda tangan QR.
     // 268 (pemilik 2026-12-05): dosen juga mengajukan, bukan hanya admin.
     // Dosen membukanya dari Data saya (pola surat.html#saya); di sini hanya untuk admin dan Kaprodi.
-    { href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
+    { sub: 'Surat dan dokumen', href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
       tampil: s => admin(s) || kaprodi(s),
       ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
-    // Berkas yudisium per berkas (257, pemilik 2026-12-03): periode, periksa benar/tolak, daftar untuk fakultas, salin ke Drive fakultas.
-    { sub: 'Bimbingan', href: 'yudisium.html', judul: 'Berkas yudisium', boleh: admin,
-      ket: 'Periode yudisium, periksa berkas mahasiswa satu per satu (benar/tolak), unduh kelengkapan untuk fakultas, salin berkas ke folder Drive fakultas.' },
-    { href: 'kelengkapan-situs.html', judul: 'Kelengkapan situs publik', boleh: admin,
+    { sub: 'Surat dan dokumen', href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
+      ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
+    // Profil prodi (84-patch-profil-prodi.sql, pemilik 2026-11-16): sambutan, sejarah, pengelola.
+    { sub: 'Situs dan sistem', href: 'kelola-profil.html', judul: 'Kelola profil prodi', boleh: admin,
+      ket: 'Sambutan, sejarah, dan pengelola program studi untuk halaman publik Profil.' },
+    { sub: 'Situs dan sistem', href: 'kelengkapan-situs.html', judul: 'Kelengkapan situs publik', boleh: admin,
       ket: 'Bagian situs publik yang masih kosong atau sebagian (profil, akreditasi, laboratorium, kerja sama, kabar, foto dosen) dan tempat mengisinya.' },
     // Pemakaian ruang kerja (133-patch-pemakaian-halaman.sql, pemilik 2026-11-20): dasar memutuskan fitur yang dipertahankan/dibuang.
     // Kapasitas Supabase (207, pemilik 2026-11-28): rincian kuota basis data/Storage per tabel dan bucket, tren harian.
-    { href: 'kapasitas.html', judul: 'Kapasitas Supabase', boleh: admin,
+    { sub: 'Situs dan sistem', href: 'kapasitas.html', judul: 'Kapasitas Supabase', boleh: admin,
       ket: 'Ukuran basis data per skema dan per tabel, Storage per bucket, akun masuk, tren harian dan perkiraan kapan mencapai batas paket.' },
-    { href: 'pemakaian.html', judul: 'Pemakaian ruang kerja', boleh: s => admin(s) || kaprodi(s),   // Kaprodi: 240, pemilik 2026-12-02
+    { sub: 'Situs dan sistem', href: 'pemakaian.html', judul: 'Pemakaian ruang kerja', boleh: s => admin(s) || kaprodi(s),   // Kaprodi: 240, pemilik 2026-12-02
       ket: 'Halaman mana yang dibuka, oleh berapa pengguna dan peran apa; halaman yang tidak pernah dibuka sebagai calon dibuang.' },
     // Kelengkapan situs publik (pemilik 2026-11-21): bagian publik yang kosong dan tempat mengisinya.
     // Kunjungan situs publik (142-patch-kunjungan-publik.sql, pemilik 2026-11-21): jumlah saja, tanpa data pengunjung.
-    { href: 'kunjungan-situs.html', judul: 'Kunjungan situs publik', boleh: admin,
+    { sub: 'Situs dan sistem', href: 'kunjungan-situs.html', judul: 'Kunjungan situs publik', boleh: admin,
       ket: 'Berapa kali halaman publik dibuka, dari mana pengunjung datang (Google, Instagram, WhatsApp), kuis minat yang selesai, dan klik ke pendaftaran.' },
   ]},
   { judul: 'Bantuan', atas: false, ket: 'Cara memakai ruang kerja.', halaman: [
@@ -369,7 +370,8 @@ export const PINTASAN = [
   { label: 'Koordinator TA', cocok: jab('koordinator_ta'), href: ['ruang-ta.html', 'mahasiswa-ta.html', 'pengajuan-mahasiswa.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'rekap-ta.html', 'jadwal-berhalangan.html', 'kelola-layanan-mahasiswa.html'] },
   { label: 'Pembina kemahasiswaan', cocok: jab('pembina_kemahasiswaan'), href: ['pengajuan-mahasiswa.html', 'kelola-layanan-mahasiswa.html', 'data-prodi.html'] },
   { label: 'Kepala laboratorium', cocok: jab('kepala_lab'), href: ['kelola-laboratorium.html', 'kelola-permintaan-uji.html', 'lab-inventaris.html', 'kelola-karier.html'] },
-  { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
+  { label: 'Asesor', cocok: s => s.peran === 'asesor', href: ['skor.html', 'rincian.html?butir=23', 'siklus-ppepp.html', 'grafik.html', 'hasil-survei.html',
+    'portofolio.html', 'monitoring.html#cpl', 'rekap-kp.html'] },
   // 2026-12-11 (pemilik): bimbingan TA dan KP dengan statusnya tampil di depan; angka = yang menunggu saya sebagai pembimbing.
   // 2026-12-15 (penelusuran): Alur TA diganti Penilaian (pekerjaan penguji) dan Perwalian; Kaprodi + form yudisium.
   { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html',

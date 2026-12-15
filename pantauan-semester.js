@@ -125,7 +125,7 @@ export function pantauanSemester(d){
     if (selesaiMasa && nilai !== 'ada') perhatian.push('nilai CPL belum diunggah');
     if (selesaiMasa && !refleksi) perhatian.push('refleksi evaluasi belum diisi');
     return { id: k.id, kurikulum: k.kurikulum, kode_mk: k.kode_mk, nama_mk: m.nama || '', kelas: k.kelas, pengajar, rps, jurnal,
-      jadwalSah: jadwalAda.has(k.id) && periodeSah, soal, ujian, nilai, refleksi, perhatian };
+      jadwalSah: jadwalAda.has(k.id) && periodeSah, soal, ujian, nilai, cplId: c?.id ?? null, refleksi, perhatian };
   }).sort((a, b) => a.kode_mk.localeCompare(b.kode_mk) || a.kelas.localeCompare(b.kelas));
   return { baris, akhir, mulai, selesaiMasa };
 }

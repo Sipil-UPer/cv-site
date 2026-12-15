@@ -84,7 +84,7 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}.cpmk-kepala,.sub{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=750f0ace">
+<link rel="modulepreload" href="menu.js?v=7bcf1095">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -97,7 +97,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=5e54d99d">
+<link rel="modulepreload" href="beranda-kerja.js?v=ed346bec">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -129,7 +129,7 @@ addEventListener('error', function (e) {
 // mengisi CPMK, Sub-CPMK, butir asesmen, bobot, dan RPS. Templat nilai CPL per kelas diisi dari struktur ini
 // di peramban (templat-cpl.js + JSZip), jadi dosen tinggal mengisi NIM dan nilai.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=750f0ace';
+import { gerbang } from './menu.js?v=7bcf1095';
 import { bolehMutu, punya } from './koordinator.js?v=462902c1';
 import { bawaanHanyaSaya, ingatHanyaSaya, pesanKosongSaya } from './mk-saya.js?v=25a45cd8';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
@@ -173,10 +173,12 @@ async function muat(){
   BOLEH = new Set(SAYA?.peran === 'admin' || punya(SAYA, 'kaprodi') ? MK.map(m => kunci(m.kurikulum, m.kode)) : boleh.map(b => kunci(b.kurikulum, b.kode_mk)));
   const kurs = [...new Set(MK.map(m => m.kurikulum))].sort();
   if (!KUR || !kurs.includes(KUR)) KUR = kurs[kurs.length - 1] || '';
-  // Tautan dari Berkas nilai CPL: ?kode=SI101[&kelas=<id>] membuka MK itu (kurikulum terbaru yang memuatnya).
-  const kodeAwal = URL_AWAL.get('kode');
+  // Tautan dari Berkas nilai CPL, RPS, Mata kuliah saya: ?kode=SI101[&kur=K26][&kelas=<id>] membuka MK itu.
+  // Dengan ?kur= dipakai kurikulum itu; tanpa ?kur= (atau kur tidak memuat kode) kurikulum terbaru yang memuatnya.
+  const kodeAwal = URL_AWAL.get('kode'), kurAwal = URL_AWAL.get('kur');
   if (kodeAwal && !PILIH) {
-    const m = [...MK].reverse().find(x => x.kode.toUpperCase() === kodeAwal.toUpperCase());
+    const sama = x => x.kode.toUpperCase() === kodeAwal.toUpperCase();
+    const m = (kurAwal && MK.find(x => x.kurikulum === kurAwal && sama(x))) || [...MK].reverse().find(sama);
     if (m) buka(m.kurikulum, m.kode, false);
   }
   gambar();

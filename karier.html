@@ -46,7 +46,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=76ff21df">
-<link rel="modulepreload" href="karier.js?v=35750f43">
+<link rel="modulepreload" href="karier.js?v=2e811355">
 <link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -100,7 +100,7 @@ if (D.prodi) document.title = document.title.split(' — ')[0] + ' — ' + ['Pro
 $('hProdi').textContent = [D.prodi && 'Program Studi ' + D.prodi, D.institusi].filter(Boolean).join(' · ');
 const pesanGalat = e => String(e?.message || e || '') || 'Gagal mengirim.';
 const tgl = iso => (iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-import { JENIS_LOWONGAN, saringLowongan, sisaHari, kiniWIB } from './karier.js?v=35750f43';
+import { JENIS_LOWONGAN, saringLowongan, sisaHari, kiniWIB } from './karier.js?v=2e811355';
 const SARING = { jenis: '', cari: '' };
 const { data, error } = await sb.rpc('lowongan_publik');
 const SEMUA = error ? null : (data || []);

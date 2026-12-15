@@ -174,6 +174,8 @@ async function kirim(){
     <p class="ket">Simpan kode ini (tangkapan layar). Kepala laboratorium akan menghubungi Anda lewat email atau telepon pada hari kerja;
       statusnya dapat dilihat di bagian Lacak permintaan.</p></div>`;
   $('kKode').value = kode;
+  $('wadahForm').querySelector('.kartu').insertAdjacentHTML('beforeend',
+    `<p class="ket">Atau simpan <a href="permintaan-uji.html?kode=${encodeURIComponent(kode)}#lacak">tautan lacak ini</a> (mis. sebagai markah).</p>`);
 }
 $('bLacak').onclick = async () => {
   const k = $('kKode').value.trim();
@@ -185,6 +187,9 @@ $('bLacak').onclick = async () => {
     `${x.layanan} (${x.laboratorium}), diajukan ${tglWaktu(x.diajukan_pada)}: ${STATUS_PERMINTAAN[x.status] || x.status}`
     + (x.catatan ? `. Catatan laboratorium: ${x.catatan}` : '') + (/[.!?]$/.test(String(x.catatan || '').trim()) ? '' : '.'));
 };
+// Tautan lacak (?kode=XXXX#lacak): kode langsung dicari (penelusuran 2026-12-15).
+{ const k = (new URLSearchParams(location.search).get('kode') || '').trim().toUpperCase();
+  if (/^[A-Z0-9]{6,12}$/.test(k)) { $('kKode').value = k; $('bLacak').click(); } }
 </script>
 </body>
 </html>

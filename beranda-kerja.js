@@ -125,7 +125,7 @@ const IKON = [
   [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^kelas\.html$/, 'door', 'jadwal'], [/^persiapan-semester\.html$/, 'check', 'jadwal'],
   [/^dasbor\.html$/, 'gauge', 'pantau'], [/^monitoring\.html$/, 'trend', 'pantau'], [/^pantauan-semester\.html$/, 'eye', 'pantau'], [/^pjp\.html$/, 'target', 'pantau'],
   [/^pemakaian\.html$/, 'pulse', 'pantau'], [/^skor\.html$/, 'star', 'pantau'], [/^mutu-data\.html$/, 'shield', 'pantau'], [/^siklus-ppepp\.html$/, 'cycle', 'pantau'],
-  [/^(rincian|portofolio)\.html$/, 'file', 'pantau'],
+  [/^(rincian|portofolio)\.html$/, 'file', 'pantau'], [/^(grafik|hasil-survei)\.html$/, 'chart', 'pantau'],
 ];
 const cariIkon = href => { const b = String(href).split(/[?#]/)[0].split('/').pop(); return IKON.find(([re]) => re.test(b)) || [null, 'grid', 'layanan']; };
 /** Kelompok warna pintasan untuk halaman: layanan | mhs | jadwal | dosen | kurikulum | pantau. */

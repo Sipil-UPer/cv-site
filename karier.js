@@ -49,9 +49,11 @@ export function drafSkAsisten(r, diterima, o = {}){
  */
 export function tugasKarier({ lowongan = [], rekrutmen = [], surat = false } = {}, kini = kiniWIB()){
   const out = [];
-  const usul = lowongan.filter(l => l.status === 'usulan' && l.diusulkan && -sisaHari(String(l.diusulkan).slice(0, 10), kini) >= HARI_USULAN);
+  // Penelusuran 2026-12-15: setiap usulan langsung menjadi tugas (sebelumnya baru setelah HARI_USULAN); HARI_USULAN = target keputusan.
+  const usul = lowongan.filter(l => l.status === 'usulan' && l.diusulkan);
+  const umur = usul.map(l => -sisaHari(String(l.diusulkan).slice(0, 10), kini)).filter(Number.isFinite);
   if (usul.length) out.push({ judul: `${usul.length} usulan lowongan belum diputuskan`, rinci: 'Dari alumni/mitra lewat halaman Karier; tayangkan atau tolak.',
-    href: 'kelola-karier.html#lowongan', hari: null });
+    href: 'kelola-karier.html#lowongan', hari: umur.length ? HARI_USULAN - Math.max(...umur) : null });
   for (const r of rekrutmen) {
     const xs = r.lamaran || [], masuk = xs.filter(l => l.status === 'masuk').length, diterima = xs.filter(l => l.status === 'diterima').length;
     const s = sisaHari(r.tutup, kini);
