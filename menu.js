@@ -51,7 +51,7 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=261ab273';
+import { halamanAktif } from './fitur.js?v=dadd3520';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
@@ -154,49 +154,51 @@ export const MODUL = [
       ket: 'Tabel padanan MK kurikulum lama ke baru (1:1, 1:2, 2:1): disahkan Kaprodi, ditetapkan Dekan, lalu terbit di halaman publik.' },
   ]},
   { judul: 'Mahasiswa', ket: 'Pengajuan mahasiswa, Tugas Akhir, perwalian, dan koordinasi TA, KP, serta layanan mahasiswa.', halaman: [
+  // Menu Mahasiswa per peran (pemilik 2026-12-15, "memudahkan semua pihak"): pembimbing/penguji, wali, lalu koordinasi TA,
+  // koordinasi KP, layanan. Hak buka (boleh) dan tampil tiap halaman tidak berubah; hanya urutan dan subjudul.
   // Kemahasiswaan dipecah per peran (pemilik 2026-11-26): pekerjaan dosen (pembimbing, penguji, wali) dan koordinasi.
     // Mahasiswa bimbingan saya (222, pemilik 2026-11-30): TA (pembimbing 1/2) dan KP yang saya bimbing, satu tempat.
-    { sub: 'Bimbingan', href: 'bimbingan-saya.html', judul: 'Mahasiswa bimbingan saya', boleh: s => s.peran !== 'asesor',
+    { sub: 'Pembimbing dan penguji', href: 'bimbingan-saya.html', judul: 'Mahasiswa bimbingan saya', boleh: s => s.peran !== 'asesor',
       ket: 'Mahasiswa TA dan KP yang saya bimbing: tahap, jadwal berikutnya, catatan bimbingan, dan yang perlu tindakan saya.' },
-    // Form yudisium ber-QR (259, pemilik 2026-12-04): dosen wali lalu Kaprodi (penghapusan MK), pembimbing I/II (draft publikasi).
-    { sub: 'Bimbingan', href: 'persetujuan-yudisium.html', judul: 'Persetujuan form yudisium', boleh: s => s.peran !== 'asesor',
-      ket: 'Form penghapusan mata kuliah (dosen wali, Kaprodi) dan form pengumpulan draft publikasi (pembimbing) yang menunggu persetujuan ber-QR.' },
-    // Pengajuan KP dan laporan lomba (90, pemilik 2026-11-17): pembimbing lalu admin; mahasiswa tanpa masuk akun.
-    { sub: 'Bimbingan', href: 'pengajuan-mahasiswa.html', judul: 'Pengajuan mahasiswa', boleh: s => s.peran !== 'asesor',
-      ket: 'KP, laporan lomba, dan permohonan surat dari mahasiswa: pembimbing lalu admin; surat pengantar dan surat bertanda tangan.' },
-    // Rekap SDGs dengan bukti (pemilik 2026-11-16); halaman publik sdgs.html tanpa bukti.
-    // Tugas Akhir (pemilik 2026-11-25: susunan dirapikan): satu pintu ke halaman TA menurut alur, lalu halaman TA urut alur.
-    { sub: 'Bimbingan', href: 'ruang-ta.html', judul: 'Tugas Akhir', boleh: s => s.peran !== 'asesor',
-      ket: 'Alur TA, pekerjaan saya yang menunggu, dan tautan ke bimbingan, penilaian, rekap, serta halaman mahasiswa.' },
     // Penilaian seminar/sidang TA dan berita acara (173-patch-penilaian-ta.sql, pemilik 2026-11-25).
     // Catatan bimbingan TA dengan konfirmasi pembimbing (175-patch-bimbingan-ta.sql, pemilik 2026-11-25).
-    { sub: 'Bimbingan', href: 'bimbingan-ta.html', judul: 'Bimbingan TA', boleh: s => s.peran !== 'asesor',
+    { sub: 'Pembimbing dan penguji', href: 'bimbingan-ta.html', judul: 'Bimbingan TA', boleh: s => s.peran !== 'asesor',
       ket: 'Konfirmasi catatan bimbingan mahasiswa, riwayat dan rekap bimbingan per mahasiswa, minimal bimbingan per tahap.' },
-    { sub: 'Bimbingan', href: 'penilaian-ta.html', judul: 'Penilaian seminar dan sidang TA', boleh: s => s.peran !== 'asesor',
+    { sub: 'Pembimbing dan penguji', href: 'penilaian-ta.html', judul: 'Penilaian seminar dan sidang TA', boleh: s => s.peran !== 'asesor',
       ket: 'Pembimbing dan penguji mengisi nilai menurut form penilaian; koordinator TA menetapkan dan mencetak berita acara.' },
+    // Pengajuan KP dan laporan lomba (90, pemilik 2026-11-17): pembimbing lalu admin; mahasiswa tanpa masuk akun.
+    { sub: 'Pembimbing dan penguji', href: 'pengajuan-mahasiswa.html', judul: 'Pengajuan mahasiswa', boleh: s => s.peran !== 'asesor',
+      ket: 'KP, laporan lomba, dan permohonan surat dari mahasiswa: pembimbing lalu admin; surat pengantar dan surat bertanda tangan.' },
+    // Form yudisium ber-QR (259, pemilik 2026-12-04): dosen wali lalu Kaprodi (penghapusan MK), pembimbing I/II (draft publikasi).
+    { sub: 'Pembimbing dan penguji', href: 'persetujuan-yudisium.html', judul: 'Persetujuan form yudisium', boleh: s => s.peran !== 'asesor',
+      ket: 'Form penghapusan mata kuliah (dosen wali, Kaprodi) dan form pengumpulan draft publikasi (pembimbing) yang menunggu persetujuan ber-QR.' },
+    // Rekap SDGs dengan bukti (pemilik 2026-11-16); halaman publik sdgs.html tanpa bukti.
+    // Tugas Akhir (pemilik 2026-11-25: susunan dirapikan): satu pintu ke halaman TA menurut alur, lalu halaman TA urut alur.
+    { sub: 'Pembimbing dan penguji', href: 'ruang-ta.html', judul: 'Tugas Akhir', boleh: s => s.peran !== 'asesor',
+      ket: 'Alur TA, pekerjaan saya yang menunggu, dan tautan ke bimbingan, penilaian, rekap, serta halaman mahasiswa.' },
     // Perwalian (186-patch-perwalian.sql, pemilik 2026-11-26): dosen wali mencatat pertemuan (minimal 2 per semester); rekap untuk
     // admin, Kaprodi, pimpinan; admin mengunggah daftar mahasiswa aktif dari SIAKAD dan menetapkan wali.
-    { sub: 'Bimbingan', href: 'perwalian.html', judul: 'Perwalian', boleh: s => s.peran !== 'asesor',
+    { sub: 'Perwalian dan data mahasiswa', href: 'perwalian.html', judul: 'Perwalian', boleh: s => s.peran !== 'asesor',
       ket: 'Mahasiswa perwalian dan catatan pertemuan per semester; rekap per dosen wali; unggah daftar mahasiswa aktif dan tetapkan wali.' },
     // Daftar mahasiswa (pemilik 2026-11-26): aktif + lulusan, IPK/SKS, email, wali, TA; akses = RLS mahasiswa (186).
-    { sub: 'Bimbingan', href: 'daftar-mahasiswa.html', judul: 'Daftar mahasiswa', boleh: s => s.peran !== 'asesor',
+    { sub: 'Perwalian dan data mahasiswa', href: 'daftar-mahasiswa.html', judul: 'Daftar mahasiswa', boleh: s => s.peran !== 'asesor',
       ket: 'Mahasiswa aktif dan lulusan: cari, saring per angkatan/status/tahun lulus, IPK dan SKS terakhir, wali, TA; unduh Excel (sasaran tracer).' },
     // Daftar mahasiswa TA (249, pemilik 2026-12-03): terdaftar TA per semester; Koordinator TA menetapkan penguji, admin mengisi jadwal.
-    { sub: 'Koordinasi', href: 'mahasiswa-ta.html', judul: 'Daftar mahasiswa TA', boleh: s => s.peran !== 'asesor', tampil: s => admin(s) || punyaJ(s, 'koordinator_ta'),
+    { sub: 'Koordinasi TA', href: 'mahasiswa-ta.html', judul: 'Daftar mahasiswa TA', boleh: s => s.peran !== 'asesor', tampil: s => admin(s) || punyaJ(s, 'koordinator_ta'),
       ket: 'Mahasiswa terdaftar TA per semester ganjil/genap dan tahapannya; tetapkan penguji (Koordinator TA), isi jadwal dan ruang seminar/sidang (admin).' },
     // Rekap seminar/sidang TA dan beban dosen (94-patch-jadwal-ta.sql, pemilik 2026-11-17).
-    { sub: 'Koordinasi', href: 'rekap-ta.html', judul: 'Rekap seminar/sidang TA', boleh: s => s.peran !== 'asesor', tampil: koorTA,
+    { sub: 'Koordinasi TA', href: 'rekap-ta.html', judul: 'Rekap seminar/sidang TA', boleh: s => s.peran !== 'asesor', tampil: koorTA,
       ket: 'Jadwal mendatang, revisi berjalan, beban dosen, kuota pembimbing per semester, berkas per tahap.' },
     // Rekap KP dan magang (105-patch-ruang-kp.sql, pemilik 2026-11-18): angka untuk semua staf; bukti untuk koordinator/admin/asesor.
-    { sub: 'Koordinasi', href: 'rekap-kp.html', judul: 'Rekap KP dan magang', boleh: () => true, tampil: koorKP,
+    { sub: 'Koordinasi KP', href: 'rekap-kp.html', judul: 'Rekap KP dan magang', boleh: () => true, tampil: koorKP,
       ket: 'Per tahun dan instansi, mitra kerja sama, beban bimbingan KP per dosen, bukti KP selesai untuk asesor.' },
     // Layanan mahasiswa (77, 78; pemilik 2026-11-16): pengumuman teks, tanya-jawab, kotak masuk pertanyaan/masukan.
     // Email alternatif mahasiswa (104): juga koordinator KP/TA dan pembina kemahasiswaan (hanya bagian itu).
-    { sub: 'Koordinasi', href: 'kelola-layanan-mahasiswa.html', judul: 'Kelola layanan mahasiswa',
+    { sub: 'Layanan dan karier', href: 'kelola-layanan-mahasiswa.html', judul: 'Kelola layanan mahasiswa',
       boleh: s => admin(s) || (s.koordinator || []).some(j => ['koordinator_kp', 'koordinator_ta', 'pembina_kemahasiswaan', 'kaprodi', 'gkm'].includes(j)), tampil: s => koorLayanan(s) || mutu(s),
       ket: 'Pengumuman, tanya-jawab, kotak masuk pertanyaan/masukan/pengaduan mahasiswa (pengaduan: Kaprodi dan GKM), dan email alternatif mahasiswa.' },
     // Karier dan rekrutmen asisten (202, pemilik 2026-11-28): lowongan (admin/Kaprodi/pembina), asisten (kepala lab, PJ, Kaprodi).
-    { sub: 'Koordinasi', href: 'kelola-karier.html', judul: 'Kelola karier dan asisten', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || kalab(s) || punyaJ(s, 'pembina_kemahasiswaan'),
+    { sub: 'Layanan dan karier', href: 'kelola-karier.html', judul: 'Kelola karier dan asisten', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || kalab(s) || punyaJ(s, 'pembina_kemahasiswaan'),
       ket: 'Lowongan kerja/magang (moderasi usulan alumni dan mitra) dan rekrutmen asisten praktikum/MK: lamaran, IPK SIAKAD, keputusan, SK asisten.' },
   ]},
   { judul: 'Riset dan kegiatan', ket: 'Hibah, insentif, kepakaran, SDGs, kalender kegiatan, kabar kegiatan, dan rapat.', halaman: [
@@ -582,7 +584,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=82614f02').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=89bd5f08').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

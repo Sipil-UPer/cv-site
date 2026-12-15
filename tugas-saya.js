@@ -10,8 +10,8 @@ import { bolehPengajuan } from './koordinator.js?v=462902c1';
 import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tanggalPanjang as tglRv } from './pengingat-rps.js?v=89579738';
 import { tugasInsentif } from './insentif.js?v=f63a10d4';
 import { tugasMK } from './tugas-mk.js?v=945e116d';
-import { tugasPerwalian } from './perwalian.js?v=3aad11b9';
-import { halamanAktif } from './fitur.js?v=261ab273';
+import { tugasPerwalian } from './perwalian.js?v=72556840';
+import { halamanAktif } from './fitur.js?v=dadd3520';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=35750f43';
@@ -26,6 +26,9 @@ import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
 import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
+// Tugas untuk satu mahasiswa langsung ke mahasiswa itu (pemilik 2026-12-15, "memudahkan semua pihak"); lebih dari satu: halaman umum.
+import { tautanMahasiswa, tautanPengajuan } from './mahasiswa-bimbingan.js?v=8f15a58e';
+const satuNim = xs => new Set(xs.map(x => String(x.nim ?? '').trim()).filter(Boolean)).size === 1 && xs.every(x => String(x.nim ?? '').trim());
 
 // Sertifikat dengan masa berlaku (pemilik 2026-11-24): diingatkan sejak 90 hari sebelum habis, dan terus setelah lewat.
 export const HARI_SERTIFIKAT = 90;
@@ -208,7 +211,7 @@ export function tugasSaya(d, kini = new Date()){
   const kpLain = (d.pengajuanMhs || []).filter(p => kpTanpaDosen(p) && bolehPengajuan(s, 'kp'));
   if (kpLain.length) tambahN(kpLain.length, 'kp_tetapkan_pembimbing', `Tetapkan dosen pembimbing ${kpLain.length} KP`,
     'Mahasiswa menulis pembimbing di luar daftar DTPS: ' + kpLain.slice(0, 3).map(p => p.nama).join(', ') + (kpLain.length > 3 ? ', …' : ''),
-    'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - Math.min(...kpLain.map(p => +new Date(p.diperbarui)))) / 864e5));
+    satuNim(kpLain) ? tautanPengajuan(kpLain[0].nim) : 'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - Math.min(...kpLain.map(p => +new Date(p.diperbarui)))) / 864e5));
   if (mhs.length) {
     const tertua = Math.min(...mhs.map(p => +new Date(p.diperbarui)));
     // Label per jenis (pemilik 2026-11-26: TA sempat tertulis "lomba"); jenis baru tanpa label tampil apa adanya.
@@ -216,7 +219,7 @@ export function tugasSaya(d, kini = new Date()){
                           yudisium: 'yudisium', kabar: 'kabar kegiatan' };
     tambahN(mhs.length, 'pengajuan_mhs', `Periksa ${mhs.length} pengajuan mahasiswa`,
       mhs.slice(0, 3).map(p => `${p.nama} (${JENIS_TUGAS[p.jenis] || p.jenis})`).join(', ') + (mhs.length > 3 ? ', …' : ''),
-      'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - tertua) / 864e5));
+      satuNim(mhs) ? tautanPengajuan(mhs[0].nim) : 'pengajuan-mahasiswa.html', 7 - Math.floor((+kini - tertua) / 864e5));
   }
 
   // Revisi setelah seminar/sidang TA (95-patch-revisi-ta.sql): untuk pembimbing mahasiswa itu; tenggat = batas revisi.
@@ -249,7 +252,7 @@ export function tugasSaya(d, kini = new Date()){
   if (bim.length) {
     const n = bim.reduce((a, r) => a + r.n, 0), tertua = Math.min(...bim.map(r => +new Date(r.tertua)));
     tambahN(n, 'bimbingan_ta', `Konfirmasi ${n} catatan bimbingan TA`, bim.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bim.length > 3 ? ', …' : ''),
-      'bimbingan-ta.html#menunggu-konfirmasi', 14 - Math.floor((+kini - tertua) / 864e5));
+      (satuNim(bim) && tautanMahasiswa(bim[0].nim)) || 'bimbingan-ta.html#menunggu-konfirmasi', 14 - Math.floor((+kini - tertua) / 864e5));
   }
   // Formulir ganti pembimbing / ubah judul TA (276): persetujuan saya sebagai pembimbing, atau pengesahan Koordinator TA.
   for (const a of tugasUbahTa(d.ubahTa)) tambah('ubah_ta', a.judul, a.rinci, a.href);
@@ -258,7 +261,7 @@ export function tugasSaya(d, kini = new Date()){
   if (bkp.length) {
     const n = bkp.reduce((a, r) => a + r.n, 0), tertua = Math.min(...bkp.map(r => +new Date(r.tertua)));
     tambahN(n, 'bimbingan_kp', `Konfirmasi ${n} catatan bimbingan KP`, bkp.slice(0, 3).map(r => `${r.nama} (${r.n})`).join(', ') + (bkp.length > 3 ? ', …' : ''),
-      'pengajuan-mahasiswa.html', 14 - Math.floor((+kini - tertua) / 864e5));
+      (satuNim(bkp) && tautanMahasiswa(bkp[0].nim)) || 'pengajuan-mahasiswa.html', 14 - Math.floor((+kini - tertua) / 864e5));
   }
   // Seminar KP (227): jadwal, berita acara/nilai, atau laporan final yang menunggu saya sebagai pembimbing.
   const smk = tugasSeminarKP(d.pengajuanMhs, d.seminarKp, s.id, new Date(+kini + 7 * 3600e3).toISOString().slice(0, 10));

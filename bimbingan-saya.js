@@ -23,8 +23,9 @@ export function keadaanKP(x){
   if (x?.selesai) return { teks: 'Selesai (laporan disahkan)', perluSaya: false };
   if (x?.tahap === 'selesai') return { teks: { pembimbing: 'Laporan selesai: menunggu pemeriksaan Anda', admin: 'Laporan selesai: diperiksa koordinator KP/admin',
     dikembalikan: 'Laporan selesai: dikembalikan ke mahasiswa' }[x.status] || 'Laporan selesai', perluSaya: x.status === 'pembimbing' };
+  // Pengajuan berstatus pembimbing menunggu pembimbing KP itu sendiri, yaitu dosen yang membuka halaman (pemilik 2026-12-15).
   return { teks: { admin: 'Pengajuan: diperiksa koordinator KP/admin', dikembalikan: 'Pengajuan: dikembalikan ke mahasiswa',
-    disetujui: 'KP berjalan', pembimbing: 'Pengajuan: diperiksa pembimbing' }[x?.status] || x?.status || '', perluSaya: false };
+    disetujui: 'KP berjalan', pembimbing: 'Pengajuan: menunggu persetujuan Anda' }[x?.status] || x?.status || '', perluSaya: x?.status === 'pembimbing' };
 }
 
 /** Ringkasan: TA dan KP aktif (belum selesai), dan yang perlu tindakan saya (catatan bimbingan menunggu, pengajuan/laporan menunggu). */

@@ -180,7 +180,7 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c8894991">
+<link rel="modulepreload" href="menu.js?v=5a703369">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
@@ -191,9 +191,9 @@
 <link rel="modulepreload" href="kalender-saya.js?v=2ed03f13">
 <link rel="modulepreload" href="kalender.js?v=8f8a05e3">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=5f9514a4">
+<link rel="modulepreload" href="tugas-saya.js?v=4b135263">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
-<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -214,7 +214,7 @@
 <link rel="modulepreload" href="temuan-ami.js?v=3736677c">
 <link rel="modulepreload" href="insentif.js?v=f63a10d4">
 <link rel="modulepreload" href="tugas-mk.js?v=945e116d">
-<link rel="modulepreload" href="perwalian.js?v=3aad11b9">
+<link rel="modulepreload" href="perwalian.js?v=72556840">
 <link rel="modulepreload" href="seminar-kp.js?v=8482948d">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="karier.js?v=35750f43">
@@ -227,6 +227,7 @@
 <link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
 <link rel="modulepreload" href="ta-ubah.js?v=0187c74f">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
+<link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
@@ -240,6 +241,7 @@
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
@@ -285,7 +287,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=c8894991';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=5a703369';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=2b15ca22';
@@ -296,9 +298,9 @@ import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikon
 import { muatPekanSaya } from './kalender-saya.js?v=2ed03f13';
 import { JENIS_ACARA } from './kalender.js?v=8f8a05e3';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=5f9514a4';
+import { tugasSaya } from './tugas-saya.js?v=4b135263';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
-import { fiturAktif, halamanAktif } from './fitur.js?v=261ab273';
+import { fiturAktif, halamanAktif } from './fitur.js?v=dadd3520';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
 import { barisDosen } from './target-kinerja.js?v=55c85b90';
@@ -601,7 +603,7 @@ async function muatTugas(saya){
           .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
       if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
       if (buka.length) {
-        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=b1f52851');
+        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=525727de');
         const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
           sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
         surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));

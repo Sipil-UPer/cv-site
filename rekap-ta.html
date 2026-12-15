@@ -39,7 +39,8 @@
   button.b.kecil{font-size:12.5px;padding:3px 8px;margin:0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c8894991">
+<link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
+<link rel="modulepreload" href="menu.js?v=5a703369">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="rekap-ta.js?v=a613691c">
@@ -47,8 +48,9 @@
 <link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -83,8 +85,12 @@ addEventListener('error', function (e) {
 // Rekap seminar proposal, seminar kemajuan, dan sidang akhir (94-patch-jadwal-ta.sql, pemilik 2026-11-17): jumlah per tahap
 // dan beban membimbing/menguji per dosen pada periode terpilih (TS, 3 TS, tahun). Sumber: jadwal_ta (semua pengguna login
 // membaca). Unduh Excel khusus admin (memuat NIM).
+import { tautanMahasiswa } from './mahasiswa-bimbingan.js?v=8f15a58e';
+// Nama membuka halaman satu mahasiswa (pemilik 2026-12-15); tanpa NIM sah tetap teks.
+const namaMhs = (nim, nama) => { const u = tautanMahasiswa(nim); const e = String(nama ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return u ? `<a href="${u}">${e}</a>` : e; };
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c8894991';
+import { gerbang } from './menu.js?v=5a703369';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { punya } from './koordinator.js?v=462902c1';
 import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan, pembimbingLuar } from './rekap-ta.js?v=a613691c';
@@ -128,7 +134,7 @@ function gambarRevisi(){
   $('revisiIsi').innerHTML = xs.length ? `<div class="lebar-tabel"><table><thead><tr><th>Batas</th><th>Mahasiswa</th><th>Tahap / judul</th>
       <th>Pembimbing</th><th>Catatan</th><th></th></tr></thead><tbody>${xs.map(r => `<tr><td>${esc(r.batas_revisi || 'belum diisi')}${
       r.hari == null ? '' : `<br><span class="${r.hari < 0 ? 'lewat' : 'ket'}">${r.hari < 0 ? `lewat ${-r.hari} hari` : r.hari === 0 ? 'hari ini' : `${r.hari} hari lagi`}</span>`}</td>
-      <td>${esc(r.nama_mahasiswa)}</td><td>${esc((TAHAP.find(t => t[0] === r.tahap) || [, ''])[1])}<br><span class="ket">${esc(r.judul)}</span></td>
+      <td>${namaMhs(r.nim, r.nama_mahasiswa)}</td><td>${esc((TAHAP.find(t => t[0] === r.tahap) || [, ''])[1])}<br><span class="ket">${esc(r.judul)}</span></td>
       <td>${esc(nm(r.pembimbing))}</td><td class="ket">${esc(r.catatan_revisi || '')}</td>
       <td>${ADMIN || (nidn && (r.pembimbing || []).includes(nidn)) ? `<button type="button" class="b kecil" data-revisi="${r.id}">Tandai selesai</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     : '<p class="kosong">Tidak ada revisi yang belum selesai.</p>';
@@ -228,7 +234,7 @@ function gambarPeringatan(){
       <label>Hari di satu tahap <input id="pdT" type="number" min="30" max="730" style="width:5em" value="${at}"></label>
       <button type="button" class="b" id="pdSimpan">Simpan ambang</button><span class="msg" id="mPd" role="status"></span></div>` : ''}
     ${PERINGATAN.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Pembimbing</th><th>Tahap</th><th>Peringatan</th></tr></thead>
-      <tbody>${PERINGATAN.map(r => `<tr><td>${esc(r.nama)}<div class="ket">${esc(r.nim)}${r.judul ? ' · ' + esc(r.judul) : ''}</div></td>
+      <tbody>${PERINGATAN.map(r => `<tr><td>${namaMhs(r.nim, r.nama)}<div class="ket">${esc(r.nim)}${r.judul ? ' · ' + esc(r.judul) : ''}</div></td>
         <td>${esc(r.pembimbing || '—')}</td><td>${esc(TAHAP_PERINGATAN[r.tahap] || r.tahap)}</td>
         <td>${teksPeringatanTA(r).map(t => `<div>${esc(t)}</div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="kosong">Tidak ada mahasiswa yang perlu diperingatkan.</p>'}`;

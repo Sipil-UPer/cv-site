@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Mahasiswa bimbingan — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:1120px;margin:0 auto;padding:18px 20px 80px}
+  .kosong, .ket{color:var(--muted)} .ket{font-size:13px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:26px 0 8px}
+  .ringkas{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px}
+  .ringkas div{background:var(--panel);border:1px solid var(--line);padding:8px 14px;min-width:150px}
+  .ringkas b{display:block;font-family:var(--mono);font-size:22px;font-weight:500}
+  .ringkas span{font-size:12.5px;color:var(--muted)}
+  .ringkas .perlu b{color:var(--merah)}
+  .kembali{font-size:13.5px;margin:0 0 6px}
+  .kotak{background:var(--panel);border:1px solid var(--line);padding:10px 14px;margin:8px 0}
+  .kotak.perlu{border-color:var(--merah)}
+  .kotak ul{margin:4px 0 0;padding-left:20px}
+  .baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .baris input[type=text]{flex:1 1 260px;padding:6px 8px;border:1px solid var(--line);font:inherit;font-size:14px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px}
+  th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);padding:7px 10px;background:var(--bg)}
+  td{border-bottom:1px solid var(--line-soft);padding:7px 10px;vertical-align:top}
+  tr.selesai td{color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+  .tag.perlu{border-color:var(--merah);color:var(--merah)}
+  .tag.ok{border-color:var(--hijau, #2e7d32);color:var(--hijau, #2e7d32)}
+  .kecil{font-size:12.5px;color:var(--muted)}
+  .b{font:inherit;font-size:13.5px;padding:5px 12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+  .b.utama{background:var(--biru, #0b4a99);border-color:var(--biru, #0b4a99);color:#fff}
+  .b.kecil{font-size:12.5px;padding:2px 8px}
+  .b:disabled{opacity:.6;cursor:default}
+  .msg{font-size:13px} .msg.ok{color:var(--hijau, #2e7d32)} .msg.err{color:var(--merah)}
+  @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="pengganti-pembimbing.js?v=5e4ce079">
+<link rel="modulepreload" href="bimbingan-saya.js?v=7ffff1dd">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
+<link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="fitur.js?v=dadd3520">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1 id="hJudul">Mahasiswa bimbingan</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=698ad8ac"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Satu mahasiswa bimbingan (pemilik 2026-12-15): semua urusan pembimbing untuk satu mahasiswa di satu tempat. Dibuka dari
+// Mahasiswa bimbingan saya (klik nama). Konfirmasi catatan memakai RPC yang sama dengan Bimbingan TA (ta_bimbingan_konfirmasi)
+// dan Pengajuan mahasiswa (kp_bimbingan_konfirmasi); server tetap memeriksa hak.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=5a703369';
+import { punya } from './koordinator.js?v=462902c1';
+import { hakPembimbing } from './pengganti-pembimbing.js?v=5e4ce079';
+import { NAMA_TAHAP_TA, keadaanTA, keadaanKP } from './bimbingan-saya.js?v=7ffff1dd';
+import { labelCara, statusBimbingan } from './bimbingan-ta.js?v=19b55c55';
+import { HASIL_TA, JENIS, judulPengajuan, labelStatus, labelProgram, appsScript, bukaBerkas } from './pengajuan-mhs.js?v=5a84f3eb';
+import { nimDariAlamat, susunMahasiswa, tautanPengajuan, jumlahPerlu } from './mahasiswa-bimbingan.js?v=8f15a58e';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const tgl = s => s ? new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+const tulis = (id, k, t) => { const m = $(id); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
+const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
+
+let SAYA = null, NIM = '', M = null, DOSEN = {};
+const TAHAP_JADWAL = { ...NAMA_TAHAP_TA };
+const STATUS_JADWAL = { terjadwal: 'Terjadwal', selesai: 'Selesai', ditunda: 'Ditunda', menunggu: 'Menunggu jadwal' };
+
+// Hak konfirmasi: pembimbing langsung; Koordinator TA/KP sebagai pengganti setelah 7 hari (aturan yang sama dengan halaman asal).
+const hakTA = c => hakPembimbing({ sayaId: SAYA.id, pembimbing: [c.pembimbing_id], koordinator: punya(SAYA, 'koordinator_ta'), sejak: c.diajukan });
+const hakKP = (c, p) => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p?.pembimbing_id], koordinator: punya(SAYA, 'koordinator_kp'), sejak: c.diajukan });
+
+function tagStatus(c){
+  const s = statusBimbingan(c);
+  return `<span class="tag ${s.kode === 'dikembalikan' ? 'perlu' : s.kode === 'menunggu' ? '' : 'ok'}">${esc(s.label)}</span>${
+    s.otomatisPada ? `<div class="kecil">otomatis ${esc(tgl(s.otomatisPada))} bila tidak ditanggapi</div>` : ''}${
+    c.catatan_pembimbing ? `<div class="kecil">Catatan: ${esc(c.catatan_pembimbing)}</div>` : ''}`;
+}
+
+/** Tabel catatan bimbingan dengan centang dan tombol untuk yang menunggu (kunci = 'ta' atau 'kp<id>'). */
+function htmlCatatan(kunci, xs, hak, kosong){
+  if (!xs.length) return `<p class="kosong">${kosong}</p>`;
+  const bolehAda = xs.some(c => statusBimbingan(c).kode === 'menunggu' && hak(c).boleh);
+  return `<div class="lebar-tabel"><table><thead><tr>${bolehAda ? '<th></th>' : ''}<th>Tanggal</th><th>Topik dan arahan</th>
+      <th>Pembimbing</th><th>Status</th></tr></thead><tbody>${xs.map(c => { const t = statusBimbingan(c).kode === 'menunggu', h = t ? hak(c) : null;
+      return `<tr>${bolehAda ? `<td>${t && h.boleh ? `<input type="checkbox" data-c="${kunci}" value="${c.id}" checked aria-label="Pilih catatan ${esc(tgl(c.tanggal))}">` : ''}</td>` : ''}
+        <td>${esc(tgl(c.tanggal))}<div class="kecil">${esc(labelCara(c.cara))}</div></td>
+        <td>${esc(c.topik)}${c.arahan ? `<div class="kecil">Arahan: ${esc(c.arahan)}</div>` : ''}${c.lampiran_url
+          ? `<div class="kecil">Lampiran: <button type="button" class="b kecil" data-lampiran="${c.id}">${esc(c.lampiran_nama || 'berkas')}</button></div>` : ''}</td>
+        <td>${esc(DOSEN[c.pembimbing_id] || (kunci === 'ta' ? '' : '—'))}</td>
+        <td>${tagStatus(c)}${t && !h.boleh && h.sebagai === 'pengganti' ? `<div class="kecil">Anda dapat menggantikan mulai ${esc(tgl(h.mulai))}</div>` : ''}${
+          t && h.boleh && h.sebagai === 'pengganti' ? '<div class="kecil">Anda mengonfirmasi sebagai pengganti pembimbing</div>' : ''}</td></tr>`; }).join('')}</tbody></table></div>
+    ${bolehAda ? `<div class="baris"><input type="text" id="alasan_${kunci}" maxlength="1000" placeholder="Catatan untuk mahasiswa (wajib bila dikembalikan)" aria-label="Catatan untuk mahasiswa">
+      <button type="button" class="b utama" data-ok="${kunci}">Konfirmasi yang dicentang</button>
+      <button type="button" class="b" data-balik="${kunci}">Kembalikan yang dicentang</button><span class="msg" id="m_${kunci}" role="status"></span></div>`
+      : `<span class="msg" id="m_${kunci}" role="status"></span>`}`;
+}
+
+function gambar(){
+  const m = M, ta = m.ta, k = ta ? keadaanTA(ta) : null, perlu = jumlahPerlu(m);
+  $('hJudul').textContent = m.nama || `NIM ${NIM}`;
+  document.title = `${m.nama || NIM} — Mahasiswa bimbingan — Ruang kerja`;
+  $('hSub').textContent = `${NIM}${ta ? ` · Anda pembimbing ${ta.peran} TA` : ''}${m.kp.length ? ' · pembimbing KP' : ''}`;
+  const sahTA = m.catatanTA.filter(c => ['dikonfirmasi', 'otomatis'].includes(statusBimbingan(c).kode)).length;
+  const jadwalBerikut = m.jadwal.find(j => j.status === 'terjadwal');
+  $('isi').innerHTML = `
+    <p class="kembali"><a href="bimbingan-saya.html">← Mahasiswa bimbingan saya</a></p>
+    ${!m.saya && !m.pengajuan.length && !m.jadwal.length && !m.catatanTA.length ? `<p class="kosong">Tidak ada data untuk NIM ${esc(NIM)}.
+      Mahasiswa ini mungkin bukan bimbingan Anda, atau NIM-nya keliru. Kembali ke <a href="bimbingan-saya.html">Mahasiswa bimbingan saya</a>.</p>` : `
+    <div class="ringkas">
+      ${ta ? `<div><b style="font-size:15px;font-family:var(--sans)">${esc(k.lulus)}</b><span>tahap TA${k.jalan ? ` · ${esc(k.jalan)}` : ''}</span></div>` : ''}
+      ${ta ? `<div><b>${sahTA}</b><span>bimbingan TA terkonfirmasi</span></div>` : ''}
+      ${jadwalBerikut ? `<div><b style="font-size:15px;font-family:var(--sans)">${esc(tgl(jadwalBerikut.tanggal))}</b><span>${esc(TAHAP_JADWAL[jadwalBerikut.tahap] || jadwalBerikut.tahap)}</span></div>` : ''}
+      <div class="${perlu ? 'perlu' : ''}"><b>${perlu}</b><span>menunggu tindakan Anda</span></div>
+    </div>
+    ${perlu ? `<div class="kotak perlu"><b>Yang perlu Anda lakukan</b><ul>
+      ${m.menungguTA.length ? `<li><a href="#catatan-ta">${m.menungguTA.length} catatan bimbingan TA menunggu konfirmasi</a></li>` : ''}
+      ${m.menungguKP.length ? `<li><a href="#kp">${m.menungguKP.length} catatan bimbingan KP menunggu konfirmasi</a></li>` : ''}
+      ${m.pengajuanPerlu.map(p => `<li><a href="${esc(tautanPengajuan(NIM))}">Periksa ${esc((JENIS[p.jenis]?.singkat || p.jenis))}: ${esc(judulPengajuan(p))}</a>
+        <span class="kecil">(${esc(labelStatus(p))})</span></li>`).join('')}</ul></div>`
+      : `<p class="ket">Tidak ada yang menunggu tindakan Anda untuk mahasiswa ini.</p>`}
+
+    ${ta || m.catatanTA.length || m.jadwal.length ? `<h2 id="ta">Tugas Akhir</h2>
+      ${ta ? `<div class="kotak"><b>${esc(ta.judul || 'Judul belum tercatat')}</b>
+        <div class="kecil">Anda pembimbing ${esc(ta.peran)} · ${esc(k.lulus)}${k.jalan ? ` · ${esc(k.jalan)}` : ''}</div></div>` : ''}
+      <h3 id="catatan-ta" style="font-size:15px;margin:16px 0 6px">Catatan bimbingan TA</h3>
+      <p class="ket">Centang catatan yang benar lalu <b>Konfirmasi</b>. Yang tidak sesuai dikembalikan dengan catatan; mahasiswa memperbaikinya.
+        Tanpa tanggapan, catatan terkonfirmasi otomatis pada tanggal yang tertera.</p>
+      ${htmlCatatan('ta', m.catatanTA, hakTA, 'Belum ada catatan bimbingan TA.')}
+      <h3 id="jadwal" style="font-size:15px;margin:18px 0 6px">Seminar dan sidang</h3>
+      ${m.jadwal.length ? `<div class="lebar-tabel"><table><thead><tr><th>Tahap</th><th>Tanggal</th><th>Keadaan</th><th></th></tr></thead><tbody>
+        ${m.jadwal.map(j => `<tr${j.status === 'selesai' ? ' class="selesai"' : ''}><td>${esc(TAHAP_JADWAL[j.tahap] || j.tahap)}</td>
+          <td>${esc(tgl(j.tanggal))}<div class="kecil">${esc([j.jam, j.ruang].filter(Boolean).join(' · '))}</div></td>
+          <td>${esc(j.status === 'selesai' ? (HASIL_TA[j.hasil] || 'Selesai') : (STATUS_JADWAL[j.status] || j.status || ''))}</td>
+          <td><a class="tag" href="penilaian-ta.html#j=${j.id}">${j.status === 'selesai' ? 'lihat nilai' : 'penilaian'}</a></td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="kosong">Belum ada seminar atau sidang tercatat.</p>'}` : ''}
+
+    ${m.kp.length ? `<h2 id="kp">Kerja Praktik</h2>
+      ${m.kp.map(x => { const kk = keadaanKP(x), cs = m.catatanKP.filter(c => c.pengajuan_id === x.id), p = m.pengajuan.find(q => q.id === x.id) || { pembimbing_id: SAYA.id };
+        return `<div class="kotak${kk.perluSaya ? ' perlu' : ''}"><b>${esc(x.instansi || 'Instansi belum tercatat')}</b>
+          <div class="kecil">${esc(labelProgram(x.program))} · ${esc(kk.teks)}${x.mulai ? ` · ${esc(tgl(x.mulai))}${x.selesai_tgl ? ' s.d. ' + esc(tgl(x.selesai_tgl)) : ''}` : ''}</div>
+          ${kk.perluSaya ? `<div class="baris"><a class="tag perlu" href="${esc(tautanPengajuan(NIM))}">periksa laporan KP</a></div>` : ''}
+          <h3 style="font-size:14px;margin:12px 0 6px">Catatan bimbingan KP</h3>
+          ${htmlCatatan('kp' + x.id, cs, c => hakKP(c, p), 'Belum ada catatan bimbingan KP.')}</div>`; }).join('')}` : ''}
+
+    <h2 id="pengajuan">Pengajuan dan laporan</h2>
+    ${m.pengajuan.length ? `<div class="lebar-tabel"><table><thead><tr><th>Jenis</th><th>Isi</th><th>Keadaan</th><th>Diperbarui</th><th></th></tr></thead><tbody>
+      ${m.pengajuan.map(p => `<tr${['disetujui', 'ditolak', 'dibatalkan'].includes(p.status) ? ' class="selesai"' : ''}>
+        <td>${esc(JENIS[p.jenis]?.singkat || p.jenis)}</td><td>${esc(judulPengajuan(p))}</td>
+        <td>${p.status === 'pembimbing' && (!p.pembimbing_id || p.pembimbing_id === SAYA.id) ? '<span class="tag perlu">menunggu Anda</span> ' : ''}${esc(labelStatus(p))}</td>
+        <td>${esc(tgl(p.diperbarui || p.dibuat))}</td>
+        <td><a class="tag" href="${esc(tautanPengajuan(NIM))}">buka</a></td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="kosong">Belum ada pengajuan atau laporan dari mahasiswa ini yang bisa Anda lihat.</p>'}`}`;
+  pasang();
+}
+
+function pasang(){
+  document.querySelectorAll('[data-ok],[data-balik]').forEach(b => { b.onclick = () => kirim(b.dataset.ok || b.dataset.balik, !!b.dataset.ok, b); });
+}
+async function kirim(kunci, setuju, tombol){
+  const ids = [...document.querySelectorAll(`[data-c="${kunci}"]:checked`)].map(x => +x.value);
+  if (!ids.length) return tulis('m_' + kunci, 'err', 'Centang catatan dulu.');
+  const catatan = ($('alasan_' + kunci)?.value || '').trim();
+  if (!setuju && catatan.length < 3) return tulis('m_' + kunci, 'err', 'Tulis catatan alasan mengembalikan (minimal 3 huruf).');
+  tombol.disabled = true;
+  const fn = kunci === 'ta' ? 'ta_bimbingan_konfirmasi' : 'kp_bimbingan_konfirmasi';
+  const { data, error } = await sb.rpc(fn, { p_ids: ids, p_setuju: setuju, p_catatan: catatan || null });
+  if (error) { tombol.disabled = false; return tulis('m_' + kunci, 'err', error.message); }
+  await muat(); gambar();
+  tulis('m_' + kunci, 'ok', `${data} catatan ${setuju ? 'dikonfirmasi' : 'dikembalikan'}.`);
+}
+// Lampiran catatan TA (179): dibuka lewat Apps Script dengan token masuk, sama seperti di Bimbingan TA.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-lampiran]'); if (!b) return;
+  b.disabled = true;
+  try { await bukaBerkas('ta_bimbingan_buka:' + b.dataset.lampiran, async () => appsScript({ kind: 'ta_bimbingan_buka', token: await sesi(), id: +b.dataset.lampiran })); }
+  catch (err) { alert(err.message); }
+  finally { b.disabled = false; }
+});
+
+async function muat(){
+  const [bs, ct, jd, pg] = await Promise.all([
+    sb.rpc('bimbingan_saya'),
+    sb.from('ta_bimbingan').select('*').eq('nim', NIM).order('tanggal', { ascending: false }).order('id', { ascending: false }),
+    sb.from('jadwal_ta').select('id,nim,nama_mahasiswa,tahap,tanggal,jam,ruang,status,hasil').eq('nim', NIM),
+    sb.from('pengajuan_mahasiswa').select('id,jenis,nim,nama,status,tahap,data,pembimbing_id,dibuat,diperbarui').eq('nim', NIM)
+      .order('diperbarui', { ascending: false }).limit(200)]);
+  if (bs.error) throw bs.error;
+  const pengajuan = pg.error ? [] : pg.data || [];
+  const idKP = [...new Set([...(bs.data?.kp || []).filter(x => String(x.nim).trim() === NIM).map(x => x.id),
+    ...pengajuan.filter(p => p.jenis === 'kp').map(p => p.id)])];
+  const ck = idKP.length ? await sb.from('kp_bimbingan').select('id,pengajuan_id,tanggal,cara,topik,arahan,status,catatan_pembimbing,konfirmasi_oleh,diajukan')
+    .in('pengajuan_id', idKP).order('tanggal', { ascending: false }) : { data: [] };
+  M = susunMahasiswa({ nim: NIM, data: bs.data, catatanTA: ct.error ? [] : ct.data || [], catatanKP: ck.error ? [] : ck.data || [],
+    jadwal: jd.error ? [] : jd.data || [], pengajuan, sayaId: SAYA.id });
+}
+
+async function mulai(){
+  SAYA = await gerbang(sb);
+  if (!SAYA) return;
+  NIM = nimDariAlamat(location.hash);
+  if (!NIM) {
+    $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
+    $('isi').innerHTML = '<p class="kosong">Pilih mahasiswa dari <a href="bimbingan-saya.html">Mahasiswa bimbingan saya</a> (klik namanya).</p>';
+    return;
+  }
+  const [, dq] = await Promise.all([muat(), sb.from('dosen').select('id,nama')]);
+  DOSEN = Object.fromEntries((dq.data || []).map(d => [d.id, d.nama]));
+  gambar();
+}
+addEventListener('hashchange', () => location.reload());
+mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

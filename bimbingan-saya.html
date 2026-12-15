@@ -36,18 +36,19 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c8894991">
-<link rel="modulepreload" href="bimbingan-saya.js?v=fba13a0f">
+<link rel="modulepreload" href="menu.js?v=5a703369">
+<link rel="modulepreload" href="bimbingan-saya.js?v=7ffff1dd">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
-<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
+<link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -75,12 +76,13 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Mahasiswa bimbingan saya (pemilik 2026-11-30): TA (pembimbing 1 atau 2) dan KP yang dibimbing dosen yang masuk,
-// dari bimbingan_saya() (222-patch-bimbingan-saya.sql). Hanya membaca; tindakan tetap di Bimbingan TA dan Pengajuan mahasiswa.
+// dari bimbingan_saya() (222-patch-bimbingan-saya.sql). Tindakan per mahasiswa di mahasiswa-bimbingan.html (klik nama).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c8894991';
-import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=fba13a0f';
+import { gerbang } from './menu.js?v=5a703369';
+import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=7ffff1dd';
 import { HASIL_TA } from './pengajuan-mhs.js?v=5a84f3eb';
-import { tautanRiwayatTA } from './bimbingan-ta.js?v=19b55c55';   // pemilik 2026-12-15: angka terkonfirmasi membuka riwayat catatan
+// Klik nama/angka membuka halaman satu mahasiswa (pemilik 2026-12-15: "langsung klik mahasiswa bimbingannya").
+import { tautanMahasiswa, tautanPengajuan } from './mahasiswa-bimbingan.js?v=8f15a58e';
 import { labelProgram } from './pengajuan-mhs.js?v=5a84f3eb';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -89,13 +91,16 @@ const sb = createClient(window.SB_URL, window.SB_KEY);
 const tgl = s => s ? new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 let D = null, SEMUA = false;
 
+const namaTautan = x => tautanMahasiswa(x.nim)
+  ? `<a href="${esc(tautanMahasiswa(x.nim))}" title="Buka semua urusan ${esc(x.nama)}: bimbingan, seminar, pengajuan">${esc(x.nama)}</a>` : esc(x.nama);
+
 function gambar(){
   const r = ringkasBimbingan(D);
   const ta = D.ta.filter(x => SEMUA || !selesaiTA(x)), kp = D.kp.filter(x => SEMUA || !x.selesai);
   const uji = D.uji.filter(x => SEMUA || !x.selesai), ujiSelesai = D.uji.filter(x => x.selesai).length;   // pemilik 2026-12-13
   $('isi').innerHTML = `
     <p class="ket">Mahasiswa yang Anda bimbing: Tugas Akhir (sebagai pembimbing 1 atau 2) dan Kerja Praktik, serta mahasiswa yang Anda uji
-      pada seminar/sidang TA. Konfirmasi catatan bimbingan di <a href="bimbingan-ta.html">Bimbingan TA</a>; periksa pengajuan dan laporan di
+      pada seminar/sidang TA. <b>Klik nama mahasiswa</b> untuk membuka semua urusannya di satu halaman: konfirmasi catatan bimbingan, seminar/sidang, dan pengajuan. Semua sekaligus juga ada di <a href="bimbingan-ta.html">Bimbingan TA</a>; periksa pengajuan dan laporan di
       <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>; isi nilai di <a href="penilaian-ta.html">Penilaian seminar dan sidang TA</a>.</p>
     <div class="ringkas"><div><b>${r.ta}</b><span>mahasiswa TA aktif</span></div><div><b>${r.kp}</b><span>mahasiswa KP aktif</span></div>
       <div><b>${D.uji.length - ujiSelesai}</b><span>jadwal menguji</span></div>
@@ -105,19 +110,18 @@ function gambar(){
     <h2 id="ta">Tugas Akhir</h2>
     ${ta.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Tahap</th><th>Jadwal berikutnya</th><th class="n">Bimbingan</th></tr></thead><tbody>
       ${ta.map(x => { const k = keadaanTA(x);
-        return `<tr${selesaiTA(x) ? ' class="selesai"' : ''}><td>${tautanRiwayatTA(x.nim)   // pemilik 2026-12-15: nama juga membuka riwayat catatan
-            ? `<a href="${esc(tautanRiwayatTA(x.nim))}" title="Lihat catatan bimbingan ${esc(x.nama)}">${esc(x.nama)}</a>` : esc(x.nama)}<div class="kecil">${esc(x.nim)} · pembimbing ${esc(x.peran)}</div></td>
+        return `<tr${selesaiTA(x) ? ' class="selesai"' : ''}><td>${namaTautan(x)}<div class="kecil">${esc(x.nim)} · pembimbing ${esc(x.peran)}</div></td>
           <td>${esc(x.judul || '—')}</td>
-          <td>${esc(k.lulus)}${k.jalan ? `<div class="kecil">${esc(k.jalan)}</div>` : ''}${k.perluSaya ? ' <a class="tag perlu" href="pengajuan-mahasiswa.html">perlu diperiksa</a>' : ''}</td>
+          <td>${esc(k.lulus)}${k.jalan ? `<div class="kecil">${esc(k.jalan)}</div>` : ''}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">perlu diperiksa</a>` : ''}</td>
           <td>${x.jadwal ? `${esc(NAMA_TAHAP_TA[x.jadwal.tahap] || x.jadwal.tahap)}<div class="kecil">${esc(tgl(x.jadwal.tanggal))}${x.jadwal.jam ? ' · ' + esc(x.jadwal.jam) : ''}</div>` : '—'}</td>
-          <td class="n">${(Number(x.sah) || Number(x.menunggu)) && tautanRiwayatTA(x.nim)
-              ? `<a href="${esc(tautanRiwayatTA(x.nim))}" title="Lihat catatan bimbingan ${esc(x.nama)}">${esc(x.sah)} terkonfirmasi</a>`
-              : `${esc(x.sah)} terkonfirmasi`}${Number(x.menunggu) ? `<div><a class="tag perlu" href="bimbingan-ta.html#menunggu-konfirmasi">${esc(x.menunggu)} menunggu</a></div>` : ''}
+          <td class="n">${tautanMahasiswa(x.nim)
+              ? `<a href="${esc(tautanMahasiswa(x.nim))}" title="Catatan bimbingan ${esc(x.nama)}">${esc(x.sah)} terkonfirmasi</a>`
+              : `${esc(x.sah)} terkonfirmasi`}${Number(x.menunggu) ? `<div><a class="tag perlu" href="${esc(tautanMahasiswa(x.nim) || 'bimbingan-ta.html#menunggu-konfirmasi')}">${esc(x.menunggu)} menunggu konfirmasi</a></div>` : ''}
             ${x.terakhir ? `<div class="kecil">terakhir ${esc(tgl(x.terakhir))}</div>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="kosong">${D.ta.length ? 'Semua mahasiswa TA bimbingan Anda sudah lulus sidang akhir.' : 'Belum ada mahasiswa TA bimbingan Anda di situs.'}</p>`}
     <h2 id="uji">Mahasiswa yang saya uji</h2>
     ${uji.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Judul</th><th>Seminar/sidang</th><th>Jadwal</th><th>Hasil</th></tr></thead><tbody>
-      ${uji.map(x => `<tr${x.selesai ? ' class="selesai"' : ''}><td>${esc(x.nama)}<div class="kecil">${esc(x.nim)}</div></td>
+      ${uji.map(x => `<tr${x.selesai ? ' class="selesai"' : ''}><td><a href="penilaian-ta.html#j=${x.id}" title="Penilaian ${esc(x.nama)}">${esc(x.nama)}</a><div class="kecil">${esc(x.nim)}</div></td>
           <td>${esc(x.judul || '—')}</td>
           <td>${esc(NAMA_TAHAP_TA[x.tahap] || x.tahap)}<div class="kecil">penguji ${x.ke}${x.ketua ? ' · ketua sidang' : ''}</div></td>
           <td>${esc(tgl(x.tanggal))}<div class="kecil">${esc([x.jam, x.ruang].filter(Boolean).join(' · '))}${x.status === 'ditunda' ? ' · ditunda' : ''}</div></td>
@@ -128,9 +132,9 @@ function gambar(){
     <h2 id="kp">Kerja Praktik</h2>
     ${kp.length ? `<div class="lebar-tabel"><table><thead><tr><th>Mahasiswa</th><th>Instansi</th><th>Keadaan</th><th>Waktu KP</th></tr></thead><tbody>
       ${kp.map(x => { const k = keadaanKP(x);
-        return `<tr${x.selesai ? ' class="selesai"' : ''}><td>${esc(x.nama)}<div class="kecil">${esc(x.nim)}</div></td>
+        return `<tr${x.selesai ? ' class="selesai"' : ''}><td>${namaTautan(x)}<div class="kecil">${esc(x.nim)}</div></td>
           <td>${esc(x.instansi || '—')}<div class="kecil">${esc(labelProgram(x.program))}</div></td>
-          <td>${esc(k.teks)}${k.perluSaya ? ' <a class="tag perlu" href="pengajuan-mahasiswa.html">perlu diperiksa</a>' : ''}</td>
+          <td>${esc(k.teks)}${k.perluSaya ? ` <a class="tag perlu" href="${esc(tautanPengajuan(x.nim))}">perlu diperiksa</a>` : ''}</td>
           <td>${x.mulai ? esc(tgl(x.mulai)) : '—'}${x.selesai_tgl ? ' s.d. ' + esc(tgl(x.selesai_tgl)) : ''}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="kosong">${D.kp.length ? 'Semua KP bimbingan Anda sudah selesai.' : 'Belum ada mahasiswa KP bimbingan Anda di situs.'}</p>`}`;
   if ($('fSemua')) $('fSemua').onchange = e => { SEMUA = e.target.checked; gambar(); };

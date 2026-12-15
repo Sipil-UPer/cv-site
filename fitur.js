@@ -63,7 +63,7 @@ const HALAMAN = {
   'kunjungan-situs.html': 'publik', 'kelengkapan-situs.html': 'publik',
   'karier.html': 'publik',   // 202: lowongan kerja dan magang (pemilik 2026-11-28)
   // Halaman sesudah 26 Nov (pemilik 2026-12-09: prodi lain hanya fitur akreditasi, "matikan semua").
-  'bimbingan-saya.html': 'kemahasiswaan', 'dispensasi-kp.html': 'kemahasiswaan', 'formulir-mahasiswa.html': 'kemahasiswaan',
+  'bimbingan-saya.html': 'kemahasiswaan', 'mahasiswa-bimbingan.html': 'kemahasiswaan', 'dispensasi-kp.html': 'kemahasiswaan', 'formulir-mahasiswa.html': 'kemahasiswaan',
   'yudisium.html': 'kemahasiswaan', 'verifikasi-yudisium.html': 'kemahasiswaan',
   'lab-inventaris.html': 'profil_prodi',
   'laporan-tahunan.html': 'publik', 'peminatan.html': 'publik',

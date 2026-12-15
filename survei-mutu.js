@@ -2,7 +2,7 @@
 // (reliabilitas Cronbach alpha per kelompok pertanyaan dan per aspek; validitas butir = korelasi butir-total terkoreksi).
 // Bahan butir 57 (instrumen sahih, cakupan responden) dan analisis Juli (Agenda tugas). Fungsi murni; halaman: kelola-survei.html.
 import { sedangTB } from './dosen-hitung.js?v=882cfc5f';
-import { susunDaftar } from './daftar-mahasiswa.js?v=90c1feb0';
+import { susunDaftar } from './daftar-mahasiswa.js?v=87fca494';
 import { punya } from './koordinator.js?v=462902c1';
 
 const t = s => String(s ?? '').trim();

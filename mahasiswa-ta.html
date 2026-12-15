@@ -55,15 +55,17 @@
   #mAtas{min-height:1.4em;font-size:13.5px;color:var(--hijau);margin:0 0 6px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=c8894991">
+<link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
+<link rel="modulepreload" href="menu.js?v=5a703369">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
 <link rel="modulepreload" href="ta-daftar.js?v=93c64c95">
 <link rel="modulepreload" href="ta-jadwal-isi.js?v=dc6c6e9b">
 <link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
+<link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="fitur.js?v=dadd3520">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -104,8 +106,9 @@ addEventListener('error', function (e) {
 // tahapan seminar/sidang. Admin prodi (juga yang bukan dosen) melihat tahapan semua mahasiswa dan mengisi jadwal serta ruang setelah
 // pembimbing menyatakan layak maju dan Koordinator TA menetapkan penguji (249). Baca: RLS pengajuan (admin, Koordinator TA,
 // pembimbing untuk mahasiswanya sendiri) dan jadwal_ta.
+import { tautanPengajuan } from './mahasiswa-bimbingan.js?v=8f15a58e';   // tautan langsung ke mahasiswa (pemilik 2026-12-15)
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=c8894991';
+import { gerbang } from './menu.js?v=5a703369';
 import { punya } from './koordinator.js?v=462902c1';
 import { semesterTA, teksPb2Luar, judulPengajuan, appsScript, teksKabarMhs, daftarPenguji, perluCekKemiripan } from './pengajuan-mhs.js?v=5a84f3eb';
 import { TAHAP_UJI, daftarTA, aktifDi, opsiSemester, ringkasTunggu, urutSemester } from './ta-daftar.js?v=93c64c95';
@@ -232,10 +235,10 @@ function formulir(){
   if (BUKA.jenis !== 'penguji' && perluCekKemiripan(p))   // 185: sidang akhir dijadwalkan sesudah cek kemiripan (dijaga trigger)
     return `<div class="jadwal-form"><b>Cek kemiripan belum diperiksa — ${esc(p.nama)}</b>
       <p class="ket">Sidang akhir baru bisa dijadwalkan setelah persen cek kemiripan diisi dan laporannya dicentang sudah dibuka.
-      Lakukan di <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a> (laporannya ada di kolom Berkas), lalu jadwalkan di sana atau di sini.</p></div>`;
+      Lakukan di <a href="${esc(tautanPengajuan(p.nim))}">Pengajuan mahasiswa</a> (laporannya ada di kolom Berkas), lalu jadwalkan di sana atau di sini.</p></div>`;
   return BUKA.jenis === 'penguji' ? ISI.htmlPenguji(p, { judul: `${p.ta_penguji?.length ? 'Ubah penguji' : 'Penguji'} — ${p.nama}, ${judulPengajuan(p)}` })
     : ISI.htmlJadwal(p, { judul: `${jadwalDari(p.id) ? 'Ubah jadwal' : 'Jadwal dan ruang'} — ${p.nama}, ${(p.data?.tahap_ta || '').replace('_', ' ')}` })
-      + `<p class="ket">Catatan untuk mahasiswa dan pengembalian ada di <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>.</p>`;
+      + `<p class="ket">Catatan untuk mahasiswa dan pengembalian ada di <a href="${esc(tautanPengajuan(p.nim))}">Pengajuan mahasiswa</a>.</p>`;
 }
 
 async function mulai(){

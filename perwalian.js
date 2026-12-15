@@ -111,5 +111,5 @@ export function tugasPerwalian(t, kini = new Date()){
   if (kini.getTime() < tengah) return null;
   const xs = t.belum;
   return { jenis: 'perwalian', judul: `Perwalian: ${xs.length} dari ${t.total} mahasiswa belum ${t.minimal} kali bertemu semester ini`,
-    rinci: xs.slice(0, 3).map(x => x.nama).join(', ') + (xs.length > 3 ? ', …' : ''), href: 'perwalian.html' };
+    rinci: xs.slice(0, 3).map(x => x.nama).join(', ') + (xs.length > 3 ? ', …' : ''), href: 'perwalian.html#mahasiswa-saya' };   // langsung ke tab mahasiswa saya (pemilik 2026-12-15)
 }
