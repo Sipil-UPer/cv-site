@@ -60,10 +60,10 @@
   @media(max-width:760px){.lebar-tabel{overflow-x:auto} .komp{grid-template-columns:1fr} .ubah-komp .atas,.ubah-komp .ur{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="menu.js?v=695e151c">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="penilaian-ta.js?v=399fd89d">
+<link rel="modulepreload" href="penilaian-ta.js?v=daf0ac87">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -105,16 +105,16 @@ addEventListener('error', function (e) {
 //   * koordinator TA/admin boleh mengisikan atas nama penilai lain (penguji luar, penilaian di kertas);
 //   * nilai akhir = rata penguji × bobot penguji + rata pembimbing × sisanya; di bawah batas lulus = mengulang;
 //   * koordinator TA/admin menetapkan berita acara (mengunci nilai), lalu berita acara dicetak, ditandatangani basah,
-//     dan pindaiannya diunggah sebagai bukti di Data prodi › Jadwal seminar/sidang TA;
+//     dan pindaiannya diunggah sebagai bukti di Mahasiswa › Jadwal seminar dan sidang TA;
 //   * form penilaian diubah koordinator TA/admin; tiap simpan = versi baru, jadwal yang sudah dinilai tetap memakai versinya.
 // Hitungan di layar dari penilaian-ta.js; yang berlaku saat menetapkan dihitung ulang di Supabase (ta_nilai_hitung).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=8971c410';
+import { gerbang } from './menu.js?v=695e151c';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { punya } from './koordinator.js?v=462902c1';
 import { TAHAP_NILAI, labelTahap, PERAN_NILAI, HASIL_LABEL, TINGKAT_AWAL, angka, bulat, bobotBagian, cekNilai, totalNilai, rekapNilai,
          cekRubrik, tingkatDari, labelTingkat, htmlBA, lembarSiup, lembarKomponenSiup, lembarSiupPeran, csvSiup,
-         capaianCPL, capaianHtml, TAHAP_CPL } from './penilaian-ta.js?v=399fd89d';
+         capaianCPL, capaianHtml, TAHAP_CPL } from './penilaian-ta.js?v=daf0ac87';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=90161fd9';   // 251: kabar hasil ke mahasiswa
 
@@ -308,7 +308,7 @@ function gambarDetail(){
       <div class="ket">${esc(tgl(j.tanggal))}${j.jam ? ', ' + esc(j.jam) : ''}${j.ruang ? ' · ' + esc(j.ruang) : ''} · form penilaian versi ${esc(r.versi)}</div>
       ${j.ba_ditetapkan ? `<p style="margin:6px 0 0"><b>Berita acara ditetapkan</b> ${esc(new Date(j.ba_ditetapkan).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }))} WIB
         oleh ${esc(j.ba_oleh || '')}: ${esc(HASIL_LABEL[j.hasil] || '')}, nilai akhir ${angka(j.nilai_akhir)}.
-        Nilai dikunci. Cetak, tandatangani, lalu unggah pindaiannya di <a href="data-prodi.html?tab=jadwal_ta">Data prodi › Jadwal seminar/sidang TA</a> (bukti baris).</p>` : ''}
+        Nilai dikunci. Cetak, tandatangani, lalu unggah pindaiannya di <a href="data-prodi.html?tab=jadwal_ta">Mahasiswa › Jadwal seminar dan sidang TA</a> (bukti baris).</p>` : ''}
       ${j.ba_dibuka && !j.ba_ditetapkan ? `<p class="ket">Pernah dibuka kembali: ${esc(j.ba_dibuka)}</p>` : ''}
       ${['batal', 'ditunda'].includes(j.status) ? `<p class="ket">Seminar ini ${esc(j.status)}; nilai tidak bisa diisi.</p>` : ''}
     </div>

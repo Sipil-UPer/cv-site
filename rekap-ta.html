@@ -40,7 +40,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
-<link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="menu.js?v=695e151c">
 <link rel="modulepreload" href="tab-seksi.js?v=d07b7105">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="rekap-ta.js?v=a613691c">
@@ -90,7 +90,7 @@ import { tautanMahasiswa } from './mahasiswa-bimbingan.js?v=8f15a58e';
 const namaMhs = (nim, nama) => { const u = tautanMahasiswa(nim); const e = String(nama ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   return u ? `<a href="${u}">${e}</a>` : e; };
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=8971c410';
+import { gerbang } from './menu.js?v=695e151c';
 import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemilik 2026-11-25)
 import { punya } from './koordinator.js?v=462902c1';
 import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan, pembimbingLuar } from './rekap-ta.js?v=a613691c';
@@ -353,7 +353,7 @@ function gambarKecuali(){
   const nmT = k => (TAHAP_KECUALI.find(t => t[0] === k) || [, k])[1];
   el.innerHTML = `<p class="ket">Mahasiswa hanya bisa mengirim pendaftaran seminar kemajuan setelah seminar proposalnya lulus dan revisinya
       dinyatakan selesai, dan sidang akhir setelah seminar kemajuan. Untuk mahasiswa yang sudah melalui tahap itu sebelum pendaftaran lewat situs,
-      catat seminar lamanya di Data prodi › Jadwal seminar/sidang TA (dengan NIM), atau beri pengecualian di sini dengan alasannya.</p>
+      catat seminar lamanya di Mahasiswa › Jadwal seminar dan sidang TA (dengan NIM), atau beri pengecualian di sini dengan alasannya.</p>
     <div class="saring"><label>NIM <input id="kNim" maxlength="30" style="width:9em"></label>
       <label>Tahap yang boleh didaftarkan <select id="kTahap">${TAHAP_KECUALI.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
       <label style="flex:1 1 260px">Alasan <input id="kAlasan" maxlength="500" style="width:100%" placeholder="mis. seminar kemajuan 2025, sebelum pendaftaran lewat situs"></label>
@@ -447,7 +447,7 @@ async function mulai(){
   const opsi = opsiPeriode(BARIS.map(waktuJadwal)).filter(g => g.opsi.length);
   $('isi').innerHTML = `
     <p class="ket">Seminar proposal, seminar kemajuan, dan sidang akhir dari jadwal yang ditetapkan prodi (pengajuan mahasiswa atau
-      Data prodi › Jadwal seminar/sidang TA). Beban dosen menghitung semua jadwal yang tidak batal.</p>
+      Mahasiswa › Jadwal seminar dan sidang TA). Beban dosen menghitung semua jadwal yang tidak batal.</p>
     <div class="saring"><label>Periode <select id="fPeriode"><option value="">Semua</option>${opsi.map(g => `<optgroup label="${esc(g.grup)}">${
       g.opsi.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       ${ADMIN ? '<button type="button" class="b" id="unduh">Unduh Excel</button>' : ''}</div>

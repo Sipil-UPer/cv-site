@@ -21,7 +21,7 @@ export const adminNonDosen = s => admin(s) && !(s.dtps || s.kategori);
 // Halaman pekerjaan dosen sendiri yang tidak ditawarkan di menu admin non-dosen (pemilik 2026-12-02, b); tautan langsung tetap bisa.
 const HANYA_DOSEN = new Set(['mk-saya.html', 'bimbingan-saya.html', 'tinjauan-rps.html']);
 // Koordinator prodi (97-patch-koordinator.sql): Data prodi untuk tab bidangnya.
-const dataProdi = s => admin(s) || (s.koordinator || []).some(j => ['koordinator_ta', 'pembina_kemahasiswaan', 'gkm'].includes(j));
+const dataProdi = s => admin(s) || (s.koordinator || []).some(j => ['pembina_kemahasiswaan', 'gkm'].includes(j));   // Koordinator TA: halaman jadwal TA sendiri (2026-12-16)
 // GKM (98): modul mutu dan akreditasi; kepala lab: halaman Laboratorium (lab miliknya).
 const mutu = s => admin(s) || (s.koordinator || []).includes('gkm');
 const kalab = s => admin(s) || (s.koordinator || []).includes('kepala_lab');
@@ -189,6 +189,9 @@ export const MODUL = [
     // Daftar mahasiswa TA (249, pemilik 2026-12-03): terdaftar TA per semester; Koordinator TA menetapkan penguji, admin mengisi jadwal.
     { sub: 'Koordinasi TA', href: 'mahasiswa-ta.html', judul: 'Daftar mahasiswa TA', boleh: s => s.peran !== 'asesor', tampil: s => admin(s) || punyaJ(s, 'koordinator_ta'),
       ket: 'Mahasiswa terdaftar TA per semester ganjil/genap dan tahapannya; tetapkan penguji (Koordinator TA), isi jadwal dan ruang seminar/sidang (admin).' },
+    // Pemilik 2026-12-16: jadwal seminar/sidang = operasional, keluar dari Data prodi (tabel jadwal_ta tetap satu, dibaca LKPS juga).
+    { sub: 'Koordinasi TA', href: 'data-prodi.html?tab=jadwal_ta', judul: 'Jadwal seminar dan sidang TA', boleh: s => admin(s) || punyaJ(s, 'koordinator_ta'),
+      ket: 'Semua jadwal seminar dan sidang TA: cari per nama atau NIM, ubah tanggal, ruang, dan status, unggah berita acara.' },
     // Rekap seminar/sidang TA dan beban dosen (94-patch-jadwal-ta.sql, pemilik 2026-11-17).
     { sub: 'Koordinasi TA', href: 'rekap-ta.html', judul: 'Rekap seminar/sidang TA', boleh: s => s.peran !== 'asesor', tampil: koorTA,
       ket: 'Jadwal mendatang, revisi berjalan, beban dosen, kuota pembimbing per semester, berkas per tahap.' },

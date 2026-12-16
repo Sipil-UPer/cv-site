@@ -107,7 +107,7 @@
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
-<link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="menu.js?v=695e151c">
 <link rel="modulepreload" href="dokumen-instrumen.js?v=b440b487">
 <link rel="modulepreload" href="keuangan-a5.js?v=ee26f90b">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -181,7 +181,7 @@ addEventListener('error', function (e) {
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { buangBerkas, buangSemua, PESAN_SAMPAH, fotoPrestasiPublik, PERINGATAN_FOTO } from './hapus-berkas.js?v=cfa10ebe';
-import { pasangMenu } from './menu.js?v=8971c410';
+import { pasangMenu } from './menu.js?v=695e151c';
 import { LKPS } from './dokumen-instrumen.js?v=b440b487';
 import { POS_A5, labelPos } from './keuangan-a5.js?v=ee26f90b';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
@@ -1189,6 +1189,7 @@ TABEL.forEach(T => { T.dok = SARAN_DOK[T.id] || ['lainnya']; });
 // Kunci saran-bukti.js: publikasi dan luaran di sana milik form karya dosen.
 const saranTab = T => htmlSaran(({ publikasi: 'publikasi_mhs', luaran: 'luaran_mhs' })[T.id] || T.id);
 
+const TABEL_SEMUA = [...TABEL];   // termasuk jadwal_ta: nama tabel untuk pemakaian dokumen
 let SAYA = null, DOSEN = [], DOSEN_SEMUA = [], AKTIF = TABEL[0], BARIS = [], SUNTING = null;
 // Pustaka dokumen; ADA29 = lkps_bukti bisa menunjuk dokumen (patch 29).
 let DOK = [], DOK_GAGAL = '', ADA29 = true, ADA30 = true;
@@ -1237,6 +1238,14 @@ async function muatDaftarSPMI(){
   TEMUAN_SPMI = tm.error ? [] : tm.data || [];
 }
 
+// Pemilik 2026-12-16: jadwal seminar/sidang TA = operasional, halaman sendiri di menu Mahasiswa › Koordinasi TA (alamat ?tab=jadwal_ta
+// tetap, supaya tautan lama berlaku); tidak lagi menjadi tab Data prodi.
+const HAL_JADWAL = new URLSearchParams(location.search).get('tab') === 'jadwal_ta';
+if (HAL_JADWAL) {
+  document.querySelector('h1').textContent = 'Jadwal seminar dan sidang TA';
+  document.title = ['Jadwal seminar dan sidang TA', ...document.title.split(' — ').slice(1)].join(' — ');
+}
+
 async function mulai(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return layarMasuk();
@@ -1274,10 +1283,13 @@ async function mulai(){
       $('isi').innerHTML = '<p class="kosong">Halaman ini khusus admin prodi dan koordinator bidangnya.</p>';
       return;
     }
+    if (!HAL_JADWAL && izin.size === 1 && izin.has('jadwal_ta')) { location.replace('data-prodi.html?tab=jadwal_ta'); return; }
     TABEL.splice(0, TABEL.length, ...TABEL.filter(t => izin.has(t.id)));
-    AKTIF = TABEL[0];
     $('hSub').textContent = `Masuk sebagai ${saya.nama} (${saya.koordinator.map(labelJabatan).join(', ')})`;
   } else $('hSub').textContent = `Masuk sebagai ${saya.nama} (${labelPeran(saya)})`;
+  TABEL.splice(0, TABEL.length, ...TABEL.filter(t => (t.id === 'jadwal_ta') === HAL_JADWAL));
+  AKTIF = TABEL[0];
+  if (!AKTIF) { $('isi').innerHTML = '<p class="kosong">Halaman ini khusus admin prodi dan Koordinator TA.</p>'; return; }
   // Pilihan dosen (BKD, pembimbing): tanpa admin/asesor yang bukan DTPS
   // (admin staf/tendik bukan dosen).
   DOSEN_SEMUA = (ds || []).filter(d => d.nidn);   // nama untuk nilai lama yang tidak lagi ada di pilihan
@@ -1296,9 +1308,11 @@ async function mulai(){
   const awal = new URLSearchParams(location.search).get('tab');
   AKTIF = TABEL.find(t => t.id === awal) || TABEL[0];
   $('isi').innerHTML = `
-    <div class="info">Data di halaman ini dipakai untuk skor, rincian, dan LKPS. Perubahan
-      tampil di halaman skor setelah data dibangun ulang.</div>
-    <nav class="grup-tab" id="grup"></nav>
+    <div class="info">${HAL_JADWAL ? `Jadwal baru dibuat dari <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>. Halaman ini untuk mencari,
+      mengubah, membatalkan, dan melampirkan berita acara. Nilai diisi di <a href="penilaian-ta.html">Penilaian seminar dan sidang TA</a>.`
+      : `Data di halaman ini dipakai untuk skor, rincian, dan LKPS. Perubahan
+      tampil di halaman skor setelah data dibangun ulang.`}</div>
+    <nav class="grup-tab" id="grup"${HAL_JADWAL ? ' style="display:none"' : ''}></nav>
     <nav class="tabs" id="tabs" role="tablist"></nav>
     <div class="b" id="panel"></div>`;
   // Sekali saja: panel tetap ada antar tab, isinya yang diganti.
@@ -2136,7 +2150,7 @@ const GRUP_TAB = [
   ['Dosen & SDM', ['bkd', 'bimbingan_utama', 'tendik', 'bidang_keahlian', 'topik_keahlian']],
   ['Kurikulum & CPL', ['mk', 'cpl', 'mk_cpl', 'korelasi_cpl', 'profil_lulusan']],
   ['Penelitian & kerja sama', ['tema', 'peta_dok', 'kerjasama']],
-  ['Mahasiswa & lulusan', ['mahasiswa', 'angkatan', 'jadwal_ta', 'kohort', 'prestasi', 'publikasi', 'luaran', 'tracer', 'kepuasan', 'testimoni']],
+  ['Mahasiswa & lulusan', ['mahasiswa', 'angkatan', 'kohort', 'prestasi', 'publikasi', 'luaran', 'tracer', 'kepuasan', 'testimoni']],
   ['Institusi & keuangan', ['vmts', 'prodi_upps', 'dana', 'keuangan_a5']],
   ['Sarana & K3L', ['sarana_std', 'prasarana', 'dok_k3l', 'fas_k3l']],
   ['SPMI', ['standar', 'revisi', 'spmi', 'target', 'temuan', 'agenda']],
@@ -2163,7 +2177,7 @@ async function bukaTab(){
   const T = AKTIF;
   if (T.khusus) return bukaPustaka();
   $('panel').innerHTML = `<p class="ket">${nomorButir(T.butir).length
-    ? `<b>${htmlTautanButir(nomorButir(T.butir), null, 'Dipakai di')}.</b>` : `<b>${esc(T.butir)}.</b>`} ${esc(T.ket)}</p>${saranTab(T)}
+    ? `<b>${htmlTautanButir(nomorButir(T.butir), null, 'Dipakai di')}.</b>` : T.butir ? `<b>${esc(T.butir)}.</b>` : ''} ${esc(T.ket)}</p>${HAL_JADWAL ? '' : saranTab(T)}
     ${T.id === 'kepuasan' ? '<div id="massal"></div>' : ''}${T.id === 'mk' ? '<div id="impor-mk"></div>' : ''}${T.id === 'kerjasama' ? '<div id="impor-ks"></div><div id="ks-tanpa-bukti"></div>' : ''}${JENIS_CPL[T.id] ? `${T.id === 'mk_cpl' ? '<div id="sebaran-cpl"></div>' : ''}<div id="impor-cpl"></div>` : ''}${T.id === 'target' ? '<div id="capaian-iku"></div><div id="impor-iku"></div>' : ''}${T.id === 'temuan' ? '<div id="ringkas-temuan"></div>' : ''}${T.id === 'kohort' ? '<div id="hitung-kohort"></div>' : ''}${T.id === 'standar' ? '<div id="pantau-lembar"></div><div id="impor-standar"></div>' : ''}
     <details class="formulir" id="formLipat"><summary id="formJudul">＋ Tambah baris</summary>
     <form id="form" novalidate><div class="grid">${kolomForm(T).map(isian).join('')}
@@ -2260,7 +2274,9 @@ function bacaForm(){
       nilai[c.nim] = rows.some(x => x.nim) ? rows.map(x => x.nim).join('; ') : null;
       continue;
     }
-    if (c.t === 'jamak') { nilai[c.k] = [...el.querySelectorAll('input:checked')].map(x => x.value); continue; }
+    if (c.t === 'jamak') {   // urutan tercatat dipertahankan (penguji 1 dan 2, 249); yang baru dicentang di belakang
+      const xs = [...el.querySelectorAll('input:checked')].map(x => x.value), lama = (SUNTING && BARIS.find(x => x.id === SUNTING)?.[c.k]) || [];
+      nilai[c.k] = [...lama.filter(v => xs.includes(v)), ...xs.filter(v => !lama.includes(v))]; continue; }
     const v = el.value.trim();
     el.classList.remove('salah');
     const salah = p => { galat.push(`${c.l}: ${p}`); el.classList.add('salah'); };
@@ -2394,7 +2410,7 @@ async function muatBaris(){
       st.semua ? 'Kolom ringkas' : `Semua kolom (+${sisa})`}</button><span>Klik baris untuk melihat semua isinya.</span></div>` : ''}
     <table class="t"><thead><tr>${cols.map(c => `<th>${esc(c.l)}</th>`).join('')}
       <th>Bukti</th><th>Diperbarui</th><th></th></tr></thead><tbody>${BARIS.map(r => `<tr data-id="${r.id}">
-      ${cols.map(c => `<td>${tampil(c, r[c.k])}</td>`).join('')}
+      ${cols.map(c => `<td>${tampil(c, r[c.k])}${c.t === 'mhs' && c.nim && r[c.nim] ? ` <br><span class="ket">${esc(String(r[c.nim]).trim())}</span>` : ''}</td>`).join('')}
       <td>${T.privat ? (r.bukti_url ? `<button type="button" class="btn ghost kecil" data-lkd="${esc(r.bukti_url)}">Buka LKD</button>` : '—')
         : buktiBaris(r).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow"
         title="${esc(x.judul)}">${esc(x.judul.length > 24 ? x.judul.slice(0, 22) + '…' : x.judul)}</a>`).join('<br>') || '—'}</td>
@@ -2442,6 +2458,7 @@ const RINGKAS = {
   keuangan_a5: ['tahun_akademik', 'pos', 'dana_upps', 'dana_ps'],
   angkatan: ['tahun_akademik', 'lulus_seleksi', 'aktif', 'tidak_aktif', 'lulus', 'gagal'],
   bkd: ['nidn', 'tahun_akademik', 'semester', 'jabatan_akademik', 'pendidikan_total', 'sks_penelitian', 'sks_pkm'],
+  jadwal_ta: ['tahap', 'tanggal', 'jam', 'ruang', 'nama_mahasiswa', 'status', 'hasil'],
   prestasi: ['nama_kegiatan', 'nama_mahasiswa', 'bidang', 'tingkat', 'capaian', 'tahun'],
   publikasi: ['judul', 'nama_mahasiswa', 'jenis', 'tingkat', 'tahun'],
   luaran: ['judul', 'jenis', 'nama_mahasiswa', 'status_hki', 'tahun'],
@@ -2825,7 +2842,7 @@ async function bukaPustaka(){
     } catch (err) { m.className = 'msg buruk'; m.textContent = err.message || String(err); }
     e.target.disabled = false;
   };
-  pasangRapikan(sb, $('rapikan'), { tabel: TABEL, saran: SARAN_DOK, oleh: SAYA.email,
+  pasangRapikan(sb, $('rapikan'), { tabel: TABEL_SEMUA, saran: SARAN_DOK, oleh: SAYA.email,
     selesai: async () => { await muatPustaka(); await gambarPustaka(); } });
   if ($('pk_jenis')) {
     $('pk_berkas')?.addEventListener('change', bacaPdfSkDosen);   // 278
@@ -2857,7 +2874,7 @@ async function gambarPustaka(){
     sb.from('butir_bukti').select('dokumen_id,butir'),
     // Tautan tahap PPEPP ke pustaka (30-patch-spmi.sql); tabel belum ada -> kosong.
     sb.from('lkps_spmi_ppepp').select('dokumen_id,audit_dokumen_id,rtm_dokumen_id,peningkatan_dokumen_id')]);
-  const judulTab = Object.fromEntries(TABEL.map(x => [x.tabel, x.judul]));
+  const judulTab = Object.fromEntries(TABEL_SEMUA.map(x => [x.tabel, x.judul]));
   const pakai = new Map();
   (lb.data || []).filter(x => x.dokumen_id).forEach(x => { if (!pakai.has(x.dokumen_id)) pakai.set(x.dokumen_id, []); pakai.get(x.dokumen_id).push(judulTab[x.tabel] || x.tabel); });
   (pp.error ? [] : pp.data || []).forEach(x => ['dokumen_id', 'audit_dokumen_id', 'rtm_dokumen_id', 'peningkatan_dokumen_id']

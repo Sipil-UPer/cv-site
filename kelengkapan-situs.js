@@ -43,7 +43,7 @@ const ISI = {
   testimoni: { judul: 'Data prodi › Testimoni', href: 'data-prodi.html?tab=testimoni' },
   silabus: { judul: 'Silabus (disahkan Kaprodi)', href: 'silabus.html' },
   kalender: { judul: 'Data prodi › Kalender akademik', href: 'data-prodi.html?tab=kalender_akademik' },
-  jadwalTa: { judul: 'Data prodi › Jadwal seminar/sidang TA', href: 'data-prodi.html?tab=jadwal_ta' },
+  jadwalTa: { judul: 'Mahasiswa › Jadwal seminar dan sidang TA', href: 'data-prodi.html?tab=jadwal_ta' },
   config: { judul: 'config.yaml › public_site (admin repo)', href: '' },
 };
 

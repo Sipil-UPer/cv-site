@@ -559,7 +559,7 @@ ${baris('Pembimbing', esc(a.pembimbing || '–'))}${baris('Lulus sidang akhir', 
   <td>${esc(st.label)}${b.catatan_pembimbing ? `<br><span class="ket">${esc(b.catatan_pembimbing)}</span>` : ''}</td></tr>`; }).join('')
   || '<tr><td colspan="6">Belum ada catatan bimbingan di situs.</td></tr>'}</tbody></table>
 <p class="ket">Arsip dibuat ${esc(tglWaktu(kini.toISOString()))}${info.oleh ? ' oleh ' + esc(info.oleh) : ''} dari situs prodi.
-  Berita acara bertanda tangan basah disimpan terpisah (pindaian di Data prodi › Jadwal seminar/sidang TA). Nilai resmi ada di SIUP.</p>
+  Berita acara bertanda tangan basah disimpan terpisah (pindaian di Mahasiswa › Jadwal seminar dan sidang TA). Nilai resmi ada di SIUP.</p>
 ${ba.map(h => `<div class="halaman">${badan(h)}</div>`).join('\n')}
 </body></html>`;
 }

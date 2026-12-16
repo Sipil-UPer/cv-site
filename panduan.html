@@ -45,7 +45,7 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=8971c410">
+<link rel="modulepreload" href="menu.js?v=695e151c">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -558,7 +558,7 @@
         TA; pengajuan tanpa keduanya tidak bisa dikirim. Mahasiswa K21 belum terkena syarat ini.</li>
       <li><b>Satu pengajuan per tahap</b> (pembimbing, seminar proposal, seminar kemajuan, sidang akhir): pendaftaran kedua pada tahap yang sama ditolak,
         kecuali hasil seminarnya mengulang atau pembimbing 1/judul diganti. Yang terlanjur ganda bertanda <b>ganda</b> di Pengajuan mahasiswa; admin
-        menekan <b>Hapus pengajuan</b> (alasan wajib, tidak bisa dikembalikan). Bila sudah terjadwal, ubah dulu status jadwalnya menjadi batal.</li>
+        menekan <b>Hapus pengajuan</b> (alasan wajib, tidak bisa dikembalikan). Bila sudah terjadwal, tekan dulu <b>Batalkan jadwal</b> di kartu yang sama. Semua jadwal bisa dicari dan diubah di <a href="data-prodi.html?tab=jadwal_ta">Mahasiswa ▾ › Jadwal seminar dan sidang TA</a>.</li>
       <li>Koordinator TA (atau admin) membuka pengajuan di <b>Pengajuan mahasiswa</b>, memeriksa di SIAKAD: transkrip (telah diambil), KRS
         semester ini (sedang), atau rencana studi bersama dosen wali (akan), lalu menekan <b>Sesuai</b> atau <b>Tidak sesuai</b> (catatan wajib).</li>
       <li><b>Sahkan</b> baru bisa ditekan setelah hasilnya Sesuai. Bila mahasiswa mengubah pilihan dan mengirim ulang, pemeriksaan diulang.
@@ -907,7 +907,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=8971c410';
+import { gerbang } from './menu.js?v=695e151c';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;
