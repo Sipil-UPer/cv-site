@@ -318,7 +318,7 @@ const KE = q.get('ke'), TOLAK = q.get('tolak');
 // ?saring=lewat|dekat|setuju: buka Tugas saya langsung tersaring (pemilik 2026-12-15; dari halaman Tugas Akhir dll.).
 let siap = false, PRODI = '', TUGAS = [], SARING = ['lewat', 'dekat', 'setuju'].includes(q.get('saring')) ? q.get('saring') : null;
 // Pintasan (tahap 3): bawaan per peran, susunan saya (242), mode sunting.
-let SB_SAYA = null, PIN_BAWAAN = [], SEMUA_HAL = [], PIN_SAYA = null, SUNTING = false, DRAF = [], BOLEH_ATUR = false, NVERIF = 0, MODUL = [];
+let SB_SAYA = null, PIN_BAWAAN = [], SEMUA_HAL = [], PIN_SAYA = null, SUNTING = false, DRAF = [], BOLEH_ATUR = false, NVERIF = null, MODUL = [];
 
 // Merek institusi di kepala halaman, juga di layar masuk.
 identitas().then(({ prodi, institusi }) => {
@@ -789,7 +789,7 @@ function tandaLama(t){
 function tandaiLencana(){
   const akar = $('isi'); if (!akar) return;
   const m = lencanaHalaman(TUGAS);
-  if (NVERIF) m.set('verifikasi.html', NVERIF);
+  if (NVERIF !== null) m.set('verifikasi.html', NVERIF);   // 0 juga dipakai: menggantikan angka simpanan lama (pemilik 2026-12-16)
   akar.querySelectorAll('.lencana-n, .lencana').forEach(e => e.remove());
   const label = n => `${n} menunggu`, teks = n => (n > 99 ? '99+' : String(n));
   akar.querySelectorAll('.pintasan a[href]').forEach(a => {
