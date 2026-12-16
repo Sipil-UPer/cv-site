@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "16 Desember 2026",
+ "diperbarui": "17 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -808,6 +808,42 @@
      "slug": "arianta",
      "peran": "penulis_pertama",
      "korespondensi": true
+    }
+   ]
+  },
+  {
+   "judul": "Smart Lighting Energi Surya",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "dari_kegiatan": "Pemberdayaan Karang Taruna dalam Mewujudkan Smart Village melalui Implementasi Panel Surya dan IoT untuk Penerangan dan Pengelolaan Air Bersih di Desa Barengkok, Kabupaten Bogor",
+   "jenis": "buku",
+   "terbitan": null,
+   "tingkat": "nasional",
+   "volume": null,
+   "nomor": null,
+   "halaman": null,
+   "indeksasi": null,
+   "doi": null,
+   "url": "https://books.google.co.id/books?hl=en&lr=&id=1GvPEQAAQBAJ&oi=fnd&pg=PA1&dq=info:iT_9ttTNFisJ:scholar.google.com&ots=N_h-O0deKO&sig=LM7IyzhnFF8NsS9ixLJ-evs9nJE&redir_esc=y#v=onepage&q&f=false",
+   "mitra": [
+    {
+     "nama": "Universitas Pembangunan Nasional Veteran Jakarta",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    }
+   ],
+   "mahasiswa": 0,
+   "sdgs": [
+    7,
+    11
+   ],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "Adita Utami",
+     "slug": "adita-utami",
+     "peran": "anggota",
+     "korespondensi": false
     }
    ]
   },
