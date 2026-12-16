@@ -107,7 +107,7 @@
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
-<link rel="modulepreload" href="menu.js?v=695e151c">
+<link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dokumen-instrumen.js?v=b440b487">
 <link rel="modulepreload" href="keuangan-a5.js?v=ee26f90b">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -129,9 +129,9 @@
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
-<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
+<link rel="modulepreload" href="saran-bukti.js?v=37667d43">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="bkd.js?v=748708db">
+<link rel="modulepreload" href="bkd.js?v=fad1eced">
 <link rel="modulepreload" href="rekap-kp.js?v=a12f4306">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -146,7 +146,7 @@
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
-<link rel="modulepreload" href="prestasi.js?v=4c770713">
+<link rel="modulepreload" href="prestasi.js?v=9346425c">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
 <!-- /muat-awal -->
 </head>
@@ -181,7 +181,7 @@ addEventListener('error', function (e) {
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { buangBerkas, buangSemua, PESAN_SAMPAH, fotoPrestasiPublik, PERINGATAN_FOTO } from './hapus-berkas.js?v=cfa10ebe';
-import { pasangMenu } from './menu.js?v=695e151c';
+import { pasangMenu } from './menu.js?v=3eda039e';
 import { LKPS } from './dokumen-instrumen.js?v=b440b487';
 import { POS_A5, labelPos } from './keuangan-a5.js?v=ee26f90b';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
@@ -203,9 +203,9 @@ import { KATEGORI_SK, namaDosenDariTeks, bacaTeksPdf, nomorSkDariTeks } from './
 import { ASPEK_KEPUASAN } from './butir-manual.js?v=d3f77753';
 import { BOBOT } from './bobot.js?v=5a460c17';
 import { nomorButir, htmlTautanButir } from './tautan-butir.js?v=2d720051';
-import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
+import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { tautanBerkas, privatkanLama, adalahPrivat } from './tautan-privat.js?v=a1c94639';
-import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=748708db';
+import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=fad1eced';
 import { teksPelaksanaan } from './rekap-kp.js?v=a12f4306';
 // Rentang nomor butir instrumen aktif (LAM Teknik 1-60, LAMDEPILAR 101-130; 159-patch, 2026-11-24).
 const NO_BUTIR = Object.keys(BOBOT).map(Number);

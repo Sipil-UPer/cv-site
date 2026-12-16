@@ -132,7 +132,7 @@
    "kelompok": "MRK",
    "nip": "122012",
    "nama_gelar": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
-   "foto": "foto-profil/1nVdeygUtGum5QKWoJsGf6N5HyjBWQQBz.jpg"
+   "foto": "foto-profil/14AUypR1oemSOOvgKtZiiefgZo36Ubpq1.jpg"
   },
   {
    "nama": "Nurul Fajar Januriyadi",
@@ -3046,6 +3046,28 @@
  ],
  "kegiatan": [
   {
+   "judul": "Edultak by Ebizmark",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
    "judul": "Evaluation of ISO 9001:2015 Quality Management System Implementation in the BSD Hospital Construction Project",
    "tahun": 2026,
    "tahun_ts": 2026,
@@ -3060,6 +3082,50 @@
      "nama": "M Fanshurullah Asa",
      "slug": "m-fanshurullah-asa",
      "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Guru Besar Kehormatan UNISULLA",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Mandiri / biaya sendiri",
+   "kelompok": "Mandiri / biaya sendiri",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Identifying Sustainability Factors and TOWS Strategies for Bioethanol Blended Gasoline: The Pertamax Green 95 Case",
+   "tahun": 2026,
+   "tahun_ts": 2027,
+   "kategori": "penelitian",
+   "tingkat": "internasional",
+   "skema": "Mandiri / biaya sendiri",
+   "kelompok": "Mandiri / biaya sendiri",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "anggota",
      "korespondensi": false
     }
    ],
@@ -3132,6 +3198,28 @@
    ],
    "relevan_visi": true,
    "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Ketua Bidang ESDM IKAL Strategic Center",
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
    "sdgs": []
   },
   {
@@ -3328,6 +3416,28 @@
    "sdgs": []
   },
   {
+   "judul": "Distinguished Welcome Remark at the Third Jakarta International Competition Forum 2025 (JICF 2025)",
+   "tahun": 2025,
+   "tahun_ts": 2026,
+   "kategori": "pkm",
+   "tingkat": "internasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
    "judul": "Gerakan Penanaman Mangrove untuk Keberlanjutan dan Ketahanan Pesisir Dumai",
    "tahun": 2025,
    "tahun_ts": 2025,
@@ -3353,6 +3463,50 @@
      "nama": "Ranny Adriana",
      "slug": "ranny-adriana",
      "peran": "anggota",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Guest Lecture in MB4040-Family Business",
+   "tahun": 2025,
+   "tahun_ts": 2026,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Nota Kesepahaman dengan Universitas Islam Sultan Agung",
+   "tahun": 2025,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Mandiri / biaya sendiri",
+   "kelompok": "Mandiri / biaya sendiri",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
      "korespondensi": false
     }
    ],
@@ -3621,6 +3775,28 @@
    "sdgs": []
   },
   {
+   "judul": "Wakil Ketua Sektor Energi Persatuan Insinyur Indonesia",
+   "tahun": 2025,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "anggota",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
    "judul": "Analysis of The Application of Risk Management in PT. Pertamina TBBM Tanjung Priok to Improve Non-Financial Firm (Case Study: Tank Construction X - Tanjung Priok)",
    "tahun": 2024,
    "tahun_ts": 2024,
@@ -3749,6 +3925,28 @@
    "sdgs": []
   },
   {
+   "judul": "Keynote Speaker Organization for Economic Co-operation and Development (OECD)",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "tingkat": "internasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
    "judul": "Light UP 2024: Inovasi Filter Air WATTER-B (Water Filter Barengkok) untuk perbaikan kualitas air Desa Barengkok",
    "tahun": 2024,
    "tahun_ts": 2025,
@@ -3774,6 +3972,94 @@
    ],
    "relevan_visi": true,
    "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Nota Kesepahaman dengan Universitas Gajah Mada",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Nota Kesepahaman dengan Universitas Negeri Surabaya",
+   "tahun": 2024,
+   "tahun_ts": 2024,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Nota Kesepahaman dengan Universitas Tanjungpura",
+   "tahun": 2024,
+   "tahun_ts": 2024,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Official Meeting dengan Australia Competition and Consumer Commission (ACCC)",
+   "tahun": 2024,
+   "tahun_ts": 2024,
+   "kategori": "pkm",
+   "tingkat": "internasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
    "sdgs": []
   },
   {
@@ -3824,6 +4110,50 @@
    ],
    "relevan_visi": true,
    "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Program Kepatuhan Persaingan Usaha PT Hutama Karya (Persero)",
+   "tahun": 2024,
+   "tahun_ts": 2025,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Mandiri / biaya sendiri",
+   "kelompok": "Mandiri / biaya sendiri",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Seminar Nasional Pengadaan Barang dan Jasa Bidang Konstruksi dari Perspektif Hukum Persaingan Usaha",
+   "tahun": 2024,
+   "tahun_ts": 2024,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
    "sdgs": []
   },
   {
@@ -3977,6 +4307,34 @@
    "sdgs": []
   },
   {
+   "judul": "Pemetaan Jalur Evakuasi Dan Sosialisasi Mitigasi Bencana Tsunami Kepada Pelajar Sekolah Menengah Atas Di Kabupaten Pandeglang",
+   "tahun": 2023,
+   "tahun_ts": 2023,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Hibah internal universitas",
+   "kelompok": "Hibah internal perguruan tinggi",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    },
+    {
+     "nama": "Adita Utami",
+     "slug": "adita-utami",
+     "peran": "anggota",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
    "judul": "Pengaplikasian Material Piezokomposit Berbahan Dasar Semen dan Limbah Industri sebagai Elemen Sensor Alternatif yang Terintegrasi pada Struktur Beton",
    "tahun": 2023,
    "tahun_ts": 2023,
@@ -4052,6 +4410,72 @@
    ],
    "relevan_visi": true,
    "ember_dana": "pt_mandiri",
+   "sdgs": []
+  },
+  {
+   "judul": "Wakil Ketua Umum Dewan Pengurus Pusat Asosiasi Dosen Indonesia",
+   "tahun": 2022,
+   "tahun_ts": 2023,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Ketua  Badan Pengatur Penyediaan dan Pendistribusian Bahan Bakar Minyak dan Kegiatan Usaha Pengangkutan Gas Bumi ",
+   "tahun": 2021,
+   "tahun_ts": 2021,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
+   "sdgs": []
+  },
+  {
+   "judul": "Mengawal BBM Satu Harga",
+   "tahun": 2017,
+   "tahun_ts": 2017,
+   "kategori": "pkm",
+   "tingkat": "nasional",
+   "skema": "Kementerian / lembaga lain",
+   "kelompok": "Kementerian / lembaga lain / pemda",
+   "mitra": [],
+   "mahasiswa": 0,
+   "penulis": [
+    {
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "relevan_visi": true,
+   "ember_dana": "dalam_negeri",
    "sdgs": []
   }
  ],
@@ -9709,36 +10133,6 @@
    "status": "selesai"
   },
   {
-   "id": 157,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-16",
-   "jam": "15.00-16.00",
-   "ruang": "Ruang Rapat Dosen 8204",
-   "daring": false,
-   "judul": "Analisis Geometri Sisi Udara (Airside) Bandara  Maleo Morowali Berdasarkan Standar ICAO",
-   "mahasiswa": [
-    "Muhammad Agung Syaifullah"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Ir. Adita Utami, S.T., M.T.",
-     "slug": "adita-utami"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Dr. Ir. Vani Arliani, ST, MT",
-     "slug": "vani-arliani"
-    },
-    {
-     "nama": "Nurul Fajar Januriyadi, Ph.D",
-     "slug": "nurul-fajar-januriyadi"
-    }
-   ],
-   "status": "terjadwal"
-  },
-  {
    "id": 159,
    "tahap": "seminar_proposal",
    "tahap_label": "Seminar proposal",
@@ -10290,6 +10684,7 @@
    "dari_kegiatan": "Pemberdayaan Karang Taruna dalam Mewujudkan Smart Village melalui Implementasi Panel Surya dan IoT untuk Penerangan dan Pengelolaan Air Bersih di Desa Barengkok, Kabupaten Bogor"
   }
  ],
+ "presentasi": [],
  "rekognisi": [
   {
    "tahun": 2026,
@@ -10760,6 +11155,12 @@
   ],
   "kegiatan_mhs": [
    {
+    "tahun": 2027,
+    "kategori": "penelitian",
+    "total": 1,
+    "dengan_mahasiswa": 0
+   },
+   {
     "tahun": 2026,
     "kategori": "penelitian",
     "total": 7,
@@ -10768,7 +11169,7 @@
    {
     "tahun": 2026,
     "kategori": "pkm",
-    "total": 2,
+    "total": 7,
     "dengan_mahasiswa": 1
    },
    {
@@ -10780,7 +11181,7 @@
    {
     "tahun": 2025,
     "kategori": "pkm",
-    "total": 5,
+    "total": 10,
     "dengan_mahasiswa": 1
    },
    {
@@ -10792,7 +11193,7 @@
    {
     "tahun": 2024,
     "kategori": "pkm",
-    "total": 2,
+    "total": 6,
     "dengan_mahasiswa": 1
    },
    {
@@ -10804,28 +11205,48 @@
    {
     "tahun": 2023,
     "kategori": "pkm",
-    "total": 1,
+    "total": 3,
     "dengan_mahasiswa": 1
+   },
+   {
+    "tahun": 2021,
+    "kategori": "pkm",
+    "total": 1,
+    "dengan_mahasiswa": 0
+   },
+   {
+    "tahun": 2017,
+    "kategori": "pkm",
+    "total": 1,
+    "dengan_mahasiswa": 0
    }
   ],
   "sumber_dana": [
    {
-    "tahun": 2026,
+    "tahun": 2027,
     "kategori": "penelitian",
     "luar_negeri": 0,
-    "dalam_negeri": 2,
-    "pt_mandiri": 5,
-    "tanpa_sumber": 0
-   },
-   {
-    "tahun": 2026,
-    "kategori": "pkm",
-    "luar_negeri": 0,
-    "dalam_negeri": 1,
+    "dalam_negeri": 0,
     "pt_mandiri": 1,
     "tanpa_sumber": 0
    },
    {
+    "tahun": 2026,
+    "kategori": "penelitian",
+    "luar_negeri": 0,
+    "dalam_negeri": 2,
+    "pt_mandiri": 5,
+    "tanpa_sumber": 0
+   },
+   {
+    "tahun": 2026,
+    "kategori": "pkm",
+    "luar_negeri": 0,
+    "dalam_negeri": 5,
+    "pt_mandiri": 2,
+    "tanpa_sumber": 0
+   },
+   {
     "tahun": 2025,
     "kategori": "penelitian",
     "luar_negeri": 0,
@@ -10837,8 +11258,8 @@
     "tahun": 2025,
     "kategori": "pkm",
     "luar_negeri": 0,
-    "dalam_negeri": 1,
-    "pt_mandiri": 4,
+    "dalam_negeri": 4,
+    "pt_mandiri": 6,
     "tanpa_sumber": 0
    },
    {
@@ -10853,7 +11274,7 @@
     "tahun": 2024,
     "kategori": "pkm",
     "luar_negeri": 0,
-    "dalam_negeri": 1,
+    "dalam_negeri": 5,
     "pt_mandiri": 1,
     "tanpa_sumber": 0
    },
@@ -10869,7 +11290,23 @@
     "tahun": 2023,
     "kategori": "pkm",
     "luar_negeri": 1,
-    "dalam_negeri": 0,
+    "dalam_negeri": 1,
+    "pt_mandiri": 1,
+    "tanpa_sumber": 0
+   },
+   {
+    "tahun": 2021,
+    "kategori": "pkm",
+    "luar_negeri": 0,
+    "dalam_negeri": 1,
+    "pt_mandiri": 0,
+    "tanpa_sumber": 0
+   },
+   {
+    "tahun": 2017,
+    "kategori": "pkm",
+    "luar_negeri": 0,
+    "dalam_negeri": 1,
     "pt_mandiri": 0,
     "tanpa_sumber": 0
    }

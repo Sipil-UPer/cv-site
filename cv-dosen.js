@@ -68,9 +68,15 @@ export function kumpulKarya(P, D, dariTahun = null){
     penelitian: urut(keg.filter(k => k.kategori === 'penelitian')),
     pkm: urut(keg.filter(k => k.kategori === 'pkm')),
     luaran: urut((D.luaran_dosen || []).filter(masuk).filter(l => (l.dosen || []).some(n => nm(n) === nm(P.nama)))),
+    presentasi: urut((D.presentasi || []).filter(masuk).map(denganPeran).filter(Boolean)),   // 287
     rekognisi: urut((D.rekognisi || []).filter(masuk).filter(r => nm(r.dosen) === nm(P.nama))),
   };
 }
+
+const BENTUK_PRESENTASI = { oral: 'presentasi oral', poster: 'poster' };
+const BULAN_CV = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+/** "Bandung, Indonesia, Oktober 2026"; tanpa tempat hanya bulan dan tahun. */
+const waktuTempat = p => [p.tempat, [BULAN_CV[p.bulan - 1], p.tahun].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 
 // Daftar penulis dengan nama pemilik CV dicetak tebal.
 function runPenulis(penulis, P){
@@ -89,6 +95,7 @@ export function isiCV(P, D, o = {}){
   out.push(para(run(P.nama || '', { b: true, sz: 28 }), { jc: 'center', after: 20 }));
   out.push(para(run([jabatanGolongan(P), [D.prodi, D.institusi].filter(Boolean).join(', ')].filter(Boolean).join(' · ')), { jc: 'center', after: 200 }));
   out.push(teks(`Ringkasan karya terverifikasi (${periode}): ${K.publikasi.length} publikasi (${scopus} terindeks Scopus), `
+    + (K.presentasi.length ? `${K.presentasi.length} presentasi ilmiah, ` : '')
     + `${K.penelitian.length} penelitian, ${K.pkm.length} pengabdian kepada masyarakat, ${K.luaran.length} luaran/HKI, ${K.rekognisi.length} rekognisi.`));
 
   out.push(judul('Identitas', 1));
@@ -133,6 +140,16 @@ export function isiCV(P, D, o = {}){
         : p.url ? tautan(p.url, p.url) + run('. ') : run(p.terbitan ? '. ' : ''))
       + run(ket ? `[${ket}]` : '', { sz: 18, warna: '555555' }), { jc: 'left', after: 80 }));
   });
+
+  // Presentasi oral/poster (287, pemilik 2026-12-16), juga yang prosidingnya belum terbit.
+  if (K.presentasi.length) {
+    out.push(judul(`Presentasi ilmiah (${K.presentasi.length})`, 1));
+    K.presentasi.forEach((p, i) => {
+      const ket = [BENTUK_PRESENTASI[p.bentuk] || '', p.peran === 'ketua' ? 'penyaji' : '', rapi(p.tingkat)].filter(Boolean).join(', ');
+      out.push(para(run(`${i + 1}. `) + runPenulis(p.penulis, P) + run(` (${p.tahun}). ${p.judul}. `) + run(p.kegiatan || '', { i: true })
+        + run([p.kegiatan ? '' : null, waktuTempat(p)].filter(x => x != null).join(', ') + '. ') + run(ket ? `[${ket}]` : '', { sz: 18, warna: '555555' }), { jc: 'left', after: 80 }));
+    });
+  }
 
   const tabelKeg = xs => tabel([['No', 'Tahun', 'Judul', 'Skema / sumber dana', 'Peran', 'Mitra'],
     ...xs.map((k, i) => [String(i + 1), k.tahun, k.judul, [...new Set([k.skema, k.kelompok].filter(Boolean))].join(' — '), k.peran === 'ketua' ? 'Ketua' : 'Anggota',
@@ -238,7 +255,10 @@ export function isiBiodataHibah(P, D, o = {}){
     K.publikasi.filter(p => p.jenis === 'jurnal').map(p => [p.judul, p.terbitan || ISI, `${p.volume || ISI}/${p.nomor || ISI}/${p.tahun}`])));
   out.push(bagian('F. Pemakalah Seminar Ilmiah (Oral Presentation) dalam 5 Tahun Terakhir',
     ['No', 'Nama pertemuan ilmiah/seminar', 'Judul artikel ilmiah', 'Waktu dan tempat'],
-    K.publikasi.filter(p => p.jenis === 'prosiding').map(p => [p.terbitan || ISI, p.judul, `${p.tahun}, ${ISI}`])));
+    // 287: presentasi oral yang tercatat; prosiding lama yang presentasinya belum dicatat tetap ikut (tempat dilengkapi di Word).
+    [...K.presentasi.filter(p => p.bentuk === 'oral').map(p => [p.tahun, [p.kegiatan || ISI, p.judul, p.tempat ? waktuTempat(p) : `${waktuTempat(p)}, ${ISI}`]]),
+     ...K.publikasi.filter(p => p.jenis === 'prosiding' && !K.presentasi.some(x => x.publikasi && nm(x.publikasi.judul) === nm(p.judul) && +x.publikasi.tahun === +p.tahun))
+       .map(p => [p.tahun, [p.terbitan || ISI, p.judul, `${p.tahun}, ${ISI}`]])].sort((a, b) => b[0] - a[0]).map(x => x[1])));
   out.push(bagian('G. Karya Buku dalam 5 Tahun Terakhir',
     ['No', 'Judul buku', 'Tahun', 'Jumlah halaman', 'Penerbit'],
     K.luaran.filter(l => BUKU.has(l.jenis)).map(l => [l.judul, String(l.tahun), ISI, cari('luaran', l).nama_terbitan || ISI])));

@@ -155,14 +155,14 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=695e151c">
+<link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="verifikasi-karya.js?v=c9bb5816">
+<link rel="modulepreload" href="verifikasi-karya.js?v=24b202c1">
 <link rel="modulepreload" href="verifikasi-profil.js?v=5f820db0">
-<link rel="modulepreload" href="bkd.js?v=748708db">
-<link rel="modulepreload" href="prestasi.js?v=4c770713">
+<link rel="modulepreload" href="bkd.js?v=fad1eced">
+<link rel="modulepreload" href="prestasi.js?v=9346425c">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
-<link rel="modulepreload" href="karya-tampil.js?v=0778b277">
+<link rel="modulepreload" href="karya-tampil.js?v=41e37600">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
@@ -172,9 +172,9 @@
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
-<link rel="modulepreload" href="form-karya.js?v=3b949884">
+<link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
 <link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
-<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
+<link rel="modulepreload" href="saran-bukti.js?v=37667d43">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="surat.js?v=2ac1342a">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
@@ -225,14 +225,14 @@ addEventListener('error', function (e) {
    (verifikasi-hitung.js). RLS di Supabase tetap penjaga sebenarnya.
    ===================================================================== */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu } from './menu.js?v=695e151c';
+import { pasangMenu } from './menu.js?v=3eda039e';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=c9bb5816';
+import { pasangVerifikasiKarya } from './verifikasi-karya.js?v=24b202c1';
 import { pasangVerifikasiProfil } from './verifikasi-profil.js?v=5f820db0';
-import { pasangVerifikasiBkd } from './bkd.js?v=748708db';
-import { pasangVerifikasiPrestasi } from './prestasi.js?v=4c770713';
+import { pasangVerifikasiBkd } from './bkd.js?v=fad1eced';
+import { pasangVerifikasiPrestasi } from './prestasi.js?v=9346425c';
 import { hitungVerifikasi, TAB_VERIFIKASI } from './verifikasi-hitung.js?v=5b8daa1c';
-import { pasangHapusBuktiAdmin } from './karya-tampil.js?v=0778b277';
+import { pasangHapusBuktiAdmin } from './karya-tampil.js?v=41e37600';
 
 const app = document.getElementById('app');
 const $ = id => document.getElementById(id);

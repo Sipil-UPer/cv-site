@@ -92,7 +92,8 @@ export const TINGKAT = [['internasional','Internasional'],['nasional','Nasional'
 export const FORM = {
   publikasi: {
     judul:'Publikasi',
-    hint:'Artikel jurnal, prosiding, buku, dan HKI. Isi DOI bila ada — itu yang mencegah entri ganda.',
+    hint:'Artikel jurnal, prosiding, buku, dan HKI. Isi DOI bila ada — itu yang mencegah entri ganda. '
+      + 'Prosiding yang Anda presentasikan dicatat juga di tab <b>Presentasi</b>, supaya presentasinya muncul di CV.',
     peran:[['penulis_pertama','Penulis pertama'],['anggota','Anggota']],
     korespondensi:true, mitra:true, mahasiswa:'publikasi',
     f:[
@@ -169,6 +170,27 @@ export const FORM = {
       {n:'keterangan', l:'Keterangan', t:'text', full:1},
     ]
   },
+  // 287 (pemilik 2026-12-16): presentasi oral/poster; kategori sendiri, tidak menambah hitungan publikasi atau skor.
+  presentasi: {
+    judul:'Presentasi ilmiah',
+    hint:'Presentasi oral atau poster di konferensi/seminar, baik yang prosidingnya sudah terbit maupun belum. Tampil di CV dan profil Anda '
+      + 'setelah diverifikasi; tidak menambah hitungan publikasi. Lampirkan sertifikat presenter sebagai bukti. '
+      + 'Pembicara undangan dicatat di tab <b>Rekognisi</b>.',
+    peran:[['ketua','Penyaji'],['anggota','Penulis lain']],
+    f:[
+      {n:'publikasi_id', l:'Prosiding/artikel dari presentasi ini', t:'select', full:1, o:[],
+        sub:'Kosongkan bila belum terbit; bisa ditautkan nanti lewat Ubah. Bila dipilih, isian yang masih kosong terisi dari publikasinya.'},
+      {n:'judul', l:'Judul presentasi', t:'text', w:1, full:1},
+      {n:'sub_jenis', l:'Bentuk presentasi', t:'select', w:1, o:[['oral','Oral'],['poster','Poster']]},
+      {n:'tingkat', l:'Tingkat', t:'select', w:1, o:TINGKAT},
+      {n:'nama_terbitan', l:'Nama konferensi / seminar', t:'text', w:1, full:1},
+      {n:'tempat', l:'Tempat', t:'text', ph:'Bandung, Indonesia', sub:'Kota dan negara, atau "daring".'},
+      {n:'tahun', l:'Tahun', t:'select', w:1, o:TAHUN_PUBLIKASI.map(y=>[y,y])},
+      F_BULAN,
+      {n:'url', l:'Tautan acara', t:'url', full:1, ph:'https://'},
+      {n:'keterangan', l:'Keterangan', t:'text', full:1},
+    ]
+  },
   rekognisi: {
     judul:'Rekognisi',
     hint:'Pengakuan atas kepakaran Anda (LKPS 4.j): pembicara undangan, editor, mitra bestari, penghargaan, dan sejenisnya.',
@@ -231,7 +253,7 @@ export const WARNA_SDG = ['#E5243B','#DDA63A','#4C9F38','#C5192D','#FF3A21','#26
   '#DD1367','#FD9D24','#BF8B2E','#3F7E44','#0A97D9','#56C02B','#00689D','#19486A'];
 
 export function labelKolom(c){
-  const khusus = { kategori: 'Jenis kegiatan', skema_kode: 'Skema', judul: 'Judul',
+  const khusus = { publikasi_id: 'Publikasi dari presentasi', tempat: 'Tempat', kategori: 'Jenis kegiatan', skema_kode: 'Skema', judul: 'Judul',
                    penulis_luar: 'Penulis dari luar prodi',   // 247
                    urutan_penulis: 'Urutan penulis' };        // 279
   if(khusus[c]) return khusus[c];

@@ -4,9 +4,9 @@
 
 import { buangSemua } from './hapus-berkas.js?v=cfa10ebe';
 import { JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
-import { labelKolom } from './form-karya.js?v=3b949884';
+import { labelKolom } from './form-karya.js?v=4cf6cf19';
 import { esc, rapi, barisKarya, muatBuktiKarya, daftarBuktiKarya, berkasMilikKarya,
-  htmlDaftarBukti } from './karya-tampil.js?v=0778b277';
+  htmlDaftarBukti } from './karya-tampil.js?v=41e37600';
 
 const PILIH = '*, karya_penulis(peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)';
 
@@ -186,6 +186,7 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
       [a.data, a.lama].forEach(s => {
         (s?.penulis || []).forEach(p => idDosen.add(p.dosen_id));
         if(s?.karya?.induk_id) idKarya.add(s.karya.induk_id);
+        if(s?.karya?.publikasi_id) idKarya.add(s.karya.publikasi_id);   // 287
       });
     });
     const [{ data: ds }, { data: ks }] = await Promise.all([
@@ -332,7 +333,7 @@ export function tabelBeda(a, lihat){
       return v.length ? v.map((x, i) => `${i + 1}. ${esc(nama.get(x) || String(x))}`).join('<br>') : kosong;
     if(Array.isArray(v)) return v.length ? v.map(x => esc(String(x))).join('<br>') : kosong;   // 247: penulis_luar
     if(c === 'skema_kode') return esc(namaSkema(v) || v);
-    if(c === 'induk_id') return esc(karya.get(v)?.judul || v);
+    if(c === 'induk_id' || c === 'publikasi_id') return esc(karya.get(v)?.judul || v);
     if(c === 'kerjasama_id') return esc(namaKS[v] || 'kerja sama #' + v);
     if(c === 'tema_id') return esc(namaTema[v] || 'tema #' + v);
     if(c === 'sesuai_rps') return String(v) === 'true' ? 'Ya' : 'Belum';

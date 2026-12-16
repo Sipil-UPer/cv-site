@@ -45,7 +45,7 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=695e151c">
+<link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -144,6 +144,7 @@
       <tr><th>Tab</th><th>Isinya</th></tr>
       <tr><td>Publikasi</td><td>artikel jurnal, prosiding, buku, bab buku, HKI. Isi DOI bila ada: itu yang mencegah entri ganda. <b>Jumlah sitasi</b> mengisi LKPS 4.i: sitasi yang <b>diterima dalam tiga tahun terakhir</b> (TS-2 s.d. TS), bukan total sepanjang masa; artikel tahun lama boleh, asal disitasi dalam tiga tahun itu. Tabel 4.i hanya memuat jurnal/prosiding terindeks Scopus atau WoS yang tidak ditandai di luar visi. Kolom LKPS meminta angka Google Scholar: jumlahkan grafik sitasi per tahun di halaman artikel (pembanding: <i>Citation overview</i> Scopus dengan rentang tahun). Simpan tangkapan layarnya sebagai bukti dan perbarui tiap tahun.</td></tr>
       <tr><td>Penelitian dan PkM</td><td>satu entri per kegiatan, sebaiknya diisi ketua; anggota cukup mengklaim (bagian 5). Bila bersama mitra, isi <b>manfaat bagi prodi</b> (ada contoh yang bisa diklik), <b>tanggal awal dan akhir</b> (durasi dan status LKPS 2.a terhitung sendiri), dan <b>jenis bukti</b>; kosong berarti memakai isian kerja sama induk. Pilih <b>Kerja sama induk</b> bila ada MoU/PKS, <b>Tema peta jalan</b>, dan <b>Bentuk keterlibatan mahasiswa</b> (LKPS 2.a, 6.h.1, 6.i).</td></tr>
+      <tr><td>Presentasi</td><td>presentasi <b>oral</b> atau <b>poster</b> di konferensi/seminar, walaupun prosidingnya belum terbit. Bila sudah terbit, pilih prosidingnya di kolom pertama (atau klik <b>Catat presentasi oral/poster</b> pada prosiding itu di <b>Karya saya</b>); judul, konferensi, dan tahun terisi sendiri. Tampil di CV dan profil setelah diverifikasi, tetapi <b>tidak</b> menambah jumlah publikasi atau angka LKPS. Pembicara undangan dicatat di Rekognisi.</td></tr>
       <tr><td>Luaran &amp; HKI</td><td>paten, hak cipta, TTG, produk, buku ber-ISBN. Untuk TTG dan produk isi <b>TKT</b> dan <b>nomor sertifikat TKT</b>: tanpa keduanya luaran tidak terhitung di LKPS 4.f.3.</td></tr>
       <tr><td>Rekognisi</td><td>pembicara undangan, editor, reviewer, penghargaan.</td></tr>
       <tr><td>Integrasi MK</td><td>penelitian/PkM yang dipakai di mata kuliah, dengan <b>bukti sahih</b> dan kesesuaian <b>RPS</b> (LKPS 3.a.3).</td></tr>
@@ -162,6 +163,7 @@
     <h2>3. Bukti karya</h2>
     <ul>
       <li>Saat mengisi karya: pilih jenis bukti (naskah, SK, korespondensi, sertifikat, …), pilih satu atau beberapa berkas, klik <b>Unggah</b>. Ulangi untuk jenis lain. Bisa juga menempel satu tautan (DOI, halaman jurnal).</li>
+      <li>Memeriksa yang belum lengkap: tab <b>Karya saya</b> memisahkan karya per kategori, dengan jumlah karya dan jumlah yang <b>belum ada bukti</b>. Klik kotak kategorinya, atau centang <b>Tampilkan hanya yang belum ada bukti</b>.</li>
       <li>Setelah tersimpan: di tab <b>Karya saya</b>, klik <b>Tambah bukti</b> pada karya itu. Bukti boleh ditambah walau karya sudah terverifikasi.</li>
       <li><b>Salin</b> menyalin satu tautan bukti; <b>Salin semua tautan bukti</b> menyalin semuanya sekaligus, misalnya untuk SISTER atau BKD.</li>
       <li>Berkas disimpan di Google Drive prodi; tautannya bisa dibuka asesor tanpa masuk akun. Tutupi NIK, nomor rekening, dan tanda tangan sebelum mengunggah.</li>
@@ -907,7 +909,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=695e151c';
+import { gerbang } from './menu.js?v=3eda039e';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;

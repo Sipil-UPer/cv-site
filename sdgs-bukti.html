@@ -50,9 +50,9 @@
   @media(max-width:760px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:4px 10px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=695e151c">
+<link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
-<link rel="modulepreload" href="form-karya.js?v=3b949884">
+<link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -93,9 +93,9 @@ addEventListener('error', function (e) {
 // (karya.sdgs, 47-patch-sdgs.sql) beserta berkas bukti (karya_bukti) dan DOI/tautannya, langsung dari
 // Supabase, jadi SDG yang baru disetujui segera terlihat. Halaman publik sdgs.html hanya daftar, tanpa bukti.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=695e151c';
+import { gerbang } from './menu.js?v=3eda039e';
 import { jagaHalaman } from './fitur.js?v=bacabfcb';
-import { SDGS, WARNA_SDG } from './form-karya.js?v=3b949884';
+import { SDGS, WARNA_SDG } from './form-karya.js?v=4cf6cf19';
 import { opsiPeriode, cocokPeriode, labelPeriode, namaBerkas, lembarUnduh, tsKarya, taTeks } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 if (!jagaHalaman()) await new Promise(() => {});   // modul SDGs dimatikan (config.js FITUR_MATI)

@@ -176,6 +176,19 @@
   .cek-berkas{list-style:none;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:4px 14px}
   .cek-berkas li.ada{color:var(--hijau)} .cek-berkas li.kurang{color:var(--merah)}
   .cek-insentif{font-size:13px;margin-left:8px}
+  /* Karya saya per kategori (pemilik 2026-12-16) */
+  .kel-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:12px 0 4px}
+  .kel-chip{display:flex;flex-direction:column;gap:2px;text-align:left;font:13px/1.35 var(--sans);padding:9px 11px;cursor:pointer;
+    border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+  .kel-chip:hover{border-color:var(--accent)}
+  .kel-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+  .kel-chip span{font-size:12px;color:var(--muted)}
+  .kel-chip .kurang{color:var(--reject)} .kel-chip .lengkap{color:var(--accent)}
+  .kel-chip.nol b{color:var(--muted);font-weight:500}
+  details.kel{margin-top:14px;border-top:2px solid var(--line)}
+  details.kel>summary{cursor:pointer;padding:10px 0;font-size:15px}
+  details.kel>summary span{font-size:12.5px;color:var(--muted);margin-left:6px}
+  .rec .tag.tanpa-bukti{background:var(--reject-soft);color:var(--reject)}
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
@@ -184,15 +197,16 @@
 <link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
-<link rel="modulepreload" href="menu.js?v=695e151c">
+<link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="prestasi.js?v=4c770713">
-<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
-<link rel="modulepreload" href="bkd.js?v=748708db">
+<link rel="modulepreload" href="prestasi.js?v=9346425c">
+<link rel="modulepreload" href="saran-bukti.js?v=37667d43">
+<link rel="modulepreload" href="bkd.js?v=fad1eced">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="doi-cek.js?v=77a14ed1">
-<link rel="modulepreload" href="form-karya.js?v=3b949884">
-<link rel="modulepreload" href="karya-tampil.js?v=0778b277">
+<link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
+<link rel="modulepreload" href="karya-tampil.js?v=41e37600">
+<link rel="modulepreload" href="kelompok-karya.js?v=051a9621">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
 <link rel="modulepreload" href="insentif.js?v=f1ed4bd3">
 <link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
@@ -221,7 +235,7 @@
   <div class="hero-in">
     <div class="hero-inst" data-identitas></div>
     <h1>Karya dosen</h1>
-    <div class="sub">Publikasi, penelitian, PkM, luaran, rekognisi, dan integrasi mata kuliah</div>
+    <div class="sub">Publikasi, presentasi, penelitian, PkM, luaran, rekognisi, dan integrasi mata kuliah</div>
   </div>
 </div>
 
@@ -257,17 +271,18 @@ import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
 import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
 import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
 import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=c35dc393';
-import { pasangMenu } from './menu.js?v=695e151c';
+import { pasangMenu } from './menu.js?v=3eda039e';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { pasangPrestasi } from './prestasi.js?v=4c770713';
-import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
-import { pasangBkd } from './bkd.js?v=748708db';
+import { pasangPrestasi } from './prestasi.js?v=9346425c';
+import { htmlSaran } from './saran-bukti.js?v=37667d43';
+import { pasangBkd } from './bkd.js?v=fad1eced';
 import { htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=77a14ed1';
-import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=3b949884';
+import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=4cf6cf19';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
-  pasangHapusBuktiAdmin } from './karya-tampil.js?v=0778b277';
+  pasangHapusBuktiAdmin } from './karya-tampil.js?v=41e37600';
+import { susunKelompok, presentasiPer } from './kelompok-karya.js?v=051a9621';
 import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=6b544bac';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
 import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, bolehKlaim, langkahPengklaim, tahunWIB, wajibInsentif, korespPengklaim, labelBerkas } from './insentif.js?v=f1ed4bd3';
@@ -378,7 +393,7 @@ function layarHanyaLihat(){
 // ---------------------------------------------------------------------
 function layarUtama(){
   const tabs = [['publikasi','Publikasi'],['kegiatan','Penelitian dan PkM'],
-                ['luaran','Luaran & HKI'],['rekognisi','Rekognisi'],
+                ['presentasi','Presentasi'],['luaran','Luaran & HKI'],['rekognisi','Rekognisi'],
                 ['integrasi','Integrasi MK'],['prestasi','Prestasi mahasiswa'],
                 ['saya','Karya saya'],['semua','Karya prodi']];
   // Dosen lain diisi admin di Data prodi (pemilik 2026-11-06).
@@ -669,7 +684,8 @@ function tampilForm(key, ubah = null){
       </div>
     </form>
   </div>
-  ${ubah ? '' : `<div class="panel"><h2>Isian terakhir saya</h2>
+  ${ubah ? '' : `<div class="panel"><h2>${esc(F.judul)} yang sudah saya isi</h2>
+    <p class="hint">Semua kategori dan ringkasannya ada di tab <b>Karya saya</b>.</p>
     <div id="daftar" class="kosong">Memuat…</div></div>`}`;
 
   if(key === 'kegiatan') pasangSkema();
@@ -679,10 +695,16 @@ function tampilForm(key, ubah = null){
   pasangLuar(ubah ? (ubah.k.penulis_luar || []) : []);
   pasangRekan();
   pasangAtasNama(!!ubah);
-  const muat = [isiInduk(), isiDaftarIntegrasi(), isiMataKuliah(), isiKerjasama(), siapkanIsian25(), siapkanIsian32(), siapkanIsian74()];
+  const muat = [isiInduk(), isiDaftarIntegrasi(), isiMataKuliah(), isiKerjasama(), siapkanIsian25(), siapkanIsian32(), siapkanIsian74(),
+    ...(key === 'presentasi' ? [isiPublikasi(ubah?.k)] : [])];
   pasangDurasiKS();
   // Isian awal dari RPS (pemilik 2026-11-19): tombol "Catat sebagai karya integrasi" di halaman RPS menyimpan isian di sessionStorage.
   if(!ubah && key === 'integrasi') Promise.allSettled(muat).then(() => { isiAwalIntegrasi(); pasangSaranIntegrasi(); });
+  if(!ubah && key === 'presentasi') Promise.allSettled(muat).then(() => {   // 287: tombol "Catat presentasi" di Karya saya
+    const el = document.getElementById('f_publikasi_id');
+    if(PUB_AWAL && el && PUB[PUB_AWAL]){ el.value = PUB_AWAL; el.dispatchEvent(new Event('change')); }
+    PUB_AWAL = null;
+  });
   if(ubah){
     pasangBuktiUbah(ubah.k);
     // Form dikunci sampai isian lama terpasang (pemilik 2026-11-16): isiUbah berjalan setelah dropdown
@@ -709,7 +731,7 @@ function tampilForm(key, ubah = null){
   pasangUnggah();
   if(key === 'publikasi') pasangSitasi([]);
   document.getElementById('frm').onsubmit = e=>{ e.preventDefault(); simpan(key); };
-  muatKaryaSaya('daftar', 6);
+  muatKaryaSaya('daftar', key);
 }
 
 // Unggah berkas bukti ke Google Drive prodi lewat Apps Script
@@ -907,6 +929,42 @@ async function isiInduk(){
       + 'Input kegiatannya lebih dulu di tab <b>Penelitian dan PkM</b>'
       + (wajib ? '.' : ' bila karya ini memang berasal dari sana.');
   }
+}
+
+// 287 (pemilik 2026-12-16): publikasi milik dosen ini sebagai pilihan tautan presentasi; memilihnya mengisi kolom yang masih kosong.
+let PUB = {}, PUB_AWAL = null;
+async function isiPublikasi(k){
+  const el = document.getElementById('f_publikasi_id');
+  if(!el) return;
+  const { error: e287 } = await sb.from('karya').select('tempat,publikasi_id').limit(1);
+  if(e287){
+    const sub = document.getElementById('sub'), fm = document.getElementById('fm');
+    if(sub) sub.disabled = true;
+    if(fm){ fm.className = 'msg err'; fm.textContent = 'Tab ini belum aktif: admin perlu menjalankan supabase/287-patch-presentasi-ilmiah.sql.'; }
+    return;
+  }
+  const kolom = 'id, judul, tahun, bulan, jenis, nama_terbitan, tingkat';
+  const { data } = await sb.from('karya').select(kolom + ', karya_penulis!inner(dosen_id)')
+    .eq('kategori', 'publikasi').eq('karya_penulis.dosen_id', pelaku()).order('tahun', { ascending:false }).limit(500);
+  const xs = (data || []).filter(p => ['prosiding', 'jurnal', 'lainnya', null].includes(p.jenis ?? null));
+  // Tautan tersimpan ke publikasi di luar daftar (mis. milik rekan) tetap tampil.
+  if(k?.publikasi_id && !xs.some(p => p.id === k.publikasi_id)){
+    const { data: p } = await sb.from('karya').select(kolom).eq('id', k.publikasi_id).maybeSingle();
+    if(p) xs.push(p);
+  }
+  xs.sort((a, b) => (b.jenis === 'prosiding') - (a.jenis === 'prosiding') || b.tahun - a.tahun);
+  PUB = Object.fromEntries(xs.map(p => [p.id, p]));
+  el.innerHTML = '<option value="">— belum terbit / tidak ada —</option>' + xs.map(p => `<option value="${esc(p.id)}">${esc(
+    `${p.tahun} · ${p.jenis === 'prosiding' ? 'Prosiding' : p.jenis === 'jurnal' ? 'Jurnal' : 'Publikasi'} · `
+    + (p.judul.length > 90 ? p.judul.slice(0, 90) + '…' : p.judul))}</option>`).join('');
+  el.onchange = () => {
+    const p = PUB[el.value];
+    if(!p) return;
+    for(const c of ['judul', 'nama_terbitan', 'tahun', 'bulan', 'tingkat']){
+      const x = document.getElementById('f_' + c);
+      if(x && !x.value && p[c] != null) x.value = String(p[c]);
+    }
+  };
 }
 
 // Judul kegiatan pada form integrasi: saran ketik dari kegiatan dosen
@@ -1435,14 +1493,14 @@ function pasangSkema(){
 async function cariDuplikat(kategori, judul, doi){
   if(doi && doi.trim()){
     const { data } = await sb.from('karya')
-      .select('id,judul,tahun,status,karya_penulis(peran, korespondensi, dosen(nama))')
+      .select('id,judul,tahun,status,kategori,karya_penulis(peran, korespondensi, dosen(nama))')
       .ilike('doi', doi.trim());
     if(data && data.length) return { sebab:'DOI yang sama', karya:data[0] };
   }
   const j = norm(judul);
   if(j.length < 12) return null;
   const { data } = await sb.from('karya')
-    .select('id,judul,tahun,status,judul_norm,karya_penulis(peran, korespondensi, dosen(nama))')
+    .select('id,judul,tahun,status,kategori,judul_norm,karya_penulis(peran, korespondensi, dosen(nama))')
     .eq('kategori', kategori);
   const cocok = (data||[]).find(k => k.judul_norm === j);
   return cocok ? { sebab:'judul yang identik', karya:cocok } : null;
@@ -1483,7 +1541,7 @@ function tampilDuplikat(d, peran, koresp){
       dm.className='msg ok';
       dm.textContent='Terdaftar. Admin prodi akan meninjau penambahan ini.';
       document.getElementById('frm').reset();
-      muatKaryaSaya('daftar', 6);
+      muatKaryaSaya('daftar', KUNCI_FORM[d.karya.kategori] || null);
     }
   };
   document.getElementById('batalDup').onclick = ()=>{
@@ -1682,7 +1740,7 @@ async function simpan(key){
     document.getElementById('dupBox').innerHTML = '';
     fm.className='msg ok'; fm.textContent='Tersimpan' + (aku !== saya.id ? ' atas nama ' + namaDosen(aku) : '')
       + '. Menunggu verifikasi admin prodi.' + catatanBukti + catatanKlaim;
-    muatKaryaSaya('daftar', 6);
+    muatKaryaSaya('daftar', key);
   }catch(err){
     fm.className='msg err';
     fm.textContent = err.code === '23505'
@@ -1699,7 +1757,7 @@ async function simpan(key){
 //  Yang dikirim hanya isian yang berubah; daftar penulis/mitra/mahasiswa
 //  yang berubah dikirim utuh dan menggantikan daftar lama.
 // ---------------------------------------------------------------------
-const KUNCI_FORM = { publikasi:'publikasi', penelitian:'kegiatan', pkm:'kegiatan',
+const KUNCI_FORM = { publikasi:'publikasi', presentasi:'presentasi', penelitian:'kegiatan', pkm:'kegiatan',
   luaran:'luaran', rekognisi:'rekognisi', integrasi:'integrasi' };
 
 // Kolom karya yang diisi form `key`.
@@ -2121,18 +2179,54 @@ async function pasangBuktiUbah(k){
   pasangAksiBukti(box, [k], () => pasangBuktiUbah(k));
 }
 
-async function muatKaryaSaya(wadahId, batas){
+// kunci = tab formulir (hanya karya tab itu), atau null = Karya saya: semua kelompok dengan ringkasan dan saringan
+// (pemilik 2026-12-16: dipisah per kategori supaya mudah dicek apa yang sudah diunggah atau belum).
+const SARING_SAYA = { kel: '', tanpa: false };
+const TUTUP_KEL = new Set();
+// Bukti milik karya itu sendiri; bukti penelitian/PkM induknya tidak dihitung, karena berkas karyanya tetap belum diunggah.
+const buktiSendiri = k => berkasMilikKarya(k).length + (k.bukti_path ? 1 : 0);
+function htmlKelompok(data, ringkas){
+  const kel = susunKelompok(data, k => buktiSendiri(k)), pres = presentasiPer(data.semua || data);
+  const tagBukti = k => buktiSendiri(k) ? '' : '<span class="tag tanpa-bukti">belum ada bukti</span>';
+  const ekstraPres = k => {
+    if(k.kategori !== 'publikasi' || k.jenis !== 'prosiding') return '';
+    const xs = pres.get(k.id) || [];
+    return xs.length ? `<div class="rec-m"><span>Presentasi tercatat: ${esc(xs.map(x => `${x.sub_jenis}, ${x.nama_terbitan || ''}`).join('; '))}</span></div>`
+      : `<div class="rec-m"><button type="button" class="btn ghost sm" data-catat-pres="${esc(k.id)}">Catat presentasi oral/poster</button></div>`;
+  };
+  const baris = k => barisKarya(k, tagBukti(k) + aksiUbah(k) + aksiHapus(k), ekstraPres(k) + panelBuktiKarya(k) + panelInsentif(k));
+  const S = ringkas ? SARING_SAYA : { kel: '', tanpa: false };
+  const total = kel.reduce((n, g) => n + g.isi.length, 0), kurang = kel.reduce((n, g) => n + g.tanpaBukti, 0);
+  const chip = (kode, label, n, t) => `<button type="button" class="kel-chip${n ? '' : ' nol'}" data-kel="${kode}" aria-pressed="${S.kel === kode}">
+    <b>${esc(label)}</b><span>${n ? `${n} karya` : 'belum ada'}</span>${t ? `<span class="kurang">${t} belum ada bukti</span>` : n ? '<span class="lengkap">bukti lengkap</span>' : ''}</button>`;
+  const atas = ringkas ? `<div class="kel-chips" role="group" aria-label="Kategori karya">${chip('', 'Semua', total, kurang)}${
+      kel.map(g => chip(g.kode, g.label, g.isi.length, g.tanpaBukti)).join('')}</div>
+    <label class="cek"><input type="checkbox" id="kel-tanpa"${S.tanpa ? ' checked' : ''}> Tampilkan hanya yang belum ada bukti (${kurang})</label>` : '';
+  const isi = kel.filter(g => S.kel ? g.kode === S.kel : g.isi.length).map(g => {
+    const xs = S.tanpa ? g.isi.filter(k => !buktiSendiri(k)) : g.isi;
+    if(!xs.length && !S.kel) return '';
+    const ket = [`${g.isi.length} karya`, g.tanpaBukti ? `${g.tanpaBukti} belum ada bukti` : '', g.menunggu ? `${g.menunggu} menunggu verifikasi` : '', g.draf ? `${g.draf} draf` : ''].filter(Boolean).join(' · ');
+    return `<details class="kel" data-g="${g.kode}"${!S.kel && TUTUP_KEL.has(g.kode) ? '' : ' open'}><summary><b>${esc(g.label)}</b> <span>${esc(ket)}</span></summary>${
+      xs.length ? xs.map(baris).join('') : `<p class="kosong">${g.isi.length ? 'Semua karya di kategori ini sudah ada buktinya.' : 'Belum ada karya di kategori ini.'}</p>`}${
+      ringkas ? `<p><button type="button" class="btn ghost sm" data-tambah-kel="${g.form}">＋ Tambah ${esc(g.label.toLowerCase())}</button></p>` : ''}</details>`;
+  }).join('');
+  return atas + (isi || `<p class="kosong">${S.tanpa && total ? 'Semua karya sudah ada buktinya.' : 'Belum ada entri.'}</p>`);
+}
+
+async function muatKaryaSaya(wadahId, kunci = null){
   const box = document.getElementById(wadahId);
   const { data:milik } = await sb.from('karya_penulis')
     .select('karya_id').eq('dosen_id', saya.id);
   const ids = (milik||[]).map(m=>m.karya_id);
-  if(!ids.length){ box.className='kosong'; box.textContent='Belum ada entri.'; return; }
+  if(!ids.length && kunci){ box.className='kosong'; box.textContent='Belum ada entri.'; return; }
 
-  let q = sb.from('karya').select('*, karya_penulis(dosen_id, peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)')
+  const q = sb.from('karya').select('*, karya_penulis(dosen_id, peran, korespondensi, dosen(nama)), karya_mahasiswa(nim, sipil), karya_mitra(institusi)')
     .in('id', ids).order('dibuat_pada',{ascending:false});
-  if(batas) q = q.limit(batas);
-  const { data, error } = await q;
+  const { data: semuaKarya, error } = ids.length ? await q : { data: [] };   // tanpa karya: kotak kategori tetap tampil
   if(error){ box.className='kosong'; box.textContent=error.message; return; }
+  const data = kunci ? semuaKarya.filter(k => KUNCI_FORM[k.kategori] === kunci) : semuaKarya;
+  data.semua = semuaKarya;   // tautan presentasi <-> prosiding tetap terbaca di tab satu kategori
+  if(!data.length && kunci){ box.className='kosong'; box.textContent='Belum ada entri.'; return; }
 
   await muatBuktiUntuk(data);
   // 163: klaim insentif publikasi untuk karya-karya ini (tanpa patch: panel tidak tampil).
@@ -2152,9 +2246,16 @@ async function muatKaryaSaya(wadahId, batas){
   }
 
   box.className='';
-  box.innerHTML = data.map(k => barisKarya(k, aksiUbah(k) + aksiHapus(k), panelBuktiKarya(k) + panelInsentif(k))).join('');
+  const gambarSaya = () => { box.innerHTML = htmlKelompok(data, !kunci); pasangBaris(); };
+  const pasangBaris = () => {
   pasangSalin(box);
-  pasangAksiBukti(box, data, () => muatKaryaSaya(wadahId, batas));
+  pasangAksiBukti(box, data, () => muatKaryaSaya(wadahId, kunci));
+  box.querySelectorAll('[data-kel]').forEach(b => { b.onclick = () => { SARING_SAYA.kel = b.dataset.kel; gambarSaya(); }; });
+  const ct = box.querySelector('#kel-tanpa');
+  if(ct) ct.onchange = () => { SARING_SAYA.tanpa = ct.checked; gambarSaya(); };
+  box.querySelectorAll('details.kel').forEach(d => { d.ontoggle = () => { if(!SARING_SAYA.kel || kunci) TUTUP_KEL[d.open ? 'delete' : 'add'](d.dataset.g); }; });
+  box.querySelectorAll('[data-tambah-kel]').forEach(b => { b.onclick = () => { bukaTab(b.dataset.tambahKel); window.scrollTo(0, 0); }; });
+  box.querySelectorAll('[data-catat-pres]').forEach(b => { b.onclick = () => { PUB_AWAL = b.dataset.catatPres; bukaTab('presentasi'); window.scrollTo(0, 0); }; });
   // 163: Klaim insentif / klaim ulang / batalkan klaim.
   box.querySelectorAll('[data-klaim],[data-batal-klaim]').forEach(b => {
     b.onclick = async () => {
@@ -2164,7 +2265,7 @@ async function muatKaryaSaya(wadahId, batas){
       const { data:idK, error } = await sb.rpc(batal ? 'insentif_batal' : 'insentif_klaim', { p_karya: id });
       if(error){ b.disabled = false; alert(error.message); return; }
       if(!batal) await formulirAwal(idK, (data || []).find(x => String(x.id) === String(id)));   // 266
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
   box.querySelectorAll('[data-h]').forEach(b=>{
@@ -2179,7 +2280,7 @@ async function muatKaryaSaya(wadahId, batas){
       }
       const { error } = await sb.from('karya').delete().eq('id', b.dataset.h);
       if(error) alert('Gagal menghapus: ' + error.message);
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
   box.querySelectorAll('[data-ah]').forEach(b=>{
@@ -2189,7 +2290,7 @@ async function muatKaryaSaya(wadahId, batas){
       if(!alasan.trim()){ alert('Alasan wajib diisi.'); return; }
       const { error } = await sb.from('ajuan_hapus').insert({ karya_id: b.dataset.ah, alasan: alasan.trim() });
       if(error) alert('Gagal mengajukan: ' + error.message);
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
   box.querySelectorAll('[data-ab]').forEach(b=>{
@@ -2197,7 +2298,7 @@ async function muatKaryaSaya(wadahId, batas){
       if(!confirm('Batalkan ajuan hapus?')) return;
       const { error } = await sb.from('ajuan_hapus').delete().eq('karya_id', b.dataset.ab);
       if(error) alert('Gagal membatalkan: ' + error.message);
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
   // Ubah langsung / ajukan perubahan / batalkan / tutup ajuan ditolak.
@@ -2208,7 +2309,7 @@ async function muatKaryaSaya(wadahId, batas){
       if(!confirm('Batalkan ajuan perubahan?')) return;
       const { error } = await sb.from('ajuan_ubah').delete().eq('id', +b.dataset.ub);
       if(error) alert('Gagal membatalkan: ' + error.message);
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
   box.querySelectorAll('[data-ut]').forEach(b => {
@@ -2217,9 +2318,11 @@ async function muatKaryaSaya(wadahId, batas){
         + '\n\nTutup pemberitahuan ini? Setelah itu Anda bisa mengajukan perubahan lagi.')) return;
       const { error } = await sb.from('ajuan_ubah').delete().eq('id', +b.dataset.ut);
       if(error) alert('Gagal: ' + error.message);
-      muatKaryaSaya(wadahId, batas);
+      muatKaryaSaya(wadahId, kunci);
     };
   });
+  };
+  gambarSaya();
 }
 
 // Tombol hapus per karya (keputusan pemilik 2026-11-03):
@@ -2240,7 +2343,9 @@ function aksiHapus(k){
 function karyaSaya(){
   document.getElementById('isi').innerHTML = `<div class="panel">
     <h2>Karya saya</h2>
-    <p class="hint">Semua karya yang mencantumkan Anda sebagai penulis.
+    <p class="hint">Semua karya yang mencantumkan Anda sebagai penulis, dipisah per kategori: klik kotak kategori untuk
+    memeriksa satu kategori saja. <b>Belum ada bukti</b> = belum ada berkas atau tautan bukti (DOI saja tidak dihitung,
+    bukti dari penelitian/PkM induknya juga tidak).
     Entri yang Anda laporkan dan belum terverifikasi bisa diubah langsung;
     selebihnya lewat <b>Ajukan perubahan</b> yang disetujui admin. Tautan bukti di bawah
     tiap karya bisa disalin dan ditempel ke SISTER/BKD; tautan folder membuka

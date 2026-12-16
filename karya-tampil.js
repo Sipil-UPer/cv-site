@@ -34,11 +34,11 @@ export function tautanKarya(k){
 // Nama penulis beserta penanda posisi dan korespondensi.
 // Keduanya berdiri sendiri: seorang dosen bisa sekaligus penulis
 // pertama dan penulis korespondensi.
-export const daftarPenulis = kp => (kp || []).map(p => {
+export const daftarPenulis = (kp, ketua = 'ketua') => (kp || []).map(p => {
   const n = p.dosen?.nama; if(!n) return null;
   const tanda = [
     p.peran === 'penulis_pertama' ? 'penulis pertama' : null,
-    p.peran === 'ketua'           ? 'ketua'           : null,
+    p.peran === 'ketua'           ? ketua             : null,
     p.korespondensi               ? 'korespondensi'   : null,
   ].filter(Boolean).join(', ');
   return tanda ? `${n} (${tanda})` : n;
@@ -50,7 +50,7 @@ export function barisKarya(k, aksi = '', ekstra = '', namaSkema = () => ''){
   // 279: bila urutan_penulis diatur (id dosen atau nama luar), daftar mengikuti urutan itu; sisanya menyusul.
   const pos = new Map();
   (k.urutan_penulis || []).forEach((t, i) => { if(!pos.has(t)) pos.set(t, i); });
-  const nama = [...(k.karya_penulis || []).map(p => ({ t: p.dosen_id, s: daftarPenulis([p])[0] })),
+  const nama = [...(k.karya_penulis || []).map(p => ({ t: p.dosen_id, s: daftarPenulis([p], k.kategori === 'presentasi' ? 'penyaji' : 'ketua')[0] })),
                 ...(k.penulis_luar || []).map(n => ({ t: n, s: `${n} (luar prodi)` }))]
     .filter(x => x.s).map((x, i) => ({ ...x, p: pos.has(x.t) ? pos.get(x.t) : 1e6 + i }))
     .sort((a, b) => a.p - b.p).map(x => x.s);
@@ -59,8 +59,8 @@ export function barisKarya(k, aksi = '', ekstra = '', namaSkema = () => ''){
   // Negara selain Indonesia ikut ditulis (pemilik 2026-11-17: ejaan negara mudah diperiksa, mis. Japan vs Jepang).
   const mitra = (k.karya_mitra || []).filter(m => m.institusi).map(m =>
     m.institusi + (m.negara && m.negara.trim().toLowerCase() !== 'indonesia' ? ` (${m.negara.trim()})` : ''));
-  const meta = [k.tahun, rapi(k.kategori), rapi(k.tingkat),
-                k.nama_terbitan, namaSkema(k.skema_kode),
+  const meta = [k.tahun, rapi(k.kategori) + (k.kategori === 'presentasi' && k.sub_jenis ? ' ' + k.sub_jenis : ''), rapi(k.tingkat),
+                k.nama_terbitan, k.tempat, k.publikasi_id ? 'prosiding/artikelnya tercatat' : null, namaSkema(k.skema_kode),
                 mitra.length ? 'mitra: ' + mitra.join(', ') : null,
                 nMhs ? `${nMhs} mahasiswa` + (nBukan ? ` (${nBukan} bukan mahasiswa Sipil, tidak dihitung di LKPS)` : '') : null].filter(Boolean);
   return `<div class="rec" data-s="${k.status}">

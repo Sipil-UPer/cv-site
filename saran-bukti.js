@@ -16,6 +16,9 @@ export const SARAN_BUKTI = {
     R('PkM: daftar hadir'), U('PkM: foto kegiatan'), R('Bila melibatkan mahasiswa: SK pembimbing atau surat tugas'),
     PR('Bila kerja sama: surat penugasan, SPK, dan bukti pelaksanaan. MoU/MoA saja bukan bukti realisasi')],
     catatan: 'KKN dan kegiatan kurikuler tidak dihitung sebagai PkM bersama mahasiswa (Tabel 6.i).' },
+  // 287: kategori di luar tabel LKPS; dipakai CV dan BKD.
+  presentasi: { tabel: '', isi: [U('Sertifikat presenter (oral atau poster)'), U('Letter of acceptance atau surat undangan'),
+    U('Program acara yang memuat nama dan judul'), U('Foto saat presentasi atau berkas posternya')] },
   luaran: { tabel: '4.f', isi: [P('Sertifikat paten (Kemenkum) atau sertifikat HKI'), P('Sertifikat TKT'),
     P('Halaman buku yang memuat ISBN'), P('Halaman profil SINTA yang memuat luaran ini')] },
   rekognisi: { tabel: '4.j', isi: [P('Surat undangan, SK, atau sertifikat')],
@@ -94,7 +97,7 @@ export function htmlSaran(kunci){
   const ada = s.isi.some(x => x[1]);
   return `<details class="saran-bukti" open style="margin:0 0 14px;padding:8px 12px;font-size:13px;line-height:1.5;
       border:1px solid var(--line);border-left:3px solid var(--biru-2);background:var(--panel)">
-    <summary style="cursor:pointer;font-weight:600">Bukti yang sebaiknya dimasukkan (LKPS ${esc(s.tabel)})</summary>
+    <summary style="cursor:pointer;font-weight:600">Bukti yang sebaiknya dimasukkan${s.tabel ? ` (LKPS ${esc(s.tabel)})` : ''}</summary>
     <ul style="margin:6px 0 0;padding-left:18px">${s.isi.map(([t, resmi, privat]) => `<li>${esc(t)}${privat ? ' (privat)' : ''}${resmi ? ' *' : ''}</li>`).join('')}</ul>
     ${s.catatan ? `<div style="margin-top:4px">${esc(s.catatan)}</div>` : ''}
     <div style="margin-top:4px;color:var(--muted);font-size:12px">${ada ? '* Disebut panduan LKPS. Lainnya saran, bukan syarat resmi.'

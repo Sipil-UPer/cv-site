@@ -28,7 +28,7 @@ export const entri = (jenis, judul, ket, href, ekstra = '', luar = false) =>
 
 // Kata tambahan per halaman ruang kerja, supaya istilah sehari-hari menemukan halamannya.
 const KATA_HALAMAN = {
-  'karya.html': 'karya publikasi penelitian pkm pengabdian luaran hki rekognisi prestasi bukti unggah bkd draf impor doi',
+  'karya.html': 'karya publikasi presentasi oral poster konferensi penelitian pkm pengabdian luaran hki rekognisi prestasi bukti unggah bkd draf impor doi',
   'profil.html': 'sinta scopus orcid jabatan pendidikan topik keahlian kata kunci',
   'nilai-cpl.html': 'cpl nilai obe template_input_data_cpl unggah kelas portofolio ketercapaian fr101 rekomendasi evaluasi tindak lanjut periksa kaprodi',
   'kalender.html': 'jadwal agenda ics google calendar tenggat rapat pengingat kirim email undangan',
@@ -176,6 +176,11 @@ export function indeksPublik(D, aktif = () => true){
   for (const l of D?.luaran_dosen || []) {
     const ds = daftarNama(l.dosen);
     xs.push(entri('karya', l.judul, ['Luaran', l.nama_bagian, l.tahun, ds.join(', ')].filter(Boolean).join(' · '), keDosen(ds[0])));
+  }
+  for (const p of D?.presentasi || []) {   // 287
+    const ds = daftarNama(p.penulis);
+    xs.push(entri('karya', p.judul, ['Presentasi ' + p.bentuk, p.tahun, ds.join(', '), p.kegiatan].filter(Boolean).join(' · '),
+      keDosen((p.penulis || []).find(a => a?.slug)?.nama || ds[0])));
   }
   for (const r of D?.rekognisi || []) {
     const ds = daftarNama([].concat(r.dosen || []));
