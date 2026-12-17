@@ -9895,6 +9895,30 @@
    "pembimbing": []
   },
   {
+   "id": 17,
+   "kegiatan": "Program Kreativitas Mahasiswa (PKM) Skema Insentif, Gagasan Futuristik (PKM-GFT) 2025",
+   "penyelenggara": "",
+   "bidang": "akademik",
+   "tingkat": "nasional",
+   "capaian": "Penerima insentif (179 judul terpilih dari 1.915 proposal)",
+   "tahun": 2025,
+   "bulan": 7,
+   "cerita": "Tim JEGER (Rania, Habib, Listya, Faiz, dan Erlangga) menerima insentif PKM bidang Gagasan Futuristik (PKM-GFT) 2025, satu dari 179 judul terpilih di antara 1.915 proposal GFT (9,35%). Gagasannya, “WEHMS (Waste-to-Energy Heat and Magma System)”, memadukan pembakaran sampah bawah tanah dan panas magma untuk menghasilkan listrik, guna menjawab masalah sampah dan ketergantungan pada energi fosil. Tim ini merupakan kolaborasi mahasiswa dari lima program studi: Teknik Sipil, Teknik Geologi, Teknik Elektro, Teknik Kimia, dan Ilmu Komunikasi.",
+   "mahasiswa": [
+    "Rania"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    }
+   ],
+   "foto": [
+    "prestasi/1sIVDfhN3l23rokYSJqt3NDXYzA9O4ynK.jpg",
+    "prestasi/1BRRI1ZE3DtSTsNMJQTJr78kYnoq3FB1H.jpg"
+   ]
+  },
+  {
    "id": 9,
    "kegiatan": "Civil National Expo 2025",
    "penyelenggara": "Universitas Tarumanegara",
@@ -10490,7 +10514,7 @@
    "tahun_ts": 2025,
    "tingkat": "nasional",
    "bidang": "akademik",
-   "jumlah": 1
+   "jumlah": 2
   },
   {
    "tahun": 2025,
@@ -10569,7 +10593,7 @@
    "nama": "Adita Utami",
    "tahun": 2025,
    "tingkat": "nasional",
-   "jumlah": 1
+   "jumlah": 2
   }
  ],
  "mahasiswa_agregat": [
