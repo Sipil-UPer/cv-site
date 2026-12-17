@@ -76,6 +76,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="kalender.js?v=7e427fc8">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
@@ -89,6 +90,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="ujian.js?v=f1b4b201">
 <link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
@@ -129,6 +131,7 @@ addEventListener('error', function (e) {
 // tindak lanjut, hibah tim, dan temuan AMI untuk yang bersangkutan (admin: semua).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24 } from './pilih-jadwal.js?v=29ce1845';
 import { tglID } from './masa-berlaku.js?v=f752e66d';
 import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan, pengingatKegiatan } from './kalender.js?v=7e427fc8';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
@@ -304,8 +307,8 @@ function htmlAdmin(){
       <label>Jenis <select id="f_jenis">${Object.entries(JENIS_KEGIATAN).map(([v, l]) => `<option value="${v}"${(k.jenis || 'lain') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
       <label>Tanggal mulai <input type="date" id="f_mulai" value="${esc(String(k.mulai || '').slice(0, 10))}"></label>
       <label>Tanggal selesai (kosong = sehari) <input type="date" id="f_selesai" value="${esc(String(k.selesai || '').slice(0, 10))}"></label>
-      <label>Jam mulai (WIB, kosong = sepanjang hari) <input type="time" id="f_jm" value="${esc(String(k.jam_mulai || '').slice(0, 5))}"></label>
-      <label>Jam selesai <input type="time" id="f_js" value="${esc(String(k.jam_selesai || '').slice(0, 5))}"></label>
+      <label>Jam mulai (WIB, kosong = sepanjang hari) ${jam24({ id: 'f_jm', nilai: k.jam_mulai, label: 'Jam mulai' })}</label>
+      <label>Jam selesai ${jam24({ id: 'f_js', nilai: k.jam_selesai, label: 'Jam selesai' })}</label>
       <label>Tempat <input type="text" id="f_tempat" maxlength="200" value="${esc(k.tempat || '')}"></label>
       <label class="lebar">Tautan (opsional) <input type="url" id="f_tautan" placeholder="https://" value="${esc(k.tautan || '')}"></label>
       <label class="lebar">Keterangan <textarea id="f_ket" maxlength="2000">${esc(k.keterangan || '')}</textarea></label>

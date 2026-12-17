@@ -57,6 +57,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-mk.js?v=38c7ce5c">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -96,6 +97,7 @@ addEventListener('error', function (e) {
 // beranda dan kabar.html (dibangun bangun.py tiap jam, foto disalin dari Drive).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { pilihanMk } from './pilih-mk.js?v=38c7ce5c';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -194,7 +196,7 @@ function isiForm(r){
   if (ADA88) {
     BUKTI = r ? [...(r.bukti || [])] : [];
     document.querySelectorAll('[data-kait]').forEach(c => { c.checked = (r?.keterkaitan || []).includes(c.dataset.kait); });
-    document.querySelectorAll('#fMk input').forEach(c => { c.checked = (r?.mata_kuliah || []).includes(c.value); });
+    $('fMk').innerHTML = htmlMk(r?.mata_kuliah || []);
     $('fNs').value = r?.narasumber || ''; $('fKs').value = r?.kerjasama_id ?? ''; $('fJm').value = r?.jumlah_mahasiswa ?? '';
     $('fTampil').checked = r ? r.tampil_publik !== false : true;
     $('fMkCari').value = ''; saringMk(); gambarBukti();
@@ -213,8 +215,7 @@ function htmlAkreditasi(){
       <label>Jumlah mahasiswa peserta<input id="fJm" type="number" min="0" max="5000"></label>
     </div>
     <div class="lbl">Mata kuliah terkait <input id="fMkCari" type="search" placeholder="cari kode/nama" style="margin-left:6px"></div>
-    <div class="pilih-mk" id="fMk">${MK.map(m => `<label data-cari="${esc((m.kode + ' ' + m.nama).toLowerCase())}">
-      <input type="checkbox" value="${esc(m.kode)}"> ${esc(m.kode)} — ${esc(m.nama)}</label>`).join('') || '<span class="ket">Daftar MK kosong.</span>'}</div>
+    <div class="pilih-mk" id="fMk"></div>
     <div class="lbl">Bukti pendukung (daftar hadir, laporan, materi; PDF/JPG/PNG/DOCX, maks. 10; tidak tampil di situs)</div>
     <div class="aksi" style="margin-top:2px"><input id="fBBerkas" type="file" multiple>
       <button class="b" type="button" id="fBUnggah">Unggah bukti</button></div>
@@ -222,6 +223,10 @@ function htmlAkreditasi(){
     <label class="cek-satu"><input type="checkbox" id="fTampil" checked> Tampil di situs publik (beranda dan Kabar kegiatan)</label>
   </div>`;
 }
+// Hanya MK kurikulum yang berlaku (K26, pemilik 2026-12-17); kode lama yang tersimpan tetap tampil bertanda.
+const htmlMk = dipilih => pilihanMk(MK, dipilih).map(m => `<label data-cari="${esc((m.kode + ' ' + m.nama).toLowerCase())}">
+  <input type="checkbox" value="${esc(m.kode)}"${dipilih.includes(m.kode) ? ' checked' : ''}> ${esc(m.kode)} — ${esc(m.nama)}${
+    m.lama ? ` <span class="ket">(${esc(m.kurikulum || 'kode lama')}, tidak berlaku lagi)</span>` : ''}</label>`).join('') || '<span class="ket">Daftar MK kosong.</span>';
 function saringMk(){
   const q = ($('fMkCari')?.value || '').trim().toLowerCase();
   document.querySelectorAll('#fMk label').forEach(l => { l.hidden = !!q && !l.dataset.cari.includes(q) && !l.querySelector('input').checked; });
@@ -349,9 +354,9 @@ async function mulai(){
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
   ADA88 = !(await sb.from('kabar_kegiatan').select('keterkaitan').limit(1)).error;
   if (ADA88) {
-    const [m, k] = await Promise.all([sb.from('ref_mata_kuliah').select('kode,nama,kurikulum').order('kode'),
+    const [m, k] = await Promise.all([sb.from('ref_mata_kuliah').select('kode,nama,kurikulum,aktif').order('kode'),
                                       sb.from('lkps_kerjasama').select('id,mitra,kegiatan').order('mitra')]);
-    MK = [...new Map((m.data || []).map(x => [x.kode, x])).values()];
+    MK = m.data || [];
     KS = k.data || [];
   }
   kerangka();

@@ -53,6 +53,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -65,6 +66,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -96,6 +98,7 @@ addEventListener('error', function (e) {
 // yang bukan pengampu MK itu (diperiksa basis data). Logika murni: ujian.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24 } from './pilih-jadwal.js?v=29ce1845';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { punya } from './koordinator.js?v=462902c1';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
@@ -211,8 +214,8 @@ function barisJadwal(x, atur, kena){
           ${esc(d.nama)} <span class="ket">(${d.beban} jadwal${d.pengampu ? ', pengampu' : ''}${d.alasan ? `; ${esc(d.alasan)}` : ''})</span></label>`).join('')}</div></div></td></tr>` : '';
   return `<tr${u && kena.has(u.id) ? ' class="bentrok"' : ''}><td>${nama}</td><td>${esc(k.kelas)}</td>
     <td><input type="date" id="t_${k.id}" value="${esc(nilai.tanggal)}" aria-label="Tanggal"></td>
-    <td><input type="time" id="m_${k.id}" value="${esc(nilai.mulai)}" aria-label="Mulai"></td>
-    <td><input type="time" id="s_${k.id}" value="${esc(nilai.selesai)}" aria-label="Selesai"></td>
+    <td>${jam24({ id: `m_${k.id}`, nilai: nilai.mulai, label: 'Mulai' })}</td>
+    <td>${jam24({ id: `s_${k.id}`, nilai: nilai.selesai, label: 'Selesai' })}</td>
     <td><input type="text" class="ruang" id="r_${k.id}" value="${esc(nilai.ruang)}" maxlength="60" aria-label="Ruang"></td>
     <td>${pengawas.map(d => `<span class="chip">${esc(namaD(d))}</span>`).join('')}<button type="button" class="b kecil" data-awas="${k.id}">${BUKA === k.id ? 'Tutup' : 'Atur'}</button></td>
     <td><button type="button" class="b kecil utama" data-simpan="${k.id}">Simpan</button>${u ? ` <button type="button" class="b kecil bahaya" data-hapus="${k.id}">Hapus</button>` : ''}</td></tr>${panel}`;

@@ -54,6 +54,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
@@ -64,6 +65,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -95,6 +97,7 @@ addEventListener('error', function (e) {
 // Admin dan Kaprodi aktif menyusun; hanya Kaprodi mengesahkan; sebelum sah hanya penyusun yang melihat. Logika: jadwal-kuliah.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24 } from './pilih-jadwal.js?v=29ce1845';
 import { punya } from './koordinator.js?v=462902c1';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { HARI, LUAR, luarProdi, menit, durasiMenit, masaDariKalender, masukanPenjadwalan, bacaCsvHasil, periksaJadwal, csvJadwal } from './jadwal-kuliah.js?v=52dee613';
@@ -236,8 +239,8 @@ function htmlUbah(k, j){
       : `${esc(m.sks ?? '?')} sks = ${durasi} menit`}</span>
     <div class="alat"><label>Hari <select id="uHari"${SAH ? ' disabled' : ''}><option value="">— belum —</option>${(HARI_KULIAH.length ? HARI_KULIAH : [1, 2, 3, 4, 5]).map(h =>
         `<option value="${h}"${+awal.hari === h ? ' selected' : ''}>${HARI[h]}</option>`).join('')}</select></label>
-      <label>Mulai <input type="time" id="uMulai" step="1800" value="${esc(jp(awal.mulai))}"${SAH ? ' disabled' : ''}></label>
-      <label>Selesai <input type="time" id="uSelesai" step="1800" value="${esc(jp(awal.selesai))}"${SAH ? ' disabled' : ''}></label>
+      <label>Mulai ${jam24({ id: 'uMulai', nilai: jp(awal.mulai), label: 'Mulai', mati: SAH })}</label>
+      <label>Selesai ${jam24({ id: 'uSelesai', nilai: jp(awal.selesai), label: 'Selesai', mati: SAH })}</label>
       <label>Ruang <input type="text" id="uRuang" maxlength="60" value="${esc(j?.ruang || '')}" placeholder="dari universitas" style="width:150px"></label>
       <label class="ket" title="Dipertahankan saat run_jadwal.py dan impor"><input type="checkbox" id="uKunci"${j?.kunci ? ' checked' : ''}${SAH ? ' disabled' : ''}> kunci</label></div>
     ${SAH ? '<div class="ket">Jadwal sudah sah: hanya ruang yang bisa diubah.</div>' : '<div class="ket">Selesai terisi otomatis dari sks bila dikosongkan.</div>'}

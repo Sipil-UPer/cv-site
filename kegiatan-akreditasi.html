@@ -49,6 +49,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-mk.js?v=38c7ce5c">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -89,6 +90,7 @@ addEventListener('error', function (e) {
 // (skor 4 meminta mimbar akademik terjadwal setiap 1-2 bulan).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { labelMk } from './pilih-mk.js?v=38c7ce5c';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +103,7 @@ const JENIS = { kuliah_tamu: 'Kuliah tamu', kunjungan_lapangan: 'Kuliah/kunjunga
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const tgl = s => String(s || '').slice(0, 10).split('-').reverse().join('/');
 
-let SEMUA = [], KS = {}, PILIH = '';
+let SEMUA = [], KS = {}, MK = [], PILIH = '';
 
 // 12 bulan terakhir (sampai bulan ini) dengan jumlah kegiatan suasana akademik, dan jeda terpanjang tanpa kegiatan.
 function agendaBulanan(xs){
@@ -135,7 +137,7 @@ function gambar(){
         ${k.tampil_publik === false ? '<div class="internal">tidak tampil di situs</div>' : ''}</td>
       <td>${(k.keterkaitan || []).map(x => `<span class="lbl">${esc((KAIT.find(y => y[0] === x) || [, x])[1])}</span>`).join('') || '<span class="ket">—</span>'}</td>
       <td class="sub">${[k.narasumber && 'Narasumber: ' + k.narasumber, k.kerjasama_id && KS[k.kerjasama_id] && 'Mitra: ' + KS[k.kerjasama_id],
-        (k.mata_kuliah || []).length && 'MK: ' + k.mata_kuliah.join(', '), k.jumlah_mahasiswa != null && k.jumlah_mahasiswa + ' mahasiswa']
+        (k.mata_kuliah || []).length && 'MK: ' + k.mata_kuliah.map(x => labelMk(MK, x)).join(', '), k.jumlah_mahasiswa != null && k.jumlah_mahasiswa + ' mahasiswa']
         .filter(Boolean).map(esc).join('<br>') || '—'}</td>
       <td>${(k.bukti || []).length ? `<ul class="bukti">${k.bukti.map((u, i) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">Bukti ${i + 1}</a></li>`).join('')}</ul>`
         : '<span class="tanpa">Belum ada bukti</span>'}${(k.foto || []).length ? `<div class="sub">${k.foto.length} foto</div>` : ''}</td></tr>`).join('')
@@ -152,7 +154,8 @@ async function mulai(){
     .eq('status', 'terbit').order('tanggal', { ascending: false });
   if (error) throw new Error(/keterkaitan|bukti/.test(error.message) ? 'Kolom akreditasi belum ada: jalankan supabase/88-patch-kegiatan-akreditasi.sql.' : error.message);
   SEMUA = data || [];
-  const ks = await sb.from('lkps_kerjasama').select('id,mitra');
+  const [ks, mk] = await Promise.all([sb.from('lkps_kerjasama').select('id,mitra'), sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,aktif')]);
+  MK = mk.data || [];
   KS = Object.fromEntries((ks.data || []).map(k => [k.id, k.mitra]));
   const tahun = [...new Set(SEMUA.map(k => String(k.tanggal).slice(0, 4)))].sort().reverse();
   $('isi').innerHTML = `

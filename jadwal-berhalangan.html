@@ -79,6 +79,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
@@ -92,6 +93,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -123,6 +125,7 @@ addEventListener('error', function (e) {
 // koordinator TA/KP) melihat semua dan mencari slot kosong; dosen lain hanya jumlah per slot. Logika: jadwal-berhalangan.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24 } from './pilih-jadwal.js?v=29ce1845';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { punya } from './koordinator.js?v=462902c1';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
@@ -619,12 +622,12 @@ function gambarAtur(){
     <p class="ket">Sesuaikan dengan jam kuliah universitas. Menghapus slot juga menghapus isian dosen pada slot itu; nonaktifkan saja bila ragu.</p>
     <table class="ds"><thead><tr><th>Urutan</th><th>Label</th><th>Mulai</th><th>Selesai</th><th>Aktif</th><th></th></tr></thead><tbody>
       ${DRAF_SLOT.map((s, i) => `<tr><td>${i + 1}</td><td><input type="text" data-sl="${i}" data-k="label" value="${esc(s.label)}" maxlength="40" placeholder="Jam ${i + 1}"></td>
-        <td><input type="time" data-sl="${i}" data-k="mulai" value="${esc(s.mulai)}"></td><td><input type="time" data-sl="${i}" data-k="selesai" value="${esc(s.selesai)}"></td>
+        <td>${jam24({ nilai: s.mulai, label: 'Mulai', atribut: `data-sl="${i}" data-k="mulai"` })}</td><td>${jam24({ nilai: s.selesai, label: 'Selesai', atribut: `data-sl="${i}" data-k="selesai"` })}</td>
         <td><input type="checkbox" data-sl="${i}" data-k="aktif"${s.aktif !== false ? ' checked' : ''}></td>
         <td><button class="b bahaya" data-hapus-slot="${i}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="6" class="kosong">Belum ada slot.</td></tr>'}</tbody></table>
     <div class="alat"><button class="b" id="aTambah">+ Slot</button></div>
     <div class="alat"><span class="ket">Buat slot otomatis:</span>
-      <label>dari <input type="time" id="gDari"></label><label>sampai <input type="time" id="gSampai"></label>
+      <label>dari ${jam24({ id: 'gDari', label: 'Dari' })}</label><label>sampai ${jam24({ id: 'gSampai', label: 'Sampai' })}</label>
       <label>tiap <input type="number" id="gMenit" min="15" max="240" step="5" style="width:70px"> menit</label>
       <button class="b" id="gBuat">Buat</button>
       <span class="ket">mengganti daftar di atas (belum tersimpan sampai Simpan; isian dosen pada slot yang dihapus ikut terhapus).</span></div>

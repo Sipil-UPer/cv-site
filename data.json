@@ -11564,8 +11564,12 @@
    },
    "mk": [
     {
-     "kode": "41303",
-     "nama": "Praktikum Fisika Dasar 1"
+     "kode": "41322",
+     "nama": "Praktikum Mekanika Tanah 1"
+    },
+    {
+     "kode": "41340",
+     "nama": "Praktikum Mekanika Tanah 2"
     }
    ],
    "alat": [],
@@ -11616,7 +11620,7 @@
    },
    "mk": [
     {
-     "kode": "41205",
+     "kode": "41315",
      "nama": "Praktikum Teknologi Bahan"
     }
    ],

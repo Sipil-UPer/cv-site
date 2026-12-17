@@ -4,13 +4,21 @@
 // pembimbing + penguji yang sudah ditetapkan.
 import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=f21d0ce0';
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
-import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
+import { bacaJam, formatJam, jamTeks, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=90161fd9';
+import { jam24, aturJam, htmlRuang, pasangRuang, ruangBentrok, barisRuang } from './pilih-jadwal.js?v=29ce1845';
 import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=feadabbf';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LUAR = '__luar';
+// Durasi dan jam mulai lewat klik (pemilik 2026-12-17). Durasi awal = lama jadwal tersimpan; bawaan 90 menit.
+const DURASI = [30, 45, 60, 75, 90, 105, 120, 150, 180, 240, 300], MULAI_CEPAT = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+const lamaJam = jam => { const w = bacaJam(jam, 90); return w ? Math.min(300, Math.max(30, w.selesai - w.mulai)) : 90; };
+const opsiDurasi = pilih => [...new Set([...DURASI, pilih])].sort((a, b) => a - b)
+  .map(n => `<option value="${n}"${n === pilih ? ' selected' : ''}>${n} menit</option>`).join('');
+const pilihDurasi = (id, jam) => `<select id="jdur_${id}">${opsiDurasi(lamaJam(jam))}</select>`;
+const keMenit = t => (t ? +t.slice(0, 2) * 60 + +t.slice(3) : null);
 const namaTahap = t => ((TAHAP_TA.find(x => x[0] === t) || [, 'seminar/sidang'])[1]);
 
 /**
@@ -80,16 +88,22 @@ export function isiTA(ctx){
 
   // ---------- Jadwal dan ruang (admin prodi; Koordinator TA juga boleh) ----------
   function htmlJadwal(p, { judul = null } = {}){
-    const id = p.id, t = p.data?.tahap_ta, j = ctx.jadwalDari(id), pj = pengujiOf(p, j);
+    const id = p.id, t = p.data?.tahap_ta, j = ctx.jadwalDari(id), pj = pengujiOf(p, j), w = bacaJam(j?.jam, 90);
     const uji = daftarPenguji(t, pj.uji, pj.luar, nmNidn);
     return `<div class="jadwal-form"><b>${esc(judul || (j ? 'Ubah jadwal ' : 'Jadwal ') + namaTahap(t).toLowerCase())}</b> <span class="ket">(admin prodi)</span>
       <div class="ket" style="margin:4px 0">${uji.length ? uji.map(x => `${esc(x.label)}: <b>${esc(x.nama)}</b>`).join(' · ') : 'Penguji belum ditetapkan.'}</div>
       <div class="baris"><label>Tanggal <input type="date" id="jt_${id}" value="${esc(j?.tanggal || '')}"></label>
-        <label>Jam <input id="jj_${id}" placeholder="09.00–10.30" size="12" value="${esc(j?.jam || '')}"></label>
-        <label>Ruang <input id="jr_${id}" size="14" maxlength="120" value="${esc(j?.ruang || '')}"></label>
-        <label>Tautan daring <input id="jd_${id}" type="url" placeholder="https://… (bila daring)" size="24" value="${esc(j?.tautan_daring || '')}"></label></div>
-      <div class="baris"><label>Durasi <input type="number" id="jdur_${id}" value="90" min="30" max="300" step="15" style="width:70px"> menit</label>
-        <button class="b" type="button" data-jd-cek="${id}">Periksa jadwal dosen</button>
+        <span class="ket" id="jtp_${id}">${j?.tanggal ? esc(tglPanjang(j.tanggal)) : ''}</span></div>
+      <div class="baris"><label>Mulai ${jam24({ id: 'jm_' + id, nilai: w ? jamTeks(w.mulai) : '', label: 'Mulai' })}</label>
+        <label>Selesai ${jam24({ id: 'js_' + id, nilai: w ? jamTeks(w.selesai) : '', label: 'Selesai' })}</label>
+        <label>Durasi ${pilihDurasi(id, j?.jam)}</label><input type="hidden" id="jj_${id}" value="${esc(j?.jam || '')}">
+        ${j?.jam && !w ? `<span class="ket">Jam tersimpan: ${esc(j.jam)}</span>` : ''}</div>
+      <div class="jam-cepat" data-jam-cepat="${id}"><span class="ket">Mulai:</span>${MULAI_CEPAT.map(h => `<button type="button" data-mulai="${jamTeks(h * 60)}"
+        aria-pressed="${!!w && w.mulai === h * 60}">${jamTeks(h * 60).replace(':', '.')}</button>`).join('')}</div>
+      <div class="baris"><label>Ruang <input id="jr_${id}" size="24" maxlength="120" placeholder="klik di bawah, atau ketik ruang baru" value="${esc(j?.ruang || '')}"></label></div>
+      ${htmlRuang({ ruang: 'jr_' + id, tanggal: 'jt_' + id, mulai: 'jm_' + id, selesai: 'js_' + id, kecuali: id })}
+      <div class="baris"><label>Tautan daring <input id="jd_${id}" type="url" placeholder="https://… (bila daring)" size="24" value="${esc(j?.tautan_daring || '')}"></label></div>
+      <div class="baris"><button class="b" type="button" data-jd-cek="${id}">Periksa jadwal dosen</button>
         <span class="ket">pembimbing + penguji: berhalangan, mengajar, rapat, dan sidang TA lain; plus usulan jam kosong 14 hari</span></div>
       <div id="jcek_${id}"></div>
       ${uji.length >= 2 ? `<div class="baris"><button class="b" type="button" data-jd-koor="${id}">Email koordinasi ke mahasiswa</button>
@@ -149,7 +163,7 @@ export function isiTA(ctx){
             + `${r.tanpaNama ? `<li>${r.tanpaNama} dosen tidak bisa</li>` : ''}</ul></div>`
           : `<p class="pesan ok">Semua ${peserta.length} dosen bisa pada ${esc(waktu)}.</p>`;
         html += r.tidakTerbaca.map(x => `<p class="ket">${esc(x)}</p>`).join('');
-      } else if ($('jt_' + id).value && $('jj_' + id).value) html += '<p class="ket">Jam belum terbaca; tulis seperti 09.00–10.30.</p>';
+      } else if ($('jt_' + id).value && $('jj_' + id).value) html += '<p class="ket">Jam belum terbaca; pilih jam mulai dan selesai.</p>';
       const jm = x => x.replace(':', '.');
       html += u.length ? `<div class="ket" style="margin-top:6px">Usulan jam (${durasi} menit) untuk ${peserta.length} dosen, ${esc(tglPanjang(dari))} s.d. ${esc(tglPanjang(sampai))}:</div><ul>`
         + u.map(x => `<li>${esc(tglPanjang(x.tanggal))}, ${esc(jm(x.mulai))}–${esc(jm(x.selesai))} · `
@@ -158,7 +172,7 @@ export function isiTA(ctx){
         : '<p class="ket">Tidak ada jam kuliah yang cukup panjang dalam 14 hari itu.</p>';
       if (!data.nama) html += '<p class="ket">Nama dosen yang tidak bisa dan sidang TA lain hanya terlihat oleh pengatur jadwal (admin, Kaprodi, koordinator TA/KP).</p>';
       el.innerHTML = html;
-      el.querySelectorAll('[data-pakai]').forEach(x => { x.onclick = () => { $('jt_' + id).value = x.dataset.t; $('jj_' + id).value = x.dataset.j; periksaJadwalDosen(id, b); }; });
+      el.querySelectorAll('[data-pakai]').forEach(x => { x.onclick = () => { pakaiWaktu(id, x.dataset.t, bacaJam(x.dataset.j, durasi)); periksaJadwalDosen(id, b); }; });
     } catch (e) { el.innerHTML = `<p class="pesan buruk">${esc(/cari_waktu_rapat/.test(e.message || '') ? 'Fungsi Cari waktu belum ada (patch 138).' : (e.message || String(e)))}</p>`; }
     b.disabled = false;
   }
@@ -182,7 +196,7 @@ export function isiTA(ctx){
     const uji = daftarPenguji(t, pj.uji, pj.luar, nmNidn);
     return `<div class="jadwal-form"><b>${esc(judul || 'Email koordinasi jadwal — ' + p.nama)}</b> <span class="ket">(Koordinator TA atau admin prodi)</span>
       <div class="ket" style="margin:4px 0">${uji.map(x => `${esc(x.label)}: <b>${esc(x.nama)}</b>`).join(' · ')}</div>
-      <div class="baris"><label>Durasi <input type="number" id="jdur_${id}" value="90" min="30" max="300" step="15" style="width:70px"> menit</label>
+      <div class="baris"><label>Durasi ${pilihDurasi(id)}</label>
         <button class="b" type="button" data-jd-koor="${id}">Hitung ulang waktu luang</button>
         <span class="ket">pembimbing dan penguji, ${HARI_KOORDINASI} hari kerja ke depan; email ke mahasiswa, tembusan ke dosen</span></div>
       <div id="jko_${id}"></div></div>`;
@@ -236,13 +250,15 @@ export function isiTA(ctx){
   async function peringatanJadwal(id){
     const tanggal = ($('jt_' + id).value || '').trim(), peserta = pesertaDari(id), namaD = x => DOSEN().find(d => d.id === x)?.nama || '?';
     const durasi = Math.min(300, Math.max(30, +$('jdur_' + id).value || 90));
-    const out = [];
+    const out = [], jw = bacaJam($('jj_' + id).value, durasi);
+    if (jw) ruangBentrok({ rows: barisRuang(ctx.semuaJadwal() || [], KP), ruang: $('jr_' + id).value, tanggal, mulai: jw.mulai, selesai: jw.selesai, kecuali: id })
+      .forEach(x => out.push(`${$('jr_' + id).value.trim()} sudah dipakai ${x.apa} ${x.jam}`));
     try {
       const S = await siapkanSlot();
       const { data, error } = await ctx.sb.rpc('cari_waktu_rapat', { p_peserta: peserta, p_dari: tanggal, p_sampai: tanggal });
       if (error) throw error;
       const w = bacaJam($('jj_' + id).value, durasi);
-      if (!w) out.push('Jam belum terbaca (tulis seperti 09.00–10.30), jadi bentrok jam tidak diperiksa.');
+      if (!w) out.push('Jam belum dipilih, jadi bentrok jam tidak diperiksa.');
       else {
         const r = periksaWaktu({ tanggal, mulai: w.mulai, selesai: w.selesai, slot: S.slot, sibukRapat: data.sibuk || [],
           jadwal: data.nama ? ctx.semuaJadwal() || [] : [], dosen: DOSEN(), peserta, kecuali: id, nama: namaD, durasi });
@@ -260,6 +276,7 @@ export function isiTA(ctx){
   async function jadwalkan(id, b, paksa = false){
     const v = k => ($(k + id)?.value || '').trim(), el = $('jcek_' + id);
     if (!v('jt_')) return tulis('jdm_' + id, 'buruk', 'Isi tanggal.');
+    if ((v('jm_') || v('js_')) && !(v('jm_') && v('js_') > v('jm_'))) return tulis('jdm_' + id, 'buruk', 'Jam selesai harus sesudah jam mulai.');
     if (!v('jr_') && !v('jd_')) return tulis('jdm_' + id, 'buruk', 'Isi ruang, atau tautan daring bila daring.');
     if (v('jd_') && !/^https:\/\/\S+$/i.test(v('jd_'))) return tulis('jdm_' + id, 'buruk', 'Tautan daring harus diawali https://');
     b.disabled = true;
@@ -290,7 +307,44 @@ export function isiTA(ctx){
     } catch (e) { tulis('jdm_' + id, 'buruk', e.message); b.disabled = false; }
   }
 
+  // Jam: mulai -> selesai mengikuti durasi; selesai -> durasi mengikuti. jj_ menyimpan teks "09.00–10.30" seperti sebelumnya.
+  function sinkronJam(id, dari){
+    const m = $('jm_' + id), s = $('js_' + id), d = $('jdur_' + id), a = keMenit(m.value);
+    if (dari === 'selesai') {
+      const n = keMenit(s.value) - a;
+      if (a != null && s.value && n >= 30 && n <= 300) d.innerHTML = opsiDurasi(n);
+    } else if (a != null) aturJam(s, jamTeks(Math.min(a + +d.value, 23 * 60 + 55)));
+    else if (dari === 'mulai') aturJam(s, '');
+    $('jj_' + id).value = a != null && s.value ? formatJam(a, keMenit(s.value)) : '';
+    document.querySelectorAll(`[data-jam-cepat="${id}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mulai === m.value)));
+  }
+  function pakaiWaktu(id, tanggal, w){
+    $('jt_' + id).value = tanggal;
+    if (w) { aturJam($('jm_' + id), jamTeks(w.mulai)); aturJam($('js_' + id), jamTeks(w.selesai)); sinkronJam(id, 'selesai'); }
+    $('jt_' + id).dispatchEvent(new Event('change'));   // keterangan hari dan tanda ruang ikut
+  }
+  // Seminar KP memakai ruang yang sama: dari halaman (ctx.seminarKP) atau dibaca sekali; gagal = tanda ruang hanya dari TA.
+  let KP = [], KP_JANJI = null;
+  function muatKP(){
+    if (ctx.seminarKP) { KP = ctx.seminarKP() || []; return Promise.resolve(false); }
+    return KP_JANJI ||= Promise.resolve(ctx.sb.from('kp_seminar').select('pengajuan_id,tanggal,jam_mulai,jam_selesai,ruang'))
+      .then(r => { KP = r.error ? [] : r.data || []; return KP.length > 0; }, () => false);
+  }
+
   function pasang(root = document){
+    root.querySelectorAll('[data-jam-cepat]').forEach(w => {
+      const id = +w.dataset.jamCepat;
+      $('jm_' + id).addEventListener('change', () => sinkronJam(id, 'mulai'));
+      $('js_' + id).addEventListener('change', () => sinkronJam(id, 'selesai'));
+      $('jdur_' + id).onchange = () => { sinkronJam(id, 'durasi'); $('jt_' + id).dispatchEvent(new Event('change')); };
+      $('jt_' + id).addEventListener('change', () => { const t = $('jt_' + id).value; $('jtp_' + id).textContent = t ? tglPanjang(t) : ''; });
+      w.querySelectorAll('button').forEach(b => { b.onclick = () => { aturJam($('jm_' + id), b.dataset.mulai); $('jm_' + id).dispatchEvent(new Event('change')); }; });
+    });
+    if (root.querySelector('[data-jam-cepat]')) {
+      const baris = () => barisRuang(ctx.semuaJadwal() || [], KP);
+      muatKP().then(baru => { if (baru) root.querySelectorAll('[data-jam-cepat]').forEach(w => $('jt_' + w.dataset.jamCepat)?.dispatchEvent(new Event('change'))); });
+      if (!ctx.seminarKP) pasangRuang(root, baris);   // halaman dengan seminarKP memasang tombol ruangnya sendiri
+    }
     root.querySelectorAll('[data-tp-simpan]').forEach(b => { b.onclick = () => simpanPenguji(+b.dataset.tpSimpan, b); });
     root.querySelectorAll('[data-tp-dua]').forEach(s => { s.onchange = () => { $('tplb_' + s.dataset.tpDua).hidden = s.value !== LUAR; }; });
     root.querySelectorAll('[data-tp-usul]').forEach(b => { b.onclick = () => {

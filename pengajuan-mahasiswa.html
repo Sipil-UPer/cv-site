@@ -79,6 +79,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
@@ -87,7 +88,7 @@
 <link rel="modulepreload" href="rekap-kp.js?v=a12f4306">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=526c8e62">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=c8dde570">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
@@ -141,6 +142,7 @@ addEventListener('error', function (e) {
 // mahasiswa dikabari email saat dikembalikan, ditolak, atau disetujui (mhs_kabari).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24, htmlRuang, pasangRuang, barisRuang } from './pilih-jadwal.js?v=29ce1845';
 import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=462902c1';
 import { cariDariAlamat } from './mahasiswa-bimbingan.js?v=8f15a58e';   // #cari=NIM (pemilik 2026-12-15)
 import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
@@ -154,7 +156,7 @@ import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=a12f4306';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=526c8e62';
+import { isiTA } from './ta-jadwal-isi.js?v=c8dde570';
 import { bubuhkanQR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
 import { calonTA } from './dosen-hitung.js?v=c9911183';
@@ -613,10 +615,11 @@ function htmlSeminarKP(p){
   return `<details class="kotak" style="margin-top:8px"${kunci ? '' : ' open'}><summary>Seminar KP${kunci ? '' : ': ' + esc(kur.length ? kur[0].label : 'lengkap, siap disahkan')}</summary>
     <table class="t kecil"><tbody>${ringkas.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
     ${kunci ? '' : `${!s.terlaksana ? `<div class="baris" style="margin-top:6px"><label>Tanggal <input type="date" id="sjt_${id}" value="${esc(s.tanggal || '')}"></label>
-        <label>Mulai <input type="time" id="sjm_${id}" value="${esc(jamSem(s.jam_mulai))}"></label>
-        <label>Selesai <input type="time" id="sjs_${id}" value="${esc(jamSem(s.jam_selesai))}"></label></div>
+        <label>Mulai ${jam24({ id: `sjm_${id}`, nilai: s.jam_mulai, label: 'Mulai' })}</label>
+        <label>Selesai ${jam24({ id: `sjs_${id}`, nilai: s.jam_selesai, label: 'Selesai' })}</label></div>
       <div class="baris"><input type="text" id="sjr_${id}" maxlength="200" placeholder="Ruang" value="${esc(s.ruang || '')}" aria-label="Ruang seminar">
         <input type="url" id="sju_${id}" placeholder="Tautan daring (opsional)" value="${esc(s.tautan_daring || '')}" aria-label="Tautan daring seminar"></div>
+      ${htmlRuang({ ruang: 'sjr_' + id, tanggal: 'sjt_' + id, mulai: 'sjm_' + id, selesai: 'sjs_' + id, kecuali: id })}
       <div class="baris"><button class="b utama" data-sem-jadwal="${id}">${s.tanggal ? 'Ubah jadwal' : 'Simpan jadwal'}</button>
         <button class="b" data-sem-cek="${id}">Periksa jadwal pembimbing</button></div><div id="semc_${id}"></div>` : ''}
     ${s.tanggal && s.tanggal <= hari ? `<h4>Hasil seminar</h4>
@@ -939,7 +942,7 @@ async function tetapkan(id, b){
 // ketua sidang pada sidang akhir); admin prodi mengisi jadwal dan ruang. Formulir dan pemeriksaan jadwal dosen di ta-jadwal-isi.js.
 let SLOT_SIDANG = null;   // slot jam kuliah untuk pemeriksaan seminar KP (227)
 const ISI = isiTA({ sb, cari: id => DATA.find(x => x.id === id), jadwalDari: id => JADWAL.get(id) || null, dosen: () => DOSEN,
-  calon: () => CALON, semuaJadwal: () => SEMUA_JADWAL, model: () => MODEL, sebelumJadwal: catatKemiripan,
+  calon: () => CALON, semuaJadwal: () => SEMUA_JADWAL, seminarKP: () => [...(SEM_KP?.values() || [])], model: () => MODEL, sebelumJadwal: catatKemiripan,
   kabari: async id => {
     try { return teksKabarMhs(await appsScript({ kind: 'mhs_kabari', token: await sesi(), pengajuan_id: id, catatan: $('c_' + id)?.value.trim() || '' })); }
     catch (e) { return ' Email ke mahasiswa gagal (' + e.message + '); jadwal tetap terlihat di tautannya.'; }
@@ -991,6 +994,7 @@ function gambar(){
   document.querySelectorAll('[data-batal-jadwal]').forEach(b => { b.onclick = () => batalJadwal(+b.dataset.batalJadwal, b); });
   document.querySelectorAll('[data-hapus-ta]').forEach(b => { b.onclick = () => hapusTA(+b.dataset.hapusTa, b); });   // 286
   document.querySelectorAll('[data-aksi]').forEach(b => { b.onclick = () => putuskan(+b.dataset.p, b.dataset.aksi, b); });
+  pasangRuang($('daftar'), () => barisRuang(SEMUA_JADWAL, [...(SEM_KP?.values() || [])]));
   ISI.pasang($('daftar'));   // 249: penguji dan jadwal seminar/sidang
   document.querySelectorAll('[data-tetapkan]').forEach(b => { b.onclick = () => tetapkan(+b.dataset.tetapkan, b); });
   document.querySelectorAll('[data-tetapkan-ta]').forEach(b => { b.onclick = () => tetapkanTA(+b.dataset.tetapkanTa, b); });

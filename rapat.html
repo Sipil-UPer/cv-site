@@ -54,6 +54,7 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
@@ -68,6 +69,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
@@ -107,6 +109,7 @@ addEventListener('error', function (e) {
 // bertanda tangan ke pustaka dan menautkannya sebagai bukti butir/unsur.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
+import { jam24, aturJam } from './pilih-jadwal.js?v=29ce1845';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { JENIS_RAPAT, jenisRapat, STATUS_TINDAK, tanggalPanjang, waktuRapat, tokenBaru, tindakTerbuka, saranBukti, buatNotulen,
   namaBerkasNotulen, tglID } from './rapat.js?v=c983b1ba';
@@ -238,8 +241,8 @@ function htmlForm(){
       <label class="lebar">Judul rapat *<input type="text" id="f_judul" maxlength="300" value="${v('judul')}" placeholder="Mis. Tinjauan CPL semester ganjil 2026/2027"></label>
       <label>Jenis<select id="f_jenis">${JENIS_RAPAT.map(j => `<option value="${j.id}"${j.id === (r.jenis || 'rapat_prodi') ? ' selected' : ''}>${esc(j.nama)}</option>`).join('')}</select></label>
       <label>Tanggal *<input type="date" id="f_tanggal" value="${v('tanggal') || new Date().toISOString().slice(0, 10)}"></label>
-      <label>Mulai<input type="time" id="f_mulai" value="${esc(String(r.mulai || '').slice(0, 5))}"></label>
-      <label>Selesai<input type="time" id="f_selesai" value="${esc(String(r.selesai || '').slice(0, 5))}"></label>
+      <label>Mulai${jam24({ id: 'f_mulai', nilai: r.mulai, label: 'Mulai' })}</label>
+      <label>Selesai${jam24({ id: 'f_selesai', nilai: r.selesai, label: 'Selesai' })}</label>
       <label>Tempat<input type="text" id="f_tempat" value="${v('tempat')}" placeholder="Ruang, gedung, atau Zoom"></label>
       <label>Pimpinan rapat<input type="text" id="f_pimpinan" value="${v('pimpinan')}"></label>
       <label>Notulis<input type="text" id="f_notulis" value="${v('notulis') || (baru ? esc(SAYA.nama) : '')}"></label>
@@ -480,7 +483,7 @@ async function cariWaktu(){
     .map(t => `${tglID(t)} (${esc(libur.get(t).nama)})`).join(', ')}.</p>`);
   document.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => {
     const x = u[+b.dataset.cw];
-    $('f_tanggal').value = x.tanggal; $('f_mulai').value = x.mulai; $('f_selesai').value = x.selesai;
+    $('f_tanggal').value = x.tanggal; aturJam($('f_mulai'), x.mulai); aturJam($('f_selesai'), x.selesai);
     tulis('ok', `Dipakai: ${HARI_CW[hariCW(x.tanggal)]}, ${tglID(x.tanggal)} ${x.mulai}–${x.selesai}. Simpan rapat untuk menetapkannya.`);
     $('f_tanggal').scrollIntoView({ block: 'center' });
   });
