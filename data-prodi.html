@@ -125,13 +125,13 @@
 <link rel="modulepreload" href="kurikulum-cpl.js?v=2ae1a0fb">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
-<link rel="modulepreload" href="surat.js?v=2ac1342a">
+<link rel="modulepreload" href="surat.js?v=1c2678d5">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="saran-bukti.js?v=37667d43">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="bkd.js?v=fad1eced">
+<link rel="modulepreload" href="bkd.js?v=5979362f">
 <link rel="modulepreload" href="rekap-kp.js?v=a12f4306">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -199,13 +199,13 @@ import { bacaKerjasama, rencanaImporKS, LEMBAR_KS } from './impor-kerjasama.js?v
 import { bacaCSV, normKur, normCpl, KOLOM_IMPOR, CONTOH_IMPOR, rencanaImpor, sebaranCPL, htmlSebaran } from './kurikulum-cpl.js?v=2ae1a0fb';
 import { htmlContoh, pasangContoh, JENIS_BUKTI_KS } from './manfaat-kerjasama.js?v=c35dc393';
 import { infoJenis } from './rencana-bukti.js?v=6ca842ca';
-import { KATEGORI_SK, namaDosenDariTeks, bacaTeksPdf, nomorSkDariTeks } from './surat.js?v=2ac1342a';
+import { KATEGORI_SK, namaDosenDariTeks, bacaTeksPdf, nomorSkDariTeks, barisTimDariTeks, tanggalSkDariTeks, pesanTim, pasangPeranTim } from './surat.js?v=1c2678d5';
 import { ASPEK_KEPUASAN } from './butir-manual.js?v=d3f77753';
 import { BOBOT } from './bobot.js?v=5a460c17';
 import { nomorButir, htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { tautanBerkas, privatkanLama, adalahPrivat } from './tautan-privat.js?v=a1c94639';
-import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=fad1eced';
+import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=5979362f';
 import { teksPelaksanaan } from './rekap-kp.js?v=a12f4306';
 // Rentang nomor butir instrumen aktif (LAM Teknik 1-60, LAMDEPILAR 101-130; 159-patch, 2026-11-24).
 const NO_BUTIR = Object.keys(BOBOT).map(Number);
@@ -2939,7 +2939,7 @@ async function gambarPustaka(){
 // Menyimpan surat = surat_kelola() (admin atau Kaprodi), jadi pilihan ini hanya untuk mereka.
 const SK_DOSEN = '__sk_dosen';
 const BOLEH_SK = () => SAYA?.peran === 'admin' || (SAYA?.koordinator || []).includes('kaprodi');
-let DOSEN_SK = null;
+let DOSEN_SK = null, TIM_SK = null;   // TIM_SK = pemilih peran SK panitia/tim (pemilik 2026-12-17)
 const htmlSkDosen = () => `<div class="fld lebar" id="pk_sk" hidden><div class="grid">
     <div class="fld"><label for="pk_kat">Sub jenis SK <span class="wj">*</span></label><select id="pk_kat"><option value="">— pilih —</option>${
       Object.entries(KATEGORI_SK).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></div>
@@ -2953,23 +2953,27 @@ const htmlSkDosen = () => `<div class="fld lebar" id="pk_sk" hidden><div class="
     <div class="fld lebar"><label for="pk_cari_dosen">Dosen yang disebut di SK (opsional)</label>
       <input type="search" id="pk_cari_dosen" placeholder="Saring nama dosen">
       <div id="pk_dosen" class="ket" style="max-height:180px;overflow:auto;columns:2 260px;margin-top:4px">Memuat…</div>
+      <div id="pk_tim" hidden></div>
       <p class="ket" id="pk_baca" role="status">Pilih PDF SK di kolom Berkas: nama dosen di dalamnya dicentang otomatis.</p></div></div>
     <p class="ket">Semua dosen bisa mencari SK ini di <a href="surat.html">Surat dan SK</a> (Cari SK). Dosen yang dicentang juga melihatnya
       di Surat dan SK saya; SK pengajaran tampil di Mata kuliah saya, SK pembimbing/penguji TA di Bimbingan TA.</p></div>`;
 async function muatDosenSk(){
   if (!$('pk_dosen')) return;
   if (!DOSEN_SK) {
-    const r = await sb.from('dosen').select('id,nama,nama_gelar,aktif,peran,dtps').order('nama');   // sama dengan surat.html
+    const r = await sb.from('dosen').select('id,nama,nama_gelar,nidn,nip,aktif,peran,dtps').order('nama');   // nidn: nama satu kata dikenali lewat NIDN
     if (r.error) { $('pk_dosen').textContent = 'Daftar dosen gagal dimuat: ' + r.error.message; return; }
     DOSEN_SK = (r.data || []).filter(d => d.aktif !== false && d.peran !== 'asesor');
   }
   if ($('pk_dosen').dataset.isi) return;
   $('pk_dosen').dataset.isi = '1';
   const cek = d => `<label style="display:block" data-nama="${esc((d.nama_gelar || d.nama).toLowerCase())}">
-    <input type="checkbox" value="${esc(d.id)}"> ${esc(d.nama_gelar || d.nama)}</label>`;
+    <input type="checkbox" style="width:auto;display:inline;margin:0 4px 0 0" value="${esc(d.id)}"> ${esc(d.nama_gelar || d.nama)}</label>`;
   const utama = new Set(pilihanDosen(DOSEN_SK).map(d => d.id)), lain = DOSEN_SK.filter(d => !utama.has(d.id));   // pemilik 2026-12-16
   $('pk_dosen').innerHTML = DOSEN_SK.filter(d => utama.has(d.id)).map(cek).join('')
     + (lain.length ? `<details class="lain"><summary>Di luar DTPS (${lain.length})</summary>${lain.map(cek).join('')}</details>` : '');
+  TIM_SK = pasangPeranTim($('pk_tim'), { ids: () => [...document.querySelectorAll('#pk_dosen input:checked')].map(c => c.value),
+    dosen: () => DOSEN_SK, aktif: () => $('pk_kat').value === 'panitia' });
+  $('pk_kat').onchange = $('pk_dosen').onchange = () => TIM_SK.gambar(); TIM_SK.gambar();
   $('pk_cari_dosen').oninput = () => {
     const q = $('pk_cari_dosen').value.trim().toLowerCase();
     document.querySelectorAll('#pk_dosen label').forEach(l => { l.hidden = !!q && !l.dataset.nama.includes(q); });
@@ -2985,12 +2989,17 @@ async function bacaPdfSkDosen(){
   try {
     const teks = await bacaTeksPdf(f);
     if (!teks.trim()) { $('pk_baca').textContent = 'PDF tidak memuat teks (hasil pindaian): centang nama secara manual.'; return; }
-    const xs = namaDosenDariTeks(teks, DOSEN_SK || []), ids = new Set(xs.map(x => x.id));
+    const tim = barisTimDariTeks(teks, DOSEN_SK || []);
+    const xs = namaDosenDariTeks(teks, DOSEN_SK || []), ids = new Set([...xs, ...tim].map(x => x.id).filter(Boolean));
     document.querySelectorAll('#pk_dosen input').forEach(c => { if (ids.has(c.value)) { c.checked = true; const l = c.closest('details'); if (l) l.open = true; } });
     const nomor = nomorSkDariTeks(teks);
     if (nomor && !$('pk_sknomor').value.trim()) $('pk_sknomor').value = nomor;
+    const tgl = tanggalSkDariTeks(teks);
+    if (tgl && !$('pk_sktanggal').value) $('pk_sktanggal').value = tgl;
+    if (tim.length > 1 && !$('pk_kat').value) $('pk_kat').value = 'panitia';
+    TIM_SK?.setel(tim);
     $('pk_baca').textContent = (xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}.`
-      : 'Tidak ada nama dosen yang dikenali; centang secara manual.') + (nomor ? ` Nomor terbaca: ${nomor}.` : '') + ' Periksa sebelum simpan.';
+      : 'Tidak ada nama dosen yang dikenali; centang secara manual.') + (nomor ? ` Nomor terbaca: ${nomor}.` : '') + pesanTim(tim) + ' Periksa sebelum simpan.';
   } catch (e) { $('pk_baca').textContent = 'PDF tidak terbaca: ' + (e.message || e); }
 }
 async function simpanSkDosen(tombol){
@@ -2999,6 +3008,7 @@ async function simpanSkDosen(tombol){
   const isi = { jenis: 'sk', status: 'arsip', kategori: v('pk_kat') || null, tahun_akademik: v('pk_ta') || null, semester: v('pk_sem') || null,
     nomor: v('pk_sknomor'), tanggal: v('pk_sktanggal') || null, perihal: v('pk_perihal'),
     dosen_ids: [...document.querySelectorAll('#pk_dosen input:checked')].map(c => c.value) };
+  if (isi.kategori === 'panitia' && TIM_SK) isi.rincian = TIM_SK.rincian();   // ketua, sekretaris, anggota
   if (!isi.kategori) return tulis('buruk', 'Pilih sub jenis SK.');
   if (!isi.nomor || !isi.tanggal) return tulis('buruk', 'Isi nomor dan tanggal SK.');
   if (isi.perihal.length < 3) return tulis('buruk', 'Tulis perihal SK.');
@@ -3016,6 +3026,7 @@ async function simpanSkDosen(tombol){
     await muatPustaka();
     ['pk_berkas', 'pk_sknomor', 'pk_sktanggal', 'pk_perihal'].forEach(i => { $(i).value = ''; });
     document.querySelectorAll('#pk_dosen input:checked').forEach(c => { c.checked = false; });
+    delete $('pk_dosen').dataset.isi; await muatDosenSk();   // daftar dan peran tim mulai dari kosong
     tulis('ok', `SK ${isi.nomor} (${KATEGORI_SK[isi.kategori]}) tersimpan di Surat dan SK dan bisa dicari semua dosen.`);
     await gambarPustaka();
   } catch (err) {

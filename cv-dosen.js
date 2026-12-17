@@ -42,6 +42,7 @@ export function urlProfil(kunci, nilai){
 }
 /** URL DOI baku dari '10.x/…', 'doi:10.x/…', atau 'https://(dx.)doi.org/10.x/…'. */
 // DOI dibakukan di tautan-publikasi.js (DOI di dalam alamat penerbit ikut dikenali; pemeriksaan situs 2026-11-28).
+import { peranSk } from './surat.js?v=1c2678d5';
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
 export { urlDoi };
 // Sel tabel berisi tautan (docx-dasar.js tabel: { xml, teks }).
@@ -172,8 +173,9 @@ export function isiCV(P, D, o = {}){
   const sk = (o.sk || []).filter(s => !o.dariTahun || +String(s.tanggal || '').slice(0, 4) >= o.dariTahun);
   if (sk.length) {
     out.push(judul(`Surat keputusan dan penugasan (${sk.length})`, 1));
-    out.push(tabel([['No', 'Tanggal', 'Nomor', 'Jenis', 'Perihal'], ...sk.map((s, i) => [String(i + 1), tanggalPanjang(String(s.tanggal || '').slice(0, 10)),
-      s.nomor || '', s.jenis_nama || '', s.perihal || ''])]));
+    const adaPeran = sk.some(s => s.peran);   // SK tim/panitia: ketua, sekretaris, anggota (pemilik 2026-12-17)
+    out.push(tabel([['No', 'Tanggal', 'Nomor', 'Jenis', 'Perihal', ...(adaPeran ? ['Peran'] : [])], ...sk.map((s, i) => [String(i + 1), tanggalPanjang(String(s.tanggal || '').slice(0, 10)),
+      s.nomor || '', s.jenis_nama || '', s.perihal || '', ...(adaPeran ? [s.peran || ''] : [])])]));
   }
   out.push(para(run(`Disusun otomatis dari situs kinerja program studi pada ${o.tanggal || new Date().toISOString().slice(0, 10)}. `
     + 'Daftar karya hanya memuat karya yang sudah diverifikasi program studi; silakan disunting seperlunya.', { i: true, sz: 18, warna: '555555' }), { before: 240 }));
@@ -297,10 +299,10 @@ export async function unduhCV(P, pilihPeriode = 'semua', gaya = 'cv', sb = null)
     nama = namaBerkasCV(P, tanggal).replace(/^CV_/, 'Biodata_hibah_');
   } else {
     // SK yang menyebut dosen ini (201): terbaca oleh dosen sendiri, admin, Kaprodi, pimpinan; tanpa patch atau gagal = tanpa bagian SK.
-    const sk = sb ? await sb.from('surat').select('nomor,tanggal,perihal,status,jenis,surat_jenis(nama)').contains('dosen_ids', [P.id])
+    const sk = sb ? await sb.from('surat').select('nomor,tanggal,perihal,status,jenis,rincian,surat_jenis(nama)').contains('dosen_ids', [P.id])
       .in('status', ['disahkan', 'arsip']).order('tanggal', { ascending: false }).then(r => (r.error ? [] : r.data || []), () => []) : [];
     const foto = await fotoCV(P).catch(() => null);
-    blob = await buatCV(P, D, { dariTahun: tahunAwal(pilihPeriode), tanggal, foto, sk: sk.map(s => ({ ...s, jenis_nama: s.surat_jenis?.nama || s.jenis })) });
+    blob = await buatCV(P, D, { dariTahun: tahunAwal(pilihPeriode), tanggal, foto, sk: sk.map(s => ({ ...s, jenis_nama: s.surat_jenis?.nama || s.jenis, peran: peranSk(s, P.id) })) });
     nama = namaBerkasCV(P, tanggal);
   }
   const a = document.createElement('a');

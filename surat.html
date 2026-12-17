@@ -55,7 +55,7 @@
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="surat.js?v=2ac1342a">
+<link rel="modulepreload" href="surat.js?v=1c2678d5">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="karier.js?v=2e811355">
 <link rel="modulepreload" href="kelas.js?v=213aa5a3">
@@ -114,8 +114,9 @@ import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
 import { punya } from './koordinator.js?v=462902c1';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua,
-  namaDosenDariTeks, bacaTeksPdf, templatLampiran, bacaLampiranExcel, teksRingkas, nomorSkDariTeks }
-  from './surat.js?v=2ac1342a';
+  namaDosenDariTeks, bacaTeksPdf, templatLampiran, bacaLampiranExcel, teksRingkas, nomorSkDariTeks,
+  peranSk, susunanTim, rincianTimkah, barisTimDariTeks, tanggalSkDariTeks, pesanTim, pasangPeranTim }
+  from './surat.js?v=1c2678d5';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { drafSkAsisten } from './karier.js?v=2e811355';
 import { drafSkPengajaran, tandaGolongan } from './kelas.js?v=213aa5a3';
@@ -127,6 +128,7 @@ const TH = +hariIniWIB().slice(0, 4);
 
 let SAYA = null, JENIS = [], SURAT = [], URUT = [], DOSEN = [], PRODI = {}, ADA = true, UBAH = null, PENGAJUAN = null;
 let RINCIAN = null;   // lampiran tabel surat di formulir (209)
+let TIM = null;       // pemilih peran ketua/sekretaris/anggota di formulir (pemilik 2026-12-17)
 let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' }, SARING_CARI = { ta: '', semester: '', kategori: '', cari: '' };
 const ADMIN = () => SAYA?.peran === 'admin';
 const KELOLA = () => ADMIN() || punya(SAYA, 'kaprodi');
@@ -248,6 +250,7 @@ function htmlForm(){
           <label class="b kecil" title="Nama dosen di PDF SK (dengan atau tanpa gelar) atau NIDN-nya dicentang otomatis">Baca nama dari PDF
             <input type="file" id="fBacaPdf" accept=".pdf,application/pdf" hidden></label><span class="pesan" id="mBacaPdf" role="status"></span></div>
         <div class="pilih-dosen" id="fDosen">${htmlPilihDosen(new Set(x.dosen_ids || []))}</div></div>
+      <div class="lebar" id="fTim" hidden></div>
       <div class="lebar" id="fRincian">${htmlRincian()}</div>
       <label class="lebar">Lampiran atau konsep (tautan https, mis. Google Drive; opsional)
         <input type="url" id="fLampiran" value="${esc(x.lampiran_url || '')}"></label>
@@ -326,11 +329,21 @@ async function centangDariPdf(f){
     const xs = namaDosenDariTeks(teks, DOSEN), ids = xs.map(x => x.id), nomor = nomorSkDariTeks(teks);
     document.querySelectorAll('#fDosen input').forEach(c => { if (ids.includes(c.value)) c.checked = true; }); bukaLain();
     if (nomor && $('fNomor') && !$('fNomor').value.trim()) $('fNomor').value = nomor;   // diperiksa admin
-    tulis('mBacaPdf', xs.length ? 'ok' : 'galat', xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}. Periksa sebelum simpan.`
+    // PDF surat keputusan: jenis SK terpilih sendiri untuk surat baru (pemilik 2026-12-17: SK fakultas diunggah sebagai bukti).
+    const sk = JENIS.find(j => j.urutan === 'sk' && j.aktif);
+    if (sk && !UBAH && !PENGAJUAN && !SK_JENIS($('fJenis').value) && /\bsurat\s+keputusan\b|\/SK\//i.test(teks.slice(0, 1500))) { $('fJenis').value = sk.kode; $('fJenis').dispatchEvent(new Event('change')); }
+    const tgl = tanggalSkDariTeks(teks), tim = SK_JENIS($('fJenis').value) ? barisTimDariTeks(teks, DOSEN) : [];
+    if (tgl && $('fTanggal') && !$('fTanggal').value) $('fTanggal').value = tgl;
+    if (tim.length > 1 && !$('fKat').value) $('fKat').value = 'panitia';
+    document.querySelectorAll('#fDosen input').forEach(c => { if (tim.some(b => b.id === c.value)) c.checked = true; }); bukaLain();
+    if ($('fKat').value === 'panitia') { TIM.setel(tim); $('fRincian').hidden = true; }
+    tulis('mBacaPdf', xs.length ? 'ok' : 'galat', xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}.${pesanTim(tim)} Periksa sebelum simpan.`
       : 'Tidak ada nama dosen yang dikenali di PDF; centang secara manual.');
   } catch (err) { tulis('mBacaPdf', 'galat', 'PDF tidak terbaca: ' + (err.message || err)); }
 }
 
+/** "Dr. A (Ketua), B (Sekretaris), +7 lagi" */
+const teksTim = (s, n) => { const xs = susunanTim(s); return xs.slice(0, n).map(r => `${r.nama} (${r.peran})`).join(', ') + (xs.length > n ? `, +${xs.length - n} lagi` : ''); };
 const tersaring = () => SURAT.filter(s => {
   const th = s.tanggal ? String(s.tanggal).slice(0, 4) : String(TH);   // draf/diajukan dihitung tahun berjalan
   const q = SARING.cari.toLowerCase();
@@ -370,6 +383,7 @@ function htmlAgenda(){
       <tbody>${xs.map(s => `<tr><td>${s.nomor ? `<code>${esc(s.nomor)}</code>` : '<span class="ket">—</span>'}</td><td>${esc(s.tanggal ? tglPanjang(s.tanggal) : '')}</td>
         <td>${esc(jenisDari(s.jenis).nama)}</td>
         <td>${esc(s.perihal)}${s.kategori ? `<div class="ket">${esc(KATEGORI_SK[s.kategori])}${s.semester ? ` · ${esc(s.semester)} ${esc(s.tahun_akademik)}` : ''}</div>` : ''}
+          ${susunanTim(s).length ? `<div class="ket">${esc(teksTim(s, 2))}</div>` : ''}
           ${s.tujuan ? `<div class="ket">${esc(s.tujuan.split('\n')[0])}</div>` : ''}${s.status === 'dikembalikan' && s.catatan ? `<div class="ket">Catatan: ${esc(s.catatan)}</div>` : ''}
           ${s.status === 'dibatalkan' && s.alasan_batal ? `<div class="ket">Dibatalkan: ${esc(s.alasan_batal)}</div>` : ''}
           ${s.arsip_url ? `<div class="ket"><a href="${esc(s.arsip_url)}" target="_blank" rel="noopener">berkas bertanda tangan</a></div>` : ''}
@@ -399,7 +413,8 @@ function htmlSaya(){
         `<option${x === SARING_SAYA.semester ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
       <input type="search" id="ssCari" placeholder="Cari nomor atau perihal" value="${esc(SARING_SAYA.cari)}"></div>` : ''}
     ${xs.length ? `<div class="gulir"><table class="ds"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Jenis</th><th>Perihal</th><th>Status</th><th></th></tr></thead>
-      <tbody>${xs.map(s => `<tr><td><code>${esc(s.nomor)}</code></td><td>${esc(tglPanjang(s.tanggal))}</td><td>${esc(jenisDari(s.jenis).nama)}</td><td>${esc(s.perihal)}</td>
+      <tbody>${xs.map(s => `<tr><td><code>${esc(s.nomor)}</code></td><td>${esc(tglPanjang(s.tanggal))}</td><td>${esc(jenisDari(s.jenis).nama)}</td><td>${esc(s.perihal)}${
+        peranSk(s, SAYA.id) ? `<div class="ket">Peran: <b>${esc(peranSk(s, SAYA.id))}</b></div>` : ''}</td>
         <td><span class="st ${esc(s.status)}">${esc(STATUS_SURAT[s.status])}</span></td>
         <td class="aksi">${tautanSister(s, location.href) ? `<button type="button" class="b kecil utama" data-salin-sk="${s.id}">Salin tautan</button>` : ''}
           ${s.status === 'disahkan' ? `<button type="button" class="b kecil" data-word="${s.id}">Word</button>` : ''}
@@ -427,7 +442,7 @@ function htmlCariSk(){
       <tbody>${xs.map(s => `<tr><td><code>${esc(s.nomor)}</code></td><td>${esc(tglPanjang(s.tanggal))}</td><td>${esc(s.perihal)}
           ${s.semester ? `<div class="ket">${esc(s.semester)} ${esc(s.tahun_akademik || '')}</div>` : ''}</td>
         <td>${esc(KATEGORI_SK[s.kategori] || '—')}</td>
-        <td>${(s.dosen_ids || []).length ? esc((s.dosen_ids || []).map(nama).filter(Boolean).slice(0, 3).join(', ')) + ((s.dosen_ids || []).length > 3 ? ` <span class="ket">+${s.dosen_ids.length - 3}</span>` : '') : '—'}</td>
+        <td>${susunanTim(s).length ? esc(teksTim(s, 3)) : (s.dosen_ids || []).length ? esc((s.dosen_ids || []).map(nama).filter(Boolean).slice(0, 3).join(', ')) + ((s.dosen_ids || []).length > 3 ? ` <span class="ket">+${s.dosen_ids.length - 3}</span>` : '') : '—'}</td>
         <td class="aksi">${tautanSister(s, location.href) ? `<button type="button" class="b kecil utama" data-salin-sk="${s.id}">Salin tautan</button>` : ''}
           ${s.arsip_url ? `<a class="b kecil" href="${esc(s.arsip_url)}" target="_blank" rel="noopener">Berkas</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
       : `<p class="kosong">${semua.length ? 'Tidak ada SK untuk saringan ini.' : 'Belum ada SK yang disahkan atau diarsipkan.'}</p>`}</section>`;
@@ -554,22 +569,30 @@ function pasang(){
         ${BOLEH_UNGGAH() ? `<label class="lebar">PDF SK bertanda tangan <input type="file" id="${p}Berkas" accept=".pdf,application/pdf"></label>` : ''}
         <label class="lebar">${BOLEH_UNGGAH() ? 'atau ' : ''}tautan berkas (https) <input type="url" id="${p}Url"></label>
         <div class="lebar"><span class="pesan" id="${p}Banding" role="status">Pilih PDF: nama dosen di dalamnya dibandingkan dengan lampiran (${lampiran.size} dosen).</span>
-          <div class="ket">Dosen yang disebut di SK (dikabari lewat email):</div><div class="pilih-dosen" id="${p}Dosen">${daftar(lampiran)}</div></div></div>
+          <div class="ket">Dosen yang disebut di SK (dikabari lewat email):</div><div class="pilih-dosen" id="${p}Dosen">${daftar(lampiran)}</div><div id="${p}Tim" hidden></div></div></div>
       <button type="button" class="b kecil utama" id="${p}Simpan">Simpan SK bertanda tangan</button> <span class="pesan" id="${p}Pesan" role="status"></span>`;
+    let tim = s.kategori === 'panitia';
+    const peran = pasangPeranTim($(`${p}Tim`), { ids: () => [...el.querySelectorAll(`#${p}Dosen input:checked`)].map(c => c.value), dosen: () => DOSEN,
+      aktif: () => tim, awal: s.rincian || [] });
+    $(`${p}Dosen`).onchange = () => peran.gambar(); peran.gambar();
     if ($(`${p}Berkas`)) $(`${p}Berkas`).onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       tulis(`${p}Banding`, '', 'Membaca nama di PDF…');
       try {
         const teks = await bacaTeksPdf(f);
         if (!teks.trim()) return tulis(`${p}Banding`, 'galat', 'PDF tidak memuat teks (hasil pindaian): daftar tetap sesuai lampiran; periksa manual.');
-        const pdf = new Set(namaDosenDariTeks(teks, DOSEN).map(x => x.id)), nomor = nomorSkDariTeks(teks);
+        const baris = barisTimDariTeks(teks, DOSEN), tgl = tanggalSkDariTeks(teks);
+        const pdf = new Set([...namaDosenDariTeks(teks, DOSEN), ...baris].map(x => x.id).filter(Boolean)), nomor = nomorSkDariTeks(teks);
+        if (tgl && !$(`${p}Tanggal`).value) $(`${p}Tanggal`).value = tgl;
+        if (baris.length > 1 && !s.kategori) tim = true;
         if (nomor && !$(`${p}Nomor`).value.trim()) $(`${p}Nomor`).value = nomor;
         $(`${p}Dosen`).innerHTML = daftar(pdf);
+        if (tim) peran.setel(baris);
         const tambah = [...pdf].filter(x => !lampiran.has(x)).map(namaDosen), hilang = [...lampiran].filter(x => !pdf.has(x)).map(namaDosen);
         tulis(`${p}Banding`, tambah.length || hilang.length ? 'galat' : 'ok', !tambah.length && !hilang.length
-          ? `Cocok: ${pdf.size} dosen di PDF sama dengan lampiran.`
+          ? `Cocok: ${pdf.size} dosen di PDF sama dengan lampiran.${tim ? pesanTim(baris) : ''}`
           : `Dicentang sesuai PDF (${pdf.size} dosen). ${tambah.length ? `Ada di PDF, tidak di lampiran: ${tambah.join(', ')}. ` : ''}${
-            hilang.length ? `Di lampiran, tidak ditemukan di PDF: ${hilang.join(', ')}. ` : ''}Periksa lalu simpan.`);
+            hilang.length ? `Di lampiran, tidak ditemukan di PDF: ${hilang.join(', ')}. ` : ''}${tim ? pesanTim(baris).trim() + ' ' : ''}Periksa lalu simpan.`);
       } catch (err) { tulis(`${p}Banding`, 'galat', 'PDF tidak terbaca: ' + (err.message || err)); }
     };
     $(`${p}Simpan`).onclick = async () => {
@@ -582,6 +605,10 @@ function pasang(){
       $(`${p}Simpan`).disabled = true;
       try {
         if (f.length) url = await unggahSk({ nomor, tanggal }, f, t => tulis(`${p}Pesan`, '', t));
+        if (tim) {   // susunan tim disimpan selagi masih draf
+          const t = await sb.from('surat').update({ kategori: 'panitia', rincian: peran.rincian() }).eq('id', s.id);
+          if (t.error) return tulis(`${p}Pesan`, 'galat', 'Susunan tim gagal disimpan: ' + t.error.message);
+        }
         if (!(await rpc('surat_sk_tercatat', { p_id: s.id, p_nomor: nomor, p_tanggal: tanggal, p_arsip_url: url, p_dosen_ids: ids },
           'SK gagal dicatat'))) return;
         await muat(); gambar();
@@ -622,6 +649,10 @@ function pasang(){
   if ($('bSimpan')) {
     $('bSimpan').onclick = () => simpan(false);
     pasangRincian();
+    TIM = pasangPeranTim($('fTim'), { ids: () => [...document.querySelectorAll('#fDosen input:checked')].map(c => c.value), dosen: () => DOSEN,
+      aktif: () => $('fKat').value === 'panitia', awal: RINCIAN || [] });
+    const aturTim = () => { TIM.gambar(); $('fRincian').hidden = $('fKat').value === 'panitia'; };
+    $('fKat').onchange = aturTim; $('fDosen').onchange = () => TIM.gambar(); aturTim();
     if ($('bSimpanAjukan')) $('bSimpanAjukan').onclick = () => simpan(true);
     if ($('bBatal')) $('bBatal').onclick = () => { UBAH = null; PENGAJUAN = null; history.replaceState(null, '', location.pathname); gambar(); };
     // 278: SK tidak diajukan di situs (lampiran memo ke fakultas); tombol ajukan hanya untuk surat lain.
@@ -668,6 +699,9 @@ async function simpan(ajukan){
     }
   }
   if (!UBAH && PENGAJUAN && !PENGAJUAN.asisten && !PENGAJUAN.kelas) isi.pengajuan_id = PENGAJUAN.id;
+  // Susunan tim mengikuti dosen yang dicentang; kategori lain membuang susunan tim yang tersisa.
+  if (isi.kategori === 'panitia') RINCIAN = TIM.rincian();
+  else if (rincianTimkah(RINCIAN) && UBAH?.kategori === 'panitia') RINCIAN = null;
   if (RINCIAN?.length || (UBAH && 'rincian' in UBAH)) isi.rincian = RINCIAN?.length ? RINCIAN : null;
   const q = UBAH ? sb.from('surat').update(isi).eq('id', UBAH.id).select('id') : sb.from('surat').insert(isi).select('id');
   const { data, error } = await q;
@@ -688,7 +722,7 @@ function unduhCsv(){
   const k = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
   const baris = [['Nomor', 'Tanggal', 'Jenis', 'Perihal', 'Kepada', 'Status', 'Penanda tangan', 'Nama disebut', 'Berkas'],
     ...tersaring().map(s => [s.nomor, s.tanggal, jenisDari(s.jenis).nama, s.perihal, s.tujuan, STATUS_SURAT[s.status], PENANDATANGAN[s.penandatangan] || '',
-      (s.dosen_ids || []).map(namaDosen).join('; '), s.arsip_url])];
+      (s.dosen_ids || []).map(id => namaDosen(id) + (peranSk(s, id) ? ` (${peranSk(s, id)})` : '')).join('; '), s.arsip_url])];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + baris.map(r => r.map(k).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `agenda-surat-${SARING.tahun || 'semua'}.csv`; a.click(); URL.revokeObjectURL(a.href);
@@ -785,7 +819,7 @@ async function mulai(){
     fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
   DOSEN = (ds.data || []).filter(d => d.aktif !== false && !['asesor'].includes(d.peran));
   // 278: golongan dosen untuk kolom status lampiran dari Excel (DTPS/DT/DTT); gagal = semua DTPS.
-  sb.from('dosen').select('id,dtps,kategori,tugas_belajar').then(r => { if (!r.error) for (const g of r.data || []) Object.assign(DOSEN.find(d => d.id === g.id) || {}, g); }, () => {});
+  sb.from('dosen').select('id,dtps,kategori,tugas_belajar,nip').then(r => { if (!r.error) for (const g of r.data || []) Object.assign(DOSEN.find(d => d.id === g.id) || {}, g); }, () => {});
   PRODI = { prodi: dj.prodi || '', institusi: dj.institusi || '' };
   await muat();
   await dariPengajuan();

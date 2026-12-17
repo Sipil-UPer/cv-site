@@ -113,7 +113,7 @@ export function isiSurat(S, o = {}){
     out.push(t(`NOMOR ${nomor}`));
     out.push(t(sk ? `TENTANG ${String(S.perihal || '').toUpperCase()}` : `PERIHAL ${S.perihal || ''}`, {}));
     out.push(para('', { after: 120 }));
-    out.push(tabel(barisLampiran(rincian), [4, 21, 12, 7, 22, 6, 6, 20]));
+    out.push(tabelLampiran(rincian));
     const r = ringkasRincian(rincian);
     out.push(para(run(`Jumlah: ${teksRingkas(r)}.`, { sz: 18 }), { jc: 'left', before: 0, after: 0 }));
     out.push(kanan(run(pt.sebutan || PENANDATANGAN[pt.jabatan] || ''), { before: 360 }));
@@ -133,7 +133,7 @@ function isiLampiranMemo(S, out, nomor){
   out.push(t(`TENTANG ${String(S.perihal || '').toUpperCase()}`));
   out.push(para('', { after: 120 }));
   if (rincian.length) {
-    out.push(tabel(barisLampiran(rincian), [4, 21, 12, 7, 22, 6, 6, 20]));
+    out.push(tabelLampiran(rincian));
     out.push(para(run(`Jumlah: ${teksRingkas(ringkasRincian(rincian))}.`, { sz: 18 }), { jc: 'left', before: 0, after: 0 }));
   } else if (dosen.length) {
     out.push(tabel([['No', 'Nama', 'NIDN'], ...dosen.map((d, i) => [String(i + 1), d.nama || '', d.nidn || ''])]));
@@ -250,9 +250,10 @@ export function namaDosenDariTeks(teks, dosen = []){
   }
   return out;
 }
-/** Nomor SK dari teks PDF ("NOMOR: 12/SK/FT/2026" atau "Nomor 012/UP-FT/SK/XII/2026"); null bila tidak ada. */
+/** (PDF dari Word memecah tanda hubung menjadi "UP - DKN3"; spasi itu dibuang, kecuali di bagian terakhir.)
+ * Nomor SK dari teks PDF ("NOMOR: 12/SK/FT/2026" atau "Nomor 012/UP-FT/SK/XII/2026"); null bila tidak ada. */
 export function nomorSkDariTeks(teks){
-  const m = String(teks ?? '').match(/\bnomor\s*[:.]?\s*([A-Za-z0-9][A-Za-z0-9.\-]*(?:\s*\/\s*[A-Za-z0-9.\-]+)+)/i);
+  const m = String(teks ?? '').match(/\bnomor\s*[:.]?\s*([A-Za-z0-9][A-Za-z0-9.\-]*(?:\s*\/\s*[A-Za-z0-9.]+(?:\s*-\s*[A-Za-z0-9.]+)*(?=\s*\/)|\s*\/\s*[A-Za-z0-9.\-]+)+)/i);
   return m ? m[1].replace(/\s+/g, '').slice(0, 120) : null;
 }
 const PDFJS_SK = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';   // sama dengan stempel-pdf.js
@@ -306,3 +307,89 @@ export function bacaLampiranExcel(rows = [], dosen = [], status = () => '') {
 /** SK yang lampirannya memuat mahasiswa NIM ini (dosenId null = dosen mana pun, untuk Koordinator TA). */
 export const skMahasiswa = (xs, nim, dosenId = null) => (xs || []).filter(s => (s.rincian || [])
   .some(r => samaK(r.nim, nim) && String(r.nim ?? '').trim() && (!dosenId || r.dosen_id === dosenId)));
+
+// ---------- SK tim/panitia (pemilik 2026-12-17): ketua, sekretaris, anggota per dosen ----------
+// Disimpan di surat.rincian (209), satu baris per orang: { dosen_id, nama, nidn, nip, status, peran }; tanpa patch SQL.
+/** Peran di SK tim/panitia, urut tampil. Peran lain (dari Excel atau SK lama) tetap dipertahankan. */
+export const PERAN_TIM = ['Penanggung jawab', 'Pengarah', 'Ketua', 'Wakil ketua', 'Sekretaris', 'Bendahara', 'Koordinator', 'Anggota'];
+const urutPeran = p => { const i = PERAN_TIM.findIndex(x => x.toLowerCase() === String(p || '').toLowerCase()); return i < 0 ? PERAN_TIM.length - 1.5 : i; };
+/** Lampiran berupa susunan tim: ada peran, tanpa mata kuliah, kelas, atau mahasiswa. */
+export const rincianTimkah = r => Array.isArray(r) && r.some(x => x.peran) && r.every(x => !x.kode_mk && !x.mk && !x.kelas && !x.nim && !x.mhs);
+/** Susunan tim terurut (ketua dulu); [] bila lampirannya bukan susunan tim. */
+export const susunanTim = s => (rincianTimkah(s?.rincian) ? [...s.rincian].sort((a, b) => urutPeran(a.peran) - urutPeran(b.peran)) : []);
+/** Peran satu dosen di SK tim ('' bila tidak ada). */
+export const peranSk = (s, dosenId) => [...new Set(susunanTim(s).filter(r => r.dosen_id === dosenId).map(r => r.peran).filter(Boolean))].join(', ');
+/** Baris rincian dari dosen yang dicentang; keterangan lama dipertahankan. peran = Map id -> peran (kosong = Anggota). */
+export const rincianTim = (ids, peran, dosen = [], lama = []) => ids.map(id => {
+  const d = dosen.find(x => x.id === id) || {}, l = (lama || []).find(r => r.dosen_id === id);
+  return { dosen_id: id, nama: d.nama_gelar || d.nama || l?.nama || '', nidn: /^LUAR-/i.test(d.nidn || '') ? '' : (d.nidn || ''), nip: d.nip || '',
+    peran: peran.get(id) || 'Anggota', ...(l?.ket ? { ket: l.ket } : {}) };
+}).sort((a, b) => urutPeran(a.peran) - urutPeran(b.peran));
+/**
+ * Baris susunan tim dari teks PDF SK: "1. Dr. Nama, M.T. 119001/0312345678 Ketua". Dicari sesudah kepala kolom peran di lampiran,
+ * atau sesudah kata Lampiran terakhir. -> [{ id (null = tidak ada di daftar dosen), nama, peran }]
+ */
+export function barisTimDariTeks(teks, dosen = []){
+  let t = String(teks ?? '').replace(/\s+/g, ' ');
+  const akhir = re => { let m, i = -1; while ((m = re.exec(t))) i = m.index + m[0].length; return i; };
+  let i = akhir(/(?:tanggung jawab|kedudukan|jabatan(?: dalam tim)?|peran|posisi)\s+(?=1\s*\.?\s)/gi);
+  if (i < 0) i = akhir(/\blampiran\b/gi);
+  if (i < 0) return [];
+  t = t.slice(i);
+  const re = /(?:^|\s)\d{1,3}\s*\.?\s+(\D.{2,159}?)\s+(penanggung jawab|pengarah|wakil ketua|ketua|sekretaris|bendahara|koordinator|anggota)(?![a-z])/gi;
+  const out = [];
+  let m;
+  while ((m = re.exec(t))) {
+    const isi = m[1].trim(), nama = isi.replace(/\s+[\d-][\d\s\/.-]*$/, '').trim();
+    const kata = normalNama(nama).trim().split(' ');
+    let xs = namaDosenDariTeks(isi, dosen);
+    // Nama satu kata (tanpa NIDN yang cocok): hanya di dalam baris tabel, dan hanya bila satu dosen saja.
+    if (!xs.length) xs = dosen.filter(d => { const n = normalNama(d.nama).trim(); return n.length >= 4 && !n.includes(' ') && kata.includes(n); });
+    out.push({ id: xs.length === 1 ? xs[0].id : null, nama, peran: PERAN_TIM.find(p => p.toLowerCase() === m[2].toLowerCase()) });
+  }
+  return out;
+}
+/** Tanggal SK dari teks PDF ("Tanggal : 17 Desember 2026" atau "pada tanggal 17 Desember 2026" sesudah Ditetapkan); null bila tidak ada. */
+export function tanggalSkDariTeks(teks){
+  const t = String(teks ?? '').replace(/\s+/g, ' '), bln = BULAN.join('|');
+  const m = t.match(new RegExp(`\\btanggal\\s*:\\s*(\\d{1,2})\\s+(${bln})\\s+(\\d{4})`, 'i'))
+    || t.match(new RegExp(`\\bditetapkan\\b.{0,60}?\\btanggal\\s*:?\\s*(\\d{1,2})\\s+(${bln})\\s+(\\d{4})`, 'i'));
+  if (!m || +m[1] < 1 || +m[1] > 31) return null;
+  return `${m[3]}-${String(BULAN.findIndex(b => b.toLowerCase() === m[2].toLowerCase()) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+/** Ringkasan hasil baca susunan tim untuk pesan di formulir ('' bila tidak ada baris). */
+export function pesanTim(baris = []){
+  if (!baris.length) return '';
+  const asing = baris.filter(b => !b.id);
+  return ` Susunan tim terbaca: ${baris.length} baris.${asing.length ? ` Tidak ada di daftar dosen, jadi tidak tercatat: ${asing.map(b => `${b.nama} (${b.peran})`).join(', ')}.` : ''}`;
+}
+/**
+ * Pemilih peran di formulir SK. o = { ids(): dosen dicentang, dosen(): daftar dosen, aktif(): tampil?, awal: rincian lama }.
+ * -> { gambar(), setel(baris dari PDF), rincian() }. Panggil gambar() tiap centang atau kategori berubah.
+ */
+export function pasangPeranTim(wadah, o){
+  const peran = new Map((o.awal || []).filter(r => r.peran && !r.nim).map(r => [r.dosen_id, r.peran]));
+  const catatan = () => {
+    const p = o.ids().map(id => peran.get(id) || 'Anggota'), el = wadah.querySelector('[data-catatan-tim]');
+    if (el) el.textContent = !p.includes('Ketua') ? 'Belum ada ketua.' : p.filter(x => x === 'Ketua').length > 1 ? 'Ketua lebih dari satu; periksa lagi.' : '';
+  };
+  const gambar = () => {
+    wadah.hidden = !o.aktif();
+    if (wadah.hidden) { wadah.innerHTML = ''; return; }
+    const xs = o.ids().map(id => o.dosen().find(d => d.id === id)).filter(Boolean);
+    wadah.innerHTML = `<div class="ket">Peran di tim: tampil di Surat dan SK saya, BKD saya, dan CV tiap dosen.</div>${xs.length
+      ? `<table class="ds peran-tim" style="width:auto"><tbody>${xs.map(d => { const p = peran.get(d.id) || 'Anggota', ops = PERAN_TIM.includes(p) ? PERAN_TIM : [...PERAN_TIM, p];
+        return `<tr><td>${escH(d.nama_gelar || d.nama)}</td><td><select data-peran-tim="${escH(d.id)}" aria-label="Peran ${escH(d.nama)}">${
+          ops.map(x => `<option${x === p ? ' selected' : ''}>${escH(x)}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table>
+        <div class="ket" data-catatan-tim role="status"></div>` : '<div class="ket">Centang dosennya dulu.</div>'}`;
+    wadah.querySelectorAll('[data-peran-tim]').forEach(s => { s.onchange = () => { peran.set(s.dataset.peranTim, s.value); catatan(); }; });
+    catatan();
+  };
+  return { gambar, setel: baris => { for (const b of baris) if (b.id) peran.set(b.id, b.peran); gambar(); },
+    rincian: () => { const r = rincianTim(o.ids(), peran, o.dosen(), o.awal); return r.length ? r : null; } };
+}
+/** Tabel lampiran Word: susunan tim (No, Nama, NIP/NIDN, Tanggung jawab) atau lampiran per kelas/mahasiswa. */
+const tabelLampiran = r => (rincianTimkah(r)
+  ? tabel([['No', 'Nama', 'NIP/NIDN', 'Tanggung jawab'], ...susunanTim({ rincian: r }).map((x, i) => [String(i + 1), x.nama || '',
+    [x.nip, x.nidn].filter(Boolean).join('/'), [x.peran, x.ket].filter(Boolean).join('; ')])], [6, 44, 26, 24])
+  : tabel(barisLampiran(r), [4, 21, 12, 7, 22, 6, 6, 20]));

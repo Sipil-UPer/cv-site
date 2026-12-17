@@ -6,7 +6,7 @@
 import { ubahan } from './prestasi.js?v=9346425c';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { htmlTautanButir, tsDariTA } from './tautan-butir.js?v=2d720051';
-import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK } from './surat.js?v=2ac1342a';
+import { skDosen, tautanSister, tahunAkademikSurat, KATEGORI_SK, peranSk } from './surat.js?v=1c2678d5';
 
 // Bagian C LKD. Pendidikan dipecah per PS untuk Tabel 4.c; SISTER tidak
 // punya kolom prodi, jadi dosen memilahnya menurut kode kelas.
@@ -134,7 +134,7 @@ async function muatSkBkd(sb, saya, box){
   box.innerHTML = [...per].map(([ta, ss]) => `<h3 style="font-size:14px;margin:12px 0 4px">${esc(ta)}</h3>${ss.map(s => {
     const u = tautanSister(s, location.href);
     return `<div class="rec"><div class="spine"></div><div class="rec-b"><div class="rec-j">${esc(s.perihal)}</div>
-      ${htmlMeta([KATEGORI_SK[s.kategori] || s.surat_jenis?.nama || s.jenis, s.semester && (s.semester + ' ' + s.tahun_akademik), s.nomor, s.tanggal].filter(Boolean))}</div>
+      ${htmlMeta([peranSk(s, saya.id) && `Peran: ${peranSk(s, saya.id)}`, KATEGORI_SK[s.kategori] || s.surat_jenis?.nama || s.jenis, s.semester && (s.semester + ' ' + s.tahun_akademik), s.nomor, s.tanggal].filter(Boolean))}</div>
       <div class="rec-a">${u ? `<button class="btn ghost sm" data-salin-sk="${esc(u)}">Salin tautan</button>` : '<span class="tag">tanpa berkas</span>'}</div></div>`;
   }).join('')}`).join('');
   box.querySelectorAll('[data-salin-sk]').forEach(b => { b.onclick = async () => {
