@@ -38,7 +38,7 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="bimbingan-saya.js?v=7ffff1dd">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -80,10 +80,10 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
 import { NAMA_TAHAP_TA, selesaiTA, keadaanTA, keadaanKP, ringkasBimbingan, ujiSaya } from './bimbingan-saya.js?v=7ffff1dd';
-import { HASIL_TA } from './pengajuan-mhs.js?v=90161fd9';
+import { HASIL_TA } from './pengajuan-mhs.js?v=c7d12020';
 // Klik nama/angka membuka halaman satu mahasiswa (pemilik 2026-12-15: "langsung klik mahasiswa bimbingannya").
 import { tautanMahasiswa, tautanPengajuan } from './mahasiswa-bimbingan.js?v=8f15a58e';
-import { labelProgram } from './pengajuan-mhs.js?v=90161fd9';
+import { labelProgram } from './pengajuan-mhs.js?v=c7d12020';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);

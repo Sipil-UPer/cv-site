@@ -6,7 +6,7 @@ import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usula
 import { usulanWaktu } from './cari-waktu.js?v=364e326c';
 import { bacaJam, formatJam, jamTeks, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
-import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=90161fd9';
+import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=c7d12020';
 import { jam24, aturJam, htmlRuang, pasangRuang, ruangBentrok, barisRuang } from './pilih-jadwal.js?v=29ce1845';
 import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=feadabbf';
 

@@ -119,8 +119,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=042f7503">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=90161fd9">
-<link rel="modulepreload" href="rekap-kp.js?v=a12f4306">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
+<link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -207,8 +207,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
          PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil,
-         urutPengajuanMhs } from './pengajuan-mhs.js?v=90161fd9';
-import { saranInstansi } from './rekap-kp.js?v=a12f4306';
+         urutPengajuanMhs } from './pengajuan-mhs.js?v=c7d12020';
+import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=6b0b7972';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=19b55c55';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -237,9 +237,27 @@ const PB_AWAL = (new URLSearchParams(location.search).get('pembimbing') || '').t
 // ?contoh=<kunci> (pemilik 2026-11-19): contoh halaman tautan pribadi dengan data fiktif; tidak memanggil fungsi mhs_*.
 const CONTOH = (new URLSearchParams(location.search).get('contoh') || '').trim();
 let SARAN = [];
+let BIDANG_KP = [];   // pilihan bidang KP: data.json situs.bidang_kp (config.yaml public_site.internship_fields)
+// Pilih dari daftar, atau "tulis sendiri" (pemilik 2026-12-17). Nilai yang dikirim tetap di isian teksnya (f_instansi, f_bidang);
+// tanpa daftar (data.json gagal dimuat) isian teks dipakai langsung.
+const LAIN = '__lain';
+function pasangPilihan(id, xs, kosong, lain){
+  const s = $(id + '_pilih'), t = $(id);
+  if (!s || !t) return;
+  const cocok = () => xs.find(x => kunciInstansi(x) === kunciInstansi(t.value));
+  const atur = () => { s.hidden = !xs.length; t.hidden = xs.length > 0 && s.value !== LAIN; };
+  const tulisSendiri = s.value === LAIN || (t.value.trim() && !cocok());
+  s.innerHTML = `<option value="">${esc(kosong)}</option>${xs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}<option value="${LAIN}">${esc(lain)}</option>`;
+  s.value = cocok() || (tulisSendiri ? LAIN : '');
+  if (cocok()) t.value = cocok();
+  s.onchange = () => { t.value = s.value === LAIN ? '' : s.value; atur(); if (s.value === LAIN) t.focus(); };
+  // Yang ditulis sendiri ternyata ada di daftar (beda huruf besar, titik, spasi): pakai nama di daftar.
+  t.onchange = () => { const c = cocok(); if (c && xs.length) { s.value = c; t.value = c; atur(); } };
+  atur();
+}
 function isiSaran(){
-  const dl = $('daftar_instansi');
-  if (dl) dl.innerHTML = SARAN.map(n => `<option value="${esc(n)}">`).join('');
+  pasangPilihan('f_instansi', SARAN, '(pilih instansi)', 'Tidak ada di daftar, tulis sendiri');
+  pasangPilihan('f_bidang', BIDANG_KP, '(pilih bidang)', 'Tidak ada di daftar, tulis sendiri');
 }
 let DOSEN = [], P = null;
 // TA (110): dosen dengan KK dan kk_cocok (pembimbing_pilihan_ta); KK = [{kode, nama}] dari data.json. null = patch 110 belum ada.
@@ -408,12 +426,14 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
   if (jenis === 'kp') return `${nm}${pb}<input type="hidden" id="f_susulan" value="${esc(sus)}">
     <div class="fld"><label for="f_program">Program</label><select id="f_program">${PROGRAM_KP.map(([k, l]) =>
       `<option value="${k}"${(d.program || 'kp') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-    <div class="fld"><label for="f_instansi">${sus ? 'Instansi tempat KP/magang' : 'Instansi tujuan KP/magang'}</label><input id="f_instansi" maxlength="300" value="${esc(d.instansi)}" list="daftar_instansi" autocomplete="off">
-      <datalist id="daftar_instansi"></datalist>
-      <small>Bila instansinya sudah pernah dipakai KP atau menjadi mitra prodi, pilih nama dari usulan supaya tercatat sama.</small></div>
+    <div class="fld"><label for="f_instansi">${sus ? 'Instansi tempat KP/magang' : 'Instansi tujuan KP/magang'}</label><select id="f_instansi_pilih" aria-label="Pilih instansi" hidden></select>
+      <input id="f_instansi" maxlength="300" value="${esc(d.instansi)}" autocomplete="off" placeholder="nama lengkap instansi, mis. PT Contoh Konstruksi">
+      <small>Daftar berisi tempat KP sebelumnya dan mitra prodi. Bila tidak ada, pilih <b>tulis sendiri</b> di baris terakhir.</small></div>
     <div class="fld"><label for="f_alamat">Alamat instansi <span>(opsional)</span></label><input id="f_alamat" maxlength="300" value="${esc(d.alamat_instansi)}"></div>
     <div class="dua">
-      <div class="fld"><label for="f_bidang">Bidang/divisi <span>(opsional)</span></label><input id="f_bidang" maxlength="300" value="${esc(d.bidang_kerja)}"></div>
+      <div class="fld"><label for="f_bidang">Bidang KP${sus ? '' : ' <span>(bila sudah tahu)</span>'}</label><select id="f_bidang_pilih" aria-label="Pilih bidang KP" hidden></select>
+        <input id="f_bidang" maxlength="300" value="${esc(d.bidang_kerja)}" placeholder="bidang atau divisi">
+        <small>Pilih yang paling mendekati. <b>Tulis sendiri</b> (baris terakhir) hanya bila tidak ada yang sesuai.</small></div>
       <div class="fld"><label for="f_kontak">Kontak instansi <span>(opsional)</span></label><input id="f_kontak" maxlength="300" value="${esc(d.kontak_instansi)}" placeholder="nama, jabatan, telepon/email"></div>
       ${sus === 'selesai' ? '' : `<div class="fld"><label for="f_mulai">Rencana mulai <span>(opsional)</span></label><input id="f_mulai" type="date" value="${esc(d.rencana_mulai)}"></div>
       <div class="fld"><label for="f_selesai">Rencana selesai <span>(opsional)</span></label><input id="f_selesai" type="date" value="${esc(d.rencana_selesai)}"></div>`}
@@ -1531,7 +1551,7 @@ function halamanContoh(){
 async function mulai(){
   const D = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   if (D.prodi) document.title = document.title.split(' — ')[0] + ' — ' + ['Program Studi ' + D.prodi, D.institusi].filter(Boolean).join(' ');
-  $('hProdi').textContent = [D.prodi, D.institusi].filter(Boolean).join(' · '); SARAN = saranInstansi(D); isiSaran();
+  $('hProdi').textContent = [D.prodi, D.institusi].filter(Boolean).join(' · '); SARAN = saranInstansi(D); BIDANG_KP = (D.situs?.bidang_kp || []).map(b => b.nama); isiSaran();
   KK = D.situs?.kelompok_keahlian || [];
   MKP = mkPilihanK26(D);   // 196
   // Pilihan pembimbing TA menurut KK (110); tanpa patch 110: tahap Pengajuan pembimbing tidak ditawarkan.

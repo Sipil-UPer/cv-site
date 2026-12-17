@@ -320,6 +320,89 @@
    ]
   },
   {
+   "judul": "Cyclic Loading Response of Cement-Based Piezoelectric Composite Embedded Sensors: Recovery Ratio and Strain Sensitivity Analysis in Mortar Beam",
+   "tahun": 2026,
+   "tahun_ts": 2027,
+   "dari_kegiatan": null,
+   "jenis": "jurnal",
+   "terbitan": "Civil Engineering and Architecture  / Horizon Research Publishing Co",
+   "tingkat": "internasional",
+   "volume": "14",
+   "nomor": "6",
+   "halaman": " 4620-4629",
+   "indeksasi": "scopus_q2",
+   "doi": "10.13189/cea.2026.140633 ",
+   "url": "https://www.hrpub.org/journals/article_info.php?aid=16405",
+   "mitra": [
+    {
+     "nama": "Institut Teknologi Sepuluh Nopember Surabaya",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    },
+    {
+     "nama": "Politeknik Perkapalan Negeri Surabaya",
+     "tingkat": "nasional",
+     "negara": "Indonesia"
+    }
+   ],
+   "mahasiswa": 0,
+   "sdgs": [
+    9,
+    11
+   ],
+   "topik": [],
+   "penulis": [
+    {
+     "nama": "Gati Annisa Hayu",
+     "slug": "gati-annisa-hayu",
+     "peran": "penulis_pertama",
+     "korespondensi": true
+    },
+    {
+     "nama": "Wahyuniarsih Sutrisno (ITS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Kiki Dwi Wulandari (PPNS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Priyo Suprobo (ITS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Berlian Kindhi (ITS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Harun Alrasyid (ITS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    },
+    {
+     "nama": "Moh. Najib Rizal (ITS)",
+     "slug": "",
+     "peran": "anggota",
+     "korespondensi": false,
+     "luar": true
+    }
+   ]
+  },
+  {
    "judul": "Damage Detection in Concrete Beams through Cement-based Piezoelectric Composites Polarized under Low Electric Fields",
    "tahun": 2026,
    "tahun_ts": 2026,
@@ -9421,6 +9504,233 @@
    "nuclear",
    "carbon capture"
   ],
+  "bidang_kp": [
+   {
+    "nama": "Struktur dan bangunan gedung",
+    "kata": [
+     "struktur",
+     "gedung",
+     "bangunan",
+     "arsitektur"
+    ]
+   },
+   {
+    "nama": "Jalan, jembatan, dan transportasi",
+    "kata": [
+     "jalan",
+     "jembatan",
+     "transportasi",
+     "highway",
+     "bridge"
+    ]
+   },
+   {
+    "nama": "Geoteknik dan fondasi",
+    "kata": [
+     "geotek",
+     "fondasi",
+     "pondasi",
+     "tanah",
+     "piling"
+    ]
+   },
+   {
+    "nama": "Sumber daya air",
+    "kata": [
+     "sumber daya air",
+     "sda",
+     "irigasi",
+     "bendung",
+     "drainase",
+     "hidro"
+    ]
+   },
+   {
+    "nama": "Perencanaan dan desain teknik",
+    "kata": [
+     "engineering",
+     "enjinir",
+     "perencana",
+     "desain",
+     "design",
+     "drafter"
+    ]
+   },
+   {
+    "nama": "Pelaksanaan dan pengawasan konstruksi",
+    "kata": [
+     "pelaksana",
+     "pengawas",
+     "supervisi",
+     "site manag",
+     "konstruksi",
+     "construction"
+    ]
+   },
+   {
+    "nama": "Manajemen proyek dan pengendalian biaya",
+    "kata": [
+     "manajemen proyek",
+     "project control",
+     "project manag",
+     "pengendalian",
+     "quantity",
+     "estimasi",
+     "estimator",
+     "biaya",
+     "rab",
+     "scheduling"
+    ]
+   },
+   {
+    "nama": "K3 dan lingkungan (HSE)",
+    "kata": [
+     "k3",
+     "hse",
+     "hsse",
+     "qhse",
+     "qhsse",
+     "safety",
+     "keselamatan",
+     "lingkungan"
+    ]
+   },
+   {
+    "nama": "Operasi dan pemeliharaan",
+    "kata": [
+     "operasi",
+     "operasional",
+     "oprasional",
+     "operation",
+     "pemeliharaan",
+     "maintenance",
+     "perawatan"
+    ]
+   },
+   {
+    "nama": "Infrastruktur dan pengembangan masyarakat",
+    "kata": [
+     "infrastruktur",
+     "infrastructure",
+     "community",
+     "csr"
+    ]
+   },
+   {
+    "nama": "Pengendalian mutu (QA/QC)",
+    "kata": [
+     "qa",
+     "qc",
+     "quality",
+     "mutu",
+     "inspeksi",
+     "inspection"
+    ]
+   },
+   {
+    "nama": "Material dan teknologi beton",
+    "kata": [
+     "material",
+     "beton",
+     "concrete",
+     "batching",
+     "pracetak",
+     "precast",
+     "laboratorium"
+    ]
+   },
+   {
+    "nama": "Survei, pemetaan, dan GIS",
+    "kata": [
+     "survei",
+     "survey",
+     "pemetaan",
+     "gis",
+     "topografi",
+     "geodesi"
+    ]
+   },
+   {
+    "nama": "BIM dan pemodelan digital",
+    "kata": [
+     "building information",
+     "bim model",
+     "bim engineer",
+     "pemodelan",
+     "revit",
+     "tekla"
+    ]
+   },
+   {
+    "nama": "Pengadaan, tender, dan kontrak",
+    "kata": [
+     "tender",
+     "pengadaan",
+     "procurement",
+     "manajemen kontrak",
+     "contract admin"
+    ]
+   },
+   {
+    "nama": "Fasilitas migas dan energi",
+    "kata": [
+     "migas",
+     "kilang",
+     "refinery",
+     "oil",
+     "pipa",
+     "pipeline",
+     "energi",
+     "pembangkit"
+    ]
+   },
+   {
+    "nama": "Pelabuhan dan bangunan lepas pantai",
+    "kata": [
+     "pelabuhan",
+     "dermaga",
+     "offshore",
+     "lepas pantai"
+    ]
+   },
+   {
+    "nama": "Air bersih, sanitasi, dan persampahan",
+    "kata": [
+     "air bersih",
+     "air minum",
+     "air limbah",
+     "sanitasi",
+     "persampahan"
+    ]
+   },
+   {
+    "nama": "Tata ruang dan pengembangan kawasan",
+    "kata": [
+     "tata ruang",
+     "kawasan",
+     "properti",
+     "real estat"
+    ]
+   },
+   {
+    "nama": "Mekanikal, elektrikal, dan plambing (MEP)",
+    "kata": [
+     "mep",
+     "mekanikal",
+     "elektrikal",
+     "plumbing",
+     "plambing"
+    ]
+   },
+   {
+    "nama": "Kebencanaan dan mitigasi risiko",
+    "kata": [
+     "bencana",
+     "kebencanaan",
+     "mitigasi"
+    ]
+   }
+  ],
   "alur_lab": [
    {
     "judul": "Ajukan permintaan",
@@ -10345,59 +10655,60 @@
  ],
  "tempat_kp": [
   {
-   "instansi": "PT. TETHAGRA CATUR MATRA",
+   "instansi": "PT Tethagra Catur Matra",
    "kp": 3,
    "magang": 0,
    "bidang": [
     "Konsultan",
-    "SE STRUKTUR"
+    "Struktur dan bangunan gedung"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. HANKEN INDONESIA",
+   "instansi": "PT Hanken Indonesia",
    "kp": 2,
    "magang": 0,
    "bidang": [
-    "Divisi K3 (Keselamatan dan Kesehatan Kerja)"
+    "K3 dan lingkungan (HSE)"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. HUTAMA KARYA (PERSERO)",
+   "instansi": "PT Hutama Karya (Persero)",
    "kp": 2,
    "magang": 0,
    "bidang": [
-    "ENGINEERING, OPRASIONAL DAN QHSSE",
-    "ENGINEERING, OPERASIONAL, QHSSE"
+    "Perencanaan dan desain teknik",
+    "K3 dan lingkungan (HSE)",
+    "Operasi dan pemeliharaan"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT AGINCOURT RESOURCES",
+   "instansi": "PT Agincourt Resources",
    "kp": 1,
    "magang": 0,
    "bidang": [
-    "Community Infrastructure Development"
+    "Infrastruktur dan pengembangan masyarakat"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. BRANTAS ABIPRAYA",
+   "instansi": "PT Brantas Abipraya",
    "kp": 1,
    "magang": 0,
    "bidang": [
-    "HSE"
+    "K3 dan lingkungan (HSE)"
    ],
    "tahun_awal": 2026,
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. HORSE TEKNOLOGI INDONESIA",
+   "instansi": "PT Horse Teknologi Indonesia",
    "kp": 1,
    "magang": 0,
    "bidang": [],
@@ -10405,7 +10716,7 @@
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. KARYA BAKTI INTICON",
+   "instansi": "PT Karya Bakti Inticon",
    "kp": 1,
    "magang": 0,
    "bidang": [],
@@ -10413,7 +10724,7 @@
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. PERTAMINA EP SUKOWATI FIELD",
+   "instansi": "PT Pertamina EP Sukowati Field",
    "kp": 1,
    "magang": 0,
    "bidang": [
@@ -10423,7 +10734,7 @@
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. PERTAMINA HULU ROKAN",
+   "instansi": "PT Pertamina Hulu Rokan",
    "kp": 1,
    "magang": 0,
    "bidang": [
@@ -10433,7 +10744,7 @@
    "tahun_akhir": 2026
   },
   {
-   "instansi": "PT. YAWIRAYA BINA MANDIRI",
+   "instansi": "PT Yawiraya Bina Mandiri",
    "kp": 1,
    "magang": 0,
    "bidang": [],
@@ -10715,6 +11026,10 @@
   "karya_utama_internasional": 5,
   "karya_utama_rinci": [
    {
+    "slug": "gati-annisa-hayu",
+    "tahun": 2027
+   },
+   {
     "slug": "adita-utami",
     "tahun": 2026
    },
@@ -10837,7 +11152,46 @@
    "dari_kegiatan": "Pemberdayaan Karang Taruna dalam Mewujudkan Smart Village melalui Implementasi Panel Surya dan IoT untuk Penerangan dan Pengelolaan Air Bersih di Desa Barengkok, Kabupaten Bogor"
   }
  ],
- "presentasi": [],
+ "presentasi": [
+  {
+   "tahun": 2026,
+   "bulan": 11,
+   "judul": "Experimental Study on the Mechanical Performance of PaperCrete with Ceramic Waste Addition as a Sustainable Material",
+   "bentuk": "oral",
+   "kegiatan": "The 3rd International Conference on Sustainable Engineering, Infrastructure, and Development (ICO-SEID 2026)",
+   "tempat": "Jakarta, Indonesia",
+   "tingkat": "internasional",
+   "url": "https://icoseid.universitaspertamina.ac.id/",
+   "penulis": [
+    {
+     "nama": "Gati Annisa Hayu",
+     "slug": "gati-annisa-hayu",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "publikasi": null
+  },
+  {
+   "tahun": 2026,
+   "bulan": 11,
+   "judul": "From office paper waste to cellulose fibre: optimising HVS paper pulp content for improved flexural and compressive performance of cement mortar",
+   "bentuk": "oral",
+   "kegiatan": "The 3rd International Conference on Sustainable Engineering, Infrastructure, and Development",
+   "tempat": "Jakarta, Indonesia",
+   "tingkat": "internasional",
+   "url": "https://icoseid.universitaspertamina.ac.id/",
+   "penulis": [
+    {
+     "nama": "Gati Annisa Hayu",
+     "slug": "gati-annisa-hayu",
+     "peran": "ketua",
+     "korespondensi": false
+    }
+   ],
+   "publikasi": null
+  }
+ ],
  "rekognisi": [
   {
    "tahun": 2026,
@@ -11236,7 +11590,7 @@
    {
     "tahun": 2027,
     "internasional": 0,
-    "nasional": 1,
+    "nasional": 3,
     "wilayah": 0,
     "tanpa_tingkat": 0,
     "pendidikan": 0
@@ -11504,7 +11858,7 @@
     "na1": 0,
     "na2": 2,
     "na3": 0,
-    "na4": 0,
+    "na4": 1,
     "nb1": 0,
     "nb2": 0,
     "nb3": 0

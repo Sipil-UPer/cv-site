@@ -410,6 +410,7 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
   if (!pembimbing && !lainKP && !JENIS[jenis]?.tanpaPembimbing && !JENIS[jenis]?.pembimbingOpsional)
     g.push(jenis === 'kp' || jenis === 'lomba' ? 'Pilih dosen pembimbing, atau pilih "Pembimbing lain" dan tulis namanya (minimal 3 huruf).' : 'Pilih dosen pembimbing.');
   if (jenis === 'kp' && !String(data.instansi || '').trim()) g.push('Isi nama instansi tujuan KP.');
+  if (jenis === 'kp' && data.susulan === 'selesai' && !String(data.bidang_kerja || '').trim()) g.push('Pilih bidang KP, atau tulis sendiri bila tidak ada di daftar.');
   if (jenis === 'lomba') {
     if (!String(data.nama_kegiatan || '').trim()) g.push('Isi nama kegiatan/lomba.');
     if (!data.tingkat) g.push('Pilih tingkat lomba.');
