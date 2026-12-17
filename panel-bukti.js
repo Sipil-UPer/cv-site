@@ -29,7 +29,7 @@
 
 import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=6ca842ca';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=1276c38c';
 import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
 import { BUKTI_SISTEM, saranBelum, urlSaran, halamanSitus } from './bukti-sistem.js?v=ca89d82e';
 import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=f4b9c436';

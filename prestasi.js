@@ -4,7 +4,7 @@
 // Admin tetap bisa mengisi langsung di Data prodi.
 
 import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
-import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
+import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=1276c38c';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
 import { htmlTautanButir, tsBaris } from './tautan-butir.js?v=2d720051';

@@ -79,6 +79,36 @@ export async function buangBuktiLepas(sb, urls, { milik = false } = {}){
   return n;
 }
 
+/**
+ * Lepas PDF SK (pemilik 2026-12-17: bukti SK bisa dihapus dan diganti): catatan pustaka jenis sk dengan tautan itu dihapus dan
+ * berkasnya dibuang ke Sampah Drive. Tidak disentuh bila masih dipakai surat lain atau bukti lain. surat = [{id, arsip_url,
+ * lampiran_url}], id = surat yang melepas. -> { dibuang, alasan }. Galat Drive (mis. jaringan) dilempar: pemanggil berhenti dulu.
+ */
+export async function lepasBerkasSk(sb, url, surat = [], id = null, buang = buangBerkas){
+  if (!url) return { dibuang: false, alasan: '' };
+  if (surat.some(s => s.id !== id && (s.arsip_url === url || s.lampiran_url === url))) return { dibuang: false, alasan: 'masih dipakai surat lain' };
+  const { data, error } = await sb.from('dokumen').select('id').eq('jenis', 'sk').eq('url', url);
+  if (error) throw new Error('Pustaka dokumen gagal dibaca: ' + error.message);
+  const ids = (data || []).map(d => d.id), n = await jumlahRujukan(sb, url);
+  if (n === null) return { dibuang: false, alasan: 'pemakaian berkas tidak bisa diperiksa' };
+  if (n > ids.length) return { dibuang: false, alasan: 'masih dipakai sebagai bukti lain' };
+  if (ids.length) {   // bukti butir yang menautkan dokumen ini ikut terhapus bila dokumennya dihapus
+    const b = await sb.from('butir_bukti').select('id').in('dokumen_id', ids).limit(1);
+    if (b.error || (b.data || []).length) return { dibuang: false, alasan: 'masih dipakai sebagai bukti butir akreditasi' };
+  }
+  let r;
+  try { r = await buang(sb, url); }
+  catch (e) {
+    if (!/khusus peran admin/i.test(e.message || '')) throw e;
+    r = { dibuang: false, alasan: 'hanya admin yang bisa membuang berkas di Drive' };
+  }
+  if (r.dibuang && ids.length) {
+    const h = await sb.from('dokumen').delete().in('id', ids);
+    if (h.error) throw new Error('Berkas sudah dibuang, tetapi catatan pustakanya gagal dihapus: ' + h.error.message);
+  }
+  return { dibuang: !!r.dibuang, alasan: r.alasan || '' };
+}
+
 export const PESAN_SAMPAH = 'Berkas dipindah ke Sampah Drive prodi (bisa dipulihkan 30 hari).';
 
 // Foto prestasi yang tampil di situs publik (pemilik 2026-11-21: foto prestasi mahasiswa sempat hilang dari situs karena

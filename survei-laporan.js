@@ -3,7 +3,7 @@
 // di bawah ambang beserta status tindak lanjutnya. Komentar responden TIDAK dimuat (bisa memuat identitas; hanya untuk admin).
 // Angka dari fungsi yang sama dengan layar Hasil: rekapSurvei, ujiInstrumen, aspekTindakLanjut (survei-kepuasan.js, survei-mutu.js).
 import { para, run, teks, tabel, buatDocx } from './docx-dasar.js?v=d9254d42';
-import { tglPanjang } from './surat.js?v=dd96d40b';
+import { tglPanjang } from './surat.js?v=1b732445';
 
 const f2 = x => x == null ? '—' : (+x).toFixed(2).replace('.', ',');
 const pc = x => x == null ? '—' : `${f2(x)}%`;

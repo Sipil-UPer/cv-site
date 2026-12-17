@@ -53,9 +53,10 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
+<link rel="modulepreload" href="hapus-berkas.js?v=1276c38c">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="surat.js?v=dd96d40b">
+<link rel="modulepreload" href="surat.js?v=1b732445">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="karier.js?v=2e811355">
 <link rel="modulepreload" href="kelas.js?v=213aa5a3">
@@ -67,9 +68,9 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
@@ -110,13 +111,14 @@ addEventListener('error', function (e) {
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { gerbang } from './menu.js?v=3eda039e';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
+import { lepasBerkasSk } from './hapus-berkas.js?v=1276c38c';
 import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
 import { punya } from './koordinator.js?v=462902c1';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua,
   namaDosenDariTeks, bacaTeksPdf, templatLampiran, bacaLampiranExcel, teksRingkas, nomorSkDariTeks,
   peranSk, susunanTim, rincianTimkah, barisTimDariTeks, tanggalSkDariTeks, perihalSkDariTeks, pesanTim, pasangPeranTim }
-  from './surat.js?v=dd96d40b';
+  from './surat.js?v=1b732445';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { drafSkAsisten } from './karier.js?v=2e811355';
 import { drafSkPengajaran, tandaGolongan } from './kelas.js?v=213aa5a3';
@@ -235,8 +237,14 @@ function htmlForm(){
   RINCIAN = x.rincian || null;
   // Unggah = berkas dulu, kolom seperlunya (tanpa kepada, isi, konsep). Draf dan surat dari permohonan selalu lewat Tulis.
   const UNGGAH_JADI = UBAH ? arsip : !PENGAJUAN && MODE === 'unggah', sembunyi = UNGGAH_JADI ? ' style="display:none"' : '';
+  // Bukti yang sudah ada: buka, ganti (pilih PDF baru), atau hapus (pemilik 2026-12-17).
+  const adaBerkas = UBAH && arsip && x.arsip_url;
+  const htmlBukti = adaBerkas ? `<div class="lebar" id="fBukti"><b>Berkas sekarang</b>
+        <div class="alat" style="margin:4px 0"><a class="b kecil" href="${esc(x.arsip_url)}" target="_blank" rel="noopener">Buka</a>
+          <button type="button" class="b kecil bahaya" id="bHapusBukti">Hapus berkas</button><span class="pesan" id="mBukti" role="status"></span></div></div>` : '';
   const htmlArsip = `<div class="lebar form" id="fArsipIsi" style="${arsip || UNGGAH_JADI ? '' : 'display:none'}">
-        ${BOLEH_UNGGAH() ? `<label class="lebar">${UNGGAH_JADI ? '<b>Berkas PDF</b> (nomor, tanggal, nama dosen, dan perannya dibaca dari sini)' : 'Unggah PDF bertanda tangan'}
+        ${htmlBukti}
+        ${BOLEH_UNGGAH() ? `<label class="lebar">${adaBerkas ? '<b>Ganti dengan PDF baru</b> (isian dan peran yang sudah ada tidak ditimpa)' : UNGGAH_JADI ? '<b>Berkas PDF</b> (nomor, tanggal, nama dosen, dan perannya dibaca dari sini)' : 'Unggah PDF bertanda tangan'}
           <input type="file" id="fBerkasUnggah" accept="${esc(UNGGAH.accept)}"></label>` : ''}
         ${UNGGAH_JADI ? '<div class="lebar"><span class="pesan" id="mBacaPdf" role="status"></span></div>' : ''}
         <label>Nomor surat <input type="text" id="fNomor" maxlength="120" value="${esc(x.nomor || '')}"></label>
@@ -337,6 +345,8 @@ async function centangDariPdf(f){
     const teks = await bacaTeksPdf(f);
     if (!teks.trim()) return tulis('mBacaPdf', 'galat', 'PDF tidak memuat teks (hasil pindaian); centang nama secara manual.');
     const xs = namaDosenDariTeks(teks, DOSEN), ids = xs.map(x => x.id), nomor = nomorSkDariTeks(teks);
+    // Saat mengubah surat, peran dosen yang sudah tercatat tidak ditimpa isi PDF.
+    const tetap = new Set(UBAH ? [...document.querySelectorAll('#fDosen input:checked')].map(c => c.value) : []);
     document.querySelectorAll('#fDosen input').forEach(c => { if (ids.includes(c.value)) c.checked = true; }); bukaLain();
     if (nomor && $('fNomor') && !$('fNomor').value.trim()) $('fNomor').value = nomor;   // diperiksa admin
     // PDF surat keputusan: jenis SK terpilih sendiri untuk surat baru (pemilik 2026-12-17: SK fakultas diunggah sebagai bukti).
@@ -348,8 +358,9 @@ async function centangDariPdf(f){
     if (hal && !$('fPerihal').value.trim()) $('fPerihal').value = hal;
     if (tim.length > 1 && !$('fKat').value) $('fKat').value = 'panitia';
     document.querySelectorAll('#fDosen input').forEach(c => { if (tim.some(b => b.id === c.value)) c.checked = true; }); bukaLain();
-    if ($('fKat').value === 'panitia') { TIM.setel(tim); $('fRincian').hidden = true; }
-    tulis('mBacaPdf', xs.length ? 'ok' : 'galat', xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}.${pesanTim(tim)} Periksa sebelum simpan.`
+    if ($('fKat').value === 'panitia') { TIM.setel(tim.filter(b => !tetap.has(b.id))); $('fRincian').hidden = true; }
+    tulis('mBacaPdf', xs.length ? 'ok' : 'galat', xs.length ? `${xs.length} dosen dikenali dan dicentang: ${xs.map(x => x.nama).join(', ')}.${pesanTim(tim)}${
+      UBAH && nomor && $('fNomor')?.value.trim() && nomor !== $('fNomor').value.trim() ? ` Nomor di PDF (${nomor}) berbeda dari isian.` : ''} Periksa sebelum simpan.`
       : 'Tidak ada nama dosen yang dikenali di PDF; centang secara manual.');
   } catch (err) { tulis('mBacaPdf', 'galat', 'PDF tidak terbaca: ' + (err.message || err)); }
 }
@@ -645,9 +656,15 @@ function pasang(){
     };
   });
   on('[data-hapus]', async b => {
-    if (!confirm('Hapus surat ini? Surat yang sudah disahkan tidak bisa dihapus (gunakan Batalkan).')) return;
-    const { error } = await sb.from('surat').delete().eq('id', +b.dataset.hapus);
-    if (error) return alert('Gagal menghapus: ' + error.message);
+    const s = cari(b.dataset.hapus);
+    if (!confirm(`Hapus catatan "${s.perihal}"${s.nomor ? ` (${s.nomor})` : ''}? Catatan hilang dari halaman semua dosen yang disebut dan tidak bisa dikembalikan.${
+      s.arsip_url ? ' PDF-nya dipindah ke Sampah Drive prodi.' : ''}\n\nUntuk memperbaiki isi atau mengganti PDF, pakai Ubah.`)) return;
+    const { data, error } = await sb.from('surat').delete().eq('id', s.id).select('id');
+    if (error || !data?.length) return alert('Gagal menghapus: ' + (error?.message || 'surat ini tidak boleh dihapus.'));
+    if (s.arsip_url) {
+      try { const r = await lepasBerkasSk(sb, s.arsip_url, SURAT, s.id); if (!r.dibuang && r.alasan) alert(`Catatan dihapus. Berkas di Drive dibiarkan: ${r.alasan}.`); }
+      catch (e) { alert('Catatan dihapus, tetapi berkasnya gagal dibuang: ' + (e.message || e)); }
+    }
     await muat(); gambar();
   });
   on('[data-ubah]', b => { UBAH = cari(b.dataset.ubah); PENGAJUAN = null; gambar(); $('form').scrollIntoView(); });
@@ -664,7 +681,9 @@ function pasang(){
     $('bSimpan').onclick = () => simpan(false);
     pasangRincian();
     TIM = pasangPeranTim($('fTim'), { ids: () => [...document.querySelectorAll('#fDosen input:checked')].map(c => c.value), dosen: () => DOSEN,
-      aktif: () => $('fKat').value === 'panitia', awal: RINCIAN || [] });
+      aktif: () => $('fKat').value === 'panitia', awal: RINCIAN || [],
+      lepas: id => { const c = [...document.querySelectorAll('#fDosen input')].find(x => x.value === id); if (c) c.checked = false; } });
+    if ($('bHapusBukti')) $('bHapusBukti').onclick = hapusBukti;
     const aturTim = () => { TIM.gambar(); $('fRincian').hidden = $('fKat').value === 'panitia'; };
     $('fKat').onchange = aturTim; $('fDosen').onchange = () => TIM.gambar(); aturTim();
     if ($('bSimpanAjukan')) $('bSimpanAjukan').onclick = () => simpan(true);
@@ -690,6 +709,20 @@ function pasang(){
   if ($('bSimpanUrut')) $('bSimpanUrut').onclick = simpanUrut;
 }
 
+/** Hapus PDF bukti sebuah arsip; data SK (nomor, dosen, peran) dan isian formulir yang belum disimpan tetap. */
+async function hapusBukti(){
+  const s = UBAH, b = $('bHapusBukti');
+  if (!s?.arsip_url || !confirm('Hapus PDF bukti SK ini? Berkas dipindah ke Sampah Drive prodi (bisa dipulihkan 30 hari) dan tombol Berkas hilang dari halaman dosen yang disebut. Data SK tetap ada.')) return;
+  b.disabled = true; tulis('mBukti', '', 'Menghapus…');
+  try {
+    const r = await lepasBerkasSk(sb, s.arsip_url, SURAT, s.id);
+    const { data, error } = await sb.from('surat').update({ arsip_url: null }).eq('id', s.id).select('id');
+    if (error || !data?.length) throw new Error(error?.message || 'tautan tidak bisa diubah');
+    s.arsip_url = null; if ($('fBerkas')) $('fBerkas').value = '';
+    $('fBukti').innerHTML = `<span class="pesan ok" role="status">${r.dibuang ? 'Berkas dihapus.' : `Tautan dilepas dari SK ini${r.alasan ? `; berkas di Drive dibiarkan (${esc(r.alasan)})` : ''}.`} Pilih PDF baru di bawah, lalu simpan.</span>`;
+  } catch (e) { b.disabled = false; tulis('mBukti', 'galat', 'Gagal menghapus: ' + (e.message || e)); }
+}
+
 async function simpan(ajukan){
   const v = id => $(id)?.value?.trim() ?? '';
   const arsip = $('fArsip').checked;
@@ -708,6 +741,10 @@ async function simpan(ajukan){
     if (!UBAH && !isi.arsip_url && !$('fBerkasUnggah')?.files?.length && !confirm('Belum ada berkas. Simpan tanpa PDF? Dosen tidak bisa membuka berkasnya.')) return;
     if (isi.arsip_url && !/^https:\/\/\S+$/i.test(isi.arsip_url)) return tulis('mForm', 'galat', 'Berkas harus tautan https://');
     const f = [...($('fBerkasUnggah')?.files || [])];
+    // Nomor atau tanggal diperbaiki: catatan pustaka PDF-nya ikut, supaya tidak tertinggal dengan nomor lama.
+    if (UBAH?.arsip_url && (isi.nomor !== UBAH.nomor || isi.tanggal !== String(UBAH.tanggal).slice(0, 10)))
+      await sb.from('dokumen').update({ tahun: +isi.tanggal.slice(0, 4), judul: isi.nomor.slice(0, 120), nomor: isi.nomor, tanggal: isi.tanggal })
+        .eq('jenis', 'sk').eq('url', UBAH.arsip_url);
     if (f.length) {
       try { isi.arsip_url = await unggahSk(isi, f, t => tulis('mForm', '', t)); }
       catch (e) { return tulis('mForm', 'galat', 'Berkas gagal diunggah: ' + (e.message || e)); }

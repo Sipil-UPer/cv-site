@@ -22,7 +22,7 @@
    ===================================================================== */
 import { opsiJenis, kunciDokumen, labelDokumen } from './pustaka-dokumen.js?v=63580dd8';
 import { infoJenis } from './rencana-bukti.js?v=6ca842ca';
-import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
+import { buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=1276c38c';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

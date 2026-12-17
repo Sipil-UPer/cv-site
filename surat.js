@@ -390,9 +390,17 @@ export function pasangPeranTim(wadah, o){
     wadah.innerHTML = `<div class="ket">Peran di tim: tampil di Surat dan SK saya, BKD saya, dan CV tiap dosen.</div>${xs.length
       ? `<table class="ds peran-tim" style="width:auto"><tbody>${xs.map(d => { const p = peran.get(d.id) || 'Anggota', ops = PERAN_TIM.includes(p) ? PERAN_TIM : [...PERAN_TIM, p];
         return `<tr><td>${escH(d.nama_gelar || d.nama)}</td><td><select data-peran-tim="${escH(d.id)}" aria-label="Peran ${escH(d.nama)}">${
-          ops.map(x => `<option${x === p ? ' selected' : ''}>${escH(x)}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table>
+          ops.map(x => `<option${x === p ? ' selected' : ''}>${escH(x)}</option>`).join('')}<option value="__lain">Tulis sendiri…</option></select></td>${
+          o.lepas ? `<td><button type="button" class="b kecil" data-lepas-tim="${escH(d.id)}" aria-label="Keluarkan ${escH(d.nama)} dari tim">Keluarkan</button></td>` : ''}</tr>`; }).join('')}</tbody></table>
         <div class="ket" data-catatan-tim role="status"></div>` : '<div class="ket">Centang dosennya dulu.</div>'}`;
-    wadah.querySelectorAll('[data-peran-tim]').forEach(s => { s.onchange = () => { peran.set(s.dataset.peranTim, s.value); catatan(); }; });
+    wadah.querySelectorAll('[data-peran-tim]').forEach(s => { s.onchange = () => {
+      const id = s.dataset.peranTim;
+      if (s.value !== '__lain') { peran.set(id, s.value); return catatan(); }
+      const t = (prompt('Peran di tim (mis. Penyusun Kriteria 1):') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (t) peran.set(id, t);
+      gambar();
+    }; });
+    wadah.querySelectorAll('[data-lepas-tim]').forEach(b => { b.onclick = () => { o.lepas(b.dataset.lepasTim); gambar(); }; });
     catatan();
   };
   return { gambar, setel: baris => { for (const b of baris) if (b.id) peran.set(b.id, b.peran); gambar(); },

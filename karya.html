@@ -194,18 +194,18 @@
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
-<link rel="modulepreload" href="hapus-berkas.js?v=cfa10ebe">
+<link rel="modulepreload" href="hapus-berkas.js?v=1276c38c">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="manfaat-kerjasama.js?v=c35dc393">
 <link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="prestasi.js?v=9346425c">
+<link rel="modulepreload" href="prestasi.js?v=776bd67f">
 <link rel="modulepreload" href="saran-bukti.js?v=37667d43">
-<link rel="modulepreload" href="bkd.js?v=6358ff48">
+<link rel="modulepreload" href="bkd.js?v=69954f76">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
 <link rel="modulepreload" href="doi-cek.js?v=77a14ed1">
 <link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
-<link rel="modulepreload" href="karya-tampil.js?v=41e37600">
+<link rel="modulepreload" href="karya-tampil.js?v=361d6e09">
 <link rel="modulepreload" href="kelompok-karya.js?v=051a9621">
 <link rel="modulepreload" href="saring-karya.js?v=6b544bac">
 <link rel="modulepreload" href="insentif.js?v=f1ed4bd3">
@@ -222,7 +222,7 @@
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
-<link rel="modulepreload" href="surat.js?v=dd96d40b">
+<link rel="modulepreload" href="surat.js?v=1b732445">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
@@ -268,20 +268,20 @@ const SUPABASE_ANON_KEY = window.SB_KEY;
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { JENIS_BUKTI_KARYA, namaJenisBukti, JENIS_KARYA_PRIVAT, teksAksesBukti } from './rencana-bukti.js?v=6ca842ca';
 import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
-import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
+import { buangBerkas, buangSemua, PESAN_SAMPAH } from './hapus-berkas.js?v=1276c38c';
 import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
 import { pasangContoh, durasiKS } from './manfaat-kerjasama.js?v=c35dc393';
 import { pasangMenu } from './menu.js?v=3eda039e';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { pasangPrestasi } from './prestasi.js?v=9346425c';
+import { pasangPrestasi } from './prestasi.js?v=776bd67f';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
-import { pasangBkd } from './bkd.js?v=6358ff48';
+import { pasangBkd } from './bkd.js?v=69954f76';
 import { htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { cekDoi, pesanDoi, periksaBanyak } from './doi-cek.js?v=77a14ed1';
 import { ISIAN_32, ISIAN_25, ISIAN_74, TINGKAT, FORM, SDGS, saranBuktiIntegrasi } from './form-karya.js?v=4cf6cf19';
 import { barisKarya as htmlBarisKarya, muatBuktiKarya, daftarBuktiKarya as daftarBuktiDari,
   htmlDaftarBukti as htmlDaftarBuktiDari, berkasMilikKarya as berkasMilikDari,
-  pasangHapusBuktiAdmin } from './karya-tampil.js?v=41e37600';
+  pasangHapusBuktiAdmin } from './karya-tampil.js?v=361d6e09';
 import { susunKelompok, presentasiPer } from './kelompok-karya.js?v=051a9621';
 import { saringKarya, daftarNegara, ADA, TANPA } from './saring-karya.js?v=6b544bac';
 // Klaim insentif publikasi (163, pemilik 2026-11-24): panel di Karya saya + centang saat menyimpan publikasi baru.
