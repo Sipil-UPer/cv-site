@@ -9817,9 +9817,21 @@
    "capaian": "Juara 3",
    "tahun": 2025,
    "bulan": 11,
-   "cerita": "",
-   "mahasiswa": [],
-   "pembimbing": []
+   "cerita": "Tim UPERgineer Wannabes, Rania (Teknik Sipil) dan Habib (Teknik Geologi), meraih Juara 3 Civil Paper Competition (CIVAC) pada 9th CREATION 2025 di Universitas Gadjah Mada. Kompetisi ini diikuti 58 tim pada tahap paper, termasuk dari ITB, IPB, UGM, UNDIP, ITS, dan UB. Paper berjudul “ThermoGreen Hub” mengusung bangunan adaptif dengan semen berbahan termoelektrik yang menghasilkan listrik melalui efek Seebeck untuk sensor pemantauan smart vertical farm. Kolaborasi lintas disiplin ini memadukan teknologi material, energi terbarukan, dan pertanian perkotaan berkelanjutan.",
+   "mahasiswa": [
+    "Rania"
+   ],
+   "pembimbing": [
+    {
+     "nama": "Ir. Adita Utami, S.T., M.T.",
+     "slug": "adita-utami"
+    }
+   ],
+   "foto": [
+    "prestasi/1MxF1xS6ecP1g1Ir-QejF95ZCydRIXdkg.jpg",
+    "prestasi/1U5_el9Z9rZeeXmKUj4Pq-gGqp2eWktTP.jpg",
+    "prestasi/1FfdBy2SYNZ8KXs48c58_7Tj5yw7PiVN3.jpg"
+   ]
   },
   {
    "id": 3,
@@ -9828,19 +9840,6 @@
    "bidang": "akademik",
    "tingkat": "nasional",
    "capaian": "Juara 1",
-   "tahun": 2025,
-   "bulan": 11,
-   "cerita": "",
-   "mahasiswa": [],
-   "pembimbing": []
-  },
-  {
-   "id": 4,
-   "kegiatan": "International Concrete Competion (ICC) 2025 - CIVILWEEK UNS 2025",
-   "penyelenggara": "Universitas Sebelas Maret",
-   "bidang": "akademik",
-   "tingkat": "nasional",
-   "capaian": "Juara 3",
    "tahun": 2025,
    "bulan": 11,
    "cerita": "",
@@ -9859,6 +9858,28 @@
    "cerita": "",
    "mahasiswa": [],
    "pembimbing": []
+  },
+  {
+   "id": 4,
+   "kegiatan": "International Concrete Competion (ICC) 2025 - CIVILWEEK UNS 2025",
+   "penyelenggara": "Universitas Sebelas Maret",
+   "bidang": "akademik",
+   "tingkat": "nasional",
+   "capaian": "Juara 3",
+   "tahun": 2025,
+   "bulan": 11,
+   "cerita": "Tim SUPERILLA (Hafidz, Rania, dan Afrizal) meraih Juara 3 International Concrete Competition pada CIVIL WEEK 2025 di Universitas Sebelas Maret (UNS), Surakarta. Inovasinya, “Self Compacting Green Concrete (SCGC)”, adalah beton ramah lingkungan yang mengganti sebagian semen dengan abu vulkanik, CaCO3, dan fly ash, serta sebagian agregat kasar dengan limbah botol plastik. Beton ini dirancang memiliki kuat tekan awal tinggi dan memadat sendiri tanpa pemadatan mekanis. Inovasi ini menjadi upaya tim mengurangi penggunaan semen dan emisi karbon industri semen melalui low-cement concrete.",
+   "mahasiswa": [
+    "Rania",
+    "Afrizal Wahyudi",
+    "Ahmad Hafiz Maulana"
+   ],
+   "pembimbing": [],
+   "foto": [
+    "prestasi/1nFIWr8GwuEXwkkufqclGn7ov58DoUlW1.jpg",
+    "prestasi/1fllf3XTukC2ma3ukbPm8K4amOiKChty9.jpg",
+    "prestasi/1R-Y9jdWVFi7DuLruizvkDWdVkDO-eShB.jpg"
+   ]
   },
   {
    "id": 2,
@@ -9882,9 +9903,18 @@
    "capaian": "Harapan 2",
    "tahun": 2025,
    "bulan": 5,
-   "cerita": "",
-   "mahasiswa": [],
-   "pembimbing": []
+   "cerita": "Tim Pertamina Energi (Herdian, Dachi, dan Rania) meraih Juara Harapan 2 Lomba Beton Nasional pada Civil National Expo (CNE) 2025 di Universitas Tarumanagara, bersaing dengan berbagai perguruan tinggi, termasuk ITS, ITB, dan UGM. Tim mengusung inovasi “Pemanfaatan Polypropylene (Sedotan Plastik) pada Penggunaan Beton Ringan Mutu Tinggi”, yang menggabungkan beton ringan berkekuatan tinggi dengan pemanfaatan limbah sedotan plastik. Inovasi ini menawarkan alternatif material konstruksi yang memiliki performa struktural sekaligus lebih ramah lingkungan.",
+   "mahasiswa": [
+    "Rania",
+    "Andreas Dwi Putra Dachi",
+    "Herdian Fajar Saputra"
+   ],
+   "pembimbing": [],
+   "foto": [
+    "prestasi/15NAXjoug9LM80mMUCPsMZL2tgKrDQUWF.jpg",
+    "prestasi/1yZQ6QlZenXb5TK0qxH5anuvLrc95GOVI.jpg",
+    "prestasi/1TCckNuv2nq5d5aBNrwWQH_5j6si39TcU.jpg"
+   ]
   },
   {
    "id": 8,
@@ -10531,6 +10561,13 @@
    "slug": "vani-arliani",
    "nama": "Vani Arliani",
    "tahun": 2026,
+   "tingkat": "nasional",
+   "jumlah": 1
+  },
+  {
+   "slug": "adita-utami",
+   "nama": "Adita Utami",
+   "tahun": 2025,
    "tingkat": "nasional",
    "jumlah": 1
   }
