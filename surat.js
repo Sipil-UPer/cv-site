@@ -357,6 +357,16 @@ export function tanggalSkDariTeks(teks){
   if (!m || +m[1] < 1 || +m[1] > 31) return null;
   return `${m[3]}-${String(BULAN.findIndex(b => b.toLowerCase() === m[2].toLowerCase()) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
+/**
+ * Perihal SK dari judulnya: teks sesudah TENTANG sampai nama fakultas/universitas, "Dengan rahmat", atau Menimbang, ditulis huruf
+ * besar di awal kata (singkatan umum tetap). null bila tidak ada; admin memeriksa sebelum menyimpan.
+ */
+export function perihalSkDariTeks(teks){
+  const m = String(teks ?? '').replace(/\s+/g, ' ').match(/\bTENTANG\s+(.{3,300}?)\s+(?:FAKULTAS|UNIVERSITAS|DENGAN RAHMAT|DEKAN|REKTOR|MENIMBANG|Menimbang)\b/);
+  if (!m || m[1] !== m[1].toUpperCase()) return null;   // judul SK huruf besar semua; "tentang" di badan surat tidak dipakai
+  const tetap = /^(TA|KP|PKM|MK|MKU|S1|S2|MBKM|LAM|LED|LKPS|GKM|SPMI|CPL|RPS|[IVX]+)$/, kecil = /^(DAN|DI|KE|PADA|UNTUK|DARI|DALAM|YANG|ATAU)$/;
+  return m[1].split(' ').map((w, i) => (tetap.test(w) ? w : i && kecil.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase())).join(' ').replace(/[\s,.;:]+$/, '');
+}
 /** Ringkasan hasil baca susunan tim untuk pesan di formulir ('' bila tidak ada baris). */
 export function pesanTim(baris = []){
   if (!baris.length) return '';

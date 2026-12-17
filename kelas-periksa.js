@@ -2,7 +2,7 @@
 // kelas saya di Mata kuliah saya. Aturannya sama dengan Pantauan semester (pantauan-semester.js pantauanSemester); bedanya hanya
 // data yang dimuat: kelas milik dosen itu saja. Tabel yang belum terbaca = langkah itu tidak ditampilkan (null), bukan "belum".
 import { pantauanSemester, teksJurnal, LABEL_JURNAL } from './pantauan-semester.js?v=601f2570';
-import { rencanaRps } from './jurnal.js?v=26b1ecdc';
+import { rencanaRps } from './jurnal.js?v=9f7e9b40';
 
 const hariIniWib = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 

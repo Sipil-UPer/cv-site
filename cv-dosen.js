@@ -42,7 +42,7 @@ export function urlProfil(kunci, nilai){
 }
 /** URL DOI baku dari '10.x/…', 'doi:10.x/…', atau 'https://(dx.)doi.org/10.x/…'. */
 // DOI dibakukan di tautan-publikasi.js (DOI di dalam alamat penerbit ikut dikenali; pemeriksaan situs 2026-11-28).
-import { peranSk } from './surat.js?v=1c2678d5';
+import { peranSk } from './surat.js?v=dd96d40b';
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
 export { urlDoi };
 // Sel tabel berisi tautan (docx-dasar.js tabel: { xml, teks }).

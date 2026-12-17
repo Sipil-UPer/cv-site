@@ -55,7 +55,7 @@
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="surat.js?v=1c2678d5">
+<link rel="modulepreload" href="surat.js?v=dd96d40b">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="karier.js?v=2e811355">
 <link rel="modulepreload" href="kelas.js?v=213aa5a3">
@@ -115,8 +115,8 @@ import { punya } from './koordinator.js?v=462902c1';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua,
   namaDosenDariTeks, bacaTeksPdf, templatLampiran, bacaLampiranExcel, teksRingkas, nomorSkDariTeks,
-  peranSk, susunanTim, rincianTimkah, barisTimDariTeks, tanggalSkDariTeks, pesanTim, pasangPeranTim }
-  from './surat.js?v=1c2678d5';
+  peranSk, susunanTim, rincianTimkah, barisTimDariTeks, tanggalSkDariTeks, perihalSkDariTeks, pesanTim, pasangPeranTim }
+  from './surat.js?v=dd96d40b';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { drafSkAsisten } from './karier.js?v=2e811355';
 import { drafSkPengajaran, tandaGolongan } from './kelas.js?v=213aa5a3';
@@ -128,6 +128,7 @@ const TH = +hariIniWIB().slice(0, 4);
 
 let SAYA = null, JENIS = [], SURAT = [], URUT = [], DOSEN = [], PRODI = {}, ADA = true, UBAH = null, PENGAJUAN = null;
 let RINCIAN = null;   // lampiran tabel surat di formulir (209)
+let MODE = 'unggah';   // formulir: 'unggah' surat/SK yang sudah jadi (bawaan, pemilik 2026-12-17) atau 'tulis' surat baru
 let TIM = null;       // pemilih peran ketua/sekretaris/anggota di formulir (pemilik 2026-12-17)
 let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' }, SARING_CARI = { ta: '', semester: '', kategori: '', cari: '' };
 const ADMIN = () => SAYA?.peran === 'admin';
@@ -232,40 +233,49 @@ function htmlForm(){
   const x = UBAH || { jenis: PENGAJUAN ? 'surat_mahasiswa' : (JENIS.find(j => j.aktif)?.kode || ''), dosen_ids: [], status: 'draf', ...(PENGAJUAN?.isi || {}) };
   const arsip = x.status === 'arsip';
   RINCIAN = x.rincian || null;
-  return `<section class="kartu" id="form"><h2>${UBAH ? 'Ubah surat' : 'Tulis surat'}</h2>
-    <p class="ket"><b>SK:</b> prodi hanya menyusun lampiran untuk memo ke fakultas. Simpan draf, unduh <b>Lampiran (Word)</b>, kirim bersama memo;
+  // Unggah = berkas dulu, kolom seperlunya (tanpa kepada, isi, konsep). Draf dan surat dari permohonan selalu lewat Tulis.
+  const UNGGAH_JADI = UBAH ? arsip : !PENGAJUAN && MODE === 'unggah', sembunyi = UNGGAH_JADI ? ' style="display:none"' : '';
+  const htmlArsip = `<div class="lebar form" id="fArsipIsi" style="${arsip || UNGGAH_JADI ? '' : 'display:none'}">
+        ${BOLEH_UNGGAH() ? `<label class="lebar">${UNGGAH_JADI ? '<b>Berkas PDF</b> (nomor, tanggal, nama dosen, dan perannya dibaca dari sini)' : 'Unggah PDF bertanda tangan'}
+          <input type="file" id="fBerkasUnggah" accept="${esc(UNGGAH.accept)}"></label>` : ''}
+        ${UNGGAH_JADI ? '<div class="lebar"><span class="pesan" id="mBacaPdf" role="status"></span></div>' : ''}
+        <label>Nomor surat <input type="text" id="fNomor" maxlength="120" value="${esc(x.nomor || '')}"></label>
+        <label>Tanggal surat <input type="date" id="fTanggal" value="${esc(x.tanggal || '')}"></label>
+        <label class="lebar">${BOLEH_UNGGAH() ? 'atau tautan berkasnya' : 'Tautan berkas bertanda tangan'} (https, mis. Google Drive) <input type="url" id="fBerkas" value="${esc(x.arsip_url || '')}"></label>
+      </div>`;
+  return `<section class="kartu" id="form"><h2>${UBAH ? 'Ubah surat' : UNGGAH_JADI ? 'Unggah SK atau surat yang sudah jadi' : 'Tulis surat'}</h2>
+    ${UBAH || PENGAJUAN ? '' : `<div class="alat" role="group" aria-label="Cara mencatat surat"><button type="button" class="b${UNGGAH_JADI ? ' utama' : ''}" data-mode="unggah" aria-pressed="${UNGGAH_JADI}">Unggah yang sudah jadi</button>
+      <button type="button" class="b${UNGGAH_JADI ? '' : ' utama'}" data-mode="tulis" aria-pressed="${!UNGGAH_JADI}">Tulis baru</button></div>`}
+    ${UNGGAH_JADI ? `<p class="ket">Untuk SK dari fakultas atau surat yang sudah ditandatangani. Pilih PDF-nya, periksa isian yang terbaca, lalu simpan. Dosen yang disebut
+      melihat berkas dan perannya di <b>Surat dan SK saya</b>.</p>` : ''}
+    <p class="ket"${sembunyi}><b>SK:</b> prodi hanya menyusun lampiran untuk memo ke fakultas. Simpan draf, unduh <b>Lampiran (Word)</b>, kirim bersama memo;
       sesudah fakultas menandatangani, klik <b>Unggah SK bertanda tangan</b> (nomor dan tanggal SK fakultas, PDF, dosen yang disebut).
       <b>Surat lain:</b> simpan sebagai draf, lalu <b>ajukan</b> ke Kaprodi; nomor dan tanggal diberikan otomatis saat disahkan. Sampai templat per jenis tersedia, Word memakai bentuk umum: kop, nomor, perihal,
       kepada, isi, daftar nama, tanda tangan ber-QR.${PENGAJUAN ? ` <b>${esc(PENGAJUAN.label || `Dari permohonan mahasiswa #${PENGAJUAN.id}.`)}</b>` : ''}</p>
     <div class="form">
+      ${UNGGAH_JADI ? htmlArsip : ''}
       <label>Jenis <select id="fJenis">${opsiJenis(x.jenis)}</select></label>
       <label class="lebar">Perihal (tampil di halaman verifikasi publik; jangan memuat data pribadi)
         <input type="text" id="fPerihal" maxlength="300" value="${esc(x.perihal || '')}" placeholder="mis. Pembimbing tugas akhir semester Genap 2026/2027"></label>
-      <label class="lebar">Kepada (satu baris per baris surat; kosongkan untuk SK)
+      <label class="lebar"${sembunyi}>Kepada (satu baris per baris surat; kosongkan untuk SK)
         <textarea id="fTujuan" rows="2" maxlength="500">${esc(x.tujuan || '')}</textarea></label>
-      <label class="lebar">Isi surat (paragraf dipisah baris baru; untuk SK tulis Menimbang, Mengingat, Memutuskan)
+      <label class="lebar"${sembunyi}>Isi surat (paragraf dipisah baris baru; untuk SK tulis Menimbang, Mengingat, Memutuskan)
         <textarea id="fIsi" rows="9" maxlength="20000">${esc(x.isi || '')}</textarea></label>
       <div class="lebar"><div class="ket">Dosen yang disebut (SK, surat tugas): tampil di lampiran Word dan di halaman Surat dan SK dosen itu.</div>
         <div class="alat" style="margin:4px 0"><input type="search" id="fCariDosen" placeholder="Saring nama dosen">
-          <label class="b kecil" title="Nama dosen di PDF SK (dengan atau tanpa gelar) atau NIDN-nya dicentang otomatis">Baca nama dari PDF
-            <input type="file" id="fBacaPdf" accept=".pdf,application/pdf" hidden></label><span class="pesan" id="mBacaPdf" role="status"></span></div>
+          <label class="b kecil"${sembunyi} title="Nama dosen di PDF SK (dengan atau tanpa gelar) atau NIDN-nya dicentang otomatis">Baca nama dari PDF
+            <input type="file" id="fBacaPdf" accept=".pdf,application/pdf" hidden></label>${UNGGAH_JADI ? '' : '<span class="pesan" id="mBacaPdf" role="status"></span>'}</div>
         <div class="pilih-dosen" id="fDosen">${htmlPilihDosen(new Set(x.dosen_ids || []))}</div></div>
       <div class="lebar" id="fTim" hidden></div>
       <div class="lebar" id="fRincian">${htmlRincian()}</div>
-      <label class="lebar">Lampiran atau konsep (tautan https, mis. Google Drive; opsional)
+      <label class="lebar"${sembunyi}>Lampiran atau konsep (tautan https, mis. Google Drive; opsional)
         <input type="url" id="fLampiran" value="${esc(x.lampiran_url || '')}"></label>
       ${htmlMeta(x, 'f')}
-      <label class="lebar" style="flex-direction:row;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="fArsip"${arsip ? ' checked' : ''}${UBAH && !arsip ? ' disabled' : ''}>
+      <label class="lebar" style="${UNGGAH_JADI ? 'display:none' : 'flex-direction:row;gap:8px;align-items:center;color:var(--ink)'}"><input type="checkbox" id="fArsip"${arsip || UNGGAH_JADI ? ' checked' : ''}${UBAH && !arsip ? ' disabled' : ''}>
         Surat lama atau sudah ditandatangani di luar situs (dicatat sebagai arsip dengan nomor yang tertulis di surat; tanpa QR)</label>
-      <div class="lebar form" id="fArsipIsi" style="${arsip ? '' : 'display:none'}">
-        <label>Nomor surat <input type="text" id="fNomor" maxlength="120" value="${esc(x.nomor || '')}"></label>
-        <label>Tanggal surat <input type="date" id="fTanggal" value="${esc(x.tanggal || '')}"></label>
-        <label class="lebar">Berkas bertanda tangan (tautan https) <input type="url" id="fBerkas" value="${esc(x.arsip_url || '')}"></label>
-        ${BOLEH_UNGGAH() ? `<label class="lebar">atau unggah PDF-nya (disimpan di pustaka dokumen prodi, jenis SK; tautan terisi otomatis)
-          <input type="file" id="fBerkasUnggah" accept="${esc(UNGGAH.accept)}"></label>` : ''}
-      </div></div>
-    <div class="alat"><button type="button" class="b utama" id="bSimpan">${UBAH ? 'Simpan perubahan' : 'Simpan draf'}</button>
-      ${!arsip ? `<button type="button" class="b" id="bSimpanAjukan"${SK_JENIS(x.jenis) ? ' style="display:none"' : ''}>Simpan dan ajukan</button>` : ''}
+      ${UNGGAH_JADI ? '' : htmlArsip}</div>
+    <div class="alat"><button type="button" class="b utama" id="bSimpan">${UBAH ? 'Simpan perubahan' : UNGGAH_JADI ? 'Simpan' : 'Simpan draf'}</button>
+      ${!arsip && !UNGGAH_JADI ? `<button type="button" class="b" id="bSimpanAjukan"${SK_JENIS(x.jenis) ? ' style="display:none"' : ''}>Simpan dan ajukan</button>` : ''}
       ${UBAH || PENGAJUAN ? '<button type="button" class="b" id="bBatal">Batal</button>' : ''}<span class="pesan" id="mForm" role="status"></span></div></section>`;
 }
 
@@ -334,6 +344,8 @@ async function centangDariPdf(f){
     if (sk && !UBAH && !PENGAJUAN && !SK_JENIS($('fJenis').value) && /\bsurat\s+keputusan\b|\/SK\//i.test(teks.slice(0, 1500))) { $('fJenis').value = sk.kode; $('fJenis').dispatchEvent(new Event('change')); }
     const tgl = tanggalSkDariTeks(teks), tim = SK_JENIS($('fJenis').value) ? barisTimDariTeks(teks, DOSEN) : [];
     if (tgl && $('fTanggal') && !$('fTanggal').value) $('fTanggal').value = tgl;
+    const hal = perihalSkDariTeks(teks);
+    if (hal && !$('fPerihal').value.trim()) $('fPerihal').value = hal;
     if (tim.length > 1 && !$('fKat').value) $('fKat').value = 'panitia';
     document.querySelectorAll('#fDosen input').forEach(c => { if (tim.some(b => b.id === c.value)) c.checked = true; }); bukaLain();
     if ($('fKat').value === 'panitia') { TIM.setel(tim); $('fRincian').hidden = true; }
@@ -481,7 +493,8 @@ function htmlPengaturan(){
 
 function gambar(){
   if (!ADA) { $('isi').innerHTML = '<p class="kosong">Tabel belum ada: jalankan supabase/201-patch-surat-sk-prodi.sql.</p>'; return; }
-  $('isi').innerHTML = htmlTanda() + htmlForm() + htmlAgenda() + htmlSaya() + htmlCariSk() + htmlPengaturan();
+  const adaTanda = SURAT.some(s => s.status === 'diajukan');   // tanpa antrean, formulir di atas
+  $('isi').innerHTML = (adaTanda ? htmlTanda() : '') + htmlForm() + htmlAgenda() + (adaTanda ? '' : htmlTanda()) + htmlSaya() + htmlCariSk() + htmlPengaturan();
   pasang();
 }
 
@@ -646,6 +659,7 @@ function pasang(){
       `<li>${esc(new Date(x.waktu).toLocaleString('id-ID'))}: ${esc(x.aksi)} oleh ${esc(x.oleh_nama || '?')}${x.catatan ? ` — ${esc(x.catatan)}` : ''}</li>`).join('')}</ul>`
       : '<div class="ket">Belum ada riwayat.</div>';
   });
+  on('[data-mode]', b => { if (b.dataset.mode !== MODE) { MODE = b.dataset.mode; gambar(); } });
   if ($('bSimpan')) {
     $('bSimpan').onclick = () => simpan(false);
     pasangRincian();
@@ -690,7 +704,8 @@ async function simpan(ajukan){
   Object.assign(isi, meta.isi);
   if (arsip) {
     Object.assign(isi, { status: 'arsip', nomor: v('fNomor'), tanggal: v('fTanggal') || null, arsip_url: v('fBerkas') || null });
-    if (!isi.nomor || !isi.tanggal) return tulis('mForm', 'galat', 'Surat arsip perlu nomor dan tanggal surat.');
+    if (!isi.nomor || !isi.tanggal) return tulis('mForm', 'galat', 'Isi nomor dan tanggal surat.');
+    if (!UBAH && !isi.arsip_url && !$('fBerkasUnggah')?.files?.length && !confirm('Belum ada berkas. Simpan tanpa PDF? Dosen tidak bisa membuka berkasnya.')) return;
     if (isi.arsip_url && !/^https:\/\/\S+$/i.test(isi.arsip_url)) return tulis('mForm', 'galat', 'Berkas harus tautan https://');
     const f = [...($('fBerkasUnggah')?.files || [])];
     if (f.length) {
