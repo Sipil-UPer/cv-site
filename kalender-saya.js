@@ -1,6 +1,6 @@
 // Acara milik pengguna (Kalender saya) untuk kalender.html?saya=1 dan kotak Pekan ini di ruang-kerja.html
 // (pemilik 2026-12-02, halaman depan tahap 2): satu pemuat supaya isi keduanya sama. Tabel yang belum ada = kosong.
-import { kumpulkanAcara, saringSaya, acaraBerhalangan, acaraSidangTa } from './kalender.js?v=7e427fc8';
+import { kumpulkanAcara, saringSaya, acaraBerhalangan, acaraSidangTa, keIcs } from './kalender.js?v=7e427fc8';
 import { ujianSaya } from './ujian.js?v=f1b4b201';
 import { pertemuanKuliah } from './jadwal-kuliah.js?v=52dee613';
 
@@ -68,4 +68,21 @@ export async function muatPekanSaya(sb, saya, rentang = null){
     muatSidangTaSaya(sb, saya, R)]);
   const d = saringSaya({ kegiatan: kg.data, rapat: rp.data, libur: lb.data, pesertaRapat: ps.data, kegiatanDosen: kd.data }, saya);
   return kumpulkanAcara({ ...d, kuliah, ujian, sidangTa, berhalangan: acaraBerhalangan(bt.data, br.data, sl.data) }, { ...saya, peran: 'dosen' });
+}
+
+// Tautan langganan kalender (289-patch-kalender-langganan.sql, pemilik 2026-12-18): isi = acara muatPekanSaya (Kalender saya
+// tanpa tenggat; tenggat ada di Tugas saya) dari sebulan lalu sampai setahun ke depan, tanggal WIB. Dipakai kalender.html (Buat
+// atau Perbarui) dan tools/kalender_langganan.mjs (tiap jam, GitHub Actions), jadi isi keduanya sama.
+export const LANGGANAN_HARI = { lalu: 31, depan: 366 };
+export function rentangLangganan(kini = new Date()){
+  const w = new Date(kini.getTime() + 7 * 3600e3);
+  const tgl = n => new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate() + n)).toISOString().slice(0, 10);
+  return { dari: tgl(-LANGGANAN_HARI.lalu), sampai: tgl(LANGGANAN_HARI.depan) };
+}
+/** -> { ics, jumlah }. saya = { id, nidn, email, nama }; situs = alamat situs berakhiran '/' (tautan acara, domain UID). */
+export async function icsLangganan(sb, saya, { kini = new Date(), situs = '', prodi = '' } = {}){
+  const r = rentangLangganan(kini);
+  const xs = (await muatPekanSaya(sb, saya, r)).filter(a => a.selesai >= r.dari && a.mulai <= r.sampai);
+  const domain = situs ? new URL(situs).hostname : 'cv-prodi';
+  return { ics: keIcs(xs, { nama: `Kalender saya ${prodi}`.trim(), domain, kini, situs }), jumlah: xs.length };
 }

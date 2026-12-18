@@ -418,7 +418,10 @@ function layarUtama(){
   });
   // Tautan langsung ke tab: karya.html#saya, #bkd (dari Tugas saya di Ruang kerja).
   const awal = location.hash.slice(1), tb = awal && app.querySelector(`nav.tabs button[data-t="${CSS.escape(awal)}"]`);
-  if(tb) tb.click(); else buka('publikasi');
+  // karya.html#ubah=<id> (pemilik 2026-12-18): admin mengoreksi karya dosen langsung dari halaman Verifikasi.
+  const idUbah = saya.peran === 'admin' && (awal.match(/^ubah=([0-9a-f-]{36})$/i) || [])[1];
+  if(idUbah){ history.replaceState(null, '', location.pathname); bukaUbah(idUbah, 'admin'); }
+  else if(tb) tb.click(); else buka('publikasi');
 }
 
 // Semua kunci FORM diarahkan ke tampilForm secara dinamis, sehingga

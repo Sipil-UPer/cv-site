@@ -3143,6 +3143,22 @@ function klienAsli(){
         simpan(); return Promise.resolve({ data: 'tercatat', error: null }); }
       if (nama === 'prestasi_mirip') return Promise.resolve({ data: [], error: null });
       if (nama === 'jumlah_rujukan') return Promise.resolve({ data: 0, error: null });
+      // 289: langganan kalender, tiruan (token acak; isi .ics disimpan seperti di basis data).
+      if (nama.startsWith('kalender_langganan_')) {
+        const e = String(email()).toLowerCase(), d = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
+        if (!d) return Promise.resolve({ data: null, error: { message: 'Masuk dulu.' } });
+        DB.kalender_langganan = DB.kalender_langganan || [];
+        let r = DB.kalender_langganan.find(x => x.dosen_id === d.id);
+        if (nama === 'kalender_langganan_saya') return Promise.resolve({ data: r ? { token: r.token, dibuat: r.dibuat, diperbarui: r.diperbarui, diambil: null } : null, error: null });
+        if (nama === 'kalender_langganan_buat') {
+          if (!r) { r = { dosen_id: d.id, dibuat: new Date().toISOString() }; DB.kalender_langganan.push(r); }
+          if (!r.token || a?.p_ganti) Object.assign(r, { token: crypto.randomUUID(), ics: null, diperbarui: null });
+          simpan(); return Promise.resolve({ data: r.token, error: null });
+        }
+        if (nama === 'kalender_langganan_isi') { if (!r) return Promise.resolve({ data: null, error: { message: 'Buat tautan langganan dulu.' } });
+          Object.assign(r, { ics: a.p_ics, diperbarui: new Date().toISOString() }); simpan(); return Promise.resolve({ data: null, error: null }); }
+        if (nama === 'kalender_langganan_hapus') { DB.kalender_langganan = DB.kalender_langganan.filter(x => x !== r); simpan(); return Promise.resolve({ data: null, error: null }); }
+      }
       if (nama === 'cari_sha256') return Promise.resolve({ data: [], error: null });
       // ---- Pengajaran dan SK (uji alur semester 2026-11-28): aturan dan pesan sama dengan SQL; diuji penuh di PGlite. ----
       {

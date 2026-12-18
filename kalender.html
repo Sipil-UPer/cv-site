@@ -81,7 +81,7 @@
 <link rel="modulepreload" href="kalender.js?v=7e427fc8">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=a8c87ced">
-<link rel="modulepreload" href="kalender-saya.js?v=d8ac5e9b">
+<link rel="modulepreload" href="kalender-saya.js?v=e8ba5d40">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=bacabfcb">
@@ -136,7 +136,7 @@ import { tglID } from './masa-berlaku.js?v=f752e66d';
 import { JENIS_ACARA, JENIS_KEGIATAN, kumpulkanAcara, acaraPada, kisiBulan, isoTanggal, keIcs, saringSaya, acaraBerhalangan, pengingatKegiatan } from './kalender.js?v=7e427fc8';
 import { JENIS_LIBUR, petaLibur, tanggalAntara, bacaCsvLibur, csvLibur } from './hari-libur.js?v=471c2bba';
 import { hariISO } from './jadwal-berhalangan.js?v=a8c87ced';
-import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya } from './kalender-saya.js?v=d8ac5e9b';
+import { muatKuliahSaya, muatUjianSaya, muatSidangTaSaya, icsLangganan } from './kalender-saya.js?v=e8ba5d40';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -492,8 +492,8 @@ function gambar(){
       Kegiatan yang ditugaskan ke dosen tertentu juga muncul di <a href="kalender.html?saya=1">Kalender saya</a> mereka.`}
       Jadwal mengajar saya: kelas Anda dari Jadwal kuliah yang sudah disahkan Kaprodi, tiap minggu pada masa kuliah (Kalender akademik), tanpa hari libur.
       Berkas .ics berisi acara sebulan lalu sampai setahun ke depan sesuai centang di atas; impor di Google Calendar lewat
-      Setelan › Impor &amp; ekspor. Berkas ini tidak tersinkron otomatis: unduh dan impor lagi bila ada perubahan.</p></section>
-    ${PRIBADI ? '' : htmlAdmin() + htmlLibur()}`;
+      Setelan › Impor &amp; ekspor. Berkas ini tidak tersinkron otomatis: unduh dan impor lagi bila ada perubahan.${PRIBADI ? ' Supaya selalu terbaru, pakai Langganan kalender di bawah.' : ''}</p></section>
+    ${PRIBADI ? htmlLangganan() : htmlAdmin() + htmlLibur()}`;
   const geser = arah => {
     if (MODE === 'bulan') { M += arah; if (M < 1) { M = 12; Y -= 1; } if (M > 12) { M = 1; Y += 1; } PILIH = isoTanggal(Y, M, 1); }
     else pilihTanggal(geserHari(PILIH, MODE === 'pekan' ? 7 * arah : arah));
@@ -509,7 +509,59 @@ function gambar(){
   $('ics').onclick = unduhIcs;
   document.querySelectorAll('[data-s]').forEach(c => c.onchange = () => { c.checked ? TAMPIL.add(c.dataset.s) : TAMPIL.delete(c.dataset.s); gambarKalender(); });
   gambarKalender();
-  if (!PRIBADI) pasangAdmin();
+  if (!PRIBADI) pasangAdmin(); else pasangLangganan();
+}
+
+// ---------- Langganan kalender (289, pemilik 2026-12-18): tautan .ics pribadi untuk Outlook, Google Calendar, ponsel ----------
+// undefined = fitur belum siap (patch 289 belum dijalankan); null = belum berlangganan; selain itu { token, diperbarui, diambil }.
+let LANGGANAN, PESAN_L = null;
+const APPS = String(window.UPLOAD_URL || '').trim();
+const waktuL = s => new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+async function muatLangganan(){ const { data, error } = await sb.rpc('kalender_langganan_saya'); LANGGANAN = error ? undefined : (data || null); }
+function htmlLangganan(){
+  const judul = '<h2>Langganan kalender (Outlook, Google Calendar, ponsel)</h2>';
+  if (LANGGANAN === undefined || !APPS) return `<section class="kartu" id="kLangganan">${judul}<p class="kosong">Belum tersedia${
+    ADMIN ? (APPS ? ': jalankan supabase/289-patch-kalender-langganan.sql.' : ': alamat Apps Script (UPLOAD_URL di config.js) belum diisi.') : '.'}</p></section>`;
+  const u = LANGGANAN ? `${APPS}?kal=${LANGGANAN.token}` : '';
+  return `<section class="kartu" id="kLangganan">${judul}
+    <p class="ket">Tautan pribadi untuk berlangganan Kalender saya di Outlook akun kampus, Google Calendar, atau kalender ponsel. Isinya disusun ulang
+      tiap jam: jadwal mengajar, rapat, kegiatan dan agenda, ujian, seminar/sidang TA, berhalangan, dan hari libur, dari sebulan lalu sampai setahun ke
+      depan (tenggat tidak ikut; lihat Tugas saya). Aplikasi kalender mengambil pembaruan sendiri, biasanya beberapa jam sekali. Kalender langganan
+      tidak tampil di Teams. Langkah pemasangan: <a href="panduan.html#kalender-langganan">Panduan › Langganan kalender</a>.</p>
+    ${u ? `<div class="alat"><input type="text" id="lUrl" readonly value="${esc(u)}" style="flex:1;min-width:260px" aria-label="Tautan langganan kalender">
+        <button class="b utama" id="lSalin">Salin tautan</button></div>
+      <p class="ket">Rahasiakan tautan ini: siapa pun yang memegangnya bisa melihat isi kalender Anda. ${LANGGANAN.diperbarui
+        ? `Isi terakhir disusun ${esc(waktuL(LANGGANAN.diperbarui))}.` : 'Isi belum disusun: tekan Perbarui isi sekarang.'} ${LANGGANAN.diambil
+        ? `Terakhir diambil aplikasi kalender ${esc(waktuL(LANGGANAN.diambil))}.` : 'Belum pernah diambil aplikasi kalender.'}</p>
+      <div class="alat"><button class="b" id="lPerbarui">Perbarui isi sekarang</button><button class="b" id="lGanti">Ganti tautan</button>
+        <button class="b bahaya" id="lHapus">Hentikan langganan</button><span class="msg" id="mL" role="status"></span></div>`
+    : `<div class="alat"><button class="b utama" id="lBuat">Buat tautan langganan</button><span class="msg" id="mL" role="status"></span></div>`}</section>`;
+}
+async function isiLangganan(){
+  const { ics, jumlah } = await icsLangganan(sb, SAYA, { situs: new URL('.', location.href).href, prodi: PRODI });
+  const { error } = await sb.rpc('kalender_langganan_isi', { p_ics: ics });
+  if (error) throw error;
+  return jumlah;
+}
+function pasangLangganan(){
+  const tulisL = (k, t) => { if ($('mL')) { $('mL').className = 'msg ' + k; $('mL').textContent = t; } };
+  if (PESAN_L) { tulisL('ok', PESAN_L); PESAN_L = null; }
+  const jalan = async (b, kerja) => {
+    b.disabled = true; tulisL('', 'Menyusun…');
+    try { PESAN_L = await kerja(); } catch (e) { b.disabled = false; return tulisL('buruk', 'Gagal: ' + (e.message || e)); }
+    await muatLangganan(); gambar(); $('kLangganan')?.scrollIntoView({ block: 'nearest' });
+  };
+  const buat = async ganti => { const r = await sb.rpc('kalender_langganan_buat', { p_ganti: ganti }); if (r.error) throw r.error;
+    const n = await isiLangganan(); return `${ganti ? 'Tautan baru dibuat' : 'Tautan dibuat'} (${n} acara). Salin, lalu pasang di aplikasi kalender Anda.`; };
+  $('lBuat')?.addEventListener('click', e => jalan(e.currentTarget, () => buat(false)));
+  $('lPerbarui')?.addEventListener('click', e => jalan(e.currentTarget, async () => `Isi diperbarui (${await isiLangganan()} acara). Aplikasi kalender mengambilnya pada pembaruan berikutnya.`));
+  $('lGanti')?.addEventListener('click', e => { if (confirm('Ganti tautan? Tautan lama langsung berhenti berlaku; pasang ulang langganan di aplikasi kalender dengan tautan baru.')) jalan(e.currentTarget, () => buat(true)); });
+  $('lHapus')?.addEventListener('click', e => { if (confirm('Hentikan langganan? Tautan berhenti berlaku dan kalender di aplikasi Anda menjadi kosong. Hapus juga kalendernya dari aplikasi.'))
+    jalan(e.currentTarget, async () => { const r = await sb.rpc('kalender_langganan_hapus'); if (r.error) throw r.error; return 'Langganan dihentikan.'; }); });
+  $('lSalin')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('lUrl').value); tulisL('ok', 'Tautan disalin.'); }
+    catch { $('lUrl').select(); tulisL('', 'Tekan Ctrl+C untuk menyalin.'); }
+  });
 }
 
 async function muat(){
@@ -547,6 +599,7 @@ async function muat(){
     DATA = { ...saringSaya({ ...DATA, pesertaRapat: ps.data, kegiatanDosen: kd.data }, SAYA), berhalangan: acaraBerhalangan(bt.data, br.data, sl.data),
              ujian: await muatUjianSaya(sb, SAYA, nama), sidangTa: await muatSidangTaSaya(sb, SAYA) };
   }
+  if (PRIBADI) await muatLangganan();   // 289
   // Kalender saya: tenggat milik sendiri saja, juga untuk admin (di kalender prodi admin melihat semuanya).
   ACARA = kumpulkanAcara(DATA, PRIBADI ? { ...SAYA, peran: 'dosen' } : SAYA);
   gambar();

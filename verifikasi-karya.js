@@ -77,6 +77,7 @@ export async function pasangVerifikasiKarya(wadah, { sb, dosen }){
        ${k.bukti_path
           ? `<button class="btn ghost sm" data-f="${k.bukti_path}">Bukti lama</button>`
           : (daftarBuktiKarya(k, st).length ? '' : '<span class="tag">tanpa bukti</span>')}
+       <a class="btn ghost sm" href="karya.html#ubah=${encodeURIComponent(k.id)}" title="Koreksi isian dosen sebelum memverifikasi (perubahan tercatat di Jejak)">Ubah</a>
        <button class="btn sm" data-v="${k.id}">Verifikasi</button>
        <button class="btn danger sm" data-x="${k.id}">Tolak</button>`,
       htmlDaftarBukti(k, st, true))).join('');
