@@ -3,7 +3,7 @@
 // keahlian, sertifikat, email): tabel dosen di Supabase, dibaca dosen itu sendiri atau admin.
 // Dipakai profil.html (CV sendiri) dan kelola-dosen.html (admin, semua dosen).
 import { run, para, judul, teks, tabel, tautan, gambar, buatDocx } from './docx-dasar.js?v=d9254d42';
-import { JENJANG, JENIS_SERTIFIKAT, JABATAN, KATEGORI, SKIP, masaBerlaku, tanggalPanjang } from './profil-dosen.js?v=f08efa8d';
+import { JENJANG, JENIS_SERTIFIKAT, JABATAN, KATEGORI, SKIP, masaBerlaku, tanggalPanjang } from './profil-dosen.js?v=609020d3';
 
 const label = (xs, k) => (xs.find(x => x[0] === k) || [, k || ''])[1];
 /** Jabatan akademik beserta pangkat/golongan (275), mis. "Lektor (III/c)"; tanpa jabatan = golongan saja. */

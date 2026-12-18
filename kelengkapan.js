@@ -5,8 +5,8 @@
 import { BUTIR_MANUAL } from './butir-manual.js?v=d3f77753';
 import { UNSUR_BUTIR, pihakUnsur, PIHAK, PJ_UNSUR } from './unsur-butir.js?v=f4b9c436';
 import { BUTIR_DATA } from './butir-data.js?v=1200f2d8';
-import { faktaNarasi, anggotaTim } from './led-isi.js?v=4cdde1c4';
-import { pisahKalimat } from './led-narasi.js?v=07a2e3db';
+import { faktaNarasi, anggotaTim } from './led-isi.js?v=c56e1649';
+import { pisahKalimat } from './led-narasi.js?v=1c78344b';
 import { masihKerangka } from './led-saran.js?v=17b7192d';
 import { JENIS_DOKUMEN, buktiButir } from './rencana-bukti.js?v=6ca842ca';
 import { nilaiCapaian, perluAnalisis } from './capaian-iku.js?v=a1bda1a1';

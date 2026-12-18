@@ -44,7 +44,8 @@ export const tanggalPanjang = iso => { const [y, m, d] = String(iso || '').split
 
 // Isian yang boleh diajukan dosen (urutan formulir dan tabel ajuan).
 export const ISIAN_PROFIL = [
-  ['nama', 'Nama lengkap'], ['jabatan', 'Jabatan akademik'], ['pangkat_golongan', 'Pangkat/golongan'],
+  ['nama', 'Nama lengkap'], ['profil_singkat', 'Profil singkat'],   // 290 (pemilik 2026-12-18): tampil di halaman dosen publik
+  ['jabatan', 'Jabatan akademik'], ['pangkat_golongan', 'Pangkat/golongan'],
   ['sinta_id', 'SINTA ID'], ['scopus_id', 'Scopus ID'], ['orcid', 'ORCID'],
   ['email_alternatif', 'Email alternatif untuk masuk'],   // patch 69
   ['tautan_lain', 'Tautan lain'],   // patch 146 (pemilik 2026-11-22): mis. laboratorium riset, Google Scholar

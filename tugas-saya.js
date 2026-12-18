@@ -26,7 +26,7 @@ import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
 import { tugasPermintaan } from './permintaan-dosen.js?v=f650b3ff';
 import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
-import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=f08efa8d';
+import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=609020d3';
 // Tugas untuk satu mahasiswa langsung ke mahasiswa itu (pemilik 2026-12-15, "memudahkan semua pihak"); lebih dari satu: halaman umum.
 import { tautanMahasiswa, tautanPengajuan } from './mahasiswa-bimbingan.js?v=8f15a58e';
 const satuNim = xs => new Set(xs.map(x => String(x.nim ?? '').trim()).filter(Boolean)).size === 1 && xs.every(x => String(x.nim ?? '').trim());

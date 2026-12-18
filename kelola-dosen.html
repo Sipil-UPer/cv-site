@@ -87,8 +87,8 @@
 <link rel="modulepreload" href="menu.js?v=3eda039e">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="saran-bukti.js?v=37667d43">
-<link rel="modulepreload" href="cv-dosen.js?v=6740d206">
-<link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
+<link rel="modulepreload" href="cv-dosen.js?v=0abe693a">
+<link rel="modulepreload" href="profil-dosen.js?v=609020d3">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
@@ -137,10 +137,10 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { pasangMenu, hanyaBaca } from './menu.js?v=3eda039e';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
-import { unduhCV } from './cv-dosen.js?v=6740d206';
+import { unduhCV } from './cv-dosen.js?v=0abe693a';
 import { KOLOM_PROFIL, KATEGORI, JABATAN, PANGKAT_GOLONGAN,
   formLKPS, bacaFormLKPS, pasangEditor,
-  htmlPilihTopik, bacaPilihTopik, bacaKataKunci, setelNamaTopik, MAKS_TOPIK } from './profil-dosen.js?v=f08efa8d';
+  htmlPilihTopik, bacaPilihTopik, bacaKataKunci, setelNamaTopik, MAKS_TOPIK } from './profil-dosen.js?v=609020d3';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=c9911183';
 
@@ -203,6 +203,7 @@ let ADA_HAPUS = false; // 284: hapus dosen yang belum dipakai
 let ADA_PG = false;    // 275: pangkat/golongan (+ foto_url untuk CV)
 let ADA_155 = false;   // 155: kolom boleh_masuk + email boleh kosong
 let ADA_156 = false;   // 156: periode tugas belajar
+let ADA_PS = false;    // 290: profil singkat (halaman dosen publik)
 let BAKU = null, BAKU_DIMUAT = false;   // 61: daftar keahlian baku aktif untuk topik keahlian (pemilik 2026-12-18: admin mengubah profil)
 let SAYA = null, DOSEN = [], SUNTING = null, ADA_LKPS = true, ADA_ALT = false, ADA_KK = false, KK = null, ADA_TB = false, ADA_NIP = false, ADA_NUPTK = false, ADA_GELAR = false;
 
@@ -274,11 +275,11 @@ async function mulai(){
 async function muat(){
   // Kecepatan (2026-12-03, tahap 2): daftar, kolom-kolom opsional, daftar KK, dan mengampu dibaca bersamaan (dulu berurutan).
   const kol = k => sb.from('dosen').select('id,' + k);
-  const [utama, alt, kq, tq, nq, uq, gq, tp, bm, pg, hp] = await Promise.all([
+  const [utama, alt, kq, tq, nq, uq, gq, tp, bm, pg, hp, ps] = await Promise.all([
     sb.from('dosen').select(KOLOM + ',' + KOLOM_PROFIL).order('nama'),
     kol('email_alternatif'), kol('kelompok_keahlian'), kol('tugas_belajar'), kol('nip'), kol('nuptk'), kol('nama_gelar'),
     kol('tugas_belajar_mulai,tugas_belajar_selesai'), kol('boleh_masuk'), kol('pangkat_golongan,foto_url'),
-    sb.rpc('dosen_terpakai', { p_dosen: SAYA.id }),
+    sb.rpc('dosen_terpakai', { p_dosen: SAYA.id }), kol('profil_singkat'),
     KK === null && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => [])
       .then(x => { KK = x; }),
     muatAmpu(),
@@ -300,6 +301,9 @@ async function muat(){
     return;
   }
   DOSEN = data || [];
+  // Profil singkat (290): kolom terpisah, gagal = belum ada patch.
+  ADA_PS = !ps.error;
+  if (ADA_PS) { const m = new Map((ps.data || []).map(x => [x.id, x.profil_singkat])); DOSEN.forEach(d => { d.profil_singkat = m.get(d.id) ?? null; }); }
   // Email alternatif untuk masuk (patch 69); kueri terpisah supaya daftar tetap tampil sebelum patch.
   ADA_ALT = !alt.error;
   if (ADA_ALT) { const m = new Map((alt.data || []).map(x => [x.id, x.email_alternatif])); DOSEN.forEach(d => { d.email_alternatif = m.get(d.id) ?? null; }); }
@@ -517,6 +521,8 @@ function isiForm(d){
         ${BAKU ? `<div class="fld penuh"><label>Topik keahlian <span class="ket" id="hitungTopik"></span></label>
           <div class="pilih-topik-kotak" id="pilihTopik">${htmlPilihTopik(BAKU.bidang, BAKU.topik, r.topik_keahlian)}</div>
           <small>Paling banyak ${MAKS_TOPIK}; tampil di Kepakaran dosen dan halaman dosen.</small></div>` : ''}
+        ${ADA_PS ? `<div class="fld penuh"><label>Profil singkat</label><textarea id="f_profil_singkat" rows="3" maxlength="600">${esc(r.profil_singkat || '')}</textarea>
+          <small>2–3 kalimat; tampil di awal halaman dosen publik. Paling banyak 600 karakter.</small></div>` : ''}
         <div class="fld penuh"><label>Kata kunci tambahan</label><input id="f_kata_kunci" value="${esc((r.kata_kunci || []).join(', '))}">
           <small>Pisahkan dengan koma, paling banyak 10.</small></div>
       </div></details>` : ''}
@@ -632,6 +638,7 @@ async function simpan(){
   // Topik dan kata kunci keahlian (pemilik 2026-12-18): hanya saat mengubah dosen yang ada; nilai sama dengan Profil saya.
   if (ADA_LKPS && SUNTING && $('f_kata_kunci')) isi.kata_kunci = bacaKataKunci($('f_kata_kunci').value);
   if (ADA_LKPS && SUNTING && $('pilihTopik')) isi.topik_keahlian = bacaPilihTopik($('pilihTopik'));
+  if (ADA_PS && SUNTING && $('f_profil_singkat')) isi.profil_singkat = $('f_profil_singkat').value.trim().replace(/\s+/g, ' ') || null;
   // Tugas belajar (patch 87): tidak dihitung DTPS (aturan basis data); kategori dosen tetap (DT). Sesudah
   // isian LKPS di atas, supaya pilihan kelompok DTPS tidak menimpanya.
   if (ADA_TB && $('f_tb')) {
