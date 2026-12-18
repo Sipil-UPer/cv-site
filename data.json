@@ -38,6 +38,12 @@
      "tahun_lulus": "2016"
     }
    ],
+   "jabatan": "Lektor",
+   "sertifikasi": [
+    {
+     "nama": "Sertifikat pendidik (Dosen Profesional)"
+    }
+   ],
    "kelompok": "TRN",
    "nip": "119022",
    "nama_gelar": "Ir. Adita Utami, S.T., M.T.",
@@ -63,6 +69,7 @@
     "ENR03",
     "ENR04"
    ],
+   "jabatan": "Lektor",
    "kelompok": "STR",
    "nip": "116038",
    "nama_gelar": "Dr. Ir. Arianta, IPM",
@@ -82,6 +89,7 @@
     "GEO04",
     "GEO05"
    ],
+   "jabatan": "Lektor",
    "kelompok": "GEO",
    "nip": "120011",
    "nama_gelar": "Dr. Eng. Arlyn Aristo",
@@ -116,6 +124,7 @@
      "tahun_lulus": "2012"
     }
    ],
+   "jabatan": "Asisten Ahli",
    "kelompok": "AIR",
    "nip": "118003",
    "nama_gelar": "Fera Dwi Setyani, M.T.",
@@ -165,6 +174,7 @@
      "tahun_lulus": "2012"
     }
    ],
+   "jabatan": "Asisten Ahli",
    "kelompok": "STR",
    "nip": "119023",
    "nama_gelar": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
@@ -214,6 +224,16 @@
      "tahun_lulus": "1998"
     }
    ],
+   "jabatan": "Guru Besar",
+   "sertifikasi": [
+    {
+     "nama": "Sertifikat pendidik (Dosen Profesional)"
+    },
+    {
+     "nama": "Insinyur Profesional Utama (IPU)",
+     "lembaga": "Persatuan Insinyur Indonesia"
+    }
+   ],
    "kelompok": "MRK",
    "nip": "122012",
    "nama_gelar": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
@@ -259,6 +279,7 @@
      "tahun_lulus": "2011"
     }
    ],
+   "jabatan": "Lektor",
    "kelompok": "AIR",
    "nip": "118004",
    "tautan": [
@@ -277,6 +298,7 @@
    "sinta_id": "6907851",
    "scopus_id": "60009507700",
    "orcid": "",
+   "jabatan": "Asisten Ahli",
    "kelompok": "STR"
   },
   {
@@ -286,6 +308,7 @@
    "sinta_id": "",
    "scopus_id": "",
    "orcid": "",
+   "jabatan": "Lektor",
    "kelompok": "AIR",
    "nama_gelar": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM"
   },
@@ -339,6 +362,14 @@
      "tahun_lulus": "2002"
     }
    ],
+   "sertifikasi": [
+    {
+     "nama": "Geoteknik Madya",
+     "lembaga": "HATTI",
+     "tahun": "2010",
+     "jenis": "Profesi"
+    }
+   ],
    "kelompok": "TRN",
    "nip": "116151",
    "nama_gelar": "Dr. Ir. Vani Arliani, ST, MT",
@@ -351,6 +382,7 @@
    "sinta_id": "",
    "scopus_id": "",
    "orcid": "",
+   "jabatan": "Asisten Ahli",
    "tugas_belajar": "S3, The University of Western Australia",
    "kelompok": "GEO"
   }

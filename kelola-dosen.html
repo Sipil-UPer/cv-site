@@ -74,6 +74,13 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:12px 0}
   .masuk{max-width:420px;margin:40px auto;background:#fff;border:1px solid var(--line);padding:20px}
   .masuk input{width:100%;padding:8px 10px;margin:8px 0;font:inherit}
+  /* Topik keahlian baku, sama dengan profil.html (pemilik 2026-12-18) */
+  .pilih-topik-kotak{border:1px solid var(--line);padding:6px 12px;background:var(--panel)}
+  details.pilih-bidang{border-bottom:1px solid var(--line-soft);padding:5px 0}
+  details.pilih-bidang:last-child{border-bottom:0}
+  details.pilih-bidang summary{cursor:pointer;font-size:14px}
+  label.pilih-topik{display:flex;align-items:baseline;gap:7px;font-size:13.5px;margin:3px 0 3px 18px;cursor:pointer}
+  .fld label.pilih-topik input[type=checkbox]{width:auto;padding:0;margin:0;flex:none}
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
@@ -132,7 +139,8 @@ import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { unduhCV } from './cv-dosen.js?v=6740d206';
 import { KOLOM_PROFIL, KATEGORI, JABATAN, PANGKAT_GOLONGAN,
-  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=f08efa8d';
+  formLKPS, bacaFormLKPS, pasangEditor,
+  htmlPilihTopik, bacaPilihTopik, bacaKataKunci, setelNamaTopik, MAKS_TOPIK } from './profil-dosen.js?v=f08efa8d';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=c9911183';
 
@@ -195,6 +203,7 @@ let ADA_HAPUS = false; // 284: hapus dosen yang belum dipakai
 let ADA_PG = false;    // 275: pangkat/golongan (+ foto_url untuk CV)
 let ADA_155 = false;   // 155: kolom boleh_masuk + email boleh kosong
 let ADA_156 = false;   // 156: periode tugas belajar
+let BAKU = null, BAKU_DIMUAT = false;   // 61: daftar keahlian baku aktif untuk topik keahlian (pemilik 2026-12-18: admin mengubah profil)
 let SAYA = null, DOSEN = [], SUNTING = null, ADA_LKPS = true, ADA_ALT = false, ADA_KK = false, KK = null, ADA_TB = false, ADA_NIP = false, ADA_NUPTK = false, ADA_GELAR = false;
 
 const nama = (daftar, v) => (daftar.find(x => x[0] === (v || '')) || [, v || '—'])[1];
@@ -272,7 +281,12 @@ async function muat(){
     sb.rpc('dosen_terpakai', { p_dosen: SAYA.id }),
     KK === null && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => [])
       .then(x => { KK = x; }),
-    muatAmpu()]);
+    muatAmpu(),
+    BAKU_DIMUAT || Promise.all([sb.from('ref_bidang_keahlian').select('kode,nama,urutan,aktif').order('urutan'),
+      sb.from('ref_topik_keahlian').select('kode,bidang,nama,urutan,aktif').order('bidang').order('urutan')]).then(([rb, rt]) => {
+      BAKU_DIMUAT = true;
+      if (!rb.error && !rt.error && (rt.data || []).length) { BAKU = { bidang: rb.data.filter(b => b.aktif), topik: rt.data.filter(t => t.aktif) }; setelNamaTopik(rt.data); }
+    })]);
   let { data, error } = utama;
   if (error && /kategori|riwayat|column/i.test(error.message)) {   // patch 22 belum dijalankan
     ADA_LKPS = false;
@@ -490,13 +504,22 @@ function isiForm(d){
           DT prodi lain, DTT, dan industri diisi admin. Hanya yang <b>Aktif</b> dihitung di butir 26 dan Tabel 4.a.
           Kosongkan untuk staf/asesor yang bukan dosen.</small></div>` : ''}
     </div>
-    ${ADA_LKPS ? `<details style="margin-top:14px"><summary><b>Profil untuk LKPS (Tabel 4.a)</b></summary>
+    ${ADA_LKPS ? `<details style="margin-top:14px"><summary><b>Profil lengkap: riwayat pendidikan, sertifikat, keahlian (Tabel 4.a)</b></summary>
+      <p class="ket" style="margin:8px 0 0">Isian yang sama dengan Profil saya milik dosen; perubahan admin langsung tersimpan tanpa ajuan
+        dan tercatat di Jejak perubahan. Riwayat pendidikan dan sertifikat tampil di halaman dosen publik (tanpa nomor dan tautan bukti).</p>
       <div class="grid" style="margin-top:10px">
         <div class="fld"><label>Penilaian prodi</label>
           <label class="cek"><input type="checkbox" id="f_sesuai_kompetensi_inti"${r.sesuai_kompetensi_inti ? ' checked' : ''}>Sesuai kompetensi inti PS</label>
           <label class="cek"><input type="checkbox" id="f_sesuai_keahlian_mk"${r.sesuai_keahlian_mk ? ' checked' : ''}>Bidang keahlian sesuai MK yang diampu</label></div>
       </div>
-      ${formLKPS(r)}</details>` : ''}
+      ${formLKPS(r)}
+      <div class="grid" style="margin-top:12px">
+        ${BAKU ? `<div class="fld penuh"><label>Topik keahlian <span class="ket" id="hitungTopik"></span></label>
+          <div class="pilih-topik-kotak" id="pilihTopik">${htmlPilihTopik(BAKU.bidang, BAKU.topik, r.topik_keahlian)}</div>
+          <small>Paling banyak ${MAKS_TOPIK}; tampil di Kepakaran dosen dan halaman dosen.</small></div>` : ''}
+        <div class="fld penuh"><label>Kata kunci tambahan</label><input id="f_kata_kunci" value="${esc((r.kata_kunci || []).join(', '))}">
+          <small>Pisahkan dengan koma, paling banyak 10.</small></div>
+      </div></details>` : ''}
     <div class="aksi"><button class="btn" id="simpan">${d ? 'Simpan perubahan' : 'Tambah'}</button>
       ${d ? '<button class="btn ghost" id="batal">Batal</button>' : ''}<span class="msg" id="pesan"></span>
       ${d && !diriSendiri && ADA_HAPUS ? '<button type="button" class="btn bahaya" id="hapus" title="Untuk salah input; ditolak bila datanya sudah dipakai">Hapus</button>' : ''}</div><div id="hapusKet"></div>`;
@@ -526,6 +549,14 @@ function isiForm(d){
   if ($('f_boleh_masuk')) $('f_boleh_masuk').onchange = e => { e.target.dataset.disentuh = '1'; };
   sinkronDtps();
   if (ADA_LKPS) pasangEditor($('form'));
+  if ($('pilihTopik')) {
+    const hitung = () => { $('hitungTopik').textContent = `· ${$('pilihTopik').querySelectorAll('[data-topik]:checked').length} dari ${MAKS_TOPIK} dipilih`; };
+    $('pilihTopik').addEventListener('change', e => {
+      if (e.target.checked && $('pilihTopik').querySelectorAll('[data-topik]:checked').length > MAKS_TOPIK) { e.target.checked = false; alert(`Paling banyak ${MAKS_TOPIK} topik.`); }
+      hitung();
+    });
+    hitung();
+  }
   $('simpan').onclick = simpan;
   if (d) $('batal').onclick = tutupPanel;
   if ($('hapus')) $('hapus').onclick = () => hapus(d);
@@ -598,6 +629,9 @@ async function simpan(){
     sesuai_kompetensi_inti: $('f_sesuai_kompetensi_inti').checked,
     sesuai_keahlian_mk: $('f_sesuai_keahlian_mk').checked,
   });
+  // Topik dan kata kunci keahlian (pemilik 2026-12-18): hanya saat mengubah dosen yang ada; nilai sama dengan Profil saya.
+  if (ADA_LKPS && SUNTING && $('f_kata_kunci')) isi.kata_kunci = bacaKataKunci($('f_kata_kunci').value);
+  if (ADA_LKPS && SUNTING && $('pilihTopik')) isi.topik_keahlian = bacaPilihTopik($('pilihTopik'));
   // Tugas belajar (patch 87): tidak dihitung DTPS (aturan basis data); kategori dosen tetap (DT). Sesudah
   // isian LKPS di atas, supaya pilihan kelompok DTPS tidak menimpanya.
   if (ADA_TB && $('f_tb')) {
