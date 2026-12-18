@@ -20,6 +20,24 @@
     "TRN06",
     "TRN07"
    ],
+   "pendidikan": [
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Institut Teknologi Sepuluh Nopember",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Manajemen dan Rekayasa Transportasi",
+     "negara": "Indonesia",
+     "tahun_lulus": "2019"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Institut Teknologi Sepuluh Nopember",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "2016"
+    }
+   ],
    "kelompok": "TRN",
    "nip": "119022",
    "nama_gelar": "Ir. Adita Utami, S.T., M.T.",
@@ -80,6 +98,24 @@
    "topik_keahlian": [
     "AIR06"
    ],
+   "pendidikan": [
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Institut Teknologi Bandung",
+     "program_studi": "Teknik Kelautan",
+     "bidang_ilmu": "Teknik Pantai",
+     "negara": "Indonesia",
+     "tahun_lulus": "2015"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Institut Teknologi Bandung",
+     "program_studi": "Teknik Kelautan",
+     "bidang_ilmu": "Teknik Pantai",
+     "negara": "Indonesia",
+     "tahun_lulus": "2012"
+    }
+   ],
    "kelompok": "AIR",
    "nip": "118003",
    "nama_gelar": "Fera Dwi Setyani, M.T.",
@@ -102,6 +138,32 @@
     "MAT05",
     "MAT06",
     "MAT07"
+   ],
+   "pendidikan": [
+    {
+     "jenjang": "doktor",
+     "perguruan_tinggi": "Institut Teknologi Sepuluh Nopember Surabaya",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Ilmu Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "2026"
+    },
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Institut Teknologi Sepuluh Nopember Surabaya - INSA de Lyon, Perancis",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Teknik Sipil - Genie Structure",
+     "negara": "Indonesia",
+     "tahun_lulus": "2015"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Institut Teknologi Sepuluh Nopember Surabaya",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "2012"
+    }
    ],
    "kelompok": "STR",
    "nip": "119023",
@@ -129,6 +191,29 @@
     "MRK06",
     "MRK07"
    ],
+   "pendidikan": [
+    {
+     "jenjang": "doktor",
+     "perguruan_tinggi": "Universitas Indonesia",
+     "program_studi": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "2009"
+    },
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Universitas Indonesia",
+     "program_studi": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "1998"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Universitas Tanjungpura",
+     "program_studi": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "1998"
+    }
+   ],
    "kelompok": "MRK",
    "nip": "122012",
    "nama_gelar": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
@@ -147,6 +232,32 @@
     "BCN02",
     "BCN03",
     "GMD01"
+   ],
+   "pendidikan": [
+    {
+     "jenjang": "doktor",
+     "perguruan_tinggi": "Tohoku University",
+     "program_studi": "Environmental Studies",
+     "bidang_ilmu": "Teknik Sumber Daya Air",
+     "negara": "Jepang",
+     "tahun_lulus": "2018"
+    },
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Institut Teknologi Bandung",
+     "program_studi": "Magister Pengelolaan Sumberdaya Air",
+     "bidang_ilmu": "Teknik Sumber Daya Air",
+     "negara": "Indonesia",
+     "tahun_lulus": "2015"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Universitas Brawijaya",
+     "program_studi": "Teknik Pengairan",
+     "bidang_ilmu": "Teknik Sumber Daya Air",
+     "negara": "Indonesia",
+     "tahun_lulus": "2011"
+    }
    ],
    "kelompok": "AIR",
    "nip": "118004",
@@ -201,6 +312,32 @@
     "MRK02",
     "MRK04",
     "LNG04"
+   ],
+   "pendidikan": [
+    {
+     "jenjang": "doktor",
+     "perguruan_tinggi": "Institut Teknologi Bandung",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Rekayasa Transportasi",
+     "negara": "Indonesia",
+     "tahun_lulus": "2024"
+    },
+    {
+     "jenjang": "magister",
+     "perguruan_tinggi": "Universitas Indonesia",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Manajemen Konstruksi",
+     "negara": "Indonesia",
+     "tahun_lulus": "2013"
+    },
+    {
+     "jenjang": "sarjana",
+     "perguruan_tinggi": "Institut Teknologi Bandung",
+     "program_studi": "Teknik Sipil",
+     "bidang_ilmu": "Teknik Sipil",
+     "negara": "Indonesia",
+     "tahun_lulus": "2002"
+    }
    ],
    "kelompok": "TRN",
    "nip": "116151",
