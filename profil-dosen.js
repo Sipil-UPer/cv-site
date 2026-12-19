@@ -45,6 +45,7 @@ export const tanggalPanjang = iso => { const [y, m, d] = String(iso || '').split
 // Isian yang boleh diajukan dosen (urutan formulir dan tabel ajuan).
 export const ISIAN_PROFIL = [
   ['nama', 'Nama lengkap'], ['profil_singkat', 'Profil singkat'],   // 290 (pemilik 2026-12-18): tampil di halaman dosen publik
+  ['profil_singkat_en', 'Profil singkat (English)'], ['topik_ta', 'Topik TA yang ditawarkan'],   // 291 (pemilik 2026-12-19)
   ['jabatan', 'Jabatan akademik'], ['pangkat_golongan', 'Pangkat/golongan'],
   ['sinta_id', 'SINTA ID'], ['scopus_id', 'Scopus ID'], ['orcid', 'ORCID'],
   ['email_alternatif', 'Email alternatif untuk masuk'],   // patch 69
@@ -127,6 +128,9 @@ const ringkasSertifikat = s => `${label(JENIS_SERTIFIKAT, s.jenis)}: ${s.bidang 
   (s.berlaku_sampai ? `, berlaku s.d. ${tanggalPanjang(s.berlaku_sampai) || s.berlaku_sampai}` : '') + (s.url ? ' · ada bukti' : '');
 
 // Tautan lain (146-patch-tautan-lain-dosen.sql, pemilik 2026-11-22): satu baris "Label | https://...".
+// Topik TA yang ditawarkan (291, pemilik 2026-12-19): satu topik per baris; sama dengan public.rapikan_topik_ta.
+export const MAKS_TOPIK_TA = 10, MAKS_TOPIK_TA_KAR = 1500;
+export const rapikanTopikTa = teks => String(teks || '').split(/\r?\n/).map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n') || null;
 export const MAKS_TAUTAN = 5;
 /** Baca isian teks -> { tautan: [{label, url}] | null, salah: [baris yang tidak sah] }. */
 export function bacaTautanLain(teks){
@@ -149,6 +153,7 @@ export function tampil(k, v, JABATAN = []){
   if (k === 'riwayat_pendidikan') return (v || []).length ? v.map(ringkasRiwayat).join('; ') : '—';
   if (k === 'sertifikat') return (v || []).length ? v.map(ringkasSertifikat).join('; ') : '—';
   if (k === 'kata_kunci') return (v || []).length ? v.join(', ') : '—';
+  if (k === 'topik_ta') return v ? String(v).split('\n').join('; ') : '—';
   if (k === 'tautan_lain') return (v || []).length ? v.map(t => `${t.label} (${t.url})`).join('; ') : '—';
   if (k === 'topik_keahlian') return (v || []).length ? v.map(x => NAMA_TOPIK.get(x) || x).join('; ') : '—';
   if (k === 'sesuai_kompetensi_inti' || k === 'sesuai_keahlian_mk') return v === true ? 'V' : v === false ? 'tidak' : '—';

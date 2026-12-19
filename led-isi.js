@@ -11,7 +11,7 @@
    ===================================================================== */
 import { versiUntukTS } from './pustaka-dokumen.js?v=63580dd8';
 import { infoJenis, JENIS_DOKUMEN, kelompokDokumen, buktiButir, saranDokumen } from './rencana-bukti.js?v=6ca842ca';
-import { teksPendidikan, nidnNuptk } from './profil-dosen.js?v=609020d3';
+import { teksPendidikan, nidnNuptk } from './profil-dosen.js?v=ebdb432d';
 import { karya4i } from './sitasi.js?v=a90be426';
 import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=c9911183';
 import { tabelModul } from './led-modul.js?v=2723206c';

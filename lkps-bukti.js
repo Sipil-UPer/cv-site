@@ -10,8 +10,8 @@
    ===================================================================== */
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
 import { versiUntukTS } from './pustaka-dokumen.js?v=63580dd8';
-import { JSZIP } from './lkps.js?v=96cb6d1e';
-import { labelDokumenLED } from './led-isi.js?v=c56e1649';
+import { JSZIP } from './lkps.js?v=47ebc4ad';
+import { labelDokumenLED } from './led-isi.js?v=f5b7b201';
 import { barisKerjaSama } from './kerjasama-karya.js?v=cdf8ecb7';
 import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';
 import { POS_A5, labelPos } from './keuangan-a5.js?v=ee26f90b';
