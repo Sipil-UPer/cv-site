@@ -1,2 +1,2 @@
 // Dibuat stamp_versions.py dari apps-script/Code.gs (pemilik 2026-11-26); jangan disunting tangan.
-export const VERSI_APPS_SCRIPT = 'e3b95567';
+export const VERSI_APPS_SCRIPT = '1c6e63e6';

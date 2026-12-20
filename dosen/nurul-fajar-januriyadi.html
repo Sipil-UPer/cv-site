@@ -110,6 +110,19 @@ ul.rekan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:r
 ul.rekan li{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:2px}
 ul.rekan a{font-weight:600;color:var(--ink);text-decoration:none}ul.rekan a:hover{color:var(--biru-2);text-decoration:underline}
 ul.rekan span{display:block;font-size:13px;color:var(--muted)}
+.kontak form{background:#fff;border:1px solid var(--line);padding:16px 18px;border-radius:2px;max-width:760px}
+.kontak label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 12px}
+.kontak input,.kontak textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;font-size:14.5px;padding:7px 10px;
+  border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+.kontak input:focus,.kontak textarea:focus{outline:2px solid var(--biru-3);outline-offset:0}
+.kontak .dua{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.kontak .jebakan{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kontak button{font:inherit;font-weight:600;font-size:14px;color:#fff;background:var(--biru);border:0;padding:8px 16px;border-radius:2px;cursor:pointer}
+.kontak button:disabled{opacity:.6;cursor:default}
+.kontak output{margin-left:10px;font-size:13.5px;color:var(--muted)}
+.kontak .ket{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid var(--aksen);padding:12px 16px;max-width:760px}
+@media (max-width:560px){.kontak .dua{grid-template-columns:1fr}}
 .tak-ada{color:var(--muted);font-size:14px;margin:24px 0}
 @media (max-width:760px){.angka-in{grid-template-columns:repeat(3,1fr)}.angka div:nth-child(3){border-right:0}.avatar{width:84px;height:84px;font-size:30px}}
 @media (max-width:420px){.angka-in{grid-template-columns:repeat(2,1fr)}.angka div{border-right:0}}
@@ -159,6 +172,7 @@ ul.rekan span{display:block;font-size:13px;color:var(--muted)}
   
   <section class="rekan" aria-labelledby="judul-rekan"><h2 id="judul-rekan">Rekan peneliti di prodi</h2><div class="garis"></div><p class="sub">Dosen prodi yang paling sering menulis, meneliti, atau mengabdi bersama.</p><ul class="rekan"><li><a href="arlyn-aristo.html">Dr. Eng. Arlyn Aristo</a> <span>4 karya bersama</span></li><li><a href="adita-utami.html">Ir. Adita Utami, S.T., M.T.</a> <span>3 karya bersama</span></li><li><a href="teuku-mahlil.html">Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM</a> <span>3 karya bersama</span></li><li><a href="vani-arliani.html">Dr. Ir. Vani Arliani, ST, MT</a> <span>2 karya bersama</span></li><li><a href="arianta.html">Dr. Ir. Arianta, IPM</a> <span>1 karya bersama</span></li><li><a href="fera-dwi-setyani.html">Fera Dwi Setyani, M.T.</a> <span>1 karya bersama</span></li><li><a href="ranny-adriana.html">Ranny Adriana</a> <span>1 karya bersama</span></li></ul></section>
   
+  <section id="kontak" class="kontak" hidden aria-labelledby="judul-kontak"><h2 id="judul-kontak">Hubungi dosen</h2><div class="garis"></div><p class="sub">Pesan Anda diteruskan ke email Nurul Fajar Januriyadi, Ph.D. Alamat email dosen tidak ditampilkan; dosen membalas langsung ke email Anda.</p><form id="formKontak" data-dosen="ccc0e16df242" data-bahasa="id" data-tombol="Kirim pesan" data-teks="{&quot;kirim&quot;: &quot;Mengirim…&quot;, &quot;ok&quot;: &quot;Pesan terkirim ke dosen. Balasan akan dikirim ke email Anda.&quot;, &quot;gagal&quot;: &quot;Pesan belum terkirim. Coba lagi beberapa saat lagi.&quot;}"><div class="dua"><label>Nama<input name="nama" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label></div><label>Perihal<input name="subjek" required minlength="3" maxlength="150"></label><label>Pesan<textarea name="pesan" required minlength="20" maxlength="3000" rows="6"></textarea></label><label class="jebakan" aria-hidden="true">Website<input name="situs_web" tabindex="-1" autocomplete="off"></label><p class="ket">Nama, email, dan pesan Anda hanya dipakai untuk meneruskan pesan ini. <a href="../privasi.html">Kebijakan privasi</a></p><button type="submit">Kirim pesan</button><output aria-live="polite"></output></form></section>
 </main>
 <footer><div><span>Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 21 Desember 2026</span>
   <span><a href="../index.html">Beranda</a><a href="../kurikulum.html">Kurikulum</a><a href="../privasi.html">Kebijakan privasi</a></span></div></footer>
@@ -173,5 +187,15 @@ m.querySelectorAll('ol.karya').forEach(l=>{const ada=[...l.children].some(c=>!c.
 const h=l.previousElementSibling;if(h&&h.matches('h3.tahun'))h.hidden=!ada;});
 m.querySelectorAll('section[id]').forEach(s=>{s.hidden=q.length>0&&!s.querySelector('ol.karya li:not([hidden])');});
 o.textContent=q.length?n+' cocok':'';kos.hidden=!(q.length&&!n);kos.textContent='Tidak ada karya yang cocok dengan “'+i.value.trim()+'”.';});})();</script>
+<script src="../config.js?v=64bac1d7"></script>
+<script>(()=>{const f=document.getElementById('formKontak'),u=String(window.UPLOAD_URL||'').trim();if(!f||!u)return;
+const t0=Date.now(),T=JSON.parse(f.dataset.teks);document.getElementById('kontak').hidden=false;
+const tl=document.querySelector('.hero .tautan');if(tl){const a=document.createElement('a');a.href='#kontak';a.className='utama';a.textContent=f.dataset.tombol;tl.prepend(a);}
+f.addEventListener('submit',async ev=>{ev.preventDefault();const o=f.querySelector('output'),b=f.querySelector('button'),v=n=>f.elements[n].value;
+b.disabled=true;o.textContent=T.kirim;
+try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'kontak_dosen',
+dosen:f.dataset.dosen,bahasa:f.dataset.bahasa,nama:v('nama'),email:v('email'),subjek:v('subjek'),pesan:v('pesan'),jebakan:v('situs_web'),lama:Date.now()-t0})});
+const x=await r.json();if(x.ok){const p=document.createElement('p');p.className='terkirim';p.textContent=T.ok;f.replaceWith(p);return;}
+o.textContent=T[x.kode]||(f.dataset.bahasa==='en'?T.gagal:(x.error||T.gagal));}catch(e){o.textContent=T.gagal;}b.disabled=false;});})();</script>
 </body>
 </html>

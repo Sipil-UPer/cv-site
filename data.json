@@ -38,6 +38,7 @@
      "tahun_lulus": "2016"
     }
    ],
+   "kontak": true,
    "jabatan": "Lektor",
    "sertifikasi": [
     {
@@ -69,6 +70,7 @@
     "ENR03",
     "ENR04"
    ],
+   "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "STR",
    "nip": "116038",
@@ -89,6 +91,7 @@
     "GEO04",
     "GEO05"
    ],
+   "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "GEO",
    "nip": "120011",
@@ -124,6 +127,7 @@
      "tahun_lulus": "2012"
     }
    ],
+   "kontak": true,
    "jabatan": "Asisten Ahli",
    "kelompok": "AIR",
    "nip": "118003",
@@ -174,6 +178,7 @@
      "tahun_lulus": "2012"
     }
    ],
+   "kontak": true,
    "jabatan": "Asisten Ahli",
    "kelompok": "STR",
    "nip": "119023",
@@ -224,6 +229,7 @@
      "tahun_lulus": "1998"
     }
    ],
+   "kontak": true,
    "jabatan": "Guru Besar",
    "sertifikasi": [
     {
@@ -279,6 +285,7 @@
      "tahun_lulus": "2011"
     }
    ],
+   "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "AIR",
    "nip": "118004",
@@ -298,6 +305,7 @@
    "sinta_id": "6907851",
    "scopus_id": "60009507700",
    "orcid": "",
+   "kontak": true,
    "jabatan": "Asisten Ahli",
    "kelompok": "STR"
   },
@@ -308,6 +316,7 @@
    "sinta_id": "",
    "scopus_id": "",
    "orcid": "",
+   "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "AIR",
    "nama_gelar": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM"
@@ -362,6 +371,7 @@
      "tahun_lulus": "2002"
     }
    ],
+   "kontak": true,
    "sertifikasi": [
     {
      "nama": "Geoteknik Madya",
@@ -382,6 +392,7 @@
    "sinta_id": "",
    "scopus_id": "",
    "orcid": "",
+   "kontak": true,
    "jabatan": "Asisten Ahli",
    "tugas_belajar": "S3, The University of Western Australia",
    "kelompok": "GEO"

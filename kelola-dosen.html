@@ -206,6 +206,7 @@ let ADA_155 = false;   // 155: kolom boleh_masuk + email boleh kosong
 let ADA_156 = false;   // 156: periode tugas belajar
 let ADA_PS = false;    // 290: profil singkat (halaman dosen publik)
 let ADA_TA = false;    // 291: topik TA yang ditawarkan dan profil singkat berbahasa Inggris
+let ADA_KT = false;    // 292: formulir kontak di halaman dosen publik
 let BAKU = null, BAKU_DIMUAT = false;   // 61: daftar keahlian baku aktif untuk topik keahlian (pemilik 2026-12-18: admin mengubah profil)
 let SAYA = null, DOSEN = [], SUNTING = null, ADA_LKPS = true, ADA_ALT = false, ADA_KK = false, KK = null, ADA_TB = false, ADA_NIP = false, ADA_NUPTK = false, ADA_GELAR = false;
 
@@ -277,11 +278,11 @@ async function mulai(){
 async function muat(){
   // Kecepatan (2026-12-03, tahap 2): daftar, kolom-kolom opsional, daftar KK, dan mengampu dibaca bersamaan (dulu berurutan).
   const kol = k => sb.from('dosen').select('id,' + k);
-  const [utama, alt, kq, tq, nq, uq, gq, tp, bm, pg, hp, ps, ta] = await Promise.all([
+  const [utama, alt, kq, tq, nq, uq, gq, tp, bm, pg, hp, ps, ta, kt] = await Promise.all([
     sb.from('dosen').select(KOLOM + ',' + KOLOM_PROFIL).order('nama'),
     kol('email_alternatif'), kol('kelompok_keahlian'), kol('tugas_belajar'), kol('nip'), kol('nuptk'), kol('nama_gelar'),
     kol('tugas_belajar_mulai,tugas_belajar_selesai'), kol('boleh_masuk'), kol('pangkat_golongan,foto_url'),
-    sb.rpc('dosen_terpakai', { p_dosen: SAYA.id }), kol('profil_singkat'), kol('topik_ta,profil_singkat_en'),
+    sb.rpc('dosen_terpakai', { p_dosen: SAYA.id }), kol('profil_singkat'), kol('topik_ta,profil_singkat_en'), kol('terima_kontak'),
     KK === null && fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.situs?.kelompok_keahlian || []).catch(() => [])
       .then(x => { KK = x; }),
     muatAmpu(),
@@ -309,6 +310,8 @@ async function muat(){
   ADA_TA = !ta.error;
   if (ADA_TA) { const m = new Map((ta.data || []).map(x => [x.id, x])); DOSEN.forEach(d => { const x = m.get(d.id) || {};
     d.topik_ta = x.topik_ta ?? null; d.profil_singkat_en = x.profil_singkat_en ?? null; }); }
+  ADA_KT = !kt.error;
+  if (ADA_KT) { const m = new Map((kt.data || []).map(x => [x.id, x.terima_kontak])); DOSEN.forEach(d => { d.terima_kontak = m.get(d.id) ?? true; }); }
   // Email alternatif untuk masuk (patch 69); kueri terpisah supaya daftar tetap tampil sebelum patch.
   ADA_ALT = !alt.error;
   if (ADA_ALT) { const m = new Map((alt.data || []).map(x => [x.id, x.email_alternatif])); DOSEN.forEach(d => { d.email_alternatif = m.get(d.id) ?? null; }); }
@@ -532,6 +535,9 @@ function isiForm(d){
           <small>Tampil di halaman dosen berbahasa Inggris. Boleh dikosongkan.</small></div>
         <div class="fld penuh"><label>Topik TA yang ditawarkan</label><textarea id="f_topik_ta" rows="4">${esc(r.topik_ta || '')}</textarea>
           <small>Satu topik per baris, paling banyak ${MAKS_TOPIK_TA}; tampil di halaman dosen publik.</small></div>` : ''}
+        ${ADA_KT ? `<div class="fld penuh"><label><input type="checkbox" id="f_terima_kontak"${r.terima_kontak === false ? '' : ' checked'}>
+          Terima pesan dari formulir kontak di halaman dosen publik</label>
+          <small>Pesan diteruskan ke email kampus dosen; alamatnya tidak tampil di situs. Matikan bila dosen tidak menginginkannya.</small></div>` : ''}
         <div class="fld penuh"><label>Kata kunci tambahan</label><input id="f_kata_kunci" value="${esc((r.kata_kunci || []).join(', '))}">
           <small>Pisahkan dengan koma, paling banyak 10.</small></div>
       </div></details>` : ''}
@@ -648,6 +654,7 @@ async function simpan(){
   if (ADA_LKPS && SUNTING && $('f_kata_kunci')) isi.kata_kunci = bacaKataKunci($('f_kata_kunci').value);
   if (ADA_LKPS && SUNTING && $('pilihTopik')) isi.topik_keahlian = bacaPilihTopik($('pilihTopik'));
   if (ADA_PS && SUNTING && $('f_profil_singkat')) isi.profil_singkat = $('f_profil_singkat').value.trim().replace(/\s+/g, ' ') || null;
+  if (ADA_KT && SUNTING && $('f_terima_kontak')) isi.terima_kontak = $('f_terima_kontak').checked;   // 292
   if (ADA_TA && SUNTING && $('f_topik_ta')) {   // 291
     isi.profil_singkat_en = $('f_profil_singkat_en').value.trim().replace(/\s+/g, ' ') || null;
     isi.topik_ta = rapikanTopikTa($('f_topik_ta').value);
