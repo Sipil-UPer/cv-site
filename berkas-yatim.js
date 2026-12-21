@@ -61,7 +61,9 @@ export const TABEL_RUJUKAN = ['karya', 'karya_bukti', 'butir_bukti', 'dokumen', 
   // Tanda tangan dokumen (254-patch-tanda-tangan-dokumen.sql, 2026-12-03): PDF ajuan/bertanda tangan (admin membaca semua).
   'ttd_dokumen',
   // Permintaan dosen (285-patch-permintaan-dosen.sql, 2026-12-15): undangan dan surat jadi (admin membaca semua).
-  'permintaan_dosen_berkas'];
+  'permintaan_dosen_berkas',
+  // Konfirmasi dosen (293-patch-konfirmasi-dosen.sql, 2026-12-21): lampiran berkas dari direktorat (pengelola membaca semua).
+  'konfirmasi_berkas'];
 // Folder yang selalu dianggap dirujuk: spesimen tanda tangan/paraf (254) hanya terbaca pemiliknya (RLS ttd_spesimen), jadi
 // admin tidak melihat rujukannya; spesimen lama sudah dibuang Apps Script saat diganti.
 export const JALUR_DILINDUNGI = ['berkas-privat/tanda-tangan/spesimen/'];

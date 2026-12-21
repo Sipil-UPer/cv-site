@@ -97,8 +97,8 @@
   .ket{color:var(--muted);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=042f7503">
-<link rel="modulepreload" href="fitur.js?v=bacabfcb">
+<link rel="modulepreload" href="kerangka.js?v=31250186">
+<link rel="modulepreload" href="fitur.js?v=a6c4132c">
 <link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -145,11 +145,11 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=042f7503';
+import { pasangKerangka } from './kerangka.js?v=31250186';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Rekap karya per Tujuan Pembangunan Berkelanjutan (SDGs). SDG dipilih dosen
 // pada isian karya (47-patch-sdgs.sql); data dari data.json publik.
-import { jagaHalaman } from './fitur.js?v=bacabfcb';
+import { jagaHalaman } from './fitur.js?v=a6c4132c';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 import { SDGS, WARNA_SDG as WARNA } from './form-karya.js?v=4cf6cf19';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

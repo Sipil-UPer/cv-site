@@ -51,13 +51,13 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=bacabfcb';
+import { halamanAktif } from './fitur.js?v=a6c4132c';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=a9c2f7c7';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=0f4ee541';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -88,6 +88,9 @@ export const MODUL = [
     // Permintaan surat ke admin (285, pemilik 2026-12-15): dosen mengajukan dan melacak; admin/Kaprodi lewat Pengelolaan.
     { href: 'permintaan-dosen.html#saya', judul: 'Permintaan surat', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
       ket: 'Minta surat tugas atau surat lain ke admin prodi dengan undangannya, lalu lacak statusnya sampai suratnya jadi. Klaim insentif publikasi juga dilacak di sini.' },
+    // Konfirmasi dosen (293, pemilik 2026-12-21): data dari direktorat (mis. rancangan jadwal UAS) yang perlu dikonfirmasi dosen.
+    { href: 'konfirmasi.html#saya', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
+      ket: 'Data dari direktorat yang perlu Anda konfirmasi, mis. rancangan jadwal UAS untuk MK yang Anda ampu atau awasi, beserta lampirannya.' },
     // Jadwal berhalangan (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20): dosen mengisi slot yang tidak bisa; pengatur jadwal mencari slot kosong.
     { href: 'jadwal-berhalangan.html', judul: 'Jadwal berhalangan', boleh: isiKarya,
       ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
@@ -305,6 +308,8 @@ export const MODUL = [
       ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
     { sub: 'Surat dan dokumen', href: 'permintaan-dosen.html', judul: 'Permintaan surat dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
       ket: 'Permintaan surat tugas dan surat lain dari dosen: undangan digabung jadi satu PDF lampiran memo, status, dan unggah surat yang sudah jadi. Klaim insentif publikasi juga tampil di sini.' },
+    { sub: 'Surat dan dokumen', href: 'konfirmasi.html', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
+      ket: 'Unggah data dari direktorat (mis. rancangan jadwal UAS): baris dicocokkan ke dosen pengampu/pengawas lewat kode MK, dosen menjawab Sesuai atau Perlu perubahan, rekap dan lampiran di satu tempat.' },
     { sub: 'Surat dan dokumen', href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
       ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
     // Profil prodi (84-patch-profil-prodi.sql, pemilik 2026-11-16): sambutan, sejarah, pengelola.
@@ -367,7 +372,7 @@ export const PINTASAN = [
   // 2026-12-02 (b): admin juga membantu Koordinator TA menjadwalkan (Jadwal berhalangan, Jadwal kuliah) dan menetapkan koordinator.
   // 2026-12-07 (pemilik: "susunannya dibuat bagus"): urut alur kerja, sejenis berdampingan (warna ikon beranda-kerja.js):
   // layanan -> mahasiswa -> jadwal -> dosen -> pantauan. Isi tidak berubah.
-  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'permintaan-dosen.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
+  { label: 'Admin prodi', cocok: admin, href: ['verifikasi.html', 'pengajuan-mahasiswa.html', 'permintaan-dosen.html', 'konfirmasi.html', 'tanda-tangan-dokumen.html', 'pengingat.html', 'data-prodi.html',
     'mahasiswa-ta.html', 'yudisium.html', 'persiapan-semester.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persetujuan-yudisium.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
@@ -601,7 +606,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=46c6999d').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=11f9adb6').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

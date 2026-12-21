@@ -1934,13 +1934,91 @@ function permintaanAppsScript(q){
   DB.permintaan_dosen_berkas = B.filter(x => x !== b); delete ISI['pd:' + b.id]; simpan(); return { ok: true };
 }
 
+// 293: konfirmasi dosen (tiruan supabase/293 + Code.gs konfirmasi*_).
+const kfButir = id => (DB.konfirmasi_butir ||= []).find(b => b.id === +id);
+const kfBaca = kid => { const s = ttdSaya(); return !!s && (pdKelola(s) || (DB.konfirmasi_butir || []).some(b => b.konfirmasi_id === kid
+  && (DB.konfirmasi_tujuan || []).some(t => t.butir_id === b.id && t.dosen_id === s.id))); };
+function konfirmasiRpc(nama, a){
+  const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
+  const s = ttdSaya(), kelola = pdKelola(s), kini = new Date().toISOString();
+  for (const t of ['konfirmasi', 'konfirmasi_butir', 'konfirmasi_tujuan', 'konfirmasi_jawaban', 'konfirmasi_berkas']) DB[t] ||= [];
+  const aktif = id => (DB.dosen || []).some(d => d.id === id && d.aktif !== false);
+  if (nama === 'konfirmasi_jawab') {
+    if (!s) return gagal('Masuk sebagai dosen terdaftar.');
+    if (!['sesuai', 'ubah'].includes(a.p_status)) return gagal('Jawaban harus sesuai atau ubah.');
+    if (a.p_status === 'ubah' && String(a.p_catatan || '').trim().length < 3) return gagal('Tulis perubahan yang diperlukan.');
+    for (const id of a.p_butir || []) { const b = kfButir(id), k = b && DB.konfirmasi.find(x => x.id === b.konfirmasi_id);
+      if (!b || !k || k.status !== 'terbuka' || b.perlu === false || !DB.konfirmasi_tujuan.some(t => t.butir_id === b.id && t.dosen_id === s.id))
+        return gagal('Baris ini tidak ditujukan kepada Anda, hanya informasi, atau permintaannya sudah ditutup.'); }
+    for (const id of a.p_butir || []) { DB.konfirmasi_jawaban = DB.konfirmasi_jawaban.filter(j => !(j.butir_id === +id && j.dosen_id === s.id));
+      DB.konfirmasi_jawaban.push({ butir_id: +id, dosen_id: s.id, status: a.p_status, catatan: String(a.p_catatan || '').trim() || null, dijawab: kini }); }
+    return ok((a.p_butir || []).length);
+  }
+  if (!kelola) return gagal('Hanya admin dan Kaprodi.');
+  if (nama === 'konfirmasi_terbitkan') {
+    const p = a.p || {};
+    if (String(p.judul || '').trim().length < 3) return gagal('Judul paling sedikit 3 huruf.');
+    if (!(p.butir || []).length) return gagal('Belum ada baris yang dikonfirmasi.');
+    const k = { id: baru(), judul: p.judul.trim(), keterangan: p.keterangan || null, jenis: p.jenis || 'lainnya', sumber: p.sumber || null,
+      tahun_akademik: p.tahun_akademik || null, semester: p.semester || null, batas: p.batas || null, kolom: p.kolom || [], status: 'terbuka', dibuat_oleh: s.id, dibuat: kini, diperbarui: kini };
+    DB.konfirmasi.push(k);
+    p.butir.forEach((b, i) => { const x = { id: baru(), konfirmasi_id: k.id, urutan: i + 1, kode_mk: b.kode_mk || null, kelas: b.kelas || null, isi: b.isi || [], perlu: b.perlu !== false };
+      DB.konfirmasi_butir.push(x);
+      for (const d of b.dosen || []) if (aktif(d.id) && !DB.konfirmasi_tujuan.some(t => t.butir_id === x.id && t.dosen_id === d.id)) DB.konfirmasi_tujuan.push({ butir_id: x.id, dosen_id: d.id, alasan: d.alasan || 'pilihan' }); });
+    return ok(k.id);
+  }
+  if (nama === 'konfirmasi_ubah') {
+    const k = DB.konfirmasi.find(x => x.id === +a.p_id), p = a.p || {};
+    if (!k) return gagal('Permintaan tidak ditemukan.');
+    if (p.judul) k.judul = p.judul; if ('keterangan' in p) k.keterangan = p.keterangan || null; if ('batas' in p) k.batas = p.batas || null;
+    if (p.status) k.status = p.status; k.diperbarui = kini; return ok(null);
+  }
+  if (nama === 'konfirmasi_butir_perlu') {
+    const b = kfButir(a.p_butir); if (!b) return gagal('Baris tidak ditemukan.');
+    b.perlu = a.p_perlu !== false; if (!b.perlu) DB.konfirmasi_jawaban = DB.konfirmasi_jawaban.filter(j => j.butir_id !== b.id); return ok(null);
+  }
+  if (nama === 'konfirmasi_tujuan_atur') {
+    const b = kfButir(a.p_butir); if (!b) return gagal('Baris tidak ditemukan.');
+    const ids = (a.p_dosen || []).map(d => d.id);
+    DB.konfirmasi_jawaban = DB.konfirmasi_jawaban.filter(j => j.butir_id !== b.id || ids.includes(j.dosen_id));
+    DB.konfirmasi_tujuan = DB.konfirmasi_tujuan.filter(t => t.butir_id !== b.id || ids.includes(t.dosen_id));
+    for (const d of a.p_dosen || []) if (aktif(d.id) && !DB.konfirmasi_tujuan.some(t => t.butir_id === b.id && t.dosen_id === d.id)) DB.konfirmasi_tujuan.push({ butir_id: b.id, dosen_id: d.id, alasan: d.alasan || 'pilihan' });
+    return ok(null);
+  }
+  return gagal('mock-sb: RPC ' + nama + ' tidak ditiru.');
+}
+function konfirmasiAppsScript(q){
+  const tolak = error => ({ ok: false, error }), s = ttdSaya(), ISI = (DB.berkas_isi ||= {}), B = (DB.konfirmasi_berkas ||= []);
+  if (!s) return tolak('Belum masuk. Muat ulang halaman lalu masuk lagi.');
+  if (q.kind === 'konfirmasi_unggah') {
+    if (!pdKelola(s) || !(DB.konfirmasi || []).some(k => k.id === +q.id)) return tolak('Lampiran tidak bisa ditambahkan.');
+    if (String(q.data || '').length > 2.8e6) return tolak('Situs coba: berkas paling besar 2 MB.');
+    const b = { id: baru(), konfirmasi_id: +q.id, nama: q.filename, url: ttdUrl(), oleh: s.id, dibuat: new Date().toISOString() };
+    B.push(b); ISI['kf:' + b.id] = q.data; simpan(); return { ok: true, id: b.id };
+  }
+  if (q.kind === 'konfirmasi_hapus') {
+    if (!pdKelola(s)) return tolak('Hanya admin dan Kaprodi.');
+    const id = +q.id, butir = new Set((DB.konfirmasi_butir || []).filter(b => b.konfirmasi_id === id).map(b => b.id));
+    DB.konfirmasi = (DB.konfirmasi || []).filter(k => k.id !== id); DB.konfirmasi_butir = (DB.konfirmasi_butir || []).filter(b => !butir.has(b.id));
+    DB.konfirmasi_tujuan = (DB.konfirmasi_tujuan || []).filter(t => !butir.has(t.butir_id)); DB.konfirmasi_jawaban = (DB.konfirmasi_jawaban || []).filter(j => !butir.has(j.butir_id));
+    DB.konfirmasi_berkas = B.filter(b => b.konfirmasi_id !== id); simpan(); return { ok: true };
+  }
+  const b = B.find(x => x.id === +q.berkas);
+  if (q.kind === 'konfirmasi_buka') {
+    if (!b || !kfBaca(b.konfirmasi_id)) return tolak('Lampiran tidak ditemukan, atau Anda tidak berhak membukanya.');
+    return { ok: true, name: b.nama, mime: 'application/octet-stream', data: ISI['kf:' + b.id] || pdfContoh('Berkas contoh') };
+  }
+  if (!b || !pdKelola(s)) return tolak('Lampiran tidak bisa dihapus.');
+  DB.konfirmasi_berkas = B.filter(x => x !== b); delete ISI['kf:' + b.id]; simpan(); return { ok: true };
+}
+
 // Apps Script tiruan: unggah selalu berhasil, berkas tidak ke mana-mana.
 const asli = window.fetch.bind(window);
 window.fetch = (u, o) => {
   if (!String(u).includes('script.google.com')) return asli(u, o);
   const q = JSON.parse(o.body);
   const id = 'contohberkas' + baru() + 'abcdefghij';
-  const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('permintaan_') ? permintaanAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
+  const pm = String(q.kind || '').startsWith('ttd_') ? ttdAppsScript(q) : String(q.kind || '').startsWith('permintaan_') ? permintaanAppsScript(q) : String(q.kind || '').startsWith('konfirmasi_') ? konfirmasiAppsScript(q) : String(q.kind || '').startsWith('mhs_') || String(q.kind || '').startsWith('ta_arsip_') || q.kind === 'ta_bimbingan_buka' || q.kind === 'ta_koordinasi'
     || q.kind === 'rps_review_kabari' || q.kind === 'insentif_lampiran' || q.kind === 'kirim_pengingat' ? pmAppsScript(q) : q.kind === 'yud_salin' ? yudSalinCoba(q) : q.kind === 'yud_form_simpan' ? yudFormSimpanCoba(q) : null;   // 178: arsip TA; 179: lampiran bimbingan
   const out = pm ? pm : q.kind === 'sidik' ? { ok: true, hasil: [] }
     : { ok: true, url: `https://drive.google.com/file/d/${id}/view`, name: q.filename || 'berkas.pdf', id, ...(q.privat || q.kind === 'bkd' ? { privat: true } : {}) };
@@ -2048,6 +2126,9 @@ function q(t){
         if (t === 'insentif_publikasi') { const s = ttdSaya(); xs = xs.filter(r => pdKelola(s) || (!!s && (r.pengklaim_id === s.id
           || (DB.karya_penulis || []).some(p => p.karya_id === r.karya_id && p.dosen_id === s.id)))); }
         if (t.startsWith('permintaan_dosen')) xs = xs.filter(r => pdBaca(t === 'permintaan_dosen' ? r : pdCari(r.permintaan_id)));   // 285
+        if (t.startsWith('konfirmasi')) { const s = ttdSaya();   // 293
+          xs = xs.filter(r => t === 'konfirmasi' ? kfBaca(r.id) : t === 'konfirmasi_jawaban' ? (pdKelola(s) || r.dosen_id === s?.id)
+            : t === 'konfirmasi_tujuan' ? kfBaca(kfButir(r.butir_id)?.konfirmasi_id) : kfBaca(r.konfirmasi_id)); }
         for (const [c, v] of anak) { const [a, k] = c.split('.'); xs = xs.filter(r => (r[a] || []).some(y => y[k] === v)); }
         for (const [c, naik] of [...urut].reverse()) xs = [...xs].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (naik ? 1 : -1));
         count = xs.length;
@@ -2502,6 +2583,7 @@ function klienAsli(){
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
       if (String(nama).startsWith('permintaan_dosen_')) return Promise.resolve(permintaanRpc(nama, a || {}));   // 285
+      if (String(nama).startsWith('konfirmasi_')) return Promise.resolve(konfirmasiRpc(nama, a || {}));   // 293
       if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273
       const pm = pmRpc(nama, a || {});
       if (pm) return Promise.resolve(pm);

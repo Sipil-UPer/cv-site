@@ -45,15 +45,15 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="menu.js?v=f7c8755b">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=bacabfcb">
+<link rel="modulepreload" href="fitur.js?v=a6c4132c">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -684,6 +684,20 @@
       <li><b>Insentif publikasi</b>: klaim dari Karya saya juga tampil di halaman ini beserta tahapnya, untuk dosen (klaim sendiri atau sebagai
         penulis) dan admin (semua klaim). Pemeriksaannya tetap di halaman Insentif publikasi; tombol di tiap klaim membukanya.</li>
     </ol>
+    <h3 id="konfirmasi-dosen">Konfirmasi data dari direktorat (mis. rancangan jadwal UAS)</h3>
+    <ol>
+      <li><b>Admin atau Kaprodi</b>: buka <b>Pengelolaan ▾ › Konfirmasi dosen</b>, unggah berkas Excel dari direktorat. Halaman memilih lembar prodi,
+        lalu mencocokkan tiap baris dengan <b>pengampu</b> (kode MK dan kelas di Penyusunan kelas, atau tim pengampu di Kurikulum) dan
+        <b>pengawas</b> (nama di kolom Pengawas).</li>
+      <li>MK prodi ditandai <b>perlu konfirmasi</b>; MK universitas atau prodi lain hanya <b>informasi</b> (tampil, tidak perlu dijawab). Periksa
+        pratinjaunya: ubah centang Perlu, tambah atau lepas dosen per baris, isi judul dan batas jawab, lalu <b>Terbitkan</b>. Berkas aslinya
+        menjadi lampiran.</li>
+      <li><b>Dosen</b>: permintaan muncul di Tugas saya dan di <b>Data saya ▾ › Konfirmasi dosen</b>. Baris untuk Anda tampil di atas; tekan
+        <b>Sesuai</b>, atau <b>Perlu perubahan</b> beserta perubahan yang diperlukan. Seluruh baris dan lampirannya bisa dilihat di kartu yang sama.</li>
+      <li><b>Rekap</b>: kartu permintaan menampilkan jumlah sesuai, perlu perubahan, dan belum dijawab, beserta nama dosen yang belum menjawab.
+        <b>Unduh rekap (CSV)</b> untuk dikirim balik ke direktorat. Admin bisa mengirim email pengingat ke yang belum menjawab, lalu
+        <b>Tutup</b> permintaan setelah batasnya.</li>
+    </ol>
   </section>
 
   <section id="karier">
@@ -943,7 +957,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=3eda039e';
+import { gerbang } from './menu.js?v=f7c8755b';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;

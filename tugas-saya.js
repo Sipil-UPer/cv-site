@@ -11,7 +11,7 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=f1ed4bd3';
 import { tugasMK } from './tugas-mk.js?v=ed865533';
 import { tugasPerwalian } from './perwalian.js?v=72556840';
-import { halamanAktif } from './fitur.js?v=bacabfcb';
+import { halamanAktif } from './fitur.js?v=a6c4132c';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=2e811355';
@@ -25,6 +25,7 @@ import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
 import { tugasPermintaan } from './permintaan-dosen.js?v=f650b3ff';
+import { tugasKonfirmasi } from './konfirmasi.js?v=0c3a8c9a';
 import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=ebdb432d';
 // Tugas untuk satu mahasiswa langsung ke mahasiswa itu (pemilik 2026-12-15, "memudahkan semua pihak"); lebih dari satu: halaman umum.
@@ -347,6 +348,8 @@ export function tugasSaya(d, kini = new Date()){
   // Permintaan surat dosen (285): admin/Kaprodi memproses; pengaju melengkapi, memperbaiki, dan membuka hasilnya.
   for (const a of tugasPermintaan(d.permintaanDosen || [], { pengelola: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi'), saya: s.id }, kini))
     tambah('permintaan', a.judul, a.rinci, a.href, a.hari);
+  // Konfirmasi dosen (293): baris MK prodi yang ditujukan kepada saya dan belum dijawab.
+  if (d.konfirmasi) for (const a of tugasKonfirmasi(d.konfirmasi, kini)) tambah('konfirmasi', a.judul, a.rinci, a.href, a.hari);
   // Karier dan asisten (202): usulan lowongan untuk pengelola; lamaran yang belum diputuskan; SK asisten untuk admin/Kaprodi.
   for (const a of tugasKarier({ lowongan: d.lowonganUsulan || [], rekrutmen: d.rekrutmenAsisten || [],
     surat: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi') })) tambah('karier', a.judul, a.rinci, a.href, a.hari);

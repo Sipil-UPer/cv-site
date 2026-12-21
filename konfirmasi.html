@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Konfirmasi dosen — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 80px}
+  .kosong,.ket{color:var(--muted)} .ket{font-size:13px}
+  .kartu{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:16px;scroll-margin-top:80px}
+  .kartu h2{font-size:17px;margin:0 0 6px;color:var(--biru)}
+  .kartu.ditutup{opacity:.85} .kartu.ditutup h2{color:var(--muted)}
+  .b{font:12px/1.4 var(--sans);padding:4px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;margin:0 3px 3px 0}
+  .b:hover{border-color:var(--biru);color:var(--biru)}
+  .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .b.bahaya{color:var(--merah)} .b:disabled{opacity:.55;cursor:default}
+  input[type=text],input[type=date],input[type=search],select,textarea{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+  textarea{width:100%;min-height:54px;resize:vertical}
+  .isian{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:14px;margin:8px 0}
+  .isian input[type=text]{width:100%}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:0 0 6px}
+  .ringkas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .ringkas div{border:1px solid var(--line-soft);padding:4px 12px;background:var(--bg);font-size:12.5px;color:var(--muted)}
+  .ringkas b{display:block;font-size:18px;color:var(--ink)}
+  .gulir{overflow-x:auto;margin:6px 0}
+  table.ds{border-collapse:collapse;width:100%;font-size:13px}
+  table.ds th,table.ds td{border-bottom:1px solid var(--line-soft);padding:5px 7px;text-align:left;vertical-align:top}
+  table.ds th{background:var(--bg);font-weight:600;font-size:12.5px;white-space:nowrap}
+  tr.info td{color:var(--muted)} tr.saya td{background:var(--biru-m4, #eef4fb)}
+  .chip{display:inline-block;border:1px solid var(--line);padding:0 7px;margin:1px 3px 1px 0;font-size:12px;white-space:nowrap;background:var(--panel)}
+  .chip.sesuai{border-color:var(--hijau);color:var(--hijau)} .chip.ubah{border-color:var(--merah);color:var(--merah)}
+  .chip.belum{color:var(--muted)} .chip button{border:0;background:none;color:var(--merah);cursor:pointer;padding:0 0 0 4px;font-size:12px}
+  .tanda{font-size:11.5px;padding:0 6px;border:1px solid var(--line);white-space:nowrap}
+  .tanda.perlu{border-color:var(--biru);color:var(--biru)} .tanda.informasi{color:var(--muted)}
+  .tanda.sesuai{border-color:var(--hijau);color:var(--hijau)} .tanda.ubah{border-color:var(--merah);color:var(--merah)}
+  .tanda.tanpa{border-color:var(--merah);color:var(--merah)}
+  .catatan{font-size:12.5px;color:var(--ink);white-space:pre-line;margin-top:2px}
+  td.jawab{min-width:210px} .jawab textarea{min-height:40px;margin:4px 0}
+  details{font-size:13.5px;margin:8px 0} summary{cursor:pointer;color:var(--biru)}
+  .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  .berkas{list-style:none;margin:4px 0;padding:0;font-size:13.5px} .berkas li{margin:2px 0}
+  .pilihan{max-height:180px;overflow:auto;border:1px solid var(--line-soft);padding:6px 8px}
+  .pilihan label{display:block;padding:1px 0}
+  @media(max-width:640px){.isian{grid-template-columns:minmax(0,1fr)}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=f7c8755b">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
+<link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
+<link rel="modulepreload" href="konfirmasi.js?v=0c3a8c9a">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Konfirmasi dosen</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Konfirmasi dosen (293-patch-konfirmasi-dosen.sql, pemilik 2026-12-21): admin/Kaprodi mengunggah data dari direktorat (mis.
+// rancangan jadwal UAS), halaman mencocokkan tiap baris dengan dosen pengampu (kode MK + kelas) dan pengawas (nama), lalu
+// diterbitkan bersama berkas aslinya sebagai lampiran. Dosen melihat baris miliknya dan menjawab Sesuai / Perlu perubahan; baris
+// MK di luar prodi hanya informasi. Logika murni: konfirmasi.js.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=f7c8755b';
+import { appsScript } from './pengajuan-mhs.js?v=c7d12020';
+import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
+import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
+import { JENIS_KONFIRMASI, ALASAN, JAWABAN, bacaLembar, tebakPeriode, penilaiPerlu, lembarTerbaik, cocokkan, statusButir,
+  rekapKonfirmasi, csvKonfirmasi } from './konfirmasi.js?v=0c3a8c9a';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const sesi = async () => (await sb.auth.getSession()).data.session?.access_token;
+const tgl = iso => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const keB64 = f => new Promise((ok, no) => { const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Berkas gagal dibaca.')); r.readAsDataURL(f); });
+const rpc = async (nama, arg) => { const { data, error } = await sb.rpc(nama, arg); if (error) throw new Error(error.message); return data; };
+const pesan = (id, kelas, t) => { const el = $(id); if (el) { el.className = 'msg ' + kelas; el.textContent = t; } };
+const MAKS_MB = Number(window.UPLOAD_MAX_MB) || 20;
+
+let SAYA = null, KELOLA = false, ADMIN = false, PRODI = '', DOSEN = [], K = [], BUTIR = [], TUJUAN = [], JAWAB = [], BERKAS = [];
+let DRAF = null;   // { berkas, lembar: [{nama, tabel}], pilih, kolom, baris: [{...b, perlu, dosen:[{id,alasan}]}], periode }
+let KONTEKS = null;   // data pencocokan (kelas, kelasDosen, mk) dimuat sekali saat berkas pertama dibaca
+const nama = id => { const d = DOSEN.find(x => x.id === id); return d ? d.nama_gelar || d.nama : '—'; };
+const butirDari = k => BUTIR.filter(b => b.konfirmasi_id === k.id).sort((a, b) => a.urutan - b.urutan);
+
+// ---------- Muat ----------
+async function muat(){
+  const [k, b, t, j, f] = await Promise.all([
+    sb.from('konfirmasi').select('*').order('dibuat', { ascending: false }),
+    sb.from('konfirmasi_butir').select('*'),
+    sb.from('konfirmasi_tujuan').select('*'),
+    sb.from('konfirmasi_jawaban').select('*'),
+    sb.from('konfirmasi_berkas').select('id,konfirmasi_id,nama,dibuat')]);
+  const e = [k, b, t, j, f].find(x => x.error)?.error;
+  if (e) throw new Error(/konfirmasi/.test(e.message) && /exist|find|schema/i.test(e.message)
+    ? 'Fitur ini belum aktif: jalankan supabase/293-patch-konfirmasi-dosen.sql.' : e.message);
+  [K, BUTIR, TUJUAN, JAWAB, BERKAS] = [k.data, b.data, t.data, j.data, f.data].map(x => x || []);
+}
+
+// ---------- Pengelola: buat permintaan ----------
+function htmlBuat(){
+  if (!KELOLA) return '';
+  return `<section class="kartu" id="buat"><h2>Buat permintaan konfirmasi</h2>
+    <p class="ket">Unggah berkas Excel dari direktorat (mis. rancangan jadwal UAS). Halaman memilih lembar prodi, mencocokkan tiap baris
+      dengan dosen pengampu (kode MK dan kelas di Penyusunan kelas, atau tim pengampu di Kurikulum) dan pengawas (nama), lalu menandai
+      MK prodi sebagai <b>perlu konfirmasi</b> dan MK lain sebagai <b>informasi</b>. Periksa dan ubah bila perlu, lalu Terbitkan.
+      Berkas aslinya ikut menjadi lampiran. Untuk hal tanpa tabel, kosongkan berkas dan pilih dosennya.</p>
+    <div class="isian">
+      <label for="fBerkas">Berkas Excel</label><span><input type="file" id="fBerkas" accept=".xlsx"> <span class="ket">(.xlsx, maks. ${MAKS_MB} MB; opsional)</span></span>
+      <span id="lLembar" ${DRAF?.lembar?.length > 1 ? '' : 'hidden'}>Lembar</span><span id="sLembar"></span>
+      <label for="fJudul">Judul</label><input type="text" id="fJudul" maxlength="200" placeholder="mis. Konfirmasi rancangan jadwal UAS Ganjil 2026/2027">
+      <label for="fJenis">Jenis</label><select id="fJenis">${Object.entries(JENIS_KONFIRMASI).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
+      <label for="fSumber">Dari</label><input type="text" id="fSumber" maxlength="200" placeholder="mis. Direktorat Pendidikan">
+      <label for="fBatas">Jawab paling lambat</label><input type="date" id="fBatas">
+      <label for="fKet">Keterangan</label><textarea id="fKet" maxlength="3000" placeholder="Apa yang perlu diperiksa dosen, mis. tanggal, jam, ruang, dan pengawas. Tulis perubahan yang diperlukan bila tidak sesuai."></textarea>
+    </div>
+    <div id="pratinjau"></div>
+    <button type="button" class="b utama" id="bTerbit">Terbitkan</button> <span class="msg" id="mBuat" role="status"></span>
+  </section>`;
+}
+
+async function konteks(ta, sm){
+  if (KONTEKS && KONTEKS.ta === ta && KONTEKS.sm === sm) return KONTEKS;
+  let kq = sb.from('kelas_kuliah').select('id,kode_mk,kelas,tahun_akademik,semester');
+  if (ta) kq = kq.eq('tahun_akademik', ta);
+  if (sm) kq = kq.eq('semester', sm);
+  const [kk, kd, mk] = await Promise.all([kq, sb.from('kelas_dosen').select('kelas_id,dosen_id'), sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,pengampu,unit_penyelenggara')]);
+  KONTEKS = { ta, sm, kelas: kk.data || [], kelasDosen: kd.data || [], mk: (mk.data || []).map(m => ({ ...m, unit: m.unit_penyelenggara || 'prodi' })), dosen: DOSEN };
+  return KONTEKS;
+}
+
+async function bacaBerkas(f){
+  if (!f) { DRAF = null; gambarPratinjau(); return; }
+  if (f.size > MAKS_MB * 1048576) { pesan('mBuat', 'buruk', `Berkas lebih dari ${MAKS_MB} MB.`); return; }
+  pesan('mBuat', '', 'Membaca berkas…');
+  try {
+    const X = await import(SHEETJS), wb = X.read(await f.arrayBuffer(), { type: 'array' });
+    const lembar = wb.SheetNames.map(n => ({ nama: n, tabel: bacaLembar(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })) })).filter(l => l.tabel?.baris.length);
+    if (!lembar.length) throw new Error('Tidak ada lembar bertabel (baris judul dengan kolom "Kode ...").');
+    const p0 = tebakPeriode(lembar[0].tabel.judul), c = await konteks(p0.ta, p0.sm);
+    DRAF = { berkas: f, lembar, pilih: lembarTerbaik(lembar, c.mk)?.nama || lembar[0].nama };
+    await pakaiLembar();
+    pesan('mBuat', '', '');
+  } catch (e) { DRAF = null; gambarPratinjau(); pesan('mBuat', 'buruk', 'Berkas tidak terbaca: ' + e.message); }
+}
+
+async function pakaiLembar(){
+  const l = DRAF.lembar.find(x => x.nama === DRAF.pilih), p = tebakPeriode(l.tabel.judul), c = await konteks(p.ta, p.sm);
+  const perlu = penilaiPerlu(l.tabel.baris, c.mk);
+  DRAF.kolom = l.tabel.kolom; DRAF.periode = p;
+  DRAF.baris = l.tabel.baris.map(b => ({ ...b, perlu: perlu(b), dosen: cocokkan(b, c) }));
+  if (!$('fJudul').value.trim()) $('fJudul').value = `Konfirmasi ${p.jenis === 'jadwal_uas' ? 'rancangan jadwal UAS' : p.jenis === 'jadwal_uts' ? 'rancangan jadwal UTS'
+    : p.jenis === 'jadwal_kuliah' ? 'rancangan jadwal kuliah' : 'data'}${p.sm ? ` ${p.sm} ${p.ta}` : ''}`;
+  $('fJenis').value = p.jenis;
+  if (!$('fSumber').value.trim() && /direktorat/i.test(l.tabel.judul)) $('fSumber').value = (l.tabel.judul.match(/direktorat[^\n]*/i) || [''])[0].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase());
+  gambarPratinjau();
+}
+
+function gambarPratinjau(){
+  const el = $('pratinjau'); if (!el) return;
+  $('lLembar').hidden = !(DRAF?.lembar?.length > 1);
+  $('sLembar').innerHTML = DRAF?.lembar?.length > 1 ? `<select id="fLembar" aria-labelledby="lLembar">${DRAF.lembar.map(l => `<option${l.nama === DRAF.pilih ? ' selected' : ''}>${esc(l.nama)}</option>`).join('')}</select>
+    <span class="ket">dipilih otomatis: lembar dengan kode MK prodi terbanyak</span>` : '';
+  if ($('fLembar')) $('fLembar').onchange = async () => { DRAF.pilih = $('fLembar').value; await pakaiLembar(); };
+  if (!DRAF) {
+    const daftar = pilihanDosen(DOSEN, []);
+    el.innerHTML = `<div class="isian"><span id="lDosenLain">Dosen yang diminta</span><div role="group" aria-labelledby="lDosenLain"><div class="pilihan" id="fDosenLain">
+      ${daftar.map(d => `<label><input type="checkbox" value="${esc(d.id)}"> ${esc(d.nama_gelar || d.nama)}</label>`).join('')}</div>
+      <span class="ket">Untuk permintaan tanpa berkas: satu butir berisi judul dan keterangan di atas.</span></div></div>`;
+    return;
+  }
+  const xs = DRAF.baris, perlu = xs.filter(b => b.perlu), tanpa = perlu.filter(b => !b.dosen.length);
+  const pilihD = pilihanDosen(DOSEN, []);
+  el.innerHTML = `<div class="ringkas"><div><b>${xs.length}</b>baris</div><div><b>${perlu.length}</b>perlu konfirmasi</div><div><b>${xs.length - perlu.length}</b>informasi</div>
+      <div><b>${tanpa.length}</b>perlu konfirmasi tanpa dosen</div><div><b>${new Set(xs.flatMap(b => b.dosen.map(d => d.id))).size}</b>dosen dituju</div></div>
+    ${DRAF.periode?.ta ? `<p class="ket">Periode terbaca: ${esc(DRAF.periode.sm)} ${esc(DRAF.periode.ta)}; pengampu dicocokkan dengan Penyusunan kelas periode itu.</p>` : '<p class="ket">Periode tidak terbaca dari judul berkas; pengampu dicocokkan dengan semua kelas.</p>'}
+    ${tanpa.length ? `<p class="msg buruk">${tanpa.length} baris MK prodi belum punya dosen (kelasnya belum disusun atau tim pengampu kosong). Tambahkan dosennya di kolom Dosen, atau biarkan: admin tetap melihatnya di rekap.</p>` : ''}
+    <div class="gulir"><table class="ds"><thead><tr><th>Perlu?</th>${DRAF.kolom.map(c => `<th>${esc(c)}</th>`).join('')}<th>Dosen</th></tr></thead><tbody>
+    ${xs.map((b, i) => `<tr class="${b.perlu ? '' : 'info'}"><td><label><input type="checkbox" data-perlu="${i}"${b.perlu ? ' checked' : ''} aria-label="Perlu konfirmasi baris ${i + 1}"></label></td>
+      ${b.isi.map(v => `<td>${esc(v)}</td>`).join('')}
+      <td>${b.dosen.map(d => `<span class="chip">${esc(nama(d.id))} <span class="ket">${esc(ALASAN[d.alasan])}</span><button type="button" data-lepas="${i}:${esc(d.id)}" aria-label="Lepas ${esc(nama(d.id))}">×</button></span>`).join('')}
+        <select data-tambah="${i}" aria-label="Tambah dosen baris ${i + 1}"><option value="">+ dosen</option>${pilihD.filter(d => !b.dosen.some(x => x.id === d.id)).map(d => `<option value="${esc(d.id)}">${esc(d.nama_gelar || d.nama)}</option>`).join('')}</select></td></tr>`).join('')}
+    </tbody></table></div>`;
+  el.querySelectorAll('[data-perlu]').forEach(c => { c.onchange = () => { DRAF.baris[+c.dataset.perlu].perlu = c.checked; gambarPratinjau(); }; });
+  el.querySelectorAll('[data-lepas]').forEach(b => { b.onclick = () => { const [i, id] = b.dataset.lepas.split(':'); DRAF.baris[+i].dosen = DRAF.baris[+i].dosen.filter(d => d.id !== id); gambarPratinjau(); }; });
+  el.querySelectorAll('[data-tambah]').forEach(s => { s.onchange = () => { if (s.value) DRAF.baris[+s.dataset.tambah].dosen.push({ id: s.value, alasan: 'pilihan' }); gambarPratinjau(); }; });
+}
+
+async function terbitkan(){
+  const judul = $('fJudul').value.trim(), ket = $('fKet').value.trim();
+  if (judul.length < 3) return pesan('mBuat', 'buruk', 'Tulis judul (paling sedikit 3 huruf).');
+  let kolom, butir;
+  if (DRAF) {
+    kolom = DRAF.kolom;
+    butir = DRAF.baris.map(b => ({ kode_mk: b.kode, kelas: b.kelas, isi: b.isi, perlu: b.perlu, dosen: b.dosen }));
+  } else {
+    const ids = [...document.querySelectorAll('#fDosenLain input:checked')].map(c => c.value);
+    if (!ids.length) return pesan('mBuat', 'buruk', 'Unggah berkas Excel, atau pilih dosen yang diminta mengonfirmasi.');
+    kolom = ['Hal']; butir = [{ isi: [judul], perlu: true, dosen: ids.map(id => ({ id, alasan: 'pilihan' })) }];
+  }
+  const n = new Set(butir.filter(b => b.perlu).flatMap(b => b.dosen.map(d => d.id))).size;
+  if (!confirm(`Terbitkan "${judul}" untuk ${n} dosen? Permintaan langsung tampil di halaman ini dan di Tugas saya mereka.`)) return;
+  $('bTerbit').disabled = true; pesan('mBuat', '', 'Menerbitkan…');
+  try {
+    const p = DRAF?.periode || {};
+    const id = await rpc('konfirmasi_terbitkan', { p: { judul, keterangan: ket, jenis: $('fJenis').value, sumber: $('fSumber').value.trim(),
+      tahun_akademik: p.ta || null, semester: p.sm || null, batas: $('fBatas').value || null, kolom, butir } });
+    let catat = '';
+    if (DRAF?.berkas) {
+      try { await appsScript({ kind: 'konfirmasi_unggah', token: await sesi(), id, filename: DRAF.berkas.name, data: await keB64(DRAF.berkas) }); }
+      catch (e) { catat = ` Lampiran gagal diunggah (${e.message}); tambahkan lagi di kartunya.`; }
+    }
+    DRAF = null; await muat(); gambar();
+    pesan('mBuat', catat ? 'buruk' : 'ok', 'Terbit.' + catat);
+    $(`k-${id}`)?.scrollIntoView({ block: 'start' });
+  } catch (e) { pesan('mBuat', 'buruk', e.message); }
+  finally { if ($('bTerbit')) $('bTerbit').disabled = false; }
+}
+
+// ---------- Daftar permintaan ----------
+function htmlLampiran(k){
+  const xs = BERKAS.filter(b => b.konfirmasi_id === k.id);
+  return `<ul class="berkas">${xs.map(b => `<li>Lampiran: <button type="button" class="b" data-buka="${b.id}">${esc(b.nama)}</button>${KELOLA ? ` <button type="button" class="b bahaya" data-buang="${b.id}">Hapus</button>` : ''}</li>`).join('')}
+    ${KELOLA ? `<li><label class="b">Tambah lampiran<input type="file" data-unggah="${k.id}" hidden></label></li>` : ''}</ul>`;
+}
+
+function htmlKartu(k){
+  const bs = butirDari(k), rek = rekapKonfirmasi(bs, TUJUAN, JAWAB);
+  const saya = new Set(TUJUAN.filter(t => t.dosen_id === SAYA.id).map(t => t.butir_id));
+  const milik = bs.filter(b => saya.has(b.id)), menunggu = milik.filter(b => b.perlu !== false && !JAWAB.some(j => j.butir_id === b.id && j.dosen_id === SAYA.id));
+  const terbuka = k.status === 'terbuka';
+  const kepala = `<h2>${esc(k.judul)}</h2>
+    <div class="meta"><span>${esc(JENIS_KONFIRMASI[k.jenis] || k.jenis)}</span>${k.semester ? `<span>${esc(k.semester)} ${esc(k.tahun_akademik)}</span>` : ''}
+      ${k.sumber ? `<span>Dari ${esc(k.sumber)}</span>` : ''}${k.batas ? `<span>Jawab paling lambat <b>${esc(tgl(k.batas))}</b></span>` : ''}
+      <span>${terbuka ? 'Terbuka' : 'Ditutup'}</span></div>
+    ${k.keterangan ? `<p style="white-space:pre-line;margin:4px 0">${esc(k.keterangan)}</p>` : ''}${htmlLampiran(k)}`;
+  const tabel = (xs, mode) => `<div class="gulir"><table class="ds"><thead><tr><th>Status</th>${(k.kolom || []).map(c => `<th>${esc(c)}</th>`).join('')}
+      <th>${mode === 'saya' ? 'Tanggapan Anda' : 'Dosen dan tanggapan'}</th></tr></thead><tbody>${xs.map(b => barisButir(k, b, mode, saya)).join('')}</tbody></table></div>`;
+  let isi = '';
+  if (milik.length) {
+    isi += `<h3 style="font-size:15px;margin:10px 0 4px">Baris untuk Anda (${milik.length})</h3>
+      ${menunggu.length && terbuka ? `<p><button type="button" class="b utama" data-semua="${k.id}">Semua ${menunggu.length} baris yang menunggu: Sesuai</button>
+        <span class="ket">atau jawab per baris; baris bertanda Informasi tidak perlu dijawab.</span> <span class="msg" id="mS_${k.id}" role="status"></span></p>` : ''}
+      ${tabel(milik, 'saya')}`;
+  }
+  if (KELOLA) {
+    isi += `<div class="ringkas"><div><b>${rek.perlu}</b>perlu konfirmasi</div><div><b>${rek.sesuai}</b>sesuai</div><div><b>${rek.ubah}</b>perlu perubahan</div>
+        <div><b>${rek.belum}</b>belum dijawab</div><div><b>${rek.tanpa}</b>tanpa dosen</div><div><b>${rek.informasi}</b>informasi</div></div>
+      ${rek.belumDosen.length ? `<p class="ket">Belum menjawab: ${rek.belumDosen.map(nama).map(esc).join(', ')}</p>` : ''}
+      <p><button type="button" class="b" data-csv="${k.id}">Unduh rekap (CSV)</button>
+        ${ADMIN && terbuka && rek.belumDosen.length ? `<button type="button" class="b" data-email="${k.id}">Kirim email ke ${rek.belumDosen.length} dosen yang belum menjawab</button>` : ''}
+        <button type="button" class="b" data-status="${k.id}">${terbuka ? 'Tutup' : 'Buka lagi'}</button>
+        <label class="ket">Batas <input type="date" data-batas="${k.id}" value="${esc(k.batas || '')}"></label>
+        <button type="button" class="b bahaya" data-hapus="${k.id}">Hapus</button> <span class="msg" id="mK_${k.id}" role="status"></span></p>
+      <details${milik.length ? '' : ' open'}><summary>Semua baris dan tanggapan (${bs.length})</summary>${tabel(bs, 'kelola')}</details>`;
+  } else {
+    isi += `<details${milik.length ? '' : ' open'}><summary>Lihat seluruh ${bs.length} baris</summary>${tabel(bs, 'lihat')}</details>`;
+  }
+  return `<section class="kartu${terbuka ? '' : ' ditutup'}" id="k-${k.id}">${kepala}${isi}</section>`;
+}
+
+function barisButir(k, b, mode, saya){
+  const st = statusButir(b, TUJUAN, JAWAB), ts = TUJUAN.filter(t => t.butir_id === b.id);
+  const label = { informasi: 'Informasi', tanpa: 'Tanpa dosen', belum: 'Menunggu', sesuai: 'Sesuai', ubah: 'Perlu perubahan' }[st];
+  const sel = `<td><span class="tanda ${st === 'belum' ? 'perlu' : st}">${label}</span>${KELOLA && mode === 'kelola'
+    ? `<br><label class="ket"><input type="checkbox" data-ubahperlu="${b.id}"${b.perlu !== false ? ' checked' : ''}> perlu</label>` : ''}</td>`;
+  const sel2 = (b.isi || []).map(v => `<td>${esc(v)}</td>`).join('');
+  let akhir = '';
+  if (mode === 'saya') {
+    const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === SAYA.id), sbg = ts.find(t => t.dosen_id === SAYA.id);
+    akhir = `<td class="jawab"><span class="ket">sebagai ${esc(ALASAN[sbg?.alasan] || '')}</span>
+      ${b.perlu === false ? '<div class="ket">Informasi; tidak perlu dijawab.</div>' : `${j ? `<div><span class="chip ${j.status}">${esc(JAWABAN[j.status])}</span>${j.catatan ? `<div class="catatan">${esc(j.catatan)}</div>` : ''}</div>` : ''}
+      ${k.status === 'terbuka' ? `<div><button type="button" class="b" data-sesuai="${b.id}">Sesuai</button><button type="button" class="b" data-ubah="${b.id}">Perlu perubahan</button></div>
+        <div data-isian="${b.id}" hidden><textarea maxlength="1000" placeholder="Perubahan yang diperlukan, mis. tanggal/jam/ruang lain atau pengawas pengganti">${esc(j?.status === 'ubah' ? j.catatan : '')}</textarea>
+        <button type="button" class="b utama" data-kirimubah="${b.id}">Kirim</button></div>` : ''}<span class="msg" id="mB_${b.id}" role="status"></span>`}</td>`;
+  } else {
+    akhir = `<td>${ts.map(t => { const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === t.dosen_id);
+      const kls = b.perlu === false ? '' : j ? j.status : 'belum';
+      return `<span class="chip ${kls}" title="${esc(ALASAN[t.alasan])}">${esc(nama(t.dosen_id))}${mode === 'kelola' && b.perlu !== false ? `: ${j ? esc(JAWABAN[j.status]) : 'belum'}` : ''}${mode === 'kelola'
+        ? `<button type="button" data-lepastujuan="${b.id}:${esc(t.dosen_id)}" aria-label="Lepas ${esc(nama(t.dosen_id))}">×</button>` : ''}</span>${j?.catatan && mode === 'kelola' ? `<div class="catatan">${esc(j.catatan)}</div>` : ''}`; }).join('')}
+      ${mode === 'kelola' ? `<select data-tambahtujuan="${b.id}" aria-label="Tambah dosen"><option value="">+ dosen</option>${pilihanDosen(DOSEN, []).filter(d => !ts.some(t => t.dosen_id === d.id)).map(d => `<option value="${esc(d.id)}">${esc(d.nama_gelar || d.nama)}</option>`).join('')}</select>` : ''}</td>`;
+  }
+  return `<tr class="${b.perlu === false ? 'info' : ''}${saya.has(b.id) && mode !== 'saya' ? ' saya' : ''}">${sel}${sel2}${akhir}</tr>`;
+}
+
+function gambar(){
+  const terbuka = K.filter(k => k.status === 'terbuka'), tutup = K.filter(k => k.status !== 'terbuka');
+  $('isi').innerHTML = htmlBuat()
+    + (K.length ? terbuka.map(htmlKartu).join('') + (tutup.length ? `<details><summary>Permintaan yang sudah ditutup (${tutup.length})</summary>${tutup.map(htmlKartu).join('')}</details>` : '')
+      : `<p class="kosong">${KELOLA ? 'Belum ada permintaan konfirmasi.' : 'Tidak ada permintaan konfirmasi untuk Anda.'}</p>`);
+  if (KELOLA) {
+    $('fBerkas').onchange = () => bacaBerkas($('fBerkas').files[0]);
+    $('bTerbit').onclick = terbitkan;
+    gambarPratinjau();
+  }
+  pasang();
+}
+
+// ---------- Tindakan ----------
+async function jawab(ids, status, catatan, msg){
+  try { await rpc('konfirmasi_jawab', { p_butir: ids, p_status: status, p_catatan: catatan || null });
+    const kini = new Date().toISOString();
+    for (const id of ids) { JAWAB = JAWAB.filter(j => !(j.butir_id === id && j.dosen_id === SAYA.id)).concat({ butir_id: id, dosen_id: SAYA.id, status, catatan: catatan || null, dijawab: kini }); }
+    gambar();
+  } catch (e) { pesan(msg, 'buruk', e.message); }
+}
+
+async function ulang(fn, msg){
+  try { await fn(); await muat(); gambar(); } catch (e) { pesan(msg, 'buruk', e.message); }
+}
+
+function unduh(teks, namaBerkas, mime){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([teks], { type: mime })); a.download = namaBerkas;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function kirimEmail(k){
+  const rek = rekapKonfirmasi(butirDari(k), TUJUAN, JAWAB), bs = butirDari(k);
+  const situs = location.href.replace(/[^/]*$/, '');
+  const penerima = rek.belumDosen.map(id => DOSEN.find(d => d.id === id)).filter(d => d?.email);
+  if (!penerima.length) return pesan(`mK_${k.id}`, 'buruk', 'Tidak ada alamat email dosen yang belum menjawab.');
+  if (!confirm(`Kirim email ke ${penerima.length} dosen yang belum menjawab, dari akun Google prodi?`)) return;
+  const pesanEmail = penerima.map(d => {
+    const n = bs.filter(b => b.perlu !== false && TUJUAN.some(t => t.butir_id === b.id && t.dosen_id === d.id) && !JAWAB.some(j => j.butir_id === b.id && j.dosen_id === d.id)).length;
+    return { ke: d.email, subjek: `Mohon konfirmasi: ${k.judul}`, isi: `Yth. ${d.nama_gelar || d.nama},\n\nMohon periksa dan konfirmasi ${n} baris berikut di ruang kerja prodi: ${k.judul}`
+      + `${k.batas ? `, paling lambat ${tgl(k.batas)}` : ''}.\n\nBuka (masuk dengan akun dosen Anda):\n${situs}konfirmasi.html#k-${k.id}\n\nTekan Sesuai, atau Perlu perubahan beserta perubahan yang diperlukan.\n\nTerima kasih.\n${PRODI || 'Program Studi'}` }; });
+  pesan(`mK_${k.id}`, '', 'Mengirim…');
+  try {
+    let terkirim = 0;
+    for (let i = 0; i < pesanEmail.length; i += 30) {
+      const out = await appsScript({ token: await sesi(), kind: 'kirim_pengingat', pengirim: PRODI || 'Program Studi', pesan: pesanEmail.slice(i, i + 30) });
+      terkirim += out.terkirim || 0;
+    }
+    pesan(`mK_${k.id}`, 'ok', `Terkirim ke ${terkirim} dosen.`);
+  } catch (e) { pesan(`mK_${k.id}`, 'buruk', e.message); }
+}
+
+function pasang(){
+  const isi = $('isi'), q = s => isi.querySelectorAll(s), kOf = el => K.find(k => k.id === +el.closest('section').id.slice(2));
+  q('[data-sesuai]').forEach(b => { b.onclick = () => jawab([+b.dataset.sesuai], 'sesuai', null, `mB_${b.dataset.sesuai}`); });
+  q('[data-ubah]').forEach(b => { b.onclick = () => { const d = isi.querySelector(`[data-isian="${b.dataset.ubah}"]`); d.hidden = !d.hidden; d.querySelector('textarea').focus(); }; });
+  q('[data-kirimubah]').forEach(b => { b.onclick = () => { const id = +b.dataset.kirimubah, t = isi.querySelector(`[data-isian="${id}"] textarea`).value.trim();
+    if (t.length < 3) return pesan(`mB_${id}`, 'buruk', 'Tulis perubahan yang diperlukan.');
+    jawab([id], 'ubah', t, `mB_${id}`); }; });
+  q('[data-semua]').forEach(b => { b.onclick = () => { const k = kOf(b), saya = new Set(TUJUAN.filter(t => t.dosen_id === SAYA.id).map(t => t.butir_id));
+    const ids = butirDari(k).filter(x => x.perlu !== false && saya.has(x.id) && !JAWAB.some(j => j.butir_id === x.id && j.dosen_id === SAYA.id)).map(x => x.id);
+    jawab(ids, 'sesuai', null, `mS_${k.id}`); }; });
+  q('[data-buka]').forEach(b => { b.onclick = async () => {
+    const f = BERKAS.find(x => x.id === +b.dataset.buka); b.disabled = true;
+    try { const x = await appsScript({ kind: 'konfirmasi_buka', token: await sesi(), berkas: f.id });
+      unduh(Uint8Array.from(atob(x.data), c => c.charCodeAt(0)), f.nama, x.mime); }
+    catch (e) { alert(e.message); } finally { b.disabled = false; } }; });
+  q('[data-buang]').forEach(b => { b.onclick = async () => { if (!confirm('Hapus lampiran ini dari Drive prodi?')) return;
+    const k = kOf(b); await ulang(async () => appsScript({ kind: 'konfirmasi_hapus_berkas', token: await sesi(), berkas: +b.dataset.buang }), `mK_${k.id}`); }; });
+  q('[data-unggah]').forEach(i => { i.onchange = async () => { const f = i.files[0], k = K.find(x => x.id === +i.dataset.unggah); if (!f) return;
+    if (f.size > MAKS_MB * 1048576) return pesan(`mK_${k.id}`, 'buruk', `Berkas lebih dari ${MAKS_MB} MB.`);
+    pesan(`mK_${k.id}`, '', 'Mengunggah…');
+    await ulang(async () => appsScript({ kind: 'konfirmasi_unggah', token: await sesi(), id: k.id, filename: f.name, data: await keB64(f) }), `mK_${k.id}`); }; });
+  q('[data-csv]').forEach(b => { b.onclick = () => { const k = kOf(b);
+    unduh(csvKonfirmasi(k, butirDari(k), TUJUAN, JAWAB, nama), `rekap-konfirmasi-${k.id}.csv`, 'text/csv;charset=utf-8'); }; });
+  q('[data-email]').forEach(b => { b.onclick = () => kirimEmail(kOf(b)); });
+  q('[data-status]').forEach(b => { b.onclick = () => { const k = kOf(b);
+    ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { status: k.status === 'terbuka' ? 'ditutup' : 'terbuka' } }), `mK_${k.id}`); }; });
+  q('[data-batas]').forEach(i => { i.onchange = () => { const k = kOf(i); ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { batas: i.value || null } }), `mK_${k.id}`); }; });
+  q('[data-hapus]').forEach(b => { b.onclick = async () => { const k = kOf(b);
+    if (!confirm(`Hapus permintaan "${k.judul}" beserta semua jawaban dan lampirannya? Tidak bisa dibatalkan.`)) return;
+    await ulang(async () => { await appsScript({ kind: 'konfirmasi_hapus', token: await sesi(), id: k.id }); }, `mK_${k.id}`); }; });
+  q('[data-ubahperlu]').forEach(c => { c.onchange = () => { const k = kOf(c);
+    if (!c.checked && !confirm('Jadikan baris ini informasi saja? Jawaban dosen untuk baris ini dihapus.')) { c.checked = true; return; }
+    ulang(() => rpc('konfirmasi_butir_perlu', { p_butir: +c.dataset.ubahperlu, p_perlu: c.checked }), `mK_${k.id}`); }; });
+  const aturTujuan = (butir, ids) => TUJUAN.filter(t => t.butir_id === butir && ids.includes(t.dosen_id)).map(t => ({ id: t.dosen_id, alasan: t.alasan }));
+  q('[data-lepastujuan]').forEach(b => { b.onclick = () => { const [bid, id] = b.dataset.lepastujuan.split(':'), k = kOf(b);
+    if (!confirm(`Lepas ${nama(id)} dari baris ini? Jawabannya untuk baris ini ikut terhapus.`)) return;
+    const sisa = TUJUAN.filter(t => t.butir_id === +bid && t.dosen_id !== id).map(t => t.dosen_id);
+    ulang(() => rpc('konfirmasi_tujuan_atur', { p_butir: +bid, p_dosen: aturTujuan(+bid, sisa) }), `mK_${k.id}`); }; });
+  q('[data-tambahtujuan]').forEach(s => { s.onchange = () => { if (!s.value) return; const bid = +s.dataset.tambahtujuan, k = kOf(s);
+    const ada = TUJUAN.filter(t => t.butir_id === bid).map(t => t.dosen_id);
+    ulang(() => rpc('konfirmasi_tujuan_atur', { p_butir: bid, p_dosen: [...aturTujuan(bid, ada), { id: s.value, alasan: 'pilihan' }] }), `mK_${k.id}`); }; });
+}
+
+(async () => {
+  try {
+    SAYA = await gerbang(sb);
+    if (!SAYA) return;
+    $('hSub').textContent = `Masuk sebagai ${SAYA.nama}`;
+    ADMIN = SAYA.peran === 'admin'; KELOLA = ADMIN || (SAYA.koordinator || []).includes('kaprodi');
+    const [d] = await Promise.all([sb.from('dosen').select(KELOLA ? 'id,nama,nama_gelar,nidn,email,aktif,peran,dtps' : 'id,nama,nama_gelar,aktif,peran,dtps').order('nama'), muat()]);
+    if (d.error) throw new Error(d.error.message);
+    DOSEN = d.data || [];
+    fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).then(x => { PRODI = [x.prodi, x.institusi].filter(Boolean).join(' '); }).catch(() => {});
+    gambar();
+    const m = location.hash.match(/^#k-(\d+)$/);
+    if (m) $(`k-${m[1]}`)?.scrollIntoView({ block: 'start' });
+  } catch (e) { $('isi').innerHTML = `<p class="msg buruk">${esc(e.message)}</p>`; }
+})();
+</script>
+</body>
+</html>

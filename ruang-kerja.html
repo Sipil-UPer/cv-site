@@ -180,20 +180,20 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=3eda039e">
+<link rel="modulepreload" href="menu.js?v=f7c8755b">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="jurnal.js?v=43894bba">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=22e5d0ee">
-<link rel="modulepreload" href="beranda-kerja.js?v=a9c2f7c7">
+<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
 <link rel="modulepreload" href="kalender-saya.js?v=e8ba5d40">
 <link rel="modulepreload" href="kalender.js?v=7e427fc8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=debbf873">
+<link rel="modulepreload" href="tugas-saya.js?v=fead2c28">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
-<link rel="modulepreload" href="fitur.js?v=bacabfcb">
+<link rel="modulepreload" href="fitur.js?v=a6c4132c">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -226,6 +226,7 @@
 <link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
 <link rel="modulepreload" href="permintaan-dosen.js?v=f650b3ff">
+<link rel="modulepreload" href="konfirmasi.js?v=0c3a8c9a">
 <link rel="modulepreload" href="ta-ubah.js?v=0187c74f">
 <link rel="modulepreload" href="profil-dosen.js?v=ebdb432d">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
@@ -288,20 +289,20 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=3eda039e';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=f7c8755b';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=2b15ca22';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=43894bba';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=22e5d0ee';
-import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=a9c2f7c7';
+import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=0f4ee541';
 import { muatPekanSaya } from './kalender-saya.js?v=e8ba5d40';
 import { JENIS_ACARA } from './kalender.js?v=7e427fc8';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=debbf873';
+import { tugasSaya } from './tugas-saya.js?v=fead2c28';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
-import { fiturAktif, halamanAktif } from './fitur.js?v=bacabfcb';
+import { fiturAktif, halamanAktif } from './fitur.js?v=a6c4132c';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
 import { barisDosen } from './target-kinerja.js?v=55c85b90';
@@ -530,6 +531,12 @@ async function muatTugas(saya){
     // 285: permintaan surat dosen (pengelola: menunggu; pengaju: draf, dikembalikan, hasil belum dilihat). Tanpa patch = kosong.
     permintaanDosen: saya.peran !== 'asesor' ? baca(sb.from('permintaan_dosen').select('id,jenis,perihal,status,dibutuhkan,catatan,dilihat,diajukan_oleh')
       .neq('status', 'dibatalkan').is('dilihat', null).order('id', { ascending: false }).limit(500)) : [],
+    // 293: konfirmasi dosen (baris yang ditujukan kepada saya dan belum dijawab, permintaan terbuka). Tanpa patch = kosong.
+    konfirmasi: saya.peran !== 'asesor' ? Promise.all([
+      baca(sb.from('konfirmasi').select('id,judul,batas,status').eq('status', 'terbuka')),
+      baca(sb.from('konfirmasi_tujuan').select('butir_id').eq('dosen_id', saya.id)),
+      baca(sb.from('konfirmasi_jawaban').select('butir_id').eq('dosen_id', saya.id))]).then(async ([k, t, j]) => ({ konfirmasi: k, tujuan: t, jawaban: j,
+        butir: k.length && t.length ? await baca(sb.from('konfirmasi_butir').select('id,konfirmasi_id,perlu').in('id', t.map(x => x.butir_id).slice(0, 1000))) : [] })) : null,
     lowonganUsulan: baca(sb.from('lowongan').select('id,status,diusulkan').eq('status', 'usulan')),
     dosenSementara: saya.peran === 'admin' ? baca(sb.from('dosen').select('nama,nama_gelar,nidn,aktif').like('nidn', 'LUAR-%')) : [],
     kelasJ: baca(sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id,peran,urutan)')
@@ -749,7 +756,7 @@ async function muatTugas(saya){
   const masukanPemangku = await P.masukanPemangku;
   // Surat dan SK (201): yang terbaca RLS (penyusun, pimpinan), hanya yang menunggu tanda tangan atau dikembalikan.
   const surat = await P.surat;
-  const ttdDokumen = await P.ttdDokumen, permintaanDosen = await P.permintaanDosen;
+  const ttdDokumen = await P.ttdDokumen, permintaanDosen = await P.permintaanDosen, konfirmasi = await P.konfirmasi;
   const formYudisium = await P.formYudisium;
   // Karier dan asisten (202): usulan lowongan (hanya terbaca pengelola) dan rekrutmen dengan lamaran yang terbaca (pengelola rekrutmen itu).
   const lowonganUsulan = await P.lowonganUsulan;
@@ -765,7 +772,7 @@ async function muatTugas(saya){
   const verifikasi = SEMUA_HAL.some(h => h.href === 'verifikasi.html') ? await hitungVerifikasi(sb).catch(() => null) : null;
   const [silabusAju, tinjauanAju] = await P.sahKaprodi;
   const [kabarAju, portoAju] = [await P.kabarAju, await P.portoAju];
-  return tugasSaya({ saya, verifikasi, silabusAju, tinjauanAju, kabarAju, portoAju, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, permintaanDosen, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, kalenderAkademik, target, tahunTarget: th,
+  return tugasSaya({ saya, verifikasi, silabusAju, tinjauanAju, kabarAju, portoAju, dosenSementara, agenda, surveiBerjalan, cakupanSurvei, kotakMasuk, ujian, soalValidasi, sdmRencana, lab, masukanPemangku, surat, ttdDokumen, permintaanDosen, konfirmasi, formYudisium,lowonganUsulan, rekrutmenAsisten, sertifikat, insentif, karya: [...karya, ...draf], berBukti, bkd, tindak, hibah, temuan, kelasCpl, berkasCpl, portoCpl, kalenderAkademik, target, tahunTarget: th,
                      evaluasi, tindakEval, perluTL, tanpaBaris, pengajuanMhs, revisiTa, nilaiTa, bimbinganTa, ubahTa, bimbinganKp, seminarKp, dispMenunggu, dispTembusan, peringatanTa, perwalian, dataMK, dataJurnal, dataLaporan, reviewSaya, rekapReview, bolehRps, mkNama,
                      hariReview: +nilaiAtur('rps_review_hari') || undefined, tenggatRps, mkRef, rpsStatus });
 }
