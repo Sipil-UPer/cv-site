@@ -179,7 +179,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=2bdd659a')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=1545a1b3')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -1201,6 +1201,7 @@ function halamanSaya(){
           : ` · batas revisi ${esc(p.jadwal.batas_revisi ? tglIndo(p.jadwal.batas_revisi) : '(belum ditetapkan)')}`) : ''}</p>
         ${p.jadwal.catatan_revisi && !p.jadwal.revisi_selesai ? `<p class="ket" style="white-space:pre-line">Catatan revisi: ${esc(p.jadwal.catatan_revisi)}</p>` : ''}`
       : '<p class="ket">Langkah berikutnya: input jadwal ini ke SIUP sesuai ketentuan universitas.</p>'}</div>` : ''}
+    ${p.naskah_ganti ? htmlGantiNaskah(p) : ''}
     ${pengantar.length ? `<div class="kotak"><b>${p.jenis === 'surat' ? 'Surat dari prodi sudah terbit.' : 'Surat pengantar dari prodi sudah tersedia.'}</b>
       ${pengantar.map(b => `<button class="b" data-buka="${b.id}" style="margin-left:8px">Buka ${esc(b.nama || 'surat')}</button>`).join('')}</div>` : ''}
     ${bisaJawab ? `<div class="kotak" id="kJawab"><b>Laporkan jawaban instansi atas surat pengantar</b>
@@ -1274,6 +1275,7 @@ function halamanSaya(){
   if ($('taUbah')) pasangUbahMhs($('taUbah'), sb, TOKEN, DOSEN_TA || []).catch(() => {});   // 276
   document.querySelectorAll('[data-buang]').forEach(b => { b.onclick = () => buang(+b.dataset.buang, b); });
   if (ubah) $('b_unggah').onclick = unggah;
+  if ($('b_naskah')) $('b_naskah').onclick = gantiNaskah;   // 294
   if (ubah && $('b_tautan')) $('b_tautan').onclick = tempelTautan;
   if (ubahPengajuan) {
     pasangSurat(); pasangLuaran(); pasangTA(); pasangLain(); isiSaran();
@@ -1445,6 +1447,30 @@ async function buang(id, tombol){
   tombol.disabled = true;
   try { await appsScript({ kind: 'mhs_buang', t: TOKEN, berkas: id }); await simpanDiam(); await muat(); halamanSaya(); }
   catch (e) { tulis('m_berkas', 'buruk', e.message); tombol.disabled = false; }
+}
+// 294 (pemilik 2026-12-21): sesudah dijadwalkan, naskah boleh diganti sampai berita acara ditetapkan (atau sampai revisi
+// selesai). Naskah baru menggantikan semua naskah lama; pembimbing dan penguji selalu membuka naskah terakhir.
+function htmlGantiNaskah(p){
+  const lama = (p.berkas || []).filter(b => b.jenis === 'naskah_ta');
+  return `<div class="kotak" id="kNaskah"><b>Perbarui naskah</b>
+    <p class="ket" style="margin:4px 0 6px">Pembimbing dan penguji membuka naskah Anda dari sistem ini. Bila naskah berubah (mis. perbaikan sebelum
+      seminar atau revisi sesudahnya), unggah versi terbaru di sini; naskah lama otomatis diganti. Bisa sampai berita acara ditetapkan,
+      atau sampai revisi dinyatakan selesai.</p>
+    ${lama.length ? `<p class="ket" style="margin:0 0 6px">Naskah sekarang: ${lama.map(b => `<b>${esc(b.nama || 'naskah')}</b> (${esc(tglWaktu(b.dibuat))})`).join(', ')}</p>` : ''}
+    <input type="file" id="u_naskah" accept=".pdf" aria-label="Naskah baru (PDF)">
+    <button class="b utama" id="b_naskah">Ganti naskah</button><span class="msg" id="m_naskah" role="status"></span></div>`;
+}
+async function gantiNaskah(){
+  const f = $('u_naskah').files[0];
+  if (!f) return tulis('m_naskah', 'buruk', 'Pilih berkas PDF naskah dulu.');
+  if (!/\.pdf$/i.test(f.name)) return tulis('m_naskah', 'buruk', 'Naskah diunggah sebagai PDF (simpan berkas Word sebagai PDF dulu).');
+  if (!confirm(`Ganti naskah dengan "${f.name}"? Naskah lama dibuang dan tidak bisa dibuka lagi.`)) return;
+  $('b_naskah').disabled = true;
+  try {
+    tulis('m_naskah', '', `Mengunggah ${f.name}…`);
+    await appsScript({ kind: 'mhs_ganti_naskah', t: TOKEN, filename: f.name, data: await keB64(f) });
+    await muat(); halamanSaya(); tulis('m_naskah', 'ok', 'Naskah diperbarui.');
+  } catch (e) { tulis('m_naskah', 'buruk', e.message); $('b_naskah').disabled = false; }
 }
 async function unggah(){
   const fs = [...$('u_berkas').files], jenis = $('u_jenis').value;

@@ -58,6 +58,7 @@
   .angka-atur{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
   .angka-atur label{font-size:12.5px;color:var(--muted)} .angka-atur input{width:90px;display:block;font-family:var(--mono)}
   @media(max-width:760px){.lebar-tabel{overflow-x:auto} .komp{grid-template-columns:1fr} .ubah-komp .atas,.ubah-komp .ur{grid-template-columns:1fr}}
+  .naskah{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=f7c8755b">
@@ -117,7 +118,7 @@ import { TAHAP_NILAI, labelTahap, PERAN_NILAI, HASIL_LABEL, TINGKAT_AWAL, angka,
          cekRubrik, tingkatDari, labelTingkat, htmlBA, lembarSiup, lembarKomponenSiup, lembarSiupPeran, csvSiup,
          capaianCPL, capaianHtml, TAHAP_CPL } from './penilaian-ta.js?v=daf0ac87';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
-import { appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=c7d12020';   // 251: kabar hasil ke mahasiswa
+import { appsScript, teksKabarMhs, bukaBerkas } from './pengajuan-mhs.js?v=c7d12020';   // 251: kabar hasil ke mahasiswa
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -190,9 +191,11 @@ async function buka(id, gulir = true){
   gambarDaftar();
   gambarSiup();   // 177: tetapkan/buka kembali mengubah daftar nilai untuk SIUP
   $('detail').innerHTML = '<p class="kosong">Memuat…</p>';
-  const { data, error } = await sb.rpc('ta_nilai_rekap', { p_jadwal: id });
+  // 294: naskah diambil bersamaan; gagal (mis. patch belum dijalankan) = kotak naskah tidak tampil.
+  const [{ data, error }, nk] = await Promise.all([sb.rpc('ta_nilai_rekap', { p_jadwal: id }), sb.rpc('ta_naskah', { p_jadwal: id })]);
   if (error || !data) { $('detail').innerHTML = `<p class="kosong">${esc(error?.message || 'Rekap nilai tidak bisa dibuka.')}</p>`; return; }
   REKAP = data;
+  REKAP.naskah = nk.error ? null : nk.data;
   if (!REKAP.saya?.peran && KOOR) PENILAI = (REKAP.panel || [])[0] ? 'nidn:' + REKAP.panel[0].nidn : (REKAP.jadwal.penguji_luar ? 'luar' : '');
   gambarDetail();
   if (gulir) $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -312,6 +315,7 @@ function gambarDetail(){
         Nilai dikunci. Cetak, tandatangani, lalu unggah pindaiannya di <a href="data-prodi.html?tab=jadwal_ta">Mahasiswa › Jadwal seminar dan sidang TA</a> (bukti baris).</p>` : ''}
       ${j.ba_dibuka && !j.ba_ditetapkan ? `<p class="ket">Pernah dibuka kembali: ${esc(j.ba_dibuka)}</p>` : ''}
       ${['batal', 'ditunda'].includes(j.status) ? `<p class="ket">Seminar ini ${esc(j.status)}; nilai tidak bisa diisi.</p>` : ''}
+      ${htmlNaskah()}
     </div>
     ${bolehIsi ? htmlForm(r, kunci) : ''}
     ${htmlRekap(r)}
@@ -319,6 +323,32 @@ function gambarDetail(){
       <span class="ket">Membuka jendela cetak (simpan sebagai PDF atau cetak ke kertas).</span></div>
     ${htmlTetapkan(r)}`;
   pasangDetail(r, kunci);
+  pasangNaskah();
+}
+
+// Naskah TA (294, pemilik 2026-12-21): dibuka panel seminar untuk ditinjau; mahasiswa bisa menggantinya sampai berita acara
+// ditetapkan (atau sampai revisi selesai), jadi yang tampil selalu naskah terakhir.
+function htmlNaskah(){
+  const n = REKAP.naskah;
+  if (!n) return '';
+  if (!n.pengajuan) return '<p class="ket naskah">Naskah: jadwal ini dicatat tanpa pendaftaran mahasiswa, jadi naskahnya tidak ada di sistem.</p>';
+  if (!n.berkas.length) return '<p class="ket naskah">Naskah: belum ada.</p>';
+  const waktu = t => new Date(t).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return `<div class="naskah"><b>Naskah</b> ${n.berkas.map(b => b.tautan
+      ? `<a class="b kecil dua" href="${esc(b.url)}" target="_blank" rel="noopener">Buka ${esc(b.nama || 'naskah')}</a>`
+      : `<button type="button" class="b kecil dua" data-naskah="${b.id}">Buka ${esc(b.nama || 'naskah')}</button>`).join(' ')}
+    <span class="ket">diunggah ${esc(waktu(n.berkas[0].dibuat))}${n.diganti ? ' · versi terbaru dari mahasiswa' : ''}${n.bisa_ganti
+      ? ' · mahasiswa masih bisa memperbaruinya sampai berita acara ditetapkan' : ''}</span>
+    <span class="msg" id="mNaskah" role="status"></span></div>`;
+}
+function pasangNaskah(){
+  document.querySelectorAll('[data-naskah]').forEach(b => { b.onclick = async () => {
+    b.disabled = true;
+    try { await bukaBerkas('mhs_buka_prodi:' + b.dataset.naskah, async () => appsScript({ kind: 'mhs_buka_prodi',
+      token: (await sb.auth.getSession()).data.session?.access_token, berkas: +b.dataset.naskah })); }
+    catch (e) { $('mNaskah').className = 'msg buruk'; $('mNaskah').textContent = e.message; }
+    finally { b.disabled = false; }
+  }; });
 }
 
 function pasangIsian(r, bagian){

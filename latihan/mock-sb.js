@@ -1262,6 +1262,7 @@ function pmRpc(nama, a){
     jadwal: jd ? { ...jd, penguji: (jd.penguji || []).map(n => (DB.dosen || []).find(d => d.nidn === n)?.nama || n) } : null,
     boleh_ubah: ['draf', 'dikembalikan'].includes(p.status) || (p.jenis === 'kp' && tahap === 'pengajuan' && p.status === 'disetujui')
       || (p.jenis === 'yudisium' && p.status === 'admin'), jendela_selesai: jendela,   // 257
+    naskah_ganti: p.jenis === 'ta' ? naskahBisaGanti(p) : undefined,   // 294
     periode: p.jenis === 'yudisium' ? (DB.yudisium_periode || []).find(y => String(y.id) === String(p.data?.periode_id)) || null : undefined,
     lain: PM().filter(o => o.nim === p.nim && o.id !== p.id).map(o => ({ id: o.id, jenis: o.jenis, status: o.status, tahap: o.tahap || 'pengajuan',
       judul: o.data?.instansi || o.data?.nama_kegiatan || o.data?.judul || '' })), pembimbing: (DB.dosen || []).find(d => d.id === p.pembimbing_id)?.nama,
@@ -1569,6 +1570,19 @@ function pmAppsScript(q){
       dibuat: new Date().toISOString(), html: q.html };
     if (lama) Object.assign(lama, baris); else A.push(baris);
     simpan(); return { ok: true, url: baris.url, name: `Arsip TA ${q.nim} ${q.nama}.pdf` };
+  }
+  if (q.kind === 'mhs_ganti_naskah') {   // 294
+    const p = pmToken(q.t);
+    if (!p) return { ok: false, error: 'Tautan tidak berlaku.' };
+    if (!naskahBisaGanti(p)) return { ok: false, error: 'Naskah tidak bisa diganti: seminar/sidang belum dijadwalkan, dibatalkan, atau berita acaranya sudah ditetapkan.' };
+    if (!/\.pdf$/i.test(q.filename || '')) return { ok: false, error: 'Naskah diunggah sebagai PDF (simpan berkas Word sebagai PDF dulu).' };
+    DB.pengajuan_berkas = (DB.pengajuan_berkas || []).filter(b => !(b.pengajuan_id === p.id && b.jenis === 'naskah_ta'));
+    const bid = baru(), kini = new Date().toISOString();
+    DB.pengajuan_berkas.push({ id: bid, pengajuan_id: p.id, jenis: 'naskah_ta', nama: q.filename,
+      url: `https://drive.google.com/file/d/contohberkas${baru()}abcdefghij/view`, oleh: 'mahasiswa', dibuat: kini });
+    p.naskah_diganti = kini;
+    pmRiwayat(p, p.status, 'mahasiswa', 'Naskah diperbarui mahasiswa: ' + q.filename);
+    simpan(); return { ok: true, id: bid, name: q.filename };
   }
   if (q.kind === 'mhs_unggah' || q.kind === 'mhs_unggah_prodi') {
     // Mahasiswa hanya PDF dan gambar (sama dengan MHS_EXT di Code.gs, pemilik 2026-11-20).
@@ -2188,7 +2202,10 @@ function q(t){
 }
 // 173: penilaian seminar/sidang TA, tiruan ringkas (aturan sama dengan 173-patch-penilaian-ta.sql, kecuali trigger penjaga
 // jadwal_ta). Hitungan dari penilaian-ta.js, dimuat dari folder HALAMAN karena berkas ini juga disalin ke site/latihan/.
-const TA_NILAI = new Set(['ta_nilai_simpan', 'ta_nilai_hapus', 'ta_nilai_rekap', 'ta_ba_tetapkan', 'ta_ba_buka', 'ta_rubrik_simpan', 'ta_nilai_tugas', 'ta_siup_tandai']);
+// 294: naskah TA boleh diganti mahasiswa (sama dengan ta_naskah_bisa_ganti).
+const naskahBisaGanti = p => { const j = p?.jenis === 'ta' && p.status === 'disetujui' && (DB.jadwal_ta || []).find(x => x.pengajuan_id === p.id);
+  return !!j && j.status !== 'batal' && (!j.ba_ditetapkan || (j.hasil === 'lulus_revisi' && !j.revisi_selesai)); };
+const TA_NILAI = new Set(['ta_naskah', 'ta_nilai_simpan', 'ta_nilai_hapus', 'ta_nilai_rekap', 'ta_ba_tetapkan', 'ta_ba_buka', 'ta_rubrik_simpan', 'ta_nilai_tugas', 'ta_siup_tandai']);
 async function taNilaiRpc(nama, a){
   const P = await import(new URL('penilaian-ta.js', location.href).href);
   const gagal = message => ({ data: null, error: { message } }), ok = data => ({ data, error: null });
@@ -2249,6 +2266,14 @@ async function taNilaiRpc(nama, a){
   }
   const j = J.find(x => x.id === (a.p_jadwal ?? N.find(n => n.id === a.p_id)?.jadwal_id));
   if (!j) return gagal('Jadwal seminar/sidang tidak ditemukan.');
+  if (nama === 'ta_naskah') {   // 294
+    if (!koor && !(saya?.nidn && peranDi(j, saya.nidn))) return gagal('Naskah dibuka pembimbing/penguji seminar ini, koordinator TA, atau admin.');
+    const p = j.pengajuan_id ? PM().find(x => x.id === j.pengajuan_id) : null;
+    const bs = p ? (DB.pengajuan_berkas || []).filter(b => b.pengajuan_id === p.id && b.jenis === 'naskah_ta' && b.url)
+      .sort((x, y) => String(y.dibuat).localeCompare(String(x.dibuat))) : [];
+    return ok({ pengajuan: !!p, bisa_ganti: !!p && naskahBisaGanti(p), diganti: p?.naskah_diganti || null,
+      berkas: bs.map(b => ({ id: b.id, nama: b.nama, dibuat: b.dibuat, tautan: !!b.tautan, url: b.tautan ? b.url : null })) });
+  }
   if (nama === 'ta_nilai_rekap') {
     const sp = saya?.nidn ? peranDi(j, saya.nidn) : null;
     if (!koor && !sp) return gagal('Rekap nilai dibuka pembimbing/penguji seminar ini, koordinator TA, atau admin.');
