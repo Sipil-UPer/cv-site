@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "21 Desember 2026",
+ "diperbarui": "22 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -10598,36 +10598,6 @@
   }
  ],
  "jadwal_ta": [
-  {
-   "id": 153,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-07",
-   "jam": "10.00-11.00",
-   "ruang": "7304",
-   "daring": false,
-   "judul": "STUDI PENENTUAN TARIF UNTUK BUY THE SERVICE RENCANA BUS RAPID TRANSIT (BRT) DI KABUPATEN TANGERANG DENGAN METODE ABILITY TO PAY (ATP) DAN WILLINGNESS TO PAY (WTP)",
-   "mahasiswa": [
-    "Timothy David Anglietan Subay"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Ir. Adita Utami, S.T., M.T.",
-     "slug": "adita-utami"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
-     "slug": "m-fanshurullah-asa"
-    },
-    {
-     "nama": "Dr. Ir. Vani Arliani, ST, MT",
-     "slug": "vani-arliani"
-    }
-   ],
-   "status": "selesai"
-  },
   {
    "id": 154,
    "tahap": "seminar_proposal",
