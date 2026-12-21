@@ -34,7 +34,7 @@
   <div class="kartu" id="kartu">
     <h1>Berkas privat</h1>
     <p>Berkas ini memuat data pribadi atau internal, jadi dibuka dengan kata sandi dari program studi.</p>
-    <p id="status" role="status" hidden>Membuka berkas… Mohon tunggu, biasanya beberapa detik.</p>
+    <p id="status" role="status" hidden>Membuka berkas… Berkas diambil dari Drive prodi, biasanya 5–15 detik.</p>
     <form id="form">
       <label for="sandi">Kata sandi</label>
       <input id="sandi" type="password" autocomplete="off" required>
@@ -45,6 +45,7 @@
 </main>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
+<script src="pemuat.js?v=df1d17c0"></script>
 <script>
 var q = new URLSearchParams(location.search), id = q.get('f') || '', tautan = q.get('t') || '';
 var el = function (i) { return document.getElementById(i); };
