@@ -285,6 +285,20 @@
      "tahun_lulus": "2011"
     }
    ],
+   "profil_singkat": "Dosen Teknik Sipil Universitas Pertamina di bidang hidrologi dan manajemen risiko bencana terkait air (Ph.D., Tohoku University). Meneliti risiko banjir dan kekeringan pada kondisi kini dan skenario perubahan masa depan (iklim, tutupan lahan, perkembangan kota, penurunan muka tanah), pemodelan hujan–limpasan–genangan, solusi berbasis alam, serta peringatan dini berbasis hujan satelit GSMaP dan prakiraan iklim melalui HESLab (Hydro-Environmental System Lab), termasuk pengembangan model UPerRRM. Terbuka membimbing TA di bidang tersebut.",
+   "profil_singkat_en": "Lecturer in Civil Engineering at Universitas Pertamina specialising in hydrology and water-related disaster risk management (Ph.D., Tohoku University). Works on flood and drought risk under present conditions and future change scenarios (climate, land cover, urban growth, land subsidence), rainfall–runoff–inundation modelling, nature-based solutions, and early warning using GSMaP satellite rainfall and climate forecasts at HESLab (Hydro-Environmental System Lab), including development of the UPerRRM model. Open to supervising final-year projects in these areas.",
+   "topik_ta": [
+    "Risiko banjir di bawah skenario perubahan masa depan (iklim, tutupan lahan, perkembangan kota)",
+    "Proyeksi bahaya kekeringan di bawah skenario perubahan iklim",
+    "Estimasi kerugian banjir untuk perencanaan mitigasi risiko",
+    "Efektivitas upaya struktural dan nonstruktural dalam mengurangi risiko banjir",
+    "Solusi berbasis alam (NbS) untuk pengurangan limpasan dan banjir",
+    "Pemodelan genangan dan bahaya banjir dengan UPerRRM",
+    "Peringatan dini banjir berbasis hujan satelit GSMaP",
+    "Pemantauan dan peringatan dini kekeringan berbasis data satelit dan prakiraan iklim",
+    "Analisis hujan ekstrem berbasis data satelit dan observasi",
+    "Pemetaan rawan bencana hidrometeorologi berbasis GIS"
+   ],
    "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "AIR",
@@ -4617,14 +4631,14 @@
    "mahasiswa": 0,
    "penulis": [
     {
-     "nama": "M Fanshurullah Asa",
-     "slug": "m-fanshurullah-asa",
-     "peran": "ketua",
+     "nama": "Adita Utami",
+     "slug": "adita-utami",
+     "peran": "anggota",
      "korespondensi": false
     },
     {
-     "nama": "Adita Utami",
-     "slug": "adita-utami",
+     "nama": "M Fanshurullah Asa",
+     "slug": "m-fanshurullah-asa",
      "peran": "anggota",
      "korespondensi": false
     }
@@ -4712,7 +4726,7 @@
    "sdgs": []
   },
   {
-   "judul": "Wakil Ketua Umum Dewan Pengurus Pusat Asosiasi Dosen Indonesia",
+   "judul": "Wakil Ketua Umum Dewan Pengurus Pusat Asosiasi Dosen Indonesia Periode 2022 - 2027",
    "tahun": 2022,
    "tahun_ts": 2023,
    "kategori": "pkm",
@@ -4734,7 +4748,7 @@
    "sdgs": []
   },
   {
-   "judul": "Ketua  Badan Pengatur Penyediaan dan Pendistribusian Bahan Bakar Minyak dan Kegiatan Usaha Pengangkutan Gas Bumi ",
+   "judul": "Kepala Badan Pengatur Penyediaan dan Pendistribusian Bahan Bakar Minyak dan Kegiatan Usaha Pengangkutan Gas Bumi ",
    "tahun": 2021,
    "tahun_ts": 2021,
    "kategori": "pkm",
