@@ -30,6 +30,7 @@
   .isian{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:14px;margin:8px 0}
   .isian input[type=text]{width:100%}
   .isipw{min-width:220px} .isipw input{width:100%}
+  .isitu{min-width:130px} .isitu label{white-space:nowrap} .isitu input[type=text]{width:100%;margin-top:4px} tr.tanpa [data-aslipw]{text-decoration:line-through;color:var(--muted)}
   tr.harus td{background:#fff6d6} tr.diganti [data-aslipw]{text-decoration:line-through;color:var(--muted)}
   #sLembar:empty{display:none}   /* labelnya tersembunyi; sel kosong menggeser seluruh isian */
   .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:0 0 6px}
@@ -62,8 +63,8 @@
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
-<link rel="modulepreload" href="konfirmasi.js?v=665bc9cd">
-<link rel="modulepreload" href="konfirmasi-pdf.js?v=416589cc">
+<link rel="modulepreload" href="konfirmasi.js?v=f1885121">
+<link rel="modulepreload" href="konfirmasi-pdf.js?v=45ac976f">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
@@ -110,9 +111,10 @@ import { appsScript } from './pengajuan-mhs.js?v=c7d12020';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { JENIS_KONFIRMASI, ALASAN, JAWABAN, bacaLembar, tebakPeriode, penilaiPerlu, lembarTerbaik, cocokkan, statusButir,
-  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, bolehPengawas, gantiPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir, urutMkKelas } from './konfirmasi.js?v=665bc9cd';
+  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, bolehPengawas, gantiPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir, urutMkKelas,
+  namaUjian, tanpaUjian, sebutTanpaUjian } from './konfirmasi.js?v=f1885121';
 
-import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=416589cc';
+import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=45ac976f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -324,38 +326,49 @@ function htmlKartu(k){
 /**
  * Pengawas (295, pemilik 2026-12-22): satu tabel berisi seluruh kelas di jadwal beserta pengawasnya, urut MK lalu kelas, diisi admin/Kaprodi dan tersimpan per
  * isian. "Ditentukan program studi" harus diisi (ditandai); yang sudah ada namanya boleh diganti; "Ditentukan Direktorat" hanya ditampilkan.
- * Orangnya bebas: dosen, admin, tendik, asisten lab, atau nama lain (daftar hanya saran, CALON).
+ * Orangnya bebas: dosen, admin, tendik, asisten lab, atau nama lain (daftar hanya saran, CALON). Keterangan dosen (Perlu perubahan) tampil di
+ * barisnya; centang "Tidak ada UAS" (297: take home, lisan, ...) membuat kelas itu tidak butuh pengawas.
  */
 function htmlPengawas(k, bs){
   if (!bs.some(b => bolehPengawas(k, b))) return '';
   const aktif = bs.every(b => 'pengawas' in b), iPw = k.kolom.findIndex(c => /pengawas/i.test(c));
+  const aktif297 = bs.every(b => 'tanpa_ujian' in b), uj = namaUjian(k);
   return `<details class="pengawas" id="kP_${k.id}" open><summary>Pengawas seluruh kelas (${bs.length}): <span data-hitungpw></span></summary>
     ${aktif ? '<p class="ket">Baris bertanda kuning harus diisi prodi. Baris lain sudah ada pengawasnya; isi hanya bila mau diganti, kosongkan untuk kembali ke rancangan. Pilih dari daftar (dosen, admin, tendik, asisten lab) atau ketik nama siapa pun. Tersimpan otomatis dan ikut ke catatan untuk direktorat. Lebih dari satu orang: pisahkan dengan titik koma.</p>'
+      + `<p class="ket">Centang <b>Tidak ada ${uj}</b> bila diganti take home, ujian lisan, dan sejenisnya; kelas itu tidak perlu pengawas. Keterangan dosen tampil di bawah nama pengampu.</p>`
+      + (aktif297 ? '' : '<p class="msg buruk">Centang itu belum aktif: jalankan supabase/297-patch-tanpa-ujian.sql.</p>')
       : '<p class="msg buruk">Pengisian pengawas belum aktif: jalankan supabase/295-patch-pengawas-prodi.sql.</p>'}
-    <div class="gulir"><table class="ds"><thead><tr><th>Mata kuliah</th><th>Jadwal</th><th>Pengampu</th><th>Pengawas di rancangan</th><th>Pengawas dari prodi</th></tr></thead><tbody>${urutMkKelas(k.kolom, bs).map(b => {
-      const p = bagianButir(k.kolom, b.isi), pg = TUJUAN.filter(t => t.butir_id === b.id && t.alasan === 'pengampu').map(t => nama(t.dosen_id)), perlu = perluPengawas(k, b);
+    <div class="gulir"><table class="ds"><thead><tr><th>Mata kuliah</th><th>Jadwal</th><th>Pengampu dan keterangan</th><th>Pengawas di rancangan</th><th>Tidak ada ${uj}</th><th>Pengawas dari prodi</th></tr></thead><tbody>${urutMkKelas(k.kolom, bs).map(b => {
+      const p = bagianButir(k.kolom, b.isi), pg = TUJUAN.filter(t => t.butir_id === b.id && t.alasan === 'pengampu').map(t => nama(t.dosen_id)), perlu = perluPengawas(k, b), sebut = `${p.nama || p.kode} ${p.kelas}`;
+      const ket = JAWAB.filter(j => j.butir_id === b.id && j.catatan).map(j => `<div class="catatan"><b>${esc(nama(j.dosen_id))}:</b> ${esc(j.catatan)}</div>`).join('');
       return `<tr data-barispw="${b.id}"><td>${esc(p.nama || p.kode)}<div class="ket">${esc([p.nama && p.kode, p.kelas].filter(Boolean).join(', '))}</div></td>
         <td>${esc(p.lain.filter(x => !/pengawas/i.test(x.kolom)).map(x => (/ruang/i.test(x.kolom) ? `ruang ${x.nilai}` : x.nilai)).join(', '))}</td>
-        <td>${esc(pg.join('; ') || '—')}</td><td data-aslipw>${esc(b.isi[iPw] || '—')}</td>
-        <td class="isipw">${bolehPengawas(k, b) ? `<input type="text" list="dlPengawas" maxlength="200" data-pengawas="${b.id}" value="${esc(b.pengawas || '')}" placeholder="${perlu ? 'harus diisi' : 'tetap'}" aria-label="Pengawas ${esc(p.nama || p.kode)} ${esc(p.kelas)}"${aktif ? '' : ' disabled'}>
-          <div class="msg" data-pesanpw="${b.id}" role="status"></div>` : '<span class="ket">ditentukan direktorat</span>'}</td></tr>`; }).join('')}</tbody></table></div></details>`;
+        <td>${esc(pg.join('; ') || '—')}${ket}</td><td data-aslipw>${esc(b.isi[iPw] || '—')}</td>
+        <td class="isitu"><label><input type="checkbox" data-tanpa="${b.id}"${tanpaUjian(b) ? ' checked' : ''}${aktif297 ? '' : ' disabled'} aria-label="Tidak ada ${uj}: ${esc(sebut)}"> tidak ada</label>
+          <input type="text" list="dlBentuk" maxlength="100" data-bentuk="${b.id}" value="${esc(b.bentuk_ujian || '')}" placeholder="mis. take home" aria-label="Bentuk pengganti ${esc(sebut)}"${tanpaUjian(b) ? '' : ' hidden'}>
+          <div class="msg" data-pesantu="${b.id}" role="status"></div></td>
+        <td class="isipw"><span class="ket" data-bebas hidden>tidak perlu pengawas</span><div data-isi>${bolehPengawas(k, b) ? `<input type="text" list="dlPengawas" maxlength="200" data-pengawas="${b.id}" value="${esc(b.pengawas || '')}" placeholder="${perlu ? 'harus diisi' : 'tetap'}" aria-label="Pengawas ${esc(p.nama || p.kode)} ${esc(p.kelas)}"${aktif ? '' : ' disabled'}>
+          <div class="msg" data-pesanpw="${b.id}" role="status"></div>` : '<span class="ket">ditentukan direktorat</span>'}</div></td></tr>`; }).join('')}</tbody></table></div></details>`;
 }
 
 /** Jumlah terisi, peringatan bentrok, dan sel Pengawas di tabel semua baris; dipanggil sesudah gambar dan tiap isian tersimpan. */
 function segarkanPengawas(k){
   const el = $(`kP_${k.id}`); if (!el) return;
   const bs = butirDari(k), r = rekapPengawas(k, bs), bentrok = bentrokPengawas(k, bs);
-  el.querySelector('[data-hitungpw]').innerHTML = [r.perlu ? `<b>${r.terisi} dari ${r.perlu} terisi</b>` : '', `${r.ganti} diganti`,
+  el.querySelector('[data-hitungpw]').innerHTML = [r.perlu ? `<b>${r.terisi} dari ${r.perlu} terisi</b>` : '', `${r.ganti} diganti`, r.tanpa ? `${r.tanpa} tidak ada ${namaUjian(k)}` : '',
     bentrok.size ? `<span class="msg buruk">${bentrok.size} baris bentrok</span>` : ''].filter(Boolean).join(' · ');
-  for (const b of bs.filter(x => bolehPengawas(k, x))) {
+  for (const b of bs) {
     const p = el.querySelector(`[data-pesanpw="${b.id}"]`), lain = bentrok.get(b.id);
     const tr = el.querySelector(`[data-barispw="${b.id}"]`);
-    tr.classList.toggle('harus', perluPengawas(k, b) && !b.pengawas); tr.classList.toggle('diganti', !!gantiPengawas(k, b));
-    p.className = 'msg buruk'; p.textContent = lain ? `Bentrok: jam yang sama di ${lain.map(x => { const q = bagianButir(k.kolom, x.isi); return `${q.nama || q.kode} ${q.kelas}`.trim(); }).join('; ')}` : '';
+    const tu = tanpaUjian(b);
+    tr.querySelector('[data-bebas]').hidden = !tu; tr.querySelector('[data-isi]').hidden = tu; tr.querySelector('[data-bentuk]').hidden = !tu;
+    tr.classList.toggle('harus', perluPengawas(k, b) && !b.pengawas && !tu); tr.classList.toggle('tanpa', tu); tr.classList.toggle('diganti', !!gantiPengawas(k, b));
+    if (p) p.className = 'msg buruk'; if (p) p.textContent = lain ? `Bentrok: jam yang sama di ${lain.map(x => { const q = bagianButir(k.kolom, x.isi); return `${q.nama || q.kode} ${q.kelas}`.trim(); }).join('; ')}` : '';
     document.querySelectorAll(`#k-${k.id} [data-selpw="${b.id}"]`).forEach(td => { td.innerHTML = selPengawas(k, b); });
   }
 }
 function selPengawas(k, b){
+  if (tanpaUjian(b)) return `${esc(sebutTanpaUjian(k, b))}<div class="ket">tidak perlu pengawas</div>`;
   if (perluPengawas(k, b)) return b.pengawas ? `${esc(b.pengawas)}<div class="ket">diisi prodi</div>` : 'Ditentukan program studi<div class="ket">belum diisi</div>';
   const g = gantiPengawas(k, b);
   return g ? `${esc(g.menjadi)}<div class="ket">diganti prodi, semula ${esc(g.semula)}</div>` : esc(b.isi[k.kolom.findIndex(c => /pengawas/i.test(c))]);
@@ -366,15 +379,15 @@ function barisButir(k, b, mode, saya){
   const label = { informasi: 'Informasi', tanpa: 'Tanpa dosen', belum: 'Menunggu', sesuai: 'Sesuai', ubah: 'Perlu perubahan' }[st];
   const sel = `<td><span class="tanda ${st === 'belum' ? 'perlu' : st}">${label}</span>${KELOLA && mode === 'kelola'
     ? `<br><label class="ket"><input type="checkbox" data-ubahperlu="${b.id}"${b.perlu !== false ? ' checked' : ''}> perlu</label>` : ''}</td>`;
-  const pw = bolehPengawas(k, b), iPw = (k.kolom || []).findIndex(c => /pengawas/i.test(c));
-  const sel2 = isiAkhir(k, b).map((v, i) => (pw && i === iPw ? `<td data-selpw="${b.id}">${selPengawas(k, b)}</td>` : `<td>${esc(v)}</td>`)).join('');
+  const iPw = (k.kolom || []).findIndex(c => /pengawas/i.test(c));
+  const sel2 = isiAkhir(k, b).map((v, i) => (i === iPw ? `<td data-selpw="${b.id}">${selPengawas(k, b)}</td>` : `<td>${esc(v)}</td>`)).join('');
   let akhir = '';
   if (mode === 'saya') {
     const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === SAYA.id), sbg = ts.find(t => t.dosen_id === SAYA.id);
     akhir = `<td class="jawab"><span class="ket">sebagai ${esc(ALASAN[sbg?.alasan] || '')}</span>
       ${b.perlu === false ? '<div class="ket">Informasi; tidak perlu dijawab.</div>' : `${j ? `<div><span class="chip ${j.status}">${esc(JAWABAN[j.status])}</span>${j.catatan ? `<div class="catatan">${esc(j.catatan)}</div>` : ''}</div>` : ''}
       ${k.status === 'terbuka' ? `<div><button type="button" class="b" data-sesuai="${b.id}">Sesuai</button><button type="button" class="b" data-ubah="${b.id}">Perlu perubahan</button></div>
-        <div data-isian="${b.id}" hidden><textarea maxlength="1000" placeholder="Perubahan yang diperlukan, mis. tanggal/jam/ruang lain atau pengawas pengganti">${esc(j?.status === 'ubah' ? j.catatan : '')}</textarea>
+        <div data-isian="${b.id}" hidden><textarea maxlength="1000" placeholder="Perubahan yang diperlukan, mis. tanggal/jam/ruang lain, pengawas pengganti, atau tidak ada ${esc(namaUjian(k))} (take home, ujian lisan)">${esc(j?.status === 'ubah' ? j.catatan : '')}</textarea>
         <button type="button" class="b utama" data-kirimubah="${b.id}">Kirim</button></div>` : ''}<span class="msg" id="mB_${b.id}" role="status"></span>`}</td>`;
   } else {
     akhir = `<td>${ts.map(t => { const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === t.dosen_id);
@@ -392,7 +405,8 @@ function gambar(){
     + (K.length ? terbuka.map(htmlKartu).join('') + (tutup.length ? `<details><summary>Permintaan yang sudah ditutup (${tutup.length})</summary>${tutup.map(htmlKartu).join('')}</details>` : '')
       : `<p class="kosong">${KELOLA ? 'Belum ada permintaan konfirmasi.' : 'Tidak ada permintaan konfirmasi untuk Anda.'}</p>`);
   if (KELOLA) {
-    $('isi').insertAdjacentHTML('beforeend', `<datalist id="dlPengawas">${CALON.map(c => `<option value="${esc(c.nama)}">${esc(c.ket)}</option>`).join('')}</datalist>`);
+    $('isi').insertAdjacentHTML('beforeend', `<datalist id="dlPengawas">${CALON.map(c => `<option value="${esc(c.nama)}">${esc(c.ket)}</option>`).join('')}</datalist>
+      <datalist id="dlBentuk">${['Take home', 'Ujian lisan', 'Tugas besar atau proyek', 'Presentasi'].map(x => `<option value="${x}"></option>`).join('')}</datalist>`);
     K.forEach(segarkanPengawas);
     $('fBerkas').onchange = () => bacaBerkas($('fBerkas').files[0]);
     $('bTerbit').onclick = terbitkan;
@@ -424,7 +438,7 @@ function unduh(teks, namaBerkas, mime){
 function bukaBalasan(k){
   const el = $(`kB_${k.id}`);
   if (!el.hidden) { el.hidden = true; return; }
-  const bs = butirDari(k), rek = rekapKonfirmasi(bs, TUJUAN, JAWAB), m = `mB2_${k.id}`, pw = rekapPengawas(k, bs);
+  const bs = butirDari(k), rek = rekapKonfirmasi(bs.filter(b => !tanpaUjian(b)), TUJUAN, JAWAB), m = `mB2_${k.id}`, pw = rekapPengawas(k, bs);
   const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   el.innerHTML = `<h3 style="font-size:15px;margin:10px 0 4px">Catatan untuk direktorat</h3>
     ${rek.belum ? `<p class="ket">${rek.belum} baris tidak dijawab dosennya dan dicatat <b>sesuai</b>.${k.batas && k.batas >= hariIni ? ` Batas jawab ${esc(tgl(k.batas))} belum lewat; jawaban sesudah ini bisa mengubah catatan.` : ''}</p>` : ''}
@@ -506,6 +520,17 @@ function pasang(){
       $(`kB_${k.id}`).hidden = true;   // catatan yang terbuka sudah usang; dibuat ulang saat dibuka lagi
       segarkanPengawas(k); if (!p.textContent) { p.className = 'msg ok'; p.textContent = v ? 'Tersimpan.' : 'Dikosongkan.'; }
     } catch (e) { p.className = 'msg buruk'; p.textContent = e.message; } }; });
+  // 297: centang "Tidak ada UAS" dan bentuk penggantinya; nama pengawas yang sudah diisi tetap tersimpan.
+  q('[data-tanpa],[data-bentuk]').forEach(i => { i.onchange = async () => {
+    const k = kOf(i), id = +(i.dataset.tanpa || i.dataset.bentuk), b = BUTIR.find(x => x.id === id), p = isi.querySelector(`[data-pesantu="${id}"]`);
+    const c = isi.querySelector(`[data-tanpa="${id}"]`), t = isi.querySelector(`[data-bentuk="${id}"]`), v = c.checked ? t.value.replace(/\s+/g, ' ').trim() : '';
+    p.className = 'msg'; p.textContent = 'Menyimpan…';
+    try { await rpc('konfirmasi_tanpa_ujian_atur', { p_butir: id, p_tanpa: c.checked, p_bentuk: v || null });
+      b.tanpa_ujian = c.checked; b.bentuk_ujian = v || null; t.value = v;
+      $(`kB_${k.id}`).hidden = true;
+      segarkanPengawas(k); p.className = 'msg ok'; p.textContent = 'Tersimpan.';
+      if (i === c && c.checked) t.focus();
+    } catch (e) { c.checked = tanpaUjian(b); p.className = 'msg buruk'; p.textContent = e.message; } }; });
   q('[data-email]').forEach(b => { b.onclick = () => kirimEmail(kOf(b)); });
   q('[data-status]').forEach(b => { b.onclick = () => { const k = kOf(b);
     ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { status: k.status === 'terbuka' ? 'ditutup' : 'terbuka' } }), `mK_${k.id}`); }; });

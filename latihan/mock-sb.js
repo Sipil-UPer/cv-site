@@ -2007,7 +2007,7 @@ function konfirmasiRpc(nama, a){
     const k = { id: baru(), judul: p.judul.trim(), keterangan: p.keterangan || null, jenis: p.jenis || 'lainnya', sumber: p.sumber || null,
       tahun_akademik: p.tahun_akademik || null, semester: p.semester || null, batas: p.batas || null, kolom: p.kolom || [], status: 'terbuka', dibuat_oleh: s.id, dibuat: kini, diperbarui: kini };
     DB.konfirmasi.push(k);
-    p.butir.forEach((b, i) => { const x = { id: baru(), konfirmasi_id: k.id, urutan: i + 1, kode_mk: b.kode_mk || null, kelas: b.kelas || null, isi: b.isi || [], perlu: b.perlu !== false, pengawas: null };
+    p.butir.forEach((b, i) => { const x = { id: baru(), konfirmasi_id: k.id, urutan: i + 1, kode_mk: b.kode_mk || null, kelas: b.kelas || null, isi: b.isi || [], perlu: b.perlu !== false, pengawas: null, tanpa_ujian: false, bentuk_ujian: null };
       DB.konfirmasi_butir.push(x);
       for (const d of b.dosen || []) if (aktif(d.id) && !DB.konfirmasi_tujuan.some(t => t.butir_id === x.id && t.dosen_id === d.id)) DB.konfirmasi_tujuan.push({ butir_id: x.id, dosen_id: d.id, alasan: d.alasan || 'pilihan' }); });
     return ok(k.id);
@@ -2026,6 +2026,11 @@ function konfirmasiRpc(nama, a){
     const b = kfButir(a.p_butir), v = String(a.p_pengawas || '').replace(/\s+/g, ' ').trim(); if (!b) return gagal('Baris tidak ditemukan.');
     if (v && (v.length < 2 || v.length > 200)) return gagal('Nama pengawas 2 sampai 200 huruf.');
     b.pengawas = v || null; return ok(null);
+  }
+  if (nama === 'konfirmasi_tanpa_ujian_atur') {   // 297
+    const b = kfButir(a.p_butir), v = a.p_tanpa ? String(a.p_bentuk || '').replace(/\s+/g, ' ').trim() : ''; if (!b) return gagal('Baris tidak ditemukan.');
+    if (v && (v.length < 2 || v.length > 100)) return gagal('Bentuk pengganti 2 sampai 100 huruf.');
+    b.tanpa_ujian = !!a.p_tanpa; b.bentuk_ujian = v || null; return ok(null);
   }
   if (nama === 'konfirmasi_tujuan_atur') {
     const b = kfButir(a.p_butir); if (!b) return gagal('Baris tidak ditemukan.');

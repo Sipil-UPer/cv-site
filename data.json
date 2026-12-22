@@ -78,8 +78,8 @@
    "foto": "foto-profil/1SEsrPiUxVC45Jp-sE1VfVee3Vm2nXBB4.jpg"
   },
   {
-   "nama": "Arlyn Aristo",
-   "slug": "arlyn-aristo",
+   "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+   "slug": "dr-eng-arlyn-aristo-st-mt",
    "kunci": "44f985a1021b",
    "sinta_id": "6749907",
    "scopus_id": "",
@@ -91,10 +91,24 @@
     "GEO04",
     "GEO05"
    ],
+   "profil_singkat": "Arlyn menyelesaikan program doctoralnya di Universitas Hiroshima dengan disertasi berfokus pada perbaikan tanah lunak menggunakan by products.",
+   "topik_ta": [
+    "Perbaikan tanah, Stabilitas Lereng, Desain Fondasi"
+   ],
    "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "GEO",
    "nip": "120011",
+   "tautan": [
+    {
+     "label": "Google scholar",
+     "url": "https://scholar.google.com/citations?user=PnDrTjkAAAAJ&hl=en"
+    },
+    {
+     "label": "Researchgate",
+     "url": "https://www.researchgate.net/profile/Arlyn-Cikmit"
+    }
+   ],
    "nama_gelar": "Dr. Eng. Arlyn Aristo",
    "foto": "foto-profil/1qse-ZjnEcOFIA2_-ljmBXNQzqTvOoJ4S.jpg"
   },
@@ -801,8 +815,8 @@
      "korespondensi": true
     },
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
+     "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+     "slug": "dr-eng-arlyn-aristo-st-mt",
      "peran": "anggota",
      "korespondensi": false
     },
@@ -1174,8 +1188,8 @@
      "korespondensi": true
     },
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
+     "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+     "slug": "dr-eng-arlyn-aristo-st-mt",
      "peran": "anggota",
      "korespondensi": false
     }
@@ -3475,8 +3489,8 @@
      "korespondensi": false
     },
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
+     "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+     "slug": "dr-eng-arlyn-aristo-st-mt",
      "peran": "anggota",
      "korespondensi": false
     }
@@ -4059,8 +4073,8 @@
      "korespondensi": false
     },
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
+     "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+     "slug": "dr-eng-arlyn-aristo-st-mt",
      "peran": "anggota",
      "korespondensi": false
     },
@@ -4565,8 +4579,8 @@
      "korespondensi": false
     },
     {
-     "nama": "Arlyn Aristo",
-     "slug": "arlyn-aristo",
+     "nama": "Dr. Eng. Arlyn Aristo, ST., MT.",
+     "slug": "dr-eng-arlyn-aristo-st-mt",
      "peran": "anggota",
      "korespondensi": false
     }
@@ -12242,7 +12256,7 @@
    "ringkasan": "Laboratorium Mekanika Tanah Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Geoteknik. Laboratorium ini menjadi tempat Praktikum Mekanika Tanah 1 dan 2. Di sini mahasiswa menguji sendiri contoh tanah untuk mengenali sifat fisik, klasifikasi, kepadatan, permeabilitas, konsolidasi, dan kuat geser tanah, sebagai bekal merancang fondasi, lereng, dan timbunan.\n\nSelain praktikum, laboratorium mendukung mata kuliah Mekanika Tanah, Mekanika Tanah Lanjut, Perbaikan Tanah, serta Rekayasa Gempa dalam Geoteknik. Laboratorium juga dipakai untuk penelitian tugas akhir dan penelitian dosen pada topik mekanika tanah, stabilisasi dan perbaikan tanah, serta geoteknik kegempaan dan likuifaksi. Bagi pihak luar, seperti instansi pemerintah, konsultan, dan kontraktor, laboratorium melayani pengujian tanah sesuai jenis uji yang tersedia.",
    "kepala": {
     "nama": "Dr. Eng. Arlyn Aristo",
-    "slug": "arlyn-aristo"
+    "slug": "dr-eng-arlyn-aristo-st-mt"
    },
    "mk": [
     {
@@ -12272,7 +12286,7 @@
    "ringkasan": "Laboratorium Rekayasa Transportasi Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Transportasi. Laboratorium ini menjadi tempat Praktikum Bahan Perkerasan Jalan. Di sini mahasiswa menguji sendiri agregat dan aspal serta merancang campuran beraspal, sebagai bekal merencanakan perkerasan jalan yang kuat dan awet.",
    "kepala": {
     "nama": "Dr. Eng. Arlyn Aristo",
-    "slug": "arlyn-aristo"
+    "slug": "dr-eng-arlyn-aristo-st-mt"
    },
    "mk": [
     {
@@ -12298,7 +12312,7 @@
    "ringkasan": "Laboratorium Teknologi Bahan Program Studi Teknik Sipil Universitas Pertamina mendukung pembelajaran dan penelitian di bidang Rekayasa Struktur dan Material. Laboratorium ini menjadi tempat Praktikum Teknologi Bahan. Di sini mahasiswa menguji sendiri sifat agregat, semen, dan beton segar maupun keras, serta merancang campuran beton, sebagai bekal memilih dan mengendalikan mutu bahan konstruksi.",
    "kepala": {
     "nama": "Dr. Eng. Arlyn Aristo",
-    "slug": "arlyn-aristo"
+    "slug": "dr-eng-arlyn-aristo-st-mt"
    },
    "mk": [
     {

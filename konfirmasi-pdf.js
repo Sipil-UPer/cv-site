@@ -1,8 +1,8 @@
 // Tanggapan prodi untuk direktorat sebagai PDF (pemilik 2026-12-22: "catatan pdf yang bisa gampang untuk dipahami oleh dirdik").
 // Urutan isi: kesimpulan dan jumlah, Mohon diubah (jadwal di rancangan bersebelahan dengan perubahan yang diminta), Pengawas diganti,
-// Pengawas dari program studi (295), Belum ada tanggapan (baris tanpa dosen), Sudah sesuai. Dosen yang tidak menjawab = sesuai.
+// Pengawas dari program studi (295), Belum ada tanggapan (baris tanpa dosen), Sudah sesuai. Tidak ada UAS (297) sesudah Mohon diubah. Dosen yang tidak menjawab = sesuai.
 // modelBalasan murni, diuji di tests/js/konfirmasi.test.mjs; PDF dirangkai di peramban dengan pdf-lib.
-import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas } from './konfirmasi.js?v=665bc9cd';
+import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas, tanpaUjian, namaUjian } from './konfirmasi.js?v=f1885121';
 import { PDFLIB, aman, bungkus } from './tarif-lab-pdf.js?v=d4951097';
 export { PDFLIB };
 
@@ -13,7 +13,7 @@ export const tanggalIndo = v => (/^\d{4}-\d{2}-\d{2}$/.test(rapi(v))
 
 /** Isi PDF. nama = id -> nama dosen; kini = tanggal catatan. Baris informasi (MK luar prodi) hanya dihitung. */
 export function modelBalasan(k, butir, tujuan, jawaban, nama, prodi, kini = new Date()){
-  const ubah = [], belum = [], sesuai = [], pengawas = [], ganti = [];
+  const ubah = [], belum = [], sesuai = [], pengawas = [], ganti = [], tanpa = [], ujian = namaUjian(k);
   let informasi = 0;
   for (const b of [...(butir || [])].sort((x, y) => x.urutan - y.urutan)) {
     const st = statusBalasan(b, tujuan, jawaban), g = gantiPengawas(k, b);
@@ -23,23 +23,26 @@ export function modelBalasan(k, butir, tujuan, jawaban, nama, prodi, kini = new 
       tempat: p.lain.filter(x => tempat(x.kolom)).map(x => `${x.kolom}: ${x.nilai}${g && /pengawas/i.test(x.kolom) ? ` (semula ${g.semula})` : ''}`).join('; ') };
     const ruang = p.lain.filter(x => /ruang/i.test(x.kolom)).map(x => `${x.kolom}: ${x.nilai}`).join('; ');
     if (g) ganti.push({ ...r, tempat: ruang, ...g });
+    const catatan = () => jawaban.filter(j => j.butir_id === b.id && j.status === 'ubah').map(j => ({ teks: rapi(j.catatan), oleh: nama(j.dosen_id) }));
+    if (st === 'tanpa_ujian') { tanpa.push({ ...r, tempat: ruang, bentuk: rapi(b.bentuk_ujian), usulan: catatan() }); continue; }
     if (perluPengawas(k, b)) pengawas.push({ ...r, tempat: ruang, nama: rapi(b.pengawas) });
     if (st === 'informasi') { informasi++; continue; }
-    if (st === 'ubah') ubah.push({ ...r, usulan: jawaban.filter(j => j.butir_id === b.id && j.status === 'ubah').map(j => ({ teks: rapi(j.catatan), oleh: nama(j.dosen_id) })) });
+    if (st === 'ubah') ubah.push({ ...r, usulan: catatan() });
     else if (st === 'sesuai') sesuai.push(r);
     else belum.push(r);
   }
   const terisi = pengawas.filter(x => x.nama).length;
-  const n = ubah.length + belum.length + sesuai.length;
-  const kesimpulan = [ubah.length ? `Kami mohon perubahan pada ${ubah.length} dari ${n} jadwal mata kuliah program studi.` : belum.length || ganti.length ? '' : 'Tidak ada perubahan yang kami minta.',
+  const n = ubah.length + belum.length + sesuai.length + tanpa.length;
+  const kesimpulan = [ubah.length ? `Kami mohon perubahan pada ${ubah.length} dari ${n} jadwal mata kuliah program studi.` : belum.length || ganti.length || tanpa.length ? '' : 'Tidak ada perubahan yang kami minta.',
     sesuai.length ? `${sesuai.length} jadwal sudah sesuai.` : '',
     belum.length ? `${belum.length} jadwal belum kami tanggapi; tanggapannya kami susulkan.` : '',
+    tanpa.length ? `${tanpa.length} jadwal tidak ada ${ujian}, jadi tidak perlu pengawas.` : '',
     ganti.length ? `Pengawas pada ${ganti.length} jadwal kami ganti.` : '',
     !pengawas.length ? '' : terisi === pengawas.length ? `Pengawas untuk ${terisi} jadwal sudah kami isi.` : !terisi ? `Pengawas untuk ${pengawas.length} jadwal belum kami tetapkan; kami susulkan.` : `Pengawas sudah kami isi untuk ${terisi} dari ${pengawas.length} jadwal; sisanya kami susulkan.`].filter(Boolean).join(' ');
   return { judul: rapi(k.judul), untuk: rapi(k.sumber) || 'Direktorat Pendidikan', prodi: rapi(prodi) || 'Program Studi',
     periode: k.semester && k.tahun_akademik ? `Semester ${k.semester} ${k.tahun_akademik}` : '',
     tanggal: kini.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }),
-    kesimpulan, ubah, ganti, pengawas, belum, sesuai, informasi };
+    kesimpulan, ujian, ubah, tanpa, ganti, pengawas, belum, sesuai, informasi };
 }
 
 export const namaPdfBalasan = m => `Tanggapan_${m.judul.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'Prodi'}.pdf`;
@@ -67,13 +70,14 @@ export async function buatPdfBalasan(L, m){
   y -= 12;
   // Angka ringkasan.
   const kotak = [['Mohon diubah', m.ubah.length, MERAH], ...(m.belum.length ? [['Belum ditanggapi', m.belum.length, KUNING]] : []), ['Sudah sesuai', m.sesuai.length, HIJAU],
+    ...(m.tanpa.length ? [[`Tidak ada ${m.ujian}`, m.tanpa.length, KUNING]] : []),
     ...(m.ganti.length ? [['Pengawas diganti', m.ganti.length, BIRU]] : []),
     ...(m.pengawas.length ? [['Pengawas diisi', `${m.pengawas.filter(x => x.nama).length}/${m.pengawas.length}`, BIRU]] : [])];
   const kw = (LEBAR - 10 * (kotak.length - 1)) / kotak.length;
   kotak.forEach(([t, n, c], i) => { const x = M + i * (kw + 10);
     hal.drawRectangle({ x, y: y - 46, width: kw, height: 46, borderColor: GARIS, borderWidth: 0.8 });
     hal.drawText(String(n), { x: x + 10, y: y - 24, size: 19, font: fb, color: n ? c : ABU });
-    hal.drawText(t, { x: x + 10, y: y - 38, size: 8.6, font: f, color: HITAM }); });
+    hal.drawText(t, { x: x + (kotak.length > 5 ? 7 : 10), y: y - 38, size: kotak.length > 5 ? 7.4 : 8.6, font: f, color: HITAM }); });
   y -= 46;
 
   // sel = daftar potongan { t, n, font, color }; satu baris tabel tidak dipecah antarhalaman.
@@ -104,6 +108,8 @@ export async function buatPdfBalasan(L, m){
   const tiga = t => [{ t: 'No', w: 26 }, { t: 'Mata kuliah', w: sisa * 0.32 }, { t: 'Jadwal di rancangan', w: sisa * 0.32 }, { t, w: sisa * 0.36 }];
   tabel('Mohon diubah', MERAH, tiga('Perubahan yang diminta'), m.ubah.map((r, i) => [no(i), mk(r), jadwal(r),
     r.usulan.flatMap(u => [{ t: u.teks, font: fb, color: MERAH }, { t: `Disampaikan oleh ${u.oleh}`, n: 8.6, color: ABU }])]));
+  tabel(`Tidak ada ${m.ujian}, tidak perlu pengawas`, KUNING, tiga('Bentuk pengganti'), m.tanpa.map((r, i) => [no(i), mk(r), jadwal(r),
+    [{ t: r.bentuk || `Tidak ada ${m.ujian} terjadwal`, font: fb }, ...r.usulan.map(u => ({ t: `Keterangan ${u.oleh}: ${u.teks}`, n: 8.6, color: ABU }))]]));
   tabel('Pengawas diganti', BIRU, tiga('Pengawas pengganti'), m.ganti.map((r, i) => [no(i), mk(r), jadwal(r), [{ t: r.menjadi, font: fb }, { t: `Semula: ${r.semula}`, n: 8.6, color: ABU }]]));
   tabel('Pengawas dari program studi', BIRU, tiga('Pengawas'), m.pengawas.map((r, i) => [no(i), mk(r), jadwal(r), [r.nama ? { t: r.nama, font: fb } : { t: 'Belum ditetapkan', color: MERAH }]]));
   tabel('Belum ada tanggapan', KUNING, tiga('Keterangan'), m.belum.map((r, i) => [no(i), mk(r), jadwal(r), [{ t: 'Dosen belum ditentukan; kami susulkan' }]]));

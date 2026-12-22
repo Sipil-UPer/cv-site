@@ -124,20 +124,26 @@ const kolomKe = (k, re) => (k?.kolom || []).findIndex(c => re.test(c));
 export const perluPengawas = (k, b) => { const v = teks((b.isi || [])[kolomKe(k, /pengawas/i)]); return /ditentukan/i.test(v) && /program studi|\bprodi\b/i.test(v); };
 /** Pengawas baris ini boleh diisi/diganti prodi: semua baris (pemilik 2026-12-22), kecuali "Ditentukan Direktorat ...". */
 export const bolehPengawas = (k, b) => { const i = kolomKe(k, /pengawas/i); return i >= 0 && (perluPengawas(k, b) || !/ditentukan/i.test(teks((b.isi || [])[i]))); };
+/** Sebutan ujiannya: UAS, UTS, atau ujian. */
+export const namaUjian = k => ({ jadwal_uas: 'UAS', jadwal_uts: 'UTS' }[k?.jenis] || 'ujian');
+/** 297 (pemilik 2026-12-22): kelas yang dicentang admin tidak ada UAS (take home, lisan, ...): tidak butuh pengawas. */
+export const tanpaUjian = b => b?.tanpa_ujian === true;
+export const sebutTanpaUjian = (k, b) => `Tidak ada ${namaUjian(k)}${teks(b.bentuk_ujian) ? ` (${teks(b.bentuk_ujian)})` : ''}`;
 /** Nama pengawas di rancangan yang diganti prodi: { semula, menjadi }; null bila tidak diganti atau memang harus diisi prodi. */
 export function gantiPengawas(k, b){
   const semula = teks((b.isi || [])[kolomKe(k, /pengawas/i)]), menjadi = teks(b.pengawas);
-  return menjadi && bolehPengawas(k, b) && !perluPengawas(k, b) && normNama(menjadi) !== normNama(semula) ? { semula: semula || 'kosong', menjadi } : null;
+  return !tanpaUjian(b) && menjadi && bolehPengawas(k, b) && !perluPengawas(k, b) && normNama(menjadi) !== normNama(semula) ? { semula: semula || 'kosong', menjadi } : null;
 }
-/** Isi baris dengan pengawas dari prodi bila sudah diisi; isi asli tidak diubah. */
+/** Isi baris dengan pengawas dari prodi bila sudah diisi, atau "Tidak perlu pengawas" bila tidak ada ujian; isi asli tidak diubah. */
 export function isiAkhir(k, b){
   const i = kolomKe(k, /pengawas/i);
-  return i >= 0 && teks(b.pengawas) && bolehPengawas(k, b) ? (b.isi || []).map((v, n) => (n === i ? teks(b.pengawas) : v)) : b.isi || [];
+  const ganti = i < 0 ? '' : tanpaUjian(b) ? 'Tidak perlu pengawas' : bolehPengawas(k, b) ? teks(b.pengawas) : '';
+  return ganti ? (b.isi || []).map((v, n) => (n === i ? ganti : v)) : b.isi || [];
 }
-/** { perlu, terisi, ganti } jumlah baris yang pengawasnya harus dari prodi, yang sudah terisi, dan yang namanya diganti prodi. */
+/** { perlu, terisi, ganti, tanpa } jumlah baris yang pengawasnya harus dari prodi, yang sudah terisi, yang namanya diganti prodi, dan yang tidak ada ujian. */
 export function rekapPengawas(k, butir){
-  const xs = (butir || []).filter(b => perluPengawas(k, b));
-  return { perlu: xs.length, terisi: xs.filter(b => teks(b.pengawas)).length, ganti: (butir || []).filter(b => gantiPengawas(k, b)).length };
+  const xs = (butir || []).filter(b => perluPengawas(k, b) && !tanpaUjian(b));
+  return { perlu: xs.length, terisi: xs.filter(b => teks(b.pengawas)).length, ganti: (butir || []).filter(b => gantiPengawas(k, b)).length, tanpa: (butir || []).filter(tanpaUjian).length };
 }
 const menit = v => { const m = teks(v).match(/(\d{1,2})[:.](\d{2})\s*(?:-|–|s\.?\/?d\.?)\s*(\d{1,2})[:.](\d{2})/); return m ? [m[1] * 60 + +m[2], m[3] * 60 + +m[4]] : null; };
 /**
@@ -147,7 +153,7 @@ const menit = v => { const m = teks(v).match(/(\d{1,2})[:.](\d{2})\s*(?:-|–|s\
 export function bentrokPengawas(k, butir){
   const iP = kolomKe(k, /pengawas/i), iT = kolomKe(k, /tanggal/i), iJ = kolomKe(k, /jam|waktu|pukul/i), iR = kolomKe(k, /ruang/i), out = new Map();
   if (iP < 0 || iT < 0 || iJ < 0) return out;
-  const xs = (butir || []).map(b => { const v = isiAkhir(k, b);
+  const xs = (butir || []).filter(b => !tanpaUjian(b)).map(b => { const v = isiAkhir(k, b);
     return { b, prodi: perluPengawas(k, b) || !!gantiPengawas(k, b), tgl: teks(v[iT]), jam: teks(v[iJ]), m: menit(v[iJ]), ruang: iR < 0 ? '' : teks(v[iR]).toUpperCase(),
       orang: kosongPengawas(v[iP]) ? [] : teks(v[iP]).split(/[;/&]|\sdan\s/i).map(normNama).filter(Boolean) }; });
   for (const x of xs) {
@@ -169,8 +175,8 @@ export function statusButir(b, tujuan, jawaban){
   return t.every(x => j.some(y => y.dosen_id === x.dosen_id && y.status === 'sesuai')) ? 'sesuai' : 'belum';
 }
 
-/** Status untuk catatan ke direktorat: dosen yang tidak menjawab berarti setuju (pemilik 2026-12-22). 'tanpa' (belum ada dosennya) tetap. */
-export const statusBalasan = (b, tujuan, jawaban) => { const s = statusButir(b, tujuan, jawaban); return s === 'belum' ? 'sesuai' : s; };
+/** Status untuk catatan ke direktorat: dosen yang tidak menjawab berarti setuju (pemilik 2026-12-22). 'tanpa' (belum ada dosennya) tetap; 'tanpa_ujian' = dicentang admin (297). */
+export const statusBalasan = (b, tujuan, jawaban) => { if (tanpaUjian(b)) return 'tanpa_ujian'; const s = statusButir(b, tujuan, jawaban); return s === 'belum' ? 'sesuai' : s; };
 
 /** Ringkasan satu permintaan untuk pengelola. Hasil { perlu, informasi, sesuai, ubah, belum, tanpa, belumDosen: [dosen_id] }. */
 export function rekapKonfirmasi(butir, tujuan, jawaban){
@@ -253,15 +259,17 @@ export function sebutButir(kolom, isi){
 
 /** Teks balasan ke direktorat: ringkasan, usulan perubahan bernomor, pengawas, dan baris yang belum ada dosennya. Baris informasi tidak disebut. */
 export function catatanBalasan(k, butir, tujuan, jawaban, nama, prodi){
-  const bs = urut(butir).filter(b => b.perlu !== false).map(b => ({ b, st: statusBalasan(b, tujuan, jawaban) }));
-  const ubah = bs.filter(x => x.st === 'ubah'), belum = bs.filter(x => x.st === 'tanpa'), sesuai = bs.length - ubah.length - belum.length;
+  const bs = urut(butir).filter(b => b.perlu !== false || tanpaUjian(b)).map(b => ({ b, st: statusBalasan(b, tujuan, jawaban) }));
+  const ubah = bs.filter(x => x.st === 'ubah'), belum = bs.filter(x => x.st === 'tanpa'), tanpa = bs.filter(x => x.st === 'tanpa_ujian'), sesuai = bs.length - ubah.length - belum.length - tanpa.length;
   const periode = k.semester && k.tahun_akademik && !String(k.judul).includes(k.tahun_akademik) ? ` Semester ${k.semester} ${k.tahun_akademik}` : '';
-  const pw = urut(butir).filter(b => perluPengawas(k, b)), isi = pw.filter(b => teks(b.pengawas)), kosong = pw.filter(b => !teks(b.pengawas)), ganti = urut(butir).filter(b => gantiPengawas(k, b));
+  const pw = urut(butir).filter(b => perluPengawas(k, b) && !tanpaUjian(b)), isi = pw.filter(b => teks(b.pengawas)), kosong = pw.filter(b => !teks(b.pengawas)), ganti = urut(butir).filter(b => gantiPengawas(k, b));
   const tanpaPengawas = b => (b.isi || []).map((v, i) => (/pengawas/i.test((k.kolom || [])[i]) ? '' : v));
   const out = [`Yth. ${teks(k.sumber) || 'Direktorat Pendidikan'},`, '',
-    `Berikut tanggapan ${prodi || 'program studi'} atas ${teks(k.judul)}${periode}. Dari ${bs.length} baris mata kuliah program studi: ${sesuai} sesuai, ${ubah.length} perlu perubahan${belum.length ? `, ${belum.length} belum kami tanggapi` : ''}.`, ''];
+    `Berikut tanggapan ${prodi || 'program studi'} atas ${teks(k.judul)}${periode}. Dari ${bs.length} baris mata kuliah program studi: ${sesuai} sesuai, ${ubah.length} perlu perubahan${tanpa.length ? `, ${tanpa.length} tidak ada ${namaUjian(k)}` : ''}${belum.length ? `, ${belum.length} belum kami tanggapi` : ''}.`, ''];
   if (ubah.length) out.push('Usulan perubahan:', ...ubah.flatMap((x, i) => [`${i + 1}. ${sebutButir(k.kolom, isiAkhir(k, x.b))}`, ...usulan(x.b, jawaban, nama).map(u => `   Usulan: ${u}`)]), '');
-  else if (!belum.length && !ganti.length) out.push('Tidak ada usulan perubahan.', '');
+  else if (!belum.length && !ganti.length && !tanpa.length) out.push('Tidak ada usulan perubahan.', '');
+  if (tanpa.length) out.push(`Tidak ada ${namaUjian(k)}, jadi tidak perlu pengawas:`, ...tanpa.flatMap((x, i) => [`${i + 1}. ${sebutButir(k.kolom, tanpaPengawas(x.b))}${teks(x.b.bentuk_ujian) ? `: ${teks(x.b.bentuk_ujian)}` : ''}`,
+    ...usulan(x.b, jawaban, nama).map(u => `   Keterangan dosen: ${u}`)]), '');
   if (ganti.length) out.push('Pengawas yang kami ganti:', ...ganti.map((b, i) => { const g = gantiPengawas(k, b); return `${i + 1}. ${sebutButir(k.kolom, tanpaPengawas(b))}: semula ${g.semula}, menjadi ${g.menjadi}`; }), '');
   if (isi.length) out.push('Pengawas dari program studi:', ...isi.map((b, i) => `${i + 1}. ${sebutButir(k.kolom, tanpaPengawas(b))}: ${teks(b.pengawas)}`), '');
   if (kosong.length) out.push('Pengawas yang belum kami tetapkan:', ...kosong.map((b, i) => `${i + 1}. ${sebutButir(k.kolom, tanpaPengawas(b))}`), '');
@@ -272,9 +280,9 @@ export function catatanBalasan(k, butir, tujuan, jawaban, nama, prodi){
 
 /** Lembar Excel balasan: kolom asli direktorat (Pengawas sudah diisi prodi) + tanggapan prodi, usulan, dan keterangan pengawas bila ada. Baris informasi (MK luar prodi) tetap ada, tanggapannya kosong. */
 export function lembarBalasan(k, butir, tujuan, jawaban, nama){
-  const r = rekapPengawas(k, butir), pw = r.perlu + r.ganti > 0;
+  const r = rekapPengawas(k, butir), pw = r.perlu + r.ganti + r.tanpa > 0;
   return [[...(k.kolom || []), 'Tanggapan prodi', 'Usulan perubahan', ...(pw ? ['Keterangan pengawas'] : [])],
     ...urut(butir).map(b => { const st = statusBalasan(b, tujuan, jawaban), v = isiAkhir(k, b), g = gantiPengawas(k, b);
-      return [...(k.kolom || []).map((_, i) => String(v[i] ?? '')), TANGGAPAN_BALASAN[st], st === 'ubah' ? usulan(b, jawaban, nama).join('; ') : '',
-        ...(pw ? [g ? `Diganti prodi, semula ${g.semula}` : !perluPengawas(k, b) ? '' : teks(b.pengawas) ? 'Diisi prodi' : 'Belum diisi prodi'] : [])]; })];
+      return [...(k.kolom || []).map((_, i) => String(v[i] ?? '')), st === 'tanpa_ujian' ? sebutTanpaUjian(k, b) : TANGGAPAN_BALASAN[st], st === 'ubah' || st === 'tanpa_ujian' ? usulan(b, jawaban, nama).join('; ') : '',
+        ...(pw ? [st === 'tanpa_ujian' ? 'Tidak perlu pengawas' : g ? `Diganti prodi, semula ${g.semula}` : !perluPengawas(k, b) ? '' : teks(b.pengawas) ? 'Diisi prodi' : 'Belum diisi prodi'] : [])]; })];
 }
