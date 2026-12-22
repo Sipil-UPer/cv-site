@@ -2,7 +2,7 @@
 // Urutan isi: kesimpulan dan jumlah, Mohon diubah (jadwal di rancangan bersebelahan dengan perubahan yang diminta), Pengawas diganti,
 // Pengawas dari program studi (295), Belum ada tanggapan (baris tanpa dosen), Sudah sesuai. Dosen yang tidak menjawab = sesuai.
 // modelBalasan murni, diuji di tests/js/konfirmasi.test.mjs; PDF dirangkai di peramban dengan pdf-lib.
-import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas } from './konfirmasi.js?v=843c2e2b';
+import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas } from './konfirmasi.js?v=665bc9cd';
 import { PDFLIB, aman, bungkus } from './tarif-lab-pdf.js?v=d4951097';
 export { PDFLIB };
 

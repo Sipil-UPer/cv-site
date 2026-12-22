@@ -30,6 +30,7 @@
   .isian{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:14px;margin:8px 0}
   .isian input[type=text]{width:100%}
   .isipw{min-width:220px} .isipw input{width:100%}
+  tr.harus td{background:#fff6d6} tr.diganti [data-aslipw]{text-decoration:line-through;color:var(--muted)}
   #sLembar:empty{display:none}   /* labelnya tersembunyi; sel kosong menggeser seluruh isian */
   .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:0 0 6px}
   .ringkas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -61,8 +62,8 @@
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
-<link rel="modulepreload" href="konfirmasi.js?v=843c2e2b">
-<link rel="modulepreload" href="konfirmasi-pdf.js?v=d24f913e">
+<link rel="modulepreload" href="konfirmasi.js?v=665bc9cd">
+<link rel="modulepreload" href="konfirmasi-pdf.js?v=416589cc">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
@@ -109,9 +110,9 @@ import { appsScript } from './pengajuan-mhs.js?v=c7d12020';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { JENIS_KONFIRMASI, ALASAN, JAWABAN, bacaLembar, tebakPeriode, penilaiPerlu, lembarTerbaik, cocokkan, statusButir,
-  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, bolehPengawas, gantiPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir } from './konfirmasi.js?v=843c2e2b';
+  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, bolehPengawas, gantiPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir, urutMkKelas } from './konfirmasi.js?v=665bc9cd';
 
-import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=d24f913e';
+import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=416589cc';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -321,26 +322,23 @@ function htmlKartu(k){
 }
 
 /**
- * Pengawas (295, pemilik 2026-12-22), diisi admin/Kaprodi dan tersimpan per isian: baris "Ditentukan program studi" harus diisi; pengawas
- * jadwal lain boleh diganti. Orangnya bebas: dosen, admin, tendik, asisten lab, atau nama lain (daftar hanya saran, CALON).
+ * Pengawas (295, pemilik 2026-12-22): satu tabel berisi seluruh kelas di jadwal beserta pengawasnya, urut MK lalu kelas, diisi admin/Kaprodi dan tersimpan per
+ * isian. "Ditentukan program studi" harus diisi (ditandai); yang sudah ada namanya boleh diganti; "Ditentukan Direktorat" hanya ditampilkan.
+ * Orangnya bebas: dosen, admin, tendik, asisten lab, atau nama lain (daftar hanya saran, CALON).
  */
 function htmlPengawas(k, bs){
-  const xs = bs.filter(b => perluPengawas(k, b)), lain = bs.filter(b => !perluPengawas(k, b) && bolehPengawas(k, b));
-  if (!xs.length && !lain.length) return '';
+  if (!bs.some(b => bolehPengawas(k, b))) return '';
   const aktif = bs.every(b => 'pengawas' in b), iPw = k.kolom.findIndex(c => /pengawas/i.test(c));
-  const tabel = (rows, ganti) => `<div class="gulir"><table class="ds"><thead><tr><th>Mata kuliah</th><th>Jadwal</th><th>${ganti ? 'Pengawas di rancangan' : 'Pengampu'}</th><th>${ganti ? 'Diganti dengan' : 'Pengawas'}</th></tr></thead><tbody>${rows.map(b => {
-      const p = bagianButir(k.kolom, b.isi), pg = TUJUAN.filter(t => t.butir_id === b.id && t.alasan === 'pengampu').map(t => nama(t.dosen_id));
-      return `<tr><td>${esc(p.nama || p.kode)}<div class="ket">${esc([p.nama && p.kode, p.kelas].filter(Boolean).join(', '))}</div></td>
-        <td>${esc(p.lain.filter(x => !/pengawas/i.test(x.kolom)).map(x => (/ruang/i.test(x.kolom) ? `ruang ${x.nilai}` : x.nilai)).join(', '))}</td>
-        <td>${esc((ganti ? b.isi[iPw] : pg.join('; ')) || '—')}</td>
-        <td class="isipw"><input type="text" list="dlPengawas" maxlength="200" data-pengawas="${b.id}" value="${esc(b.pengawas || '')}"${ganti ? ' placeholder="tetap"' : ''} aria-label="Pengawas ${esc(p.nama || p.kode)} ${esc(p.kelas)}"${aktif ? '' : ' disabled'}>
-          <div class="msg" data-pesanpw="${b.id}" role="status"></div></td></tr>`; }).join('')}</tbody></table></div>`;
-  return `<details class="pengawas" id="kP_${k.id}" open><summary>Pengawas: <span data-hitungpw></span></summary>
-    ${aktif ? '<p class="ket">Pilih dari daftar (dosen, admin, tendik, asisten lab) atau ketik nama siapa pun. Tersimpan otomatis dan ikut ke catatan untuk direktorat. Lebih dari satu orang: pisahkan dengan titik koma.</p>'
+  return `<details class="pengawas" id="kP_${k.id}" open><summary>Pengawas seluruh kelas (${bs.length}): <span data-hitungpw></span></summary>
+    ${aktif ? '<p class="ket">Baris bertanda kuning harus diisi prodi. Baris lain sudah ada pengawasnya; isi hanya bila mau diganti, kosongkan untuk kembali ke rancangan. Pilih dari daftar (dosen, admin, tendik, asisten lab) atau ketik nama siapa pun. Tersimpan otomatis dan ikut ke catatan untuk direktorat. Lebih dari satu orang: pisahkan dengan titik koma.</p>'
       : '<p class="msg buruk">Pengisian pengawas belum aktif: jalankan supabase/295-patch-pengawas-prodi.sql.</p>'}
-    ${xs.length ? `<h4 style="margin:8px 0 4px">Harus diisi prodi (${xs.length})</h4>${tabel(xs, false)}` : ''}
-    ${lain.length ? `<details${lain.some(b => gantiPengawas(k, b)) || !xs.length ? ' open' : ''}><summary>Ganti pengawas jadwal lain (${lain.length})</summary>
-      <p class="ket">Isi hanya yang diganti; kosongkan untuk kembali ke pengawas di rancangan.</p>${tabel(lain, true)}</details>` : ''}</details>`;
+    <div class="gulir"><table class="ds"><thead><tr><th>Mata kuliah</th><th>Jadwal</th><th>Pengampu</th><th>Pengawas di rancangan</th><th>Pengawas dari prodi</th></tr></thead><tbody>${urutMkKelas(k.kolom, bs).map(b => {
+      const p = bagianButir(k.kolom, b.isi), pg = TUJUAN.filter(t => t.butir_id === b.id && t.alasan === 'pengampu').map(t => nama(t.dosen_id)), perlu = perluPengawas(k, b);
+      return `<tr data-barispw="${b.id}"><td>${esc(p.nama || p.kode)}<div class="ket">${esc([p.nama && p.kode, p.kelas].filter(Boolean).join(', '))}</div></td>
+        <td>${esc(p.lain.filter(x => !/pengawas/i.test(x.kolom)).map(x => (/ruang/i.test(x.kolom) ? `ruang ${x.nilai}` : x.nilai)).join(', '))}</td>
+        <td>${esc(pg.join('; ') || '—')}</td><td data-aslipw>${esc(b.isi[iPw] || '—')}</td>
+        <td class="isipw">${bolehPengawas(k, b) ? `<input type="text" list="dlPengawas" maxlength="200" data-pengawas="${b.id}" value="${esc(b.pengawas || '')}" placeholder="${perlu ? 'harus diisi' : 'tetap'}" aria-label="Pengawas ${esc(p.nama || p.kode)} ${esc(p.kelas)}"${aktif ? '' : ' disabled'}>
+          <div class="msg" data-pesanpw="${b.id}" role="status"></div>` : '<span class="ket">ditentukan direktorat</span>'}</td></tr>`; }).join('')}</tbody></table></div></details>`;
 }
 
 /** Jumlah terisi, peringatan bentrok, dan sel Pengawas di tabel semua baris; dipanggil sesudah gambar dan tiap isian tersimpan. */
@@ -351,6 +349,8 @@ function segarkanPengawas(k){
     bentrok.size ? `<span class="msg buruk">${bentrok.size} baris bentrok</span>` : ''].filter(Boolean).join(' · ');
   for (const b of bs.filter(x => bolehPengawas(k, x))) {
     const p = el.querySelector(`[data-pesanpw="${b.id}"]`), lain = bentrok.get(b.id);
+    const tr = el.querySelector(`[data-barispw="${b.id}"]`);
+    tr.classList.toggle('harus', perluPengawas(k, b) && !b.pengawas); tr.classList.toggle('diganti', !!gantiPengawas(k, b));
     p.className = 'msg buruk'; p.textContent = lain ? `Bentrok: jam yang sama di ${lain.map(x => { const q = bagianButir(k.kolom, x.isi); return `${q.nama || q.kode} ${q.kelas}`.trim(); }).join('; ')}` : '';
     document.querySelectorAll(`#k-${k.id} [data-selpw="${b.id}"]`).forEach(td => { td.innerHTML = selPengawas(k, b); });
   }

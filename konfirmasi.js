@@ -237,6 +237,13 @@ export function bagianButir(kolom, isi){
     lain: ks.map((c, i) => ({ kolom: c, nilai: [iKode, iKelas, iNama].includes(i) ? '' : v(i) })).filter(x => x.nilai) };
 }
 
+/** Urutan per mata kuliah lalu kelas (pemilik 2026-12-22), supaya kelas paralel berdampingan; baris asli tidak diubah. */
+export function urutMkKelas(kolom, butir){
+  const banding = (a, b) => a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+  return (butir || []).map(b => ({ b, p: bagianButir(kolom, b.isi) }))
+    .sort((x, y) => banding(x.p.nama || x.p.kode, y.p.nama || y.p.kode) || banding(x.p.kode, y.p.kode) || banding(x.p.kelas, y.p.kelas) || x.b.urutan - y.b.urutan).map(x => x.b);
+}
+
 /** Satu baris jadwal sebagai kalimat pendek: nama MK (kode), kelas X, lalu kolom lain berurutan; pengawas dan ruang diberi label. */
 export function sebutButir(kolom, isi){
   const p = bagianButir(kolom, isi);

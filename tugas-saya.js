@@ -25,7 +25,7 @@ import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
 import { tugasTtd } from './tanda-tangan.js?v=cf141f0c';
 import { tugasPermintaan } from './permintaan-dosen.js?v=f650b3ff';
-import { tugasKonfirmasi } from './konfirmasi.js?v=843c2e2b';
+import { tugasKonfirmasi } from './konfirmasi.js?v=665bc9cd';
 import { tugasUbahTa } from './ta-ubah.js?v=0187c74f';
 import { masaBerlaku, tanggalPanjang as tglSrt } from './profil-dosen.js?v=ebdb432d';
 // Tugas untuk satu mahasiswa langsung ke mahasiswa itu (pemilik 2026-12-15, "memudahkan semua pihak"); lebih dari satu: halaman umum.
