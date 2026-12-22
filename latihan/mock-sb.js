@@ -1414,6 +1414,7 @@ function pmRpc(nama, a){
   }
   if (!['draf', 'dikembalikan'].includes(p.status)) return pmGagal('Pengajuan sedang diperiksa; isian tidak bisa diubah.');
   if (nama === 'mhs_ubah') {
+    if (a.p_pembimbing === '') return pmGagal('invalid input syntax for type uuid: ""');   // sama dengan Postgres
     // 185 (sama dengan mhs_rapikan): data disusun ulang dari isian, jadi catatan cek kemiripan hilang; persen hanya sidang akhir,
     // metopen hanya seminar proposal.
     const d = { ...(a.p_data || {}) };

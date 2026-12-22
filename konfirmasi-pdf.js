@@ -1,8 +1,9 @@
 // Tanggapan prodi untuk direktorat sebagai PDF (pemilik 2026-12-22: "catatan pdf yang bisa gampang untuk dipahami oleh dirdik").
 // Urutan isi: kesimpulan dan jumlah, Mohon diubah (jadwal di rancangan bersebelahan dengan perubahan yang diminta), Pengawas diganti,
 // Pengawas dari program studi (295), Belum ada tanggapan (baris tanpa dosen), Sudah sesuai. Tidak ada UAS (297) sesudah Mohon diubah. Dosen yang tidak menjawab = sesuai.
-// modelBalasan murni, diuji di tests/js/konfirmasi.test.mjs; PDF dirangkai di peramban dengan pdf-lib.
-import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas, tanpaUjian, namaUjian } from './konfirmasi.js?v=f1885121';
+// Versi akhir (pemilik 2026-12-22: "seperti kelas, dan keterangan kalau tidak kelas"): satu tabel seluruh kelas, pengawas yang sudah diisi, dan keterangan.
+// modelBalasan dan modelAkhir murni, diuji di tests/js/konfirmasi.test.mjs; PDF dirangkai di peramban dengan pdf-lib.
+import { bagianButir, statusBalasan, isiAkhir, perluPengawas, gantiPengawas, tanpaUjian, namaUjian, sebutTanpaUjian, urutMkKelas } from './konfirmasi.js?v=f1885121';
 import { PDFLIB, aman, bungkus } from './tarif-lab-pdf.js?v=d4951097';
 export { PDFLIB };
 
@@ -45,12 +46,31 @@ export function modelBalasan(k, butir, tujuan, jawaban, nama, prodi, kini = new 
     kesimpulan, ujian, ubah, tanpa, ganti, pengawas, belum, sesuai, informasi };
 }
 
-export const namaPdfBalasan = m => `Tanggapan_${m.judul.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'Prodi'}.pdf`;
+/** Versi akhir untuk direktorat: seluruh baris jadwal (sama dengan tabel Pengawas di halaman, termasuk yang ditentukan direktorat), urut mata kuliah lalu kelas. merah = masih perlu tindakan (pengawas kosong, mohon diubah). */
+export function modelAkhir(k, butir, tujuan, jawaban, nama, prodi, kini = new Date()){
+  const m = modelBalasan(k, butir, tujuan, jawaban, nama, prodi, kini), adaUjian = /^(UAS|UTS)$/.test(m.ujian);
+  const akhir = urutMkKelas(k.kolom, butir).map(b => {
+    const p = bagianButir(k.kolom, b.isi), g = gantiPengawas(k, b), tu = tanpaUjian(b), kosong = !tu && perluPengawas(k, b) && !rapi(b.pengawas);
+    const cat = jawaban.filter(j => b.perlu !== false && j.butir_id === b.id && j.status === 'ubah').map(j => rapi(j.catatan)).filter(Boolean);
+    const asli = bagianButir(k.kolom, isiAkhir(k, b)).lain.find(x => /pengawas/i.test(x.kolom))?.nilai;
+    return { mk: p.nama || p.kode || m.judul, rinci: [p.nama && p.kode, p.kelas && `kelas ${p.kelas}`].filter(Boolean).join(', '),
+      waktu: p.lain.filter(x => !/pengawas|ruang/i.test(x.kolom)).map(x => tanggalIndo(x.nilai)).join(', '),
+      tempat: p.lain.filter(x => /ruang/i.test(x.kolom)).map(x => `${x.kolom}: ${x.nilai}`).join('; '),
+      pengawas: tu ? '-' : kosong ? 'Belum ditetapkan' : asli || '-', kosong,
+      ket: [tu ? { t: !rapi(b.bentuk_ujian) && cat.length ? `Tidak ada ${m.ujian}: ${cat.join('; ')}` : sebutTanpaUjian(k, b) } : null,
+        g ? { t: `Pengawas semula: ${g.semula}` } : null, ...(tu ? [] : cat.map(c => ({ t: `Mohon diubah: ${c}`, merah: true })))].filter(Boolean) }; });
+  const tanpa = m.tanpa.length, kosong = akhir.filter(r => r.kosong).length;
+  return { ...m, akhir, acuan: m.judul, judul: adaUjian ? `Jadwal dan pengawas ${m.ujian}` : m.judul,
+    kesimpulan: [`${akhir.length} kelas${tanpa ? `: ${akhir.length - tanpa} dengan ${m.ujian} terjadwal, ${tanpa} tidak ada ${m.ujian} (lihat keterangan)` : ''}.`,
+      m.ubah.length ? `${m.ubah.length} kelas mohon diubah jadwalnya (lihat keterangan).` : '', kosong ? `Pengawas ${kosong} kelas belum ditetapkan.` : ''].filter(Boolean).join(' ') };
+}
+
+export const namaPdfBalasan = m => `${m.akhir ? 'Versi_akhir' : 'Tanggapan'}_${m.judul.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'Prodi'}.pdf`;
 
 /** PDF A4 (Uint8Array). L = modul pdf-lib; m = modelBalasan(...). */
 export async function buatPdfBalasan(L, m){
   const { PDFDocument, StandardFonts, rgb } = L, doc = await PDFDocument.create();
-  doc.setTitle(aman(`Tanggapan atas ${m.judul}`)); doc.setAuthor(aman(m.prodi));
+  doc.setTitle(aman(m.akhir ? m.judul : `Tanggapan atas ${m.judul}`)); doc.setAuthor(aman(m.prodi));
   const f = await doc.embedFont(StandardFonts.Helvetica), fb = await doc.embedFont(StandardFonts.HelveticaBold);
   const W = 595.28, H = 841.89, M = 44, LEBAR = W - 2 * M, PAD = 6, BAWAH = M + 14;
   const BIRU = rgb(0, 0.157, 0.333), ABU = rgb(0.38, 0.41, 0.46), GARIS = rgb(0.83, 0.85, 0.88), HITAM = rgb(0.1, 0.1, 0.12);
@@ -61,24 +81,25 @@ export async function buatPdfBalasan(L, m){
     for (const b of bungkus(t, font, n, w)) { y -= jarak; hal.drawText(b, { x, y, size: n, font, color }); } };
 
   baru();
-  tulis(`Tanggapan ${m.prodi}`, { n: 10, font: fb, color: ABU });
+  tulis(m.akhir ? `Versi akhir dari ${m.prodi}` : `Tanggapan ${m.prodi}`, { n: 10, font: fb, color: ABU });
   tulis(m.judul, { n: 17, font: fb, color: BIRU });
   y -= 3;
-  tulis([`Untuk: ${m.untuk}`, m.periode, m.tanggal].filter(Boolean).join('   |   '), { n: 9.5, color: ABU });
+  tulis([`Untuk: ${m.untuk}`, m.periode, m.akhir && m.acuan !== m.judul && `Acuan: ${m.acuan}`, m.tanggal].filter(Boolean).join('   |   '), { n: 9.5, color: ABU });
   y -= 6;
   tulis(m.kesimpulan, { n: 11.5, font: fb });
-  y -= 12;
-  // Angka ringkasan.
+  if (!m.akhir) y -= 12;
+  // Angka ringkasan (tidak pada versi akhir).
   const kotak = [['Mohon diubah', m.ubah.length, MERAH], ...(m.belum.length ? [['Belum ditanggapi', m.belum.length, KUNING]] : []), ['Sudah sesuai', m.sesuai.length, HIJAU],
     ...(m.tanpa.length ? [[`Tidak ada ${m.ujian}`, m.tanpa.length, KUNING]] : []),
     ...(m.ganti.length ? [['Pengawas diganti', m.ganti.length, BIRU]] : []),
     ...(m.pengawas.length ? [['Pengawas diisi', `${m.pengawas.filter(x => x.nama).length}/${m.pengawas.length}`, BIRU]] : [])];
+  if (m.akhir) kotak.length = 0;
   const kw = (LEBAR - 10 * (kotak.length - 1)) / kotak.length;
   kotak.forEach(([t, n, c], i) => { const x = M + i * (kw + 10);
     hal.drawRectangle({ x, y: y - 46, width: kw, height: 46, borderColor: GARIS, borderWidth: 0.8 });
     hal.drawText(String(n), { x: x + 10, y: y - 24, size: 19, font: fb, color: n ? c : ABU });
     hal.drawText(t, { x: x + (kotak.length > 5 ? 7 : 10), y: y - 38, size: kotak.length > 5 ? 7.4 : 8.6, font: f, color: HITAM }); });
-  y -= 46;
+  if (kotak.length) y -= 46;
 
   // sel = daftar potongan { t, n, font, color }; satu baris tabel tidak dipecah antarhalaman.
   const susun = (sel, w) => sel.filter(p => p.t).flatMap(p => bungkus(p.t, p.font || f, p.n || 9.5, w - 2 * PAD).map(t => ({ ...p, t, n: p.n || 9.5 })));
@@ -106,6 +127,12 @@ export async function buatPdfBalasan(L, m){
   const no = i => [{ t: String(i + 1) }];
   const sisa = LEBAR - 26;
   const tiga = t => [{ t: 'No', w: 26 }, { t: 'Mata kuliah', w: sisa * 0.32 }, { t: 'Jadwal di rancangan', w: sisa * 0.32 }, { t, w: sisa * 0.36 }];
+  if (m.akhir) {
+    tabel('Seluruh kelas', BIRU, [{ t: 'No', w: 26 }, { t: 'Mata kuliah dan kelas', w: sisa * 0.29 }, { t: 'Jadwal', w: sisa * 0.24 }, { t: 'Pengawas', w: sisa * 0.23 }, { t: 'Keterangan', w: sisa * 0.24 }],
+      m.akhir.map((r, i) => [no(i), mk(r), jadwal(r), [{ t: r.pengawas, font: r.kosong ? f : fb, color: r.kosong ? MERAH : HITAM }],
+        r.ket.map(x => ({ t: x.t, n: 9, color: x.merah ? MERAH : HITAM }))]));
+    return tutup();
+  }
   tabel('Mohon diubah', MERAH, tiga('Perubahan yang diminta'), m.ubah.map((r, i) => [no(i), mk(r), jadwal(r),
     r.usulan.flatMap(u => [{ t: u.teks, font: fb, color: MERAH }, { t: `Disampaikan oleh ${u.oleh}`, n: 8.6, color: ABU }])]));
   tabel(`Tidak ada ${m.ujian}, tidak perlu pengawas`, KUNING, tiga('Bentuk pengganti'), m.tanpa.map((r, i) => [no(i), mk(r), jadwal(r),
@@ -118,9 +145,13 @@ export async function buatPdfBalasan(L, m){
   if (m.informasi) { if (y - 40 < BAWAH) baru(); y -= 10;
     tulis(`${m.informasi} jadwal mata kuliah di luar program studi tidak kami tanggapi.`, { n: 9, color: ABU }); }
 
+  return tutup();
+
+  function tutup(){
   const semua = doc.getPages();
   semua.forEach((p, i) => { const t = `Halaman ${i + 1} dari ${semua.length}`;
-    p.drawText(bungkus(`${m.prodi} - tanggapan ${m.tanggal}`, f, 8, LEBAR - 90)[0], { x: M, y: 26, size: 8, font: f, color: ABU });
+    p.drawText(bungkus(`${m.prodi} - ${m.akhir ? 'versi akhir' : 'tanggapan'} ${m.tanggal}`, f, 8, LEBAR - 90)[0], { x: M, y: 26, size: 8, font: f, color: ABU });
     p.drawText(t, { x: W - M - f.widthOfTextAtSize(t, 8), y: 26, size: 8, font: f, color: ABU }); });
   return doc.save();
+  }
 }

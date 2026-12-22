@@ -179,7 +179,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=a0120804')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=19316226')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -1389,7 +1389,7 @@ async function simpanDiam(){
   try {
     if ($('frmSelesai')) await sb.rpc('mhs_ubah_selesai', { p_token: TOKEN, p_data: bacaSelesai() });
     if ($('frmUbah')) { const x = bacaIsian(P.jenis);
-      if (!periksaIsian(P.jenis, x).length) await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing, p_data: x.data }); }
+      if (!periksaIsian(P.jenis, x).length) await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing || null, p_data: x.data }); }
   } catch { /* tidak menghalangi unggah */ }
 }
 
@@ -1495,7 +1495,7 @@ async function unggah(){
 async function simpan(){
   const x = bacaIsian(P.jenis), g = periksaIsian(P.jenis, x);
   if (g.length) { tulis('m_simpan', 'buruk', g.join(' ')); return false; }
-  const { error } = await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing, p_data: x.data });
+  const { error } = await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing || null, p_data: x.data });
   if (error) { tulis('m_simpan', 'buruk', error.message); return false; }
   tulis('m_simpan', 'ok', 'Tersimpan.');
   // 174: tahap TA berubah -> daftar berkas wajibnya ikut berubah.

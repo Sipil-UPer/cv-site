@@ -64,7 +64,7 @@
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="konfirmasi.js?v=f1885121">
-<link rel="modulepreload" href="konfirmasi-pdf.js?v=45ac976f">
+<link rel="modulepreload" href="konfirmasi-pdf.js?v=81512fea">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
@@ -114,7 +114,7 @@ import { JENIS_KONFIRMASI, ALASAN, JAWABAN, bacaLembar, tebakPeriode, penilaiPer
   rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, bolehPengawas, gantiPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir, urutMkKelas,
   namaUjian, tanpaUjian, sebutTanpaUjian } from './konfirmasi.js?v=f1885121';
 
-import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=45ac976f';
+import { PDFLIB, modelBalasan, modelAkhir, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=81512fea';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -444,8 +444,8 @@ function bukaBalasan(k){
     ${rek.belum ? `<p class="ket">${rek.belum} baris tidak dijawab dosennya dan dicatat <b>sesuai</b>.${k.batas && k.batas >= hariIni ? ` Batas jawab ${esc(tgl(k.batas))} belum lewat; jawaban sesudah ini bisa mengubah catatan.` : ''}</p>` : ''}
     ${rek.tanpa ? `<p class="msg buruk">${rek.tanpa} baris belum ada dosennya. Tambahkan dosen di Semua baris, atau jadikan informasi.</p>` : ''}
     ${pw.perlu > pw.terisi ? `<p class="msg buruk">${pw.perlu - pw.terisi} pengawas dari prodi belum diisi. Isi dulu di bagian Pengawas, lalu buka lagi catatan ini.</p>` : ''}
-    <p><button type="button" class="b utama" data-pdf>Unduh PDF</button> <button type="button" class="b" data-xlsx>Unduh Excel</button> <span class="msg" id="${m}" role="status"></span></p>
-    <p class="ket">PDF dan Excel dibuat dari tanggapan dosen. Teks di bawah untuk isi email atau surat; suntingannya tidak disimpan dan tidak mengubah PDF.</p>
+    <p><button type="button" class="b utama" data-pdf="akhir">Unduh PDF versi akhir</button> <button type="button" class="b" data-pdf="ringkas">Unduh PDF ringkasan perubahan</button> <button type="button" class="b" data-xlsx>Unduh Excel</button> <span class="msg" id="${m}" role="status"></span></p>
+    <p class="ket"><b>Versi akhir</b>: satu tabel seluruh kelas dengan jadwal, pengawas, dan keterangan (mis. tidak ada ${esc(namaUjian(k))}). <b>Ringkasan perubahan</b>: hanya yang berbeda dari rancangan, per jenis. Teks di bawah untuk isi email atau surat; suntingannya tidak disimpan dan tidak mengubah PDF.</p>
     <textarea aria-label="Catatan untuk direktorat" rows="14" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.5"></textarea>
     <p><button type="button" class="b" data-salin>Salin teks</button></p>`;
   const ta = el.querySelector('textarea');
@@ -453,9 +453,9 @@ function bukaBalasan(k){
   el.querySelector('[data-salin]').onclick = async () => {
     try { await navigator.clipboard.writeText(ta.value); pesan(m, 'ok', 'Teks disalin.'); }
     catch { ta.select(); pesan(m, 'buruk', 'Tidak bisa menyalin otomatis; tekan Ctrl+C.'); } };
-  el.querySelector('[data-pdf]').onclick = async () => {
+  for (const tb of el.querySelectorAll('[data-pdf]')) tb.onclick = async () => {
     pesan(m, '', 'Menyiapkan…');
-    try { const isi = modelBalasan(k, bs, TUJUAN, JAWAB, nama, PRODI);
+    try { const isi = (tb.dataset.pdf === 'akhir' ? modelAkhir : modelBalasan)(k, bs, TUJUAN, JAWAB, nama, PRODI);
       unduh(await buatPdfBalasan(await import(PDFLIB), isi), namaPdfBalasan(isi), 'application/pdf'); pesan(m, 'ok', 'PDF diunduh.');
     } catch (e) { pesan(m, 'buruk', e.message); } };
   el.querySelector('[data-xlsx]').onclick = async () => {
