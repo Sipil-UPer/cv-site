@@ -10846,36 +10846,6 @@
     }
    ],
    "status": "terjadwal"
-  },
-  {
-   "id": 162,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-23",
-   "jam": "15.00–16.00",
-   "ruang": "Ruang Rapat Dosen 8204",
-   "daring": false,
-   "judul": "Analisis Persepsi Pengguna Terhadap Penerapan terhadap Penerapan Konsep Green Building pada Gedung Bersertifikasi GREENSHIP",
-   "mahasiswa": [
-    "Mayloviasha Herlambang"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
-     "slug": "m-fanshurullah-asa"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
-     "slug": "gati-annisa-hayu"
-    },
-    {
-     "nama": "Dr. Ir. Arianta, IPM",
-     "slug": "arianta"
-    }
-   ],
-   "status": "terjadwal"
   }
  ],
  "tempat_kp": [
