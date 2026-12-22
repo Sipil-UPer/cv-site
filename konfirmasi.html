@@ -29,6 +29,7 @@
   textarea{width:100%;min-height:54px;resize:vertical}
   .isian{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:14px;margin:8px 0}
   .isian input[type=text]{width:100%}
+  .isipw{min-width:220px} .isipw input{width:100%}
   #sLembar:empty{display:none}   /* labelnya tersembunyi; sel kosong menggeser seluruh isian */
   .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:0 0 6px}
   .ringkas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -60,8 +61,8 @@
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
-<link rel="modulepreload" href="konfirmasi.js?v=9690f0e0">
-<link rel="modulepreload" href="konfirmasi-pdf.js?v=e63ec12b">
+<link rel="modulepreload" href="konfirmasi.js?v=176d15b2">
+<link rel="modulepreload" href="konfirmasi-pdf.js?v=5676bb59">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=a6c4132c">
@@ -108,9 +109,9 @@ import { appsScript } from './pengajuan-mhs.js?v=c7d12020';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { JENIS_KONFIRMASI, ALASAN, JAWABAN, bacaLembar, tebakPeriode, penilaiPerlu, lembarTerbaik, cocokkan, statusButir,
-  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan } from './konfirmasi.js?v=9690f0e0';
+  rekapKonfirmasi, csvKonfirmasi, catatanBalasan, lembarBalasan, perluPengawas, isiAkhir, rekapPengawas, bentrokPengawas, bagianButir } from './konfirmasi.js?v=176d15b2';
 
-import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=e63ec12b';
+import { PDFLIB, modelBalasan, namaPdfBalasan, buatPdfBalasan } from './konfirmasi-pdf.js?v=5676bb59';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
@@ -299,6 +300,7 @@ function htmlKartu(k){
         <button type="button" class="b" data-status="${k.id}">${terbuka ? 'Tutup' : 'Buka lagi'}</button>
         <label class="ket">Batas <input type="date" data-batas="${k.id}" value="${esc(k.batas || '')}"></label>
         <button type="button" class="b bahaya" data-hapus="${k.id}">Hapus</button> <span class="msg" id="mK_${k.id}" role="status"></span></p>
+      ${htmlPengawas(k, bs)}
       <div id="kB_${k.id}" hidden></div>
       <details${milik.length ? '' : ' open'}><summary>Semua baris dan tanggapan (${bs.length})</summary>${tabel(bs, 'kelola')}</details>`;
   } else {
@@ -307,12 +309,43 @@ function htmlKartu(k){
   return `<section class="kartu${terbuka ? '' : ' ditutup'}" id="k-${k.id}">${kepala}${isi}</section>`;
 }
 
+/** Pengawas dari prodi (295, pemilik 2026-12-22): baris "Ditentukan program studi" diisi admin/Kaprodi, tersimpan per isian. */
+function htmlPengawas(k, bs){
+  const xs = bs.filter(b => perluPengawas(k, b));
+  if (!xs.length) return '';
+  const aktif = xs.every(b => 'pengawas' in b);
+  return `<details class="pengawas" id="kP_${k.id}" open><summary>Pengawas dari prodi: <span data-hitungpw></span></summary>
+    ${aktif ? `<p class="ket">Direktorat meminta prodi menentukan pengawas jadwal ini. Pilih dosen atau ketik nama lain; tersimpan otomatis dan ikut ke catatan untuk direktorat. Lebih dari satu orang: pisahkan dengan titik koma.</p>`
+      : '<p class="msg buruk">Pengisian pengawas belum aktif: jalankan supabase/295-patch-pengawas-prodi.sql.</p>'}
+    <div class="gulir"><table class="ds"><thead><tr><th>Mata kuliah</th><th>Jadwal</th><th>Pengampu</th><th>Pengawas</th></tr></thead><tbody>${xs.map(b => {
+      const p = bagianButir(k.kolom, b.isi), pg = TUJUAN.filter(t => t.butir_id === b.id && t.alasan === 'pengampu').map(t => nama(t.dosen_id));
+      return `<tr><td>${esc(p.nama || p.kode)}<div class="ket">${esc([p.nama && p.kode, p.kelas].filter(Boolean).join(', '))}</div></td>
+        <td>${esc(p.lain.filter(x => !/pengawas/i.test(x.kolom)).map(x => (/ruang/i.test(x.kolom) ? `ruang ${x.nilai}` : x.nilai)).join(', '))}</td>
+        <td>${esc(pg.join('; ') || '—')}</td>
+        <td class="isipw"><input type="text" list="dlPengawas" maxlength="200" data-pengawas="${b.id}" value="${esc(b.pengawas || '')}" aria-label="Pengawas ${esc(p.nama || p.kode)} ${esc(p.kelas)}"${aktif ? '' : ' disabled'}>
+          <div class="msg" data-pesanpw="${b.id}" role="status"></div></td></tr>`; }).join('')}</tbody></table></div></details>`;
+}
+
+/** Jumlah terisi, peringatan bentrok, dan sel Pengawas di tabel semua baris; dipanggil sesudah gambar dan tiap isian tersimpan. */
+function segarkanPengawas(k){
+  const el = $(`kP_${k.id}`); if (!el) return;
+  const bs = butirDari(k), r = rekapPengawas(k, bs), bentrok = bentrokPengawas(k, bs);
+  el.querySelector('[data-hitungpw]').innerHTML = `<b>${r.terisi} dari ${r.perlu} terisi</b>${bentrok.size ? ` <span class="msg buruk">${bentrok.size} baris bentrok</span>` : ''}`;
+  for (const b of bs.filter(x => perluPengawas(k, x))) {
+    const p = el.querySelector(`[data-pesanpw="${b.id}"]`), lain = bentrok.get(b.id);
+    p.className = 'msg buruk'; p.textContent = lain ? `Bentrok: jam yang sama di ${lain.map(x => { const q = bagianButir(k.kolom, x.isi); return `${q.nama || q.kode} ${q.kelas}`.trim(); }).join('; ')}` : '';
+    document.querySelectorAll(`#k-${k.id} [data-selpw="${b.id}"]`).forEach(td => { td.innerHTML = selPengawas(b); });
+  }
+}
+const selPengawas = b => (b.pengawas ? `${esc(b.pengawas)}<div class="ket">diisi prodi</div>` : 'Ditentukan program studi<div class="ket">belum diisi</div>');
+
 function barisButir(k, b, mode, saya){
   const st = statusButir(b, TUJUAN, JAWAB), ts = TUJUAN.filter(t => t.butir_id === b.id);
   const label = { informasi: 'Informasi', tanpa: 'Tanpa dosen', belum: 'Menunggu', sesuai: 'Sesuai', ubah: 'Perlu perubahan' }[st];
   const sel = `<td><span class="tanda ${st === 'belum' ? 'perlu' : st}">${label}</span>${KELOLA && mode === 'kelola'
     ? `<br><label class="ket"><input type="checkbox" data-ubahperlu="${b.id}"${b.perlu !== false ? ' checked' : ''}> perlu</label>` : ''}</td>`;
-  const sel2 = (b.isi || []).map(v => `<td>${esc(v)}</td>`).join('');
+  const pw = perluPengawas(k, b), iPw = (k.kolom || []).findIndex(c => /pengawas/i.test(c));
+  const sel2 = isiAkhir(k, b).map((v, i) => (pw && i === iPw ? `<td data-selpw="${b.id}">${selPengawas(b)}</td>` : `<td>${esc(v)}</td>`)).join('');
   let akhir = '';
   if (mode === 'saya') {
     const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === SAYA.id), sbg = ts.find(t => t.dosen_id === SAYA.id);
@@ -337,6 +370,8 @@ function gambar(){
     + (K.length ? terbuka.map(htmlKartu).join('') + (tutup.length ? `<details><summary>Permintaan yang sudah ditutup (${tutup.length})</summary>${tutup.map(htmlKartu).join('')}</details>` : '')
       : `<p class="kosong">${KELOLA ? 'Belum ada permintaan konfirmasi.' : 'Tidak ada permintaan konfirmasi untuk Anda.'}</p>`);
   if (KELOLA) {
+    $('isi').insertAdjacentHTML('beforeend', `<datalist id="dlPengawas">${pilihanDosen(DOSEN, []).map(d => `<option value="${esc(d.nama)}"></option>`).join('')}</datalist>`);
+    K.forEach(segarkanPengawas);
     $('fBerkas').onchange = () => bacaBerkas($('fBerkas').files[0]);
     $('bTerbit').onclick = terbitkan;
     gambarPratinjau();
@@ -367,9 +402,10 @@ function unduh(teks, namaBerkas, mime){
 function bukaBalasan(k){
   const el = $(`kB_${k.id}`);
   if (!el.hidden) { el.hidden = true; return; }
-  const bs = butirDari(k), rek = rekapKonfirmasi(bs, TUJUAN, JAWAB), sisa = rek.belum + rek.tanpa, m = `mB2_${k.id}`;
+  const bs = butirDari(k), rek = rekapKonfirmasi(bs, TUJUAN, JAWAB), sisa = rek.belum + rek.tanpa, m = `mB2_${k.id}`, pw = rekapPengawas(k, bs);
   el.innerHTML = `<h3 style="font-size:15px;margin:10px 0 4px">Catatan untuk direktorat</h3>
     ${sisa ? `<p class="msg buruk">${sisa} baris belum ditanggapi. Catatan ini belum lengkap; sebaiknya tunggu atau ingatkan dosennya dulu.</p>` : ''}
+    ${pw.perlu > pw.terisi ? `<p class="msg buruk">${pw.perlu - pw.terisi} pengawas dari prodi belum diisi. Isi dulu di bagian Pengawas dari prodi, lalu buka lagi catatan ini.</p>` : ''}
     <p><button type="button" class="b utama" data-pdf>Unduh PDF</button> <button type="button" class="b" data-xlsx>Unduh Excel</button> <span class="msg" id="${m}" role="status"></span></p>
     <p class="ket">PDF dan Excel dibuat dari tanggapan dosen. Teks di bawah untuk isi email atau surat; suntingannya tidak disimpan dan tidak mengubah PDF.</p>
     <textarea aria-label="Catatan untuk direktorat" rows="14" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.5"></textarea>
@@ -438,6 +474,14 @@ function pasang(){
   q('[data-csv]').forEach(b => { b.onclick = () => { const k = kOf(b);
     unduh(csvKonfirmasi(k, butirDari(k), TUJUAN, JAWAB, nama), `rekap-konfirmasi-${k.id}.csv`, 'text/csv;charset=utf-8'); }; });
   q('[data-balasan]').forEach(b => { b.onclick = () => bukaBalasan(kOf(b)); });
+  q('[data-pengawas]').forEach(i => { i.onchange = async () => {
+    const k = kOf(i), id = +i.dataset.pengawas, p = isi.querySelector(`[data-pesanpw="${id}"]`), v = i.value.replace(/\s+/g, ' ').trim();
+    p.className = 'msg'; p.textContent = 'Menyimpan…';
+    try { await rpc('konfirmasi_pengawas_atur', { p_butir: id, p_pengawas: v });
+      BUTIR.find(b => b.id === id).pengawas = v || null; i.value = v;
+      $(`kB_${k.id}`).hidden = true;   // catatan yang terbuka sudah usang; dibuat ulang saat dibuka lagi
+      segarkanPengawas(k); if (!p.textContent) { p.className = 'msg ok'; p.textContent = v ? 'Tersimpan.' : 'Dikosongkan.'; }
+    } catch (e) { p.className = 'msg buruk'; p.textContent = e.message; } }; });
   q('[data-email]').forEach(b => { b.onclick = () => kirimEmail(kOf(b)); });
   q('[data-status]').forEach(b => { b.onclick = () => { const k = kOf(b);
     ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { status: k.status === 'terbuka' ? 'ditutup' : 'terbuka' } }), `mK_${k.id}`); }; });
