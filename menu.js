@@ -30,7 +30,7 @@ const penyusun = s => admin(s) || (!!s.tim_penyusun && s.peran !== 'asesor');
 // Pimpinan yang bukan DTPS prodi ini (mis. Dekan) = hanya-baca (157-patch-pimpinan-hanya-baca.sql, pemilik 2026-11-22):
 // menu hanya halaman pantauan; basis data menolak semua tulisan kecuali penetapan oleh Dekan aktif.
 export const hanyaBaca = s => s?.peran === 'pimpinan' && !(s.dtps === true || ['ya', 'y', 'true', '1'].includes(String(s.dtps ?? '').toLowerCase()));
-const PANTAUAN = ['dasbor.html', 'monitoring.html', 'skor.html', 'grafik.html', 'hasil-survei.html', 'kalender.html', 'panduan.html'];
+const PANTAUAN = ['dasbor.html', 'monitoring.html', 'skor.html', 'grafik.html', 'hasil-survei.html', 'kalender.html', 'panduan.html', 'ruang-rapat.html'];
 // Dekan aktif (Penugasan koordinator) tetap menetapkan RPS dan ekuivalensi (116, 134).
 // Surat dan SK (201, pemilik 2026-11-28): Dekan menandatangani SK prodi.
 const PENETAPAN_DEKAN = ['rps.html', 'ekuivalensi.html', 'surat.html'];
@@ -51,13 +51,13 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=a6c4132c';
+import { halamanAktif } from './fitur.js?v=f77632b5';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=0f4ee541';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=96c266f7';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -237,6 +237,9 @@ export const MODUL = [
     // Rapat dan notulen (62-patch-rapat.sql): admin dan dosen mencatat; semua terdaftar membaca.
     { sub: 'Kegiatan', href: 'rapat.html', judul: 'Rapat dan notulen', boleh: s => s.peran !== 'asesor',
       ket: 'Agenda, peserta, keputusan, tindak lanjut ber-PJ, notulen Word, daftar hadir daring (QR).' },
+    // Ruang Rapat Dosen 8204 (296-patch-ruang-rapat.sql, pemilik 2026-12-22): sedang dipakai atau kosong, dan peminjaman langsung.
+    { sub: 'Kegiatan', href: 'ruang-rapat.html', judul: 'Ruang rapat 8204', boleh: s => s.peran !== 'asesor',
+      ket: 'Ruang Rapat Dosen 8204: sedang dipakai atau kosong, siapa yang memakai, dan peminjaman langsung.' },
   ]},
   { judul: 'Mutu dan pemantauan', ket: 'Skor LAM, LED dan grafiknya, siklus mutu, survei kepuasan, mutu data, dan pemantauan kinerja.', halaman: [
     { sub: 'Akreditasi', href: 'skor.html', judul: 'Skor akreditasi dan LED', tampil: akreditasi,
@@ -388,7 +391,7 @@ export const PINTASAN = [
   // 2026-12-11 (pemilik): bimbingan TA dan KP dengan statusnya tampil di depan; angka = yang menunggu saya sebagai pembimbing.
   // 2026-12-15 (penelusuran): Alur TA diganti Penilaian (pekerjaan penguji) dan Perwalian; Kaprodi + form yudisium.
   { label: 'Dosen', cocok: s => s.peran !== 'asesor' && !adminNonDosen(s), href: ['profil.html', 'karya.html', 'mk-saya.html', 'rps.html', 'nilai-cpl.html', 'pengajuan-mahasiswa.html',
-    'bimbingan-saya.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'perwalian.html', 'kalender.html', 'jadwal-berhalangan.html', 'permintaan-dosen.html#saya', 'tanda-tangan-dokumen.html#menunggu'] },
+    'bimbingan-saya.html', 'bimbingan-ta.html', 'penilaian-ta.html', 'perwalian.html', 'kalender.html', 'ruang-rapat.html', 'jadwal-berhalangan.html', 'permintaan-dosen.html#saya', 'tanda-tangan-dokumen.html#menunggu'] },
 ];
 
 /** Kelompok pintasan untuk `saya`: [{label, halaman: [{href, judul, ket}]}]; hanya halaman yang boleh dan aktif. */
@@ -606,7 +609,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=11f9adb6').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=43603f1d').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

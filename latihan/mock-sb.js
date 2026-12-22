@@ -1952,6 +1952,37 @@ function permintaanAppsScript(q){
 const kfButir = id => (DB.konfirmasi_butir ||= []).find(b => b.id === +id);
 const kfBaca = kid => { const s = ttdSaya(); return !!s && (pdKelola(s) || (DB.konfirmasi_butir || []).some(b => b.konfirmasi_id === kid
   && (DB.konfirmasi_tujuan || []).some(t => t.butir_id === b.id && t.dosen_id === s.id))); };
+// 296: Ruang Rapat Dosen 8204 (tiruan supabase/296).
+const ruangPakai = (dari, sampai) => {
+  const s = ttdSaya(), nama = id => (DB.dosen || []).find(d => d.id === id)?.nama || null, j5 = j => (j ? String(j).slice(0, 5) : null), di = t => /(^|\D)8204(\D|$)/.test(String(t || ''));
+  const akhir = (m, e) => (!m ? null : e && e > m ? e : m >= '23:00' ? '23:59' : `${String(+m.slice(0, 2) + 1).padStart(2, '0')}${m.slice(2)}`);
+  const xs = [], tambah = (sumber, id, tanggal, m, e, judul, oleh = null, milik = false) => { if (tanggal >= dari && tanggal <= sampai)
+    xs.push({ sumber, id, tanggal, mulai: j5(m), selesai: akhir(j5(m), j5(e)), judul, oleh, milik }); };
+  for (const r of DB.ruang_pinjam || []) tambah('pinjam', r.id, r.tanggal, r.mulai, r.selesai, r.keperluan, nama(r.dosen_id), r.dosen_id === s?.id);
+  for (const r of DB.rapat || []) if (di(r.tempat) && !(DB.kegiatan || []).some(g => g.rapat_id === r.id)) tambah('rapat', r.id, r.tanggal, r.mulai, r.selesai, r.terbatas ? 'Rapat terbatas' : r.judul, nama(r.dibuat_oleh));
+  for (const g of DB.kegiatan || []) if (di(g.tempat)) for (let t = Date.parse(g.mulai); t <= Date.parse(g.selesai || g.mulai); t += 864e5) tambah('kegiatan', g.id, new Date(t).toISOString().slice(0, 10), g.jam_mulai, g.jam_selesai, g.judul);
+  for (const x of DB.jadwal_ta || []) if (di(x.ruang) && !x.riwayat && ['terjadwal', 'selesai'].includes(x.status)) {
+    const m = [...String(x.jam || '').matchAll(/(\d{1,2})[.:](\d{2})/g)].map(y => `${y[1].padStart(2, '0')}:${y[2]}`); tambah('sidang_ta', x.id, x.tanggal, m[0], m[1], 'Seminar/sidang TA'); }
+  return xs.sort((a, b) => a.tanggal.localeCompare(b.tanggal) || String(a.mulai || '').localeCompare(String(b.mulai || '')));
+};
+function ruangRpc(nama, a){
+  const gagal = message => ({ data: null, error: { message } }), s = ttdSaya();
+  if (!s) return gagal('Masuk sebagai pengguna terdaftar.');
+  DB.ruang_pinjam ||= [];
+  if (nama === 'ruang_pakai') return { data: ruangPakai(a.p_dari, a.p_sampai), error: null };
+  if (nama === 'ruang_pinjam_batal') {
+    const r = DB.ruang_pinjam.find(x => x.id === +a.p_id);
+    if (!r || (r.dosen_id !== s.id && !pdKelola(s))) return gagal('Peminjaman tidak ditemukan atau bukan milik Anda.');
+    DB.ruang_pinjam = DB.ruang_pinjam.filter(x => x !== r); simpan(); return { data: null, error: null };
+  }
+  if (s.peran === 'asesor') return gagal('Akun Anda tidak bisa meminjam ruang.');
+  if (a.p_selesai <= a.p_mulai) return gagal('Jam selesai harus sesudah jam mulai.');
+  if (`${a.p_tanggal}T${a.p_selesai}` <= new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16)) return gagal('Waktu itu sudah lewat.');
+  const b = ruangPakai(a.p_tanggal, a.p_tanggal).find(r => r.mulai && r.mulai < a.p_selesai && a.p_mulai < r.selesai);
+  if (b) return gagal(`Ruang sudah dipakai ${b.mulai.replace(':', '.')}–${b.selesai.replace(':', '.')}: ${b.judul}${b.oleh ? ` (${b.oleh})` : ''}`);
+  const r = { id: baru(), ruang: '8204', tanggal: a.p_tanggal, mulai: a.p_mulai, selesai: a.p_selesai, keperluan: String(a.p_keperluan).trim(), dosen_id: s.id };
+  DB.ruang_pinjam.push(r); simpan(); return { data: r.id, error: null };
+}
 function konfirmasiRpc(nama, a){
   const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
   const s = ttdSaya(), kelola = pdKelola(s), kini = new Date().toISOString();
@@ -2613,6 +2644,7 @@ function klienAsli(){
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
       if (String(nama).startsWith('permintaan_dosen_')) return Promise.resolve(permintaanRpc(nama, a || {}));   // 285
+      if (String(nama).startsWith('ruang_')) return Promise.resolve(ruangRpc(nama, a || {}));   // 296
       if (String(nama).startsWith('konfirmasi_')) return Promise.resolve(konfirmasiRpc(nama, a || {}));   // 293
       if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273
       const pm = pmRpc(nama, a || {});

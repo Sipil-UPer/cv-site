@@ -30,14 +30,14 @@ addEventListener('error', function (e) {
 // Profil dosen kini satu halaman saja: dosen/<slug>.html (halaman_publik.py, pemilik 2026-12-09).
 // Halaman ini hanya meneruskan tautan lama dosen.html?d=<slug> supaya tidak putus; situs publik
 // dimatikan (templat akreditasi) -> alihkanBilaMati yang mengalihkan.
-import { alihkanBilaMati } from './fitur.js?v=a6c4132c';
+import { alihkanBilaMati } from './fitur.js?v=f77632b5';
 if (!alihkanBilaMati()) {
   const d = new URLSearchParams(location.search).get('d') || '';
   location.replace(/^[a-z0-9-]+$/.test(d) ? 'dosen/' + d + '.html' + location.hash : 'daftar.html?jenis=dosen');
 }
 </script>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <!-- /muat-awal -->
 </head>
 <body style="margin:40px 20px;font-family:var(--sans);color:var(--ink)">

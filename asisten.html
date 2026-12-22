@@ -45,9 +45,9 @@
   footer a{margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=31250186">
+<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
 <link rel="modulepreload" href="karier.js?v=2e811355">
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -89,7 +89,7 @@ addEventListener('error', function (e) {
 // Rekrutmen asisten (202, pemilik 2026-11-28): asisten_rekrutmen_publik() (yang sedang dibuka), lamar_asisten (kode lacak),
 // lacak_lamaran(kode). Diputuskan kepala lab/PJ/Kaprodi di ruang kerja; SK asisten lewat Surat dan SK. Logika: karier.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=31250186';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=a953b5e8';
 pasangKerangka({ aktif: 'mahasiswa' });
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

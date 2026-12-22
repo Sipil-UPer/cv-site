@@ -180,20 +180,20 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=f7c8755b">
+<link rel="modulepreload" href="menu.js?v=091080e5">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="jurnal.js?v=43894bba">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=22e5d0ee">
-<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
+<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
 <link rel="modulepreload" href="kalender-saya.js?v=e8ba5d40">
 <link rel="modulepreload" href="kalender.js?v=7e427fc8">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=f70e4bc9">
+<link rel="modulepreload" href="tugas-saya.js?v=0e803482">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -290,20 +290,20 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=f7c8755b';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=091080e5';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
 import { rubrikRps } from './rps.js?v=2b15ca22';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=43894bba';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=22e5d0ee';
-import { sapaan, ringkasTugas, lencanaHalaman, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=0f4ee541';
+import { sapaan, ringkasTugas, lencanaHalaman, ikonMuncul, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=96c266f7';
 import { muatPekanSaya } from './kalender-saya.js?v=e8ba5d40';
 import { JENIS_ACARA } from './kalender.js?v=7e427fc8';
 import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=f70e4bc9';
+import { tugasSaya } from './tugas-saya.js?v=0e803482';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
-import { fiturAktif, halamanAktif } from './fitur.js?v=a6c4132c';
+import { fiturAktif, halamanAktif } from './fitur.js?v=f77632b5';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
 if (!halamanAktif('index.html')) document.querySelector('a.balik[href="index.html"]')?.remove();
 import { barisDosen } from './target-kinerja.js?v=55c85b90';
@@ -794,11 +794,18 @@ function tandaLama(t){
 // Angka di ikon (pemilik 2026-12-11, "ada angka di iconya"): jumlah tugas menunggu per halaman dari Tugas saya, mis. insentif
 // yang perlu diperiksa, dokumen yang perlu ditandatangani. Verifikasi (2026-11-08) memakai hitungan sendiri (NVERIF).
 // Dipasang ulang tiap gambar tugas/pintasan.
+const petakPintasan = h => `<a href="${esc(h.href)}" title="${esc(h.ket || '')}" class="w-${warnaHalaman(h.href)}"><span class="ik">${ikonHalaman(h.href)}</span><span>${esc(h.judul)}</span></a>`;
 function tandaiLencana(){
   const akar = $('isi'); if (!akar) return;
   const m = lencanaHalaman(TUGAS);
   if (NVERIF !== null) m.set('verifikasi.html', NVERIF);   // 0 juga dipakai: menggantikan angka simpanan lama (pemilik 2026-12-16)
   akar.querySelectorAll('.lencana-n, .lencana').forEach(e => e.remove());
+  // Ikon yang muncul hanya selama ada yang menunggu (kabar siap terbit, pemilik 2026-12-22); tidak saat mengatur pintasan.
+  akar.querySelectorAll('.pintasan [data-muncul]').forEach(e => e.remove());
+  const petak = akar.querySelector('.pintasan .p-isi');
+  if (petak) for (const h of ikonMuncul(m, [...akar.querySelectorAll('.pintasan a[href]')].map(a => a.getAttribute('href')), SEMUA_HAL)) {
+    petak.insertAdjacentHTML('beforeend', petakPintasan(h)); petak.lastElementChild.dataset.muncul = '1';
+  }
   const label = n => `${n} menunggu`, teks = n => (n > 99 ? '99+' : String(n));
   akar.querySelectorAll('.pintasan a[href]').forEach(a => {
     const n = m.get(a.getAttribute('href').split(/[?#]/)[0]), ik = a.querySelector('.ik');
@@ -818,8 +825,7 @@ function gambarPintasan(){
   if (!SUNTING) {
     const grup = (PIN_SAYA?.length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : []).length ? susunPintasanSaya(PIN_SAYA, SEMUA_HAL) : PIN_BAWAAN;
     el.innerHTML = `<div class="p-kepala"><h2 id="jPin">Pintasan untuk Anda</h2>${atur}</div>`
-      + (grup.length ? grup.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(h =>
-          `<a href="${esc(h.href)}" title="${esc(h.ket || '')}" class="w-${warnaHalaman(h.href)}"><span class="ik">${ikonHalaman(h.href)}</span><span>${esc(h.judul)}</span></a>`).join('')}</div></div>`).join('')
+      + (grup.length ? grup.map(g => `<div class="p-grup"><h3>${esc(g.label)}</h3><div class="p-isi">${g.halaman.map(petakPintasan).join('')}</div></div>`).join('')
         : '<p class="hint">Belum ada pintasan.</p>');
   } else {
     const judul = new Map(SEMUA_HAL.map(h => [h.href, h.judul])), ada = new Set(DRAF);

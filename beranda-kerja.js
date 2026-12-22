@@ -32,6 +32,15 @@ export function lencanaHalaman(xs = []){
   if (bimb) m.set('bimbingan-saya.html', bimb);
   return m;
 }
+/**
+ * Halaman yang ikonnya muncul sendiri di pintasan selama ada yang menunggu (pemilik 2026-12-22: kabar siap terbit memunculkan
+ * angka merah), walau tidak termasuk pintasan pengguna. -> [halaman] yang boleh dibuka, punya angka, dan belum ada di petak.
+ */
+export const IKON_MUNCUL = ['kabar-kegiatan.html'];
+export function ikonMuncul(angka, ada = [], semua = []){
+  const sudah = new Set(ada.map(h => String(h).split(/[?#]/)[0]));
+  return IKON_MUNCUL.filter(h => angka.get(h) > 0 && !sudah.has(h)).map(h => semua.find(x => x.href === h)).filter(Boolean);
+}
 const BIMBINGAN_SAYA = new Set(['bimbingan_ta', 'bimbingan_kp', 'seminar_kp']);
 
 /**
@@ -122,7 +131,7 @@ const IKON = [
   [/^(kelola-permintaan-uji|permintaan-dosen|konfirmasi)\.html$/, 'inbox', 'layanan'], [/^(rapat|kabar-kegiatan)\.html$/, 'message', 'layanan'], [/^kelola-survei\.html$/, 'chat', 'layanan'],
   [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^(persetujuan-)?yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
   [/^rekap-kp\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],
-  [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^kelas\.html$/, 'door', 'jadwal'], [/^persiapan-semester\.html$/, 'check', 'jadwal'],
+  [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^(kelas|ruang-rapat)\.html$/, 'door', 'jadwal'], [/^persiapan-semester\.html$/, 'check', 'jadwal'],
   [/^dasbor\.html$/, 'gauge', 'pantau'], [/^monitoring\.html$/, 'trend', 'pantau'], [/^pantauan-semester\.html$/, 'eye', 'pantau'], [/^pjp\.html$/, 'target', 'pantau'],
   [/^pemakaian\.html$/, 'pulse', 'pantau'], [/^skor\.html$/, 'star', 'pantau'], [/^mutu-data\.html$/, 'shield', 'pantau'], [/^siklus-ppepp\.html$/, 'cycle', 'pantau'],
   [/^(rincian|portofolio)\.html$/, 'file', 'pantau'], [/^(grafik|hasil-survei)\.html$/, 'chart', 'pantau'],

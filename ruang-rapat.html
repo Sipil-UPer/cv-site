@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Ruang rapat 8204 — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 20px 80px}
+  .kosong,.ket{color:var(--muted)} .ket{font-size:13px}
+  .kartu{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:16px}
+  .kartu h2{font-size:17px;margin:0 0 8px;color:var(--biru)}
+  .kini{border-left:6px solid var(--hijau)} .kini.dipakai{border-left-color:var(--merah)}
+  .kini b.besar{display:block;font-size:24px;line-height:1.3;color:var(--hijau)} .kini.dipakai b.besar{color:var(--merah)}
+  .b{font:13px/1.4 var(--sans);padding:5px 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .b:hover{border-color:var(--biru);color:var(--biru)} .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .b.bahaya{color:var(--merah);font-size:12px;padding:1px 7px} .b:disabled{opacity:.55;cursor:default}
+  input[type=text],input[type=date]{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+  .form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+  .form label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px} .form .lebar{flex:1 1 260px} .form .lebar input{width:100%}
+  .aksi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  .hari{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 12px;padding:9px 0;border-top:1px solid var(--line-soft)}
+  .hari.ini{background:var(--biru-m4,#eef4fb);margin:0 -10px;padding-left:10px;padding-right:10px}
+  .hari h3{font-size:13.5px;margin:0} .hari h3 small{display:block;font-weight:400;color:var(--muted)}
+  .garis,.skala{position:relative;height:22px;background:var(--bg);border:1px solid var(--line-soft)}
+  .skala{height:18px;background:none;border:0;font-size:11px;color:var(--muted)} .skala span{position:absolute;transform:translateX(-50%)}
+  .balok{position:absolute;top:0;bottom:0;background:var(--biru);border-right:1px solid var(--panel)} .balok.pinjam{background:var(--hijau)} .balok.bentrok{background:var(--merah)}
+  .jarum{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+  .hari ul{list-style:none;margin:5px 0 0;padding:0;font-size:13.5px} .hari li{margin:2px 0;overflow-wrap:anywhere} .hari li b{font-variant-numeric:tabular-nums}
+  @media(max-width:600px){.hari{grid-template-columns:minmax(0,1fr)}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=091080e5">
+<link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
+<link rel="modulepreload" href="ruang-rapat.js?v=96b06366">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Ruang Rapat Dosen 8204</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script src="pemuat.js?v=df1d17c0"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Ruang Rapat Dosen 8204 (296-patch-ruang-rapat.sql, pemilik 2026-12-22): sedang dipakai atau kosong, pemakaian sepekan, dan
+// peminjaman langsung tanpa persetujuan. Rapat, kegiatan, seminar/sidang, dan ujian yang tempatnya memuat 8204 ikut tampil.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang, hanyaBaca } from './menu.js?v=091080e5';
+import { jam24, aturJam } from './pilih-jadwal.js?v=29ce1845';
+import { SUMBER, HALAMAN_SUMBER, JAM_KISI, menit, rentangJam, kiniWib, geserHari, seninPekan, bentrokRuang, barisBentrok, keadaanRuang,
+  letakBalok } from './ruang-rapat.js?v=96b06366';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const tgl = (t, o) => new Date(t + 'T00:00:00').toLocaleDateString('id-ID', o);
+const dariMenit = m => `${String(Math.floor(m / 60)).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`;
+let KELOLA = false, SENIN = seninPekan(kiniWib().tanggal), PEKAN = [], HARI_INI = [], CEK = 0;
+
+async function pakai(dari, sampai){
+  const { data, error } = await sb.rpc('ruang_pakai', { p_dari: dari, p_sampai: sampai });
+  if (error) throw new Error(/ruang_pakai|schema cache/.test(error.message) ? 'Belum tersedia: jalankan supabase/296-patch-ruang-rapat.sql.' : error.message);
+  return data || [];
+}
+const pesan = (k, t) => { const m = $('fMsg'); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
+
+function gambarKini(){
+  const kini = kiniWib(), k = keadaanRuang(HARI_INI, kini), el = $('kini');
+  const siapa = r => `${esc(r.judul)}${r.oleh ? ` (${esc(r.oleh)})` : ''}`;
+  el.className = 'kartu kini' + (k.dipakai ? ' dipakai' : '');
+  el.innerHTML = k.dipakai
+    ? `<b class="besar">Sedang dipakai sampai ${dariMenit(k.sampai)}</b><div>${siapa(k.dipakai)}</div>`
+    : `<b class="besar">Kosong sekarang</b><div>${k.berikut ? `sampai ${esc(rentangJam(k.berikut).split('–')[0])}` : 'Tidak ada pemakaian lagi hari ini.'}</div>`;
+  if (k.berikut) el.innerHTML += `<div class="ket">Berikutnya ${esc(rentangJam(k.berikut))}: ${siapa(k.berikut)}</div>`;
+  const tanpaJam = HARI_INI.filter(r => menit(r.mulai) == null);
+  if (tanpaJam.length) el.innerHTML += `<div class="ket">Hari ini juga tercatat tanpa jam: ${tanpaJam.map(siapa).join('; ')}</div>`;
+}
+
+function gambarPekan(){
+  const kini = kiniWib(), bentrok = barisBentrok(PEKAN), { dari, sampai } = JAM_KISI, letak = j => (j - dari) / (sampai - dari) * 100;
+  $('judulPekan').textContent = `${tgl(SENIN, { day: 'numeric', month: 'short' })} – ${tgl(geserHari(SENIN, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const skala = `<div class="hari" style="border:0;padding:0"><span></span><div class="skala" aria-hidden="true">${
+    Array.from({ length: sampai - dari + 1 }, (_, i) => dari + i).filter(j => (j - dari) % 2 === 0).map(j => `<span style="left:${letak(j)}%">${j}</span>`).join('')}</div></div>`;
+  $('pekan').innerHTML = skala + Array.from({ length: 7 }, (_, i) => geserHari(SENIN, i)).map(t => {
+    const xs = PEKAN.filter(r => r.tanggal === t), ini = t === kini.tanggal, jarum = kini.menit / 60;
+    return `<div class="hari${ini ? ' ini' : ''}"><h3>${esc(tgl(t, { weekday: 'long' }))}<small>${esc(tgl(t, { day: 'numeric', month: 'long' }))}${ini ? ' · hari ini' : ''}</small></h3><div>
+      <div class="garis" aria-hidden="true">${xs.map(r => { const l = letakBalok(r); return l ? `<span class="balok ${esc(r.sumber)}${bentrok.has(r) ? ' bentrok' : ''}" style="left:${l.kiri}%;width:${l.lebar}%" title="${esc(rentangJam(r) + ' ' + r.judul)}"></span>` : ''; }).join('')}${
+        ini && jarum > dari && jarum < sampai ? `<span class="jarum" style="left:${letak(jarum)}%"></span>` : ''}</div>
+      ${xs.length ? `<ul>${xs.map(r => `<li><b>${esc(rentangJam(r))}</b> ${HALAMAN_SUMBER[r.sumber] ? `<a href="${HALAMAN_SUMBER[r.sumber]}">${esc(r.judul)}</a>` : esc(r.judul)}
+        <span class="ket">· ${esc([r.oleh, SUMBER[r.sumber]].filter(Boolean).join(' · '))}</span>${bentrok.has(r) ? ' <span class="msg buruk">bentrok</span>' : ''}${
+        r.sumber === 'pinjam' && (r.milik || KELOLA) ? ` <button type="button" class="b bahaya" data-batal="${r.id}" aria-label="Batalkan ${esc(r.judul)}">Batalkan</button>` : ''}</li>`).join('')}</ul>` : '<div class="ket">Kosong</div>'}</div></div>`;
+  }).join('');
+  $('pekan').querySelectorAll('[data-batal]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Batalkan peminjaman ini?')) return;
+    b.disabled = true;
+    const { error } = await sb.rpc('ruang_pinjam_batal', { p_id: +b.dataset.batal });
+    if (error) { b.disabled = false; return alert(error.message); }
+    await segarkan();
+  }; });
+}
+async function segarkan(){
+  const senin = SENIN, t = kiniWib().tanggal, [p, h] = await Promise.all([pakai(senin, geserHari(senin, 6)), pakai(t, t)]);
+  HARI_INI = h; gambarKini();
+  if (senin === SENIN) { PEKAN = p; gambarPekan(); }   // pekan sudah diganti lagi saat menunggu: abaikan yang lama
+}
+
+// Cek langsung saat tanggal/jam dipilih; keputusan akhir tetap di basis data (ruang_pinjam_simpan).
+async function cek(){
+  const t = $('fT').value, m = menit($('fM').value), s = menit($('fS').value), n = ++CEK;
+  if (!t || m == null || s == null) return pesan('', '');
+  if (s <= m) return pesan('buruk', 'Jam selesai harus sesudah jam mulai.');
+  try {
+    const xs = bentrokRuang(await pakai(t, t), t, m, s);
+    if (n !== CEK) return;
+    if (xs.length) pesan('buruk', 'Sudah dipakai: ' + xs.map(r => `${rentangJam(r)} ${r.judul}${r.oleh ? ` (${r.oleh})` : ''}`).join('; '));
+    else pesan('ok', 'Kosong pada jam itu.');
+  } catch (e) { if (n === CEK) pesan('buruk', e.message); }
+}
+async function simpan(){
+  const t = $('fT').value, m = $('fM').value, s = $('fS').value, k = $('fK').value.trim();
+  if (!t || !m || !s) return pesan('buruk', 'Isi tanggal, jam mulai, dan jam selesai.');
+  if (k.length < 3) return pesan('buruk', 'Isi keperluan (minimal 3 huruf).');
+  $('fSimpan').disabled = true; CEK++;
+  try {
+    const { error } = await sb.rpc('ruang_pinjam_simpan', { p_tanggal: t, p_mulai: m, p_selesai: s, p_keperluan: k });
+    if (error) throw error;
+    SENIN = seninPekan(t); $('fK').value = ''; aturJam($('fM'), ''); aturJam($('fS'), '');
+    await segarkan(); pesan('ok', 'Ruang tercatat atas nama Anda.');
+  } catch (e) { pesan('buruk', e.message || String(e)); }
+  finally { $('fSimpan').disabled = false; }
+}
+
+async function mulai(){
+  const saya = await gerbang(sb);
+  if (!saya) return;
+  KELOLA = saya.peran === 'admin' || (saya.koordinator || []).includes('kaprodi');
+  const boleh = saya.peran !== 'asesor' && !hanyaBaca(saya), hari = kiniWib().tanggal;
+  $('hSub').textContent = `Masuk sebagai ${saya.nama}`;
+  $('isi').innerHTML = `<div id="kini" class="kartu kini" role="status">Memuat…</div>
+    ${boleh ? `<div class="kartu"><h2>Pakai ruang ini</h2><div class="form">
+      <label>Tanggal<input type="date" id="fT" min="${hari}" value="${hari}"></label>
+      <label>Mulai${jam24({ id: 'fM', label: 'Mulai' })}</label><label>Selesai${jam24({ id: 'fS', label: 'Selesai' })}</label>
+      <label class="lebar">Keperluan<input type="text" id="fK" maxlength="200" placeholder="Mis. bimbingan TA, rapat tim penelitian"></label></div>
+      <div class="aksi"><button type="button" class="b utama" id="fSimpan">Pinjam</button><span class="msg" id="fMsg" role="status"></span></div>
+      <p class="ket" style="margin-bottom:0">Langsung tercatat tanpa persetujuan; jam yang sudah dipakai ditolak. Keperluan dan nama Anda terlihat oleh pengguna ruang kerja.</p></div>` : ''}
+    <div class="kartu"><h2>Pemakaian pekan <span id="judulPekan"></span></h2>
+      <div class="aksi" style="margin:0 0 8px"><button type="button" class="b" data-geser="-7">&larr; Sebelumnya</button>
+        <button type="button" class="b" data-geser="0">Pekan ini</button><button type="button" class="b" data-geser="7">Berikutnya &rarr;</button></div>
+      <div id="pekan"></div>
+      <p class="ket">Rapat, kegiatan prodi, seminar/sidang, dan ujian ikut tampil bila tempatnya ditulis memuat <b>8204</b>.</p></div>`;
+  for (const id of ['fT', 'fM', 'fS']) $(id)?.addEventListener('change', cek);
+  if (boleh) $('fSimpan').onclick = simpan;
+  document.querySelectorAll('[data-geser]').forEach(b => { b.onclick = () => {
+    SENIN = +b.dataset.geser ? geserHari(SENIN, +b.dataset.geser) : seninPekan(kiniWib().tanggal);
+    segarkan().catch(e => { $('pekan').textContent = e.message; });
+  }; });
+  await segarkan();
+  setInterval(() => { if (!document.hidden) segarkan().catch(() => {}); }, 60000);   // status sekarang ikut jam; tab tersembunyi tidak memuat
+}
+mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

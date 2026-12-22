@@ -38,16 +38,16 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=f7c8755b">
+<link rel="modulepreload" href="menu.js?v=091080e5">
 <link rel="modulepreload" href="kapasitas.js?v=ad4359f8">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
+<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -78,7 +78,7 @@ addEventListener('error', function (e) {
 // Kapasitas Supabase (207, pemilik 2026-11-28): rincian pemakaian dari sistem_pemakaian() (admin); membuka halaman ini mencatat
 // ukuran hari ini (tren). Batas paket dari basis data (170). Egress/MAU tidak terbaca dari SQL: tautan dasbor Usage.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=f7c8755b';
+import { gerbang } from './menu.js?v=091080e5';
 import { persenPakai, statusPakai, trenHarian, hariMenuju, ukuran, tautanUsage, HARI_MIN_TREN } from './kapasitas.js?v=ad4359f8';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

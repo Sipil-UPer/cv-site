@@ -340,7 +340,7 @@
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="kesiapan-butir.js?v=200aab39">
 <link rel="modulepreload" href="panel-bukti.js?v=d72a4fbd">
-<link rel="modulepreload" href="menu.js?v=f7c8755b">
+<link rel="modulepreload" href="menu.js?v=091080e5">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="bkd.js?v=69954f76">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -362,11 +362,11 @@
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="bukti-sistem.js?v=ca89d82e">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
+<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
 <link rel="modulepreload" href="prestasi.js?v=776bd67f">
 <link rel="modulepreload" href="saran-bukti.js?v=37667d43">
 <link rel="modulepreload" href="tautan-butir.js?v=2d720051">
@@ -486,7 +486,7 @@ import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
 import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=200aab39';
 import { htmlPanel, pasangPanel } from './panel-bukti.js?v=d72a4fbd';
-import { pasangMenu } from './menu.js?v=f7c8755b';
+import { pasangMenu } from './menu.js?v=091080e5';
 import { dosenLogin } from './dosen-login.js?v=1dc5a934';
 import { bukaLKD } from './bkd.js?v=69954f76';
 import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
@@ -523,7 +523,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-22-9e2ebc';
+const VERSI = '2026-12-22-1d7129';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================

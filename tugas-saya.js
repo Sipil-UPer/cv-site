@@ -11,7 +11,7 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=f1ed4bd3';
 import { tugasMK } from './tugas-mk.js?v=ed865533';
 import { tugasPerwalian } from './perwalian.js?v=72556840';
-import { halamanAktif } from './fitur.js?v=a6c4132c';
+import { halamanAktif } from './fitur.js?v=f77632b5';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=2e811355';
@@ -203,7 +203,7 @@ export function tugasSaya(d, kini = new Date()){
   // Kabar kegiatan dosen dan portofolio CPL yang menunggu (penelusuran 2026-12-15).
   const kab = d.kabarAju || [];
   if (kab.length) tambah('kabar_terbit', `Kabar kegiatan: ${kab.length} menunggu terbit`,
-    kab.slice(0, 3).map(x => x.judul).join('; ') + (kab.length > 3 ? `; dan ${kab.length - 3} lainnya` : '') + '. Terbitkan, minta perbaikan, atau tolak.',
+    kab.slice(0, 3).map(x => x.judul).join('; ') + (kab.length > 3 ? `; dan ${kab.length - 3} lainnya` : '') + '. Terbitkan, pilih Tidak diterbitkan, atau tolak.',
     'kabar-kegiatan.html#antre', null, kab.length);
   const por = d.portoAju || [];
   if (por.length) tambah('porto_periksa', `Portofolio CPL: ${por.length} kelas menunggu pemeriksaan`,

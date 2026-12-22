@@ -39,19 +39,19 @@
   @media(max-width:640px){dl.isi{grid-template-columns:1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=f7c8755b">
+<link rel="modulepreload" href="menu.js?v=091080e5">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="fitur.js?v=a6c4132c">
+<link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=0f4ee541">
+<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -85,7 +85,7 @@ addEventListener('error', function (e) {
 // prodi lewat Apps Script yud_form_simpan; SQL (yudisium_form_siap) memeriksa haknya. Form selesai yang PDF-nya belum
 // tersimpan tampil lagi di sini (tombol Buat PDF) untuk penyetuju terakhir dan admin.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=f7c8755b';
+import { gerbang } from './menu.js?v=091080e5';
 import { appsScript, bukaBerkas } from './pengajuan-mhs.js?v=c7d12020';
 import { buatPdfForm, muatLogo, keB64Pdf } from './form-yudisium.js?v=93a1fe35';
 import { matriksQR, gambarQR } from './stempel-pdf.js?v=d9807bac';
