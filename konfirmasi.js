@@ -176,3 +176,47 @@ export function csvKonfirmasi(k, butir, tujuan, jawaban, nama){
   }
   return '\ufeff' + out.join('\r\n') + '\r\n';
 }
+
+// ---------- Balasan ke direktorat (pemilik 2026-12-22): tanggapan dosen menjadi catatan yang dikirim balik ----------
+const TANGGAPAN_BALASAN = { informasi: '', tanpa: 'Belum ditanggapi', belum: 'Belum ditanggapi', sesuai: 'Sesuai', ubah: 'Perlu perubahan' };
+const urut = butir => [...(butir || [])].sort((x, y) => x.urutan - y.urutan);
+const usulan = (b, jawaban, nama) => (jawaban || []).filter(j => j.butir_id === b.id && j.status === 'ubah')
+  .map(j => `${teks(j.catatan)} (${nama(j.dosen_id)})`);
+
+/** Bagian satu baris jadwal: { nama, kode, kelas, lain: [{ kolom, nilai }] }; sel kosong dilewati. */
+export function bagianButir(kolom, isi){
+  const ks = kolom || [], v = i => teks((isi || [])[i]);
+  const iKode = ks.findIndex(c => /kode/i.test(c)), iKelas = ks.findIndex(c => /^kelas/i.test(c));
+  let iNama = ks.findIndex((c, i) => i !== iKode && /nama/i.test(c));
+  if (iNama < 0) iNama = ks.findIndex((c, i) => i !== iKode && /mata kuliah/i.test(c));
+  return { nama: v(iNama), kode: v(iKode), kelas: v(iKelas),
+    lain: ks.map((c, i) => ({ kolom: c, nilai: [iKode, iKelas, iNama].includes(i) ? '' : v(i) })).filter(x => x.nilai) };
+}
+
+/** Satu baris jadwal sebagai kalimat pendek: nama MK (kode), kelas X, lalu kolom lain berurutan; pengawas dan ruang diberi label. */
+export function sebutButir(kolom, isi){
+  const p = bagianButir(kolom, isi);
+  return [[p.nama, p.kode && (p.nama ? `(${p.kode})` : p.kode)].filter(Boolean).join(' '), p.kelas && `kelas ${p.kelas}`,
+    ...p.lain.map(x => (/pengawas|ruang/i.test(x.kolom) ? `${x.kolom.toLowerCase()} ${x.nilai}` : x.nilai))].filter(Boolean).join(', ');
+}
+
+/** Teks balasan ke direktorat: ringkasan, usulan perubahan bernomor, dan baris yang belum ditanggapi. Baris informasi tidak disebut. */
+export function catatanBalasan(k, butir, tujuan, jawaban, nama, prodi){
+  const bs = urut(butir).filter(b => b.perlu !== false).map(b => ({ b, st: statusButir(b, tujuan, jawaban) }));
+  const ubah = bs.filter(x => x.st === 'ubah'), belum = bs.filter(x => x.st === 'belum' || x.st === 'tanpa'), sesuai = bs.length - ubah.length - belum.length;
+  const periode = k.semester && k.tahun_akademik && !String(k.judul).includes(k.tahun_akademik) ? ` Semester ${k.semester} ${k.tahun_akademik}` : '';
+  const out = [`Yth. ${teks(k.sumber) || 'Direktorat Pendidikan'},`, '',
+    `Berikut tanggapan ${prodi || 'program studi'} atas ${teks(k.judul)}${periode}. Dari ${bs.length} baris mata kuliah program studi: ${sesuai} sesuai, ${ubah.length} perlu perubahan${belum.length ? `, ${belum.length} belum ditanggapi dosennya` : ''}.`, ''];
+  if (ubah.length) out.push('Usulan perubahan:', ...ubah.flatMap((x, i) => [`${i + 1}. ${sebutButir(k.kolom, x.b.isi)}`, ...usulan(x.b, jawaban, nama).map(u => `   Usulan: ${u}`)]), '');
+  else if (!belum.length) out.push('Tidak ada usulan perubahan.', '');
+  if (belum.length) out.push('Masih kami konfirmasikan ke dosennya:', ...belum.map((x, i) => `${i + 1}. ${sebutButir(k.kolom, x.b.isi)}`), '');
+  out.push('Terima kasih.', prodi || 'Program Studi');
+  return out.join('\n');
+}
+
+/** Lembar Excel balasan: kolom asli direktorat + tanggapan prodi dan usulan. Baris informasi (MK luar prodi) tetap ada, tanggapannya kosong. */
+export function lembarBalasan(k, butir, tujuan, jawaban, nama){
+  return [[...(k.kolom || []), 'Tanggapan prodi', 'Usulan perubahan'],
+    ...urut(butir).map(b => { const st = statusButir(b, tujuan, jawaban);
+      return [...(k.kolom || []).map((_, i) => String((b.isi || [])[i] ?? '')), TANGGAPAN_BALASAN[st], st === 'ubah' ? usulan(b, jawaban, nama).join('; ') : '']; })];
+}

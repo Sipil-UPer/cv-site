@@ -67,7 +67,7 @@ export function modelTarif(d) {
 }
 
 /** Pecah teks menjadi baris selebar w (pt) dengan huruf f ukuran n; kata yang terlalu panjang dipotong paksa. */
-function bungkus(teks, f, n, w) {
+export function bungkus(teks, f, n, w) {
   const out = [];
   for (const kata of aman(teks).split(/\s+/).filter(Boolean)) {
     let k = kata;
