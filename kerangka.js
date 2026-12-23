@@ -1,6 +1,6 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=ebf8d866';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
@@ -13,19 +13,12 @@ import { catatKunjunganPublik } from './kunjungan-publik.js?v=4da4a3e2';
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
 
 // Enam kelompok menu (pemilik 2026-11-19, tahap 2; 2026-11-27 Akademik dipisah dari Profil dan Mahasiswa agar mudah
-// dicari; 2026-12-23 disusun ulang): Calon Mahasiswa, Profil, Akademik, Dosen dan Riset, Kemahasiswaan, Kinerja, Kontak.
+// dicari; 2026-12-23 disusun ulang): Profil, Akademik, Dosen dan Riset, Kemahasiswaan, Kinerja, Calon Mahasiswa, Kontak.
 // Pendaftaran dan Masuk ruang kerja di baris atas. PETA di halaman_publik.py memakai susunan yang sama.
 // Kaki halaman disusun dari MENU yang sama. Butir { sub } = subjudul di dalam kelompok (disembunyikan bila tak ada butir
 // sesudahnya). Butir ber-`ket` menampilkan keterangan kecil di menu atas.
 // Butir ber-`kr` (Kegiatan prodi, Berita, ...) diisi isiKerangka dari data.json dan tersembunyi bila kosong.
 export const MENU = [
-  // Pertama, di ponsel maupun laptop (evaluasi 2026-12-23, L2): sasaran utama situs; tanpa butir ganda khusus ponsel.
-  { id: 'calon', judul: 'Calon Mahasiswa', isi: [
-    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
-    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
-    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
-    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
-  ] },
   { id: 'profil', judul: 'Profil', isi: [
     { judul: 'Profil program studi', href: 'profil-prodi.html' },
     { judul: 'Visi dan misi', href: 'profil-prodi.html#visi' },
@@ -87,7 +80,13 @@ export const MENU = [
     { judul: 'Laporan kinerja tahunan', href: 'laporan-tahunan.html' },
     { judul: 'Hasil survei kepuasan', href: 'hasil-survei.html', kr: 'survei' },
   ] },
-  // Calon mahasiswa dipisah dari Mahasiswa (pemilik 2026-12-23).
+  // Sebelum Kontak, di ponsel maupun laptop; Profil di depan (pemilik 2026-12-23, menggantikan evaluasi L2).
+  { id: 'calon', judul: 'Calon Mahasiswa', isi: [
+    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
+    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
+    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
+    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
+  ] },
   // Halaman Kontak (pemilik 2026-11-22); tampil bila kontak diisi di config.
   { id: 'kontak', judul: 'Kontak', href: 'kontak.html', isi: [] },
 ];
@@ -284,7 +283,11 @@ const CSS = `
 }
 @media (max-width:420px){ .kr-kepala-in{min-height:46px} .kr-logo img{height:46px} .kr-burger{margin-right:10px;padding:6px 10px} }
 .kr-kaki{background:var(--biru);color:var(--biru-m4);margin-top:70px;font-size:14px}
-.kr-kaki-in{max-width:var(--lebar,1120px);margin:0 auto;padding:44px 20px 28px;display:grid;grid-template-columns:1.3fr repeat(6,1fr);gap:24px}
+.kr-kaki-in{max-width:var(--lebar,1120px);margin:0 auto;padding:44px 20px 28px;display:grid;grid-template-columns:260px 1fr;gap:24px 48px}
+/* Kelompok menu mengalir dalam kolom, jadi kelompok pendek saling mengisi (pemilik 2026-12-23). */
+.kr-kaki-peta{columns:4;column-gap:28px}
+.kr-kaki-grup{break-inside:avoid;margin:0 0 24px}
+.kr-kaki-umum{margin-top:22px}
 .kr-kaki h2{border-bottom:2px solid var(--aksen,transparent);padding-bottom:6px;display:inline-block;font-family:var(--mono);font-size:12px;
   letter-spacing:.12em;text-transform:uppercase;color:#fff;margin:0 0 12px;font-weight:500}
 .kr-kaki ul{list-style:none;margin:0;padding:0}
@@ -295,9 +298,9 @@ const CSS = `
 .kr-kaki address{font-style:normal;margin-top:14px;line-height:1.6}
 .kr-kaki-bawah{border-top:1px solid rgba(255,255,255,.12)}
 .kr-kaki-bawah div{max-width:var(--lebar,1120px);margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px}
-@media (max-width:1000px){.kr-kaki-in{grid-template-columns:repeat(3,1fr)}.kr-kaki-in>div:first-child{grid-column:1/-1}}
+@media (max-width:1000px){.kr-kaki-in{grid-template-columns:1fr}.kr-kaki-peta{columns:3}}
 /* Ponsel: kelompok menu tidak diulang di kaki (sudah ada di tombol Menu); identitas, kontak, media sosial, tautan tetap. */
-@media (max-width:620px){.kr-kaki-in{grid-template-columns:1fr;gap:18px;padding-top:30px}.kr-kaki-grup{display:none}.kr-kaki li{margin:0 0 5px}.kr-kaki{font-size:13.5px;margin-top:48px}}
+@media (max-width:620px){.kr-kaki-in{grid-template-columns:1fr;gap:18px;padding-top:30px}.kr-kaki-peta{display:none}.kr-kaki li{margin:0 0 5px}.kr-kaki{font-size:13.5px;margin-top:48px}}
 `;
 
 const SOSIAL = { instagram: 'Instagram', instagram_himpunan: 'Instagram HMTS (himpunan mahasiswa)', youtube: 'YouTube',
@@ -376,10 +379,10 @@ export function pasangKerangka({ aktif = '', muat = false, akar = '', bahasa = '
   const NAMA = en ? '<span data-kr="prodi"></span> Study Program' : 'Program Studi <span data-kr="prodi"></span>';
   kaki.innerHTML = `<div class="kr-kaki-in">
     <div><div class="kr-nama">${NAMA}</div><div data-kr="institusi"></div><div data-kr="akreditasi" hidden style="margin-top:6px;color:#fff;font-weight:600"></div>
-      <address data-kr="kontak" hidden></address></div>
-    ${menuKaki()}
-    <div><div data-kr="sosial" hidden></div><h2>${T.tautan}</h2><ul>
-      <li><a href="ruang-kerja.html">${T.ruang}</a></li><li><a href="privasi.html">${T.privasi}</a></li><li><a href="peta-situs.html">${T.peta}</a></li></ul></div>
+      <address data-kr="kontak" hidden></address>
+      <div class="kr-kaki-umum"><div data-kr="sosial" hidden></div><h2>${T.tautan}</h2><ul>
+      <li><a href="ruang-kerja.html">${T.ruang}</a></li><li><a href="privasi.html">${T.privasi}</a></li><li><a href="peta-situs.html">${T.peta}</a></li></ul></div></div>
+    <div class="kr-kaki-peta">${menuKaki()}</div>
   </div>
   <div class="kr-kaki-bawah"><div><span>© ${new Date().getFullYear()} ${NAMA}<span data-kr="koma-institusi"></span></span>
     <span><a href="privasi.html">${T.privasi}</a></span></div></div>`;

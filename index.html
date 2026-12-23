@@ -121,7 +121,7 @@
   }
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=ebf8d866">
+<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -191,7 +191,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Isi beranda sudah ada di HTML (halaman_publik.isi_beranda); skrip ini hanya memasang kerangka situs dan pita pengumuman.
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=ebf8d866';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
 import { halamanAktif } from './fitur.js?v=f77632b5';
 pasangKerangka({ aktif: '' });
 fetch('kerangka.json', {cache: 'no-cache'}).then(r => r.json()).then(isiKerangka).catch(() => {});
