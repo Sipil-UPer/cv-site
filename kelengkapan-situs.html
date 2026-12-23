@@ -134,7 +134,7 @@ async function periksaTautan(){
     loc.forEach(u => { if (dasar && u.startsWith(dasar)) awal(akar + (u.slice(dasar.length) || 'index.html'), 'sitemap.xml'); });
   } catch { /* tanpa sitemap: mulai dari beranda dan menu */ }
   try {
-    const { MENU } = await import('./kerangka.js?v=50dc02e8');
+    const { MENU } = await import('./kerangka.js?v=ebf8d866');
     MENU.flatMap(m => m.isi).map(x => x.href).filter(h => h && !h.startsWith('#'))
       .forEach(h => { const u = new URL(h, akar); u.hash = ''; u.search = ''; awal(u.href, 'menu kepala'); });
   } catch { /* menu tidak terbaca */ }

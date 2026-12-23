@@ -1,6 +1,6 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=50dc02e8';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=ebf8d866';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
@@ -13,12 +13,19 @@ import { catatKunjunganPublik } from './kunjungan-publik.js?v=4da4a3e2';
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
 
 // Enam kelompok menu (pemilik 2026-11-19, tahap 2; 2026-11-27 Akademik dipisah dari Profil dan Mahasiswa agar mudah
-// dicari; 2026-12-23 disusun ulang): Profil, Akademik, Dosen dan Riset, Kemahasiswaan, Kinerja, Calon Mahasiswa, Kontak.
+// dicari; 2026-12-23 disusun ulang): Calon Mahasiswa, Profil, Akademik, Dosen dan Riset, Kemahasiswaan, Kinerja, Kontak.
 // Pendaftaran dan Masuk ruang kerja di baris atas. PETA di halaman_publik.py memakai susunan yang sama.
 // Kaki halaman disusun dari MENU yang sama. Butir { sub } = subjudul di dalam kelompok (disembunyikan bila tak ada butir
 // sesudahnya). Butir ber-`ket` menampilkan keterangan kecil di menu atas.
 // Butir ber-`kr` (Kegiatan prodi, Berita, ...) diisi isiKerangka dari data.json dan tersembunyi bila kosong.
 export const MENU = [
+  // Pertama, di ponsel maupun laptop (evaluasi 2026-12-23, L2): sasaran utama situs; tanpa butir ganda khusus ponsel.
+  { id: 'calon', judul: 'Calon Mahasiswa', isi: [
+    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
+    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
+    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
+    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
+  ] },
   { id: 'profil', judul: 'Profil', isi: [
     { judul: 'Profil program studi', href: 'profil-prodi.html' },
     { judul: 'Visi dan misi', href: 'profil-prodi.html#visi' },
@@ -81,12 +88,6 @@ export const MENU = [
     { judul: 'Hasil survei kepuasan', href: 'hasil-survei.html', kr: 'survei' },
   ] },
   // Calon mahasiswa dipisah dari Mahasiswa (pemilik 2026-12-23).
-  { id: 'calon', judul: 'Calon Mahasiswa', isi: [
-    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
-    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
-    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
-    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
-  ] },
   // Halaman Kontak (pemilik 2026-11-22); tampil bila kontak diisi di config.
   { id: 'kontak', judul: 'Kontak', href: 'kontak.html', isi: [] },
 ];
@@ -360,7 +361,7 @@ export function pasangKerangka({ aktif = '', muat = false, akar = '', bahasa = '
     <div class="kr-kanan">
       <div class="kr-baris1">${en ? '<a class="kr-merek" href="english.html"><b data-kr="prodi" style="margin-left:0"></b> Study Program</a>' : '<a class="kr-merek" href="index.html">Program Studi<b data-kr="prodi"></b></a>'}
         <span class="kr-tautan"><button type="button" class="kr-cari-buka" aria-expanded="false" aria-controls="krCari">${IKON_CARI} ${T.cari}</button><a href="#" data-kr="daftar" class="kr-daftar" hidden>${T.daftar}</a>${bhsLain('')}${en ? '' : '<a href="ruang-kerja.html" class="kr-masuk">Masuk ruang kerja</a>'}</span></div>
-      <nav class="kr-nav" id="krNav" aria-label="${T.menuUtama}"><ul>${!en && halamanAktif('calon-mahasiswa.html') ? '<li class="kr-hp"><a href="calon-mahasiswa.html">Untuk calon mahasiswa</a></li>' : ''}${menuAtas(aktif)}${en ? `<li class="kr-hp">${bhsLain('')}</li>` : bhsLain('li')}<li class="kr-hp"><a href="#cari" class="kr-cari-buka" role="button" aria-controls="krCari">${T.cariSitus}</a></li>${en ? '' : '<li class="kr-hp"><a href="ruang-kerja.html">Masuk ruang kerja &rarr;</a></li>'}</ul></nav>
+      <nav class="kr-nav" id="krNav" aria-label="${T.menuUtama}"><ul>${menuAtas(aktif)}${en ? `<li class="kr-hp">${bhsLain('')}</li>` : bhsLain('li')}<li class="kr-hp"><a href="#cari" class="kr-cari-buka" role="button" aria-controls="krCari">${T.cariSitus}</a></li>${en ? '' : '<li class="kr-hp"><a href="ruang-kerja.html">Masuk ruang kerja &rarr;</a></li>'}</ul></nav>
     </div>
   </div>
   <div class="kr-cari" id="krCari" hidden><div class="kr-cari-in" role="search">

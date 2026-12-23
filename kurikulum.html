@@ -73,7 +73,7 @@
   @media (max-width:600px){ td.sifat{display:none}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=50dc02e8">
+<link rel="modulepreload" href="kerangka.js?v=ebf8d866">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -117,7 +117,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=50dc02e8';
+import { pasangKerangka } from './kerangka.js?v=ebf8d866';
 pasangKerangka({ aktif: 'akademik', muat: true });
 // Kurikulum publik (pemilik 2026-11-16): visi, profil lulusan (79-patch-profil-lulusan.sql),
 // CPL (71) dan mata kuliah per semester, dari data.json (bangun.py kurikulum_publik). Kurikulum
@@ -129,6 +129,12 @@ const tahunKur = k => /^K\d{2}$/.test(k) ? `20${k.slice(1)}` : k;
 let D = null, K = null, CARI = '', CPL_PILIH = '';
 
 function jumlahSks(mk){ return mk.reduce((a, m) => a + (Number(m.sks) || 0), 0); }
+
+// Sks untuk lulus pada kurikulum terbaru; aturan sama dengan sks_lulus() di halaman_publik.py. Tidak diketahui = null.
+function sksLulus(){
+  const pilihan = D.situs?.pilihan_sks, wajib = jumlahSks(K.mk.filter(m => m.sifat === 'wajib'));
+  return K === (D.kurikulum || [])[0] && pilihan && wajib ? { total: wajib + pilihan, wajib, pilihan } : null;
+}
 
 function gambarVisi(){
   const v = D.vmts || {};
@@ -209,11 +215,14 @@ function gambarStruktur(){
   // MK pilihan tidak terbaca sebagai beban studi (2026-11-16: K26 81 MK, 134 sks wajib + 57 sks pilihan).
   const judul = s => s ? `Semester ${s}` : smt.get(s).every(m => m.sifat === 'pilihan') ? 'Mata kuliah pilihan' : 'Tanpa semester tetap';
   const wajib = mk.filter(m => m.sifat !== 'pilihan'), pilihan = mk.filter(m => m.sifat === 'pilihan');
-  el.innerHTML = urut.map(s => `<div class="smt"><div class="smt-kepala"><b>${judul(s)}</b>
+  // Beban studi untuk lulus (evaluasi 2026-12-23, L4): hanya kurikulum terbaru, tanpa saringan; sumbernya sama dengan halaman lain.
+  const s = mk.length === K.mk.length && sksLulus();
+  const lulus = s ? `<div class="total lulus"><span><b>${angka(s.total)} sks</b> untuk lulus: ${angka(s.wajib)} wajib, ${angka(s.pilihan)} pilihan</span></div>` : '';
+  el.innerHTML = lulus + urut.map(s => `<div class="smt"><div class="smt-kepala"><b>${judul(s)}</b>
       <span>${smt.get(s).length} MK · ${angka(jumlahSks(smt.get(s)))} sks</span></div>
       ${tabelMK(s, smt.get(s))}</div>`).join('')
     + `<div class="total"><span>Wajib: ${wajib.length} MK, <b>${angka(jumlahSks(wajib))} sks</b></span>`
-    + (pilihan.length ? `<span>· Pilihan: ${pilihan.length} MK, ${angka(jumlahSks(pilihan))} sks</span>` : '') + `</div>`;
+    + (pilihan.length ? `<span>· Pilihan yang tersedia: ${pilihan.length} MK, ${angka(jumlahSks(pilihan))} sks</span>` : '') + `</div>`;
 }
 
 function gambar(){
@@ -224,12 +233,13 @@ function gambar(){
   if (profil) nav.push(['profil', 'Profil lulusan']);
   if (cpl) nav.push(['cpl', 'CPL']);
   if (K.mk.length) nav.push(['mk', 'Mata kuliah']);
-  const wajib = K.mk.filter(m => m.sifat !== 'pilihan');
+  const wajib = K.mk.filter(m => m.sifat !== 'pilihan'), lulus = sksLulus();
   $('angka').innerHTML = `<div><b>${esc(K.kode)}</b><span>Kurikulum ${esc(tahunKur(K.kode))}</span></div>
     <div><b>${K.profil.length}</b><span>Profil lulusan</span></div>
     <div><b>${K.cpl.length}</b><span>Capaian pembelajaran lulusan (CPL)</span></div>
     <div><b>${K.mk.length}</b><span>Mata kuliah</span></div>
-    <div><b>${angka(jumlahSks(wajib))}</b><span>SKS wajib</span></div>`;
+    ${lulus ? `<div><b>${angka(lulus.total)} sks</b><span>${angka(lulus.wajib)} wajib, ${angka(lulus.pilihan)} pilihan</span></div>`
+    : `<div><b>${angka(jumlahSks(wajib))}</b><span>SKS wajib</span></div>`}`;
   $('isi').innerHTML = `
     ${kur.length > 1 ? `<div class="pilih" role="group" aria-label="Pilih kurikulum"><span>Kurikulum:</span>
       ${kur.map((k, i) => `<button type="button" data-k="${esc(k.kode)}" aria-pressed="${k.kode === K.kode}">${esc(k.kode)}${i === 0 ? ' (terbaru)' : ''}</button>`).join('')}</div>

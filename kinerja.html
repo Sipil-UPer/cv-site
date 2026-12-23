@@ -21,7 +21,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
   .s1{--w:var(--biru-3)} .s2{--w:#eb6834}
-  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD}
+  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD} .o5{--w:#B4B9C2}
   .kepala-in{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;justify-content:space-between}
   .periode{display:inline-flex;border:1px solid rgba(255,255,255,.45)}
   .periode button{font:inherit;font-size:14px;background:transparent;color:#fff;border:0;padding:7px 14px;cursor:pointer}
@@ -79,7 +79,7 @@
 .cpl-pub .cn{text-align:right;font-family:var(--mono)} .cpl-pub .cs{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=50dc02e8">
+<link rel="modulepreload" href="kerangka.js?v=ebf8d866">
 <link rel="modulepreload" href="mitra-publik.js?v=e3be4d4b">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -129,7 +129,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=50dc02e8';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=ebf8d866';
 import { mitraPublik } from './mitra-publik.js?v=e3be4d4b';
 pasangKerangka({ aktif: 'kinerja' });
 
@@ -139,10 +139,11 @@ const N = n => new Intl.NumberFormat('id-ID').format(n);
 const rapi = s => { const t = String(s || '').replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 const mati = k => (window.FITUR_MATI || []).includes(k);
 
-// Mutu publikasi dalam 4 tingkat berurutan (8 kelas indeksasi terlalu banyak untuk satu rona).
+// Mutu publikasi dalam 4 tingkat berurutan + tidak terindeks (abu-abu; evaluasi 2026-12-23, L10) (8 kelas indeksasi terlalu banyak untuk satu rona).
 const MUTU = [['o1', 'Scopus Q1–Q2', ['scopus_q1', 'scopus_q2']], ['o2', 'Scopus Q3–Q4 / tanpa kuartil', ['scopus_q3', 'scopus_q4', 'scopus']],
-  ['o3', 'SINTA 1–4', ['sinta_1_2', 'sinta_3_4']], ['o4', 'SINTA 5–6 / lainnya', null]];
-const mutu = p => (MUTU.find(m => m[2] && m[2].includes(p.indeksasi)) || MUTU[3])[0];
+  ['o3', 'SINTA 1–4', ['sinta_1_2', 'sinta_3_4']], ['o4', 'SINTA 5–6', ['sinta_5_6']],
+  ['o5', 'Tidak terindeks / lainnya', null]];
+const mutu = p => (MUTU.find(m => m[2] && m[2].includes(p.indeksasi)) || MUTU[4])[0];
 const TINGKAT = [['o1', 'Internasional', 'internasional'], ['o2', 'Nasional', 'nasional'], ['o4', 'Wilayah/lokal', 'wilayah_lokal']];
 const JABATAN = [['guru_besar', 'Guru Besar'], ['lektor_kepala', 'Lektor Kepala'], ['lektor', 'Lektor'],
   ['asisten_ahli', 'Asisten Ahli'], ['tanpa_jabatan', 'Belum berjabatan fungsional']];
