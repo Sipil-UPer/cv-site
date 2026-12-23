@@ -3417,28 +3417,6 @@
    "sdgs": []
   },
   {
-   "judul": "Guru Besar Kehormatan UNISULLA",
-   "tahun": 2026,
-   "tahun_ts": 2026,
-   "kategori": "pkm",
-   "tingkat": "nasional",
-   "skema": "Mandiri / biaya sendiri",
-   "kelompok": "Mandiri / biaya sendiri",
-   "mitra": [],
-   "mahasiswa": 0,
-   "penulis": [
-    {
-     "nama": "M Fanshurullah Asa",
-     "slug": "m-fanshurullah-asa",
-     "peran": "ketua",
-     "korespondensi": false
-    }
-   ],
-   "relevan_visi": true,
-   "ember_dana": "pt_mandiri",
-   "sdgs": []
-  },
-  {
    "judul": "Identifying Sustainability Factors and TOWS Strategies for Bioethanol Blended Gasoline: The Pertamax Green 95 Case",
    "tahun": 2026,
    "tahun_ts": 2027,
@@ -4302,7 +4280,7 @@
    "sdgs": []
   },
   {
-   "judul": "Nota Kesepahaman dengan Universitas Gajah Mada",
+   "judul": "Nota Kesepahaman dengan Universitas Gadjah Mada",
    "tahun": 2024,
    "tahun_ts": 2025,
    "kategori": "pkm",
@@ -10291,7 +10269,7 @@
   {
    "id": 7,
    "kegiatan": "Civil National Expo 2026",
-   "penyelenggara": "Universitas Tarumanegara",
+   "penyelenggara": "Universitas Tarumanagara",
    "bidang": "akademik",
    "tingkat": "nasional",
    "capaian": "Juara 1",
@@ -10318,7 +10296,7 @@
    "kegiatan": "Kejurcab 3 Taekwondo (Kelas Senior Under 54 Kg)",
    "penyelenggara": "Pengurus Cabang Taekwondo",
    "bidang": "non_akademik",
-   "tingkat": "nasional",
+   "tingkat": "wilayah_lokal",
    "capaian": "Juara 1",
    "tahun": 2025,
    "bulan": 12,
@@ -10329,7 +10307,7 @@
   {
    "id": 1,
    "kegiatan": "Civil Creation and Action: Civil Paper Competition (CIVAC) UGM",
-   "penyelenggara": "Universitas Gajah Mada",
+   "penyelenggara": "Universitas Gadjah Mada",
    "bidang": "akademik",
    "tingkat": "nasional",
    "capaian": "Juara 3",
@@ -10353,7 +10331,7 @@
   },
   {
    "id": 3,
-   "kegiatan": "International Concrete Competion (ICC) 2025 - CIVILWEEK UNS 2025",
+   "kegiatan": "International Concrete Competition (ICC) 2025 - CIVILWEEK UNS 2025",
    "penyelenggara": "Universitas Sebelas Maret",
    "bidang": "akademik",
    "tingkat": "nasional",
@@ -10366,7 +10344,7 @@
   },
   {
    "id": 5,
-   "kegiatan": "International Concrete Competion (ICC) 2025 - CIVILWEEK UNS 2025",
+   "kegiatan": "International Concrete Competition (ICC) 2025 - CIVILWEEK UNS 2025",
    "penyelenggara": "Universitas Sebelas Maret",
    "bidang": "akademik",
    "tingkat": "nasional",
@@ -10379,7 +10357,7 @@
   },
   {
    "id": 4,
-   "kegiatan": "International Concrete Competion (ICC) 2025 - CIVILWEEK UNS 2025",
+   "kegiatan": "International Concrete Competition (ICC) 2025 - CIVILWEEK UNS 2025",
    "penyelenggara": "Universitas Sebelas Maret",
    "bidang": "akademik",
    "tingkat": "nasional",
@@ -10439,7 +10417,7 @@
   {
    "id": 9,
    "kegiatan": "Civil National Expo 2025",
-   "penyelenggara": "Universitas Tarumanegara",
+   "penyelenggara": "Universitas Tarumanagara",
    "bidang": "akademik",
    "tingkat": "nasional",
    "capaian": "Harapan 2",
@@ -10512,7 +10490,7 @@
   },
   {
    "id": 13,
-   "kegiatan": "Ocean Creative Competiton OCERC Institut Teknologi Sumatera",
+   "kegiatan": "Ocean Creative Competition OCERC Institut Teknologi Sumatera",
    "penyelenggara": "Institut Teknologi Sumatera",
    "bidang": "akademik",
    "tingkat": "nasional",
@@ -10558,7 +10536,7 @@
   },
   {
    "id": 4,
-   "judul": "Integrated Community Based Water Harvesting System: Teknologi Tepat  Guna untuk Transformasi Kemandirian Air Bersih Barengkok Maju",
+   "judul": "Integrated Community Based Water Harvesting System: Teknologi Tepat Guna untuk Transformasi Kemandirian Air Bersih Barengkok Maju",
    "tanggal": "2026-11-23",
    "jenis": "pengabdian",
    "tempat": "SDN 02 Barengkok, Kabupaten Bogor",
@@ -10961,7 +10939,7 @@
  },
  "kerja_sama": [],
  "profil": {
-  "sejarah": "Program Studi Teknik Sipil Universitas Pertamina dibuka berdasarkan Surat Keputusan Nomor 60/KPT/I/2016 tanggal 1 Februari 2016 sebagai program pendidikan sarjana (S1) di Fakultas Perencanaan Infrastruktur. Lulusannya memperoleh gelar Sarjana Teknik (S.T.) dan dipersiapkan untuk bekerja di industri, pemerintahan, maupun melanjutkan studi ke jenjang yang lebih tinggi.\n\nSejak dibuka, kurikulum program studi berkembang mengikuti tiga periode pengembangan kurikulum Universitas Pertamina. Periode 2016–2021 menekankan kemampuan berpikir kritis dan kreatif. Periode 2021–2026, melalui Kurikulum 2021, menekankan inovasi dan kewirausahaan. Mulai 2026, Kurikulum 2026 mengusung tema kesadaran dan tindakan untuk keberlanjutan, dengan perhatian khusus pada ketahanan energi, lingkungan, dan pembangunan infrastruktur berkelanjutan.\n\nProgram studi terakreditasi Baik Sekali berdasarkan Keputusan LAM Teknik Nomor 0443/SK/LAM Teknik/AS/XII/2023. Kurikulum 2026 disusun dengan pendekatan pendidikan berbasis capaian (outcome-based education), mengacu pada standar LAM Teknik, dan mulai diarahkan untuk memenuhi standar akreditasi internasional IABEE.\n\nKegiatan pendidikan dan penelitian dikelompokkan dalam lima bidang keahlian: Rekayasa Struktur dan Material, Rekayasa Sumber Daya Air, Rekayasa Transportasi, Rekayasa Geoteknik, serta Manajemen dan Rekayasa Konstruksi. Praktikum dan penelitian didukung Laboratorium Transportasi dan Rekayasa Jalan, Laboratorium Mekanika Tanah, serta Laboratorium Struktur (Bahan dan Konstruksi).",
+  "sejarah": "Program Studi Teknik Sipil Universitas Pertamina dibuka berdasarkan Surat Keputusan Nomor 60/KPT/I/2016 tanggal 1 Februari 2016 sebagai program pendidikan sarjana (S1) di Fakultas Perencanaan Infrastruktur. Lulusannya memperoleh gelar Sarjana Teknik (S.T.) dan dipersiapkan untuk bekerja di industri, pemerintahan, maupun melanjutkan studi ke jenjang yang lebih tinggi.\n\nSejak dibuka, kurikulum program studi berkembang mengikuti tiga periode pengembangan kurikulum Universitas Pertamina. Periode 2016–2021 menekankan kemampuan berpikir kritis dan kreatif. Periode 2021–2026, melalui Kurikulum 2021, menekankan inovasi dan kewirausahaan. Mulai 2026, Kurikulum 2026 mengusung tema kesadaran dan tindakan untuk keberlanjutan, dengan perhatian khusus pada ketahanan energi, lingkungan, dan pembangunan infrastruktur berkelanjutan.\n\nProgram studi terakreditasi Baik Sekali berdasarkan Keputusan LAM Teknik Nomor 0443/SK/LAM Teknik/AS/XII/2023. Kurikulum 2026 disusun dengan pendekatan pendidikan berbasis capaian (outcome-based education), mengacu pada standar LAM Teknik, dan mulai diarahkan untuk memenuhi standar akreditasi internasional IABEE.\n\nKegiatan pendidikan dan penelitian dikelompokkan dalam lima bidang keahlian: Rekayasa Struktur dan Material, Rekayasa Sumber Daya Air, Rekayasa Transportasi, Rekayasa Geoteknik, serta Manajemen dan Rekayasa Konstruksi. Praktikum dan penelitian didukung Laboratorium Mekanika Tanah, Laboratorium Rekayasa Transportasi, dan Laboratorium Teknologi Bahan.",
   "sambutan": "Selamat datang di laman Program Studi Teknik Sipil Universitas Pertamina.\n\nTeknik sipil merancang, membangun, dan merawat infrastruktur yang dipakai masyarakat setiap hari: jalan, jembatan, gedung, bendungan, pelabuhan, hingga fasilitas energi. Program studi kami menyiapkan sarjana teknik sipil yang mampu merancang dan mengelola infrastruktur secara inovatif dan berkelanjutan, dengan kekhasan di bidang energi sesuai jati diri Universitas Pertamina.\n\nMulai tahun akademik 2026/2027 kami menerapkan Kurikulum 2026 dengan tema kesadaran dan tindakan untuk keberlanjutan. Mahasiswa mempelajari dasar matematika dan sains, ilmu rekayasa teknik sipil, praktikum di laboratorium, kerja praktik, perancangan terpadu, dan tugas akhir, lalu memperdalam satu bidang melalui mata kuliah pilihan.\n\nLaman ini memuat kurikulum, profil dosen, publikasi, prestasi mahasiswa, kerja sama, dan layanan bagi mahasiswa. Kami mengundang calon mahasiswa, orang tua, alumni, dan mitra untuk mengenal kami lebih dekat dan berkolaborasi membangun infrastruktur Indonesia yang tangguh dan berkelanjutan.",
   "penyambut": {
    "nama": "Nurul Fajar Januriyadi, Ph.D",
@@ -11032,7 +11010,7 @@
   {
    "tahun": 2025,
    "tahun_ts": 2026,
-   "tingkat": "nasional",
+   "tingkat": "wilayah_lokal",
    "bidang": "non_akademik",
    "jumlah": 1
   },
@@ -11434,6 +11412,14 @@
    "dosen": "Gati Annisa Hayu",
    "bentuk": "mitra_bestari",
    "nama_kegiatan": "Reviewer Jurnal Rekayasa Sipil dan Lingkungan (JRSL) 2026",
+   "tingkat": "nasional"
+  },
+  {
+   "tahun": 2026,
+   "tahun_ts": 2026,
+   "dosen": "M Fanshurullah Asa",
+   "bentuk": "penghargaan",
+   "nama_kegiatan": "Guru Besar Kehormatan UNISULLA",
    "tingkat": "nasional"
   },
   {
@@ -11871,7 +11857,7 @@
    {
     "tahun": 2026,
     "kategori": "pkm",
-    "total": 7,
+    "total": 6,
     "dengan_mahasiswa": 1
    },
    {
@@ -11945,7 +11931,7 @@
     "kategori": "pkm",
     "luar_negeri": 0,
     "dalam_negeri": 5,
-    "pt_mandiri": 2,
+    "pt_mandiri": 1,
     "tanpa_sumber": 0
    },
    {
@@ -12028,6 +12014,10 @@
    },
    {
     "slug": "gati-annisa-hayu",
+    "tahun": 2026
+   },
+   {
+    "slug": "m-fanshurullah-asa",
     "tahun": 2026
    },
    {
