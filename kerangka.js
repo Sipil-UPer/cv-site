@@ -1,6 +1,6 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=3b1b22fc';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=50dc02e8';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
@@ -241,6 +241,8 @@ const CSS = `
 .kr-cari-hasil span{display:block;font-size:13px;color:var(--muted)}
 .kr-cari-hasil p{margin:8px 0;color:var(--muted)}
 .kr-burger{display:none;align-self:center;margin:0 16px 0 auto;font:inherit;font-size:14px;background:none;border:1px solid rgba(255,255,255,.55);padding:8px 12px;cursor:pointer;color:#fff;flex:none}
+/* Di DOM kedua tombol ini mendahului menu, supaya Tab dari tombol Menu masuk ke menu (2026-12-23); di layar tetap di kanan. */
+.kr-daftar-hp,.kr-burger{order:1}
 .kr-daftar-hp{display:none}
 /* Laptop (2026-12-23): tujuh nama menu butuh 827 px; logo 72 px dan jarak lebih rapat menjaganya tetap satu baris. */
 @media (max-width:1420px){
@@ -353,13 +355,13 @@ export function pasangKerangka({ aktif = '', muat = false, akar = '', bahasa = '
   <header class="kr-kepala" id="krKepala"><div class="kr-kepala-in">
     <a class="kr-logo" href="${en ? 'english.html' : 'index.html'}" aria-label="${T.beranda}">${LOGO().map(l =>
       `<img src="${esc(l.src)}" alt="${esc(l.alt)}"${l.w ? ` width="${l.w}" height="${l.h}"` : ''}>`).join('')}</a>
+    <a href="#" data-kr="daftar" class="kr-daftar-hp" hidden>${T.daftarHp}</a>
+    <button class="kr-burger" type="button" aria-expanded="false" aria-controls="krNav">${T.menu}</button>
     <div class="kr-kanan">
       <div class="kr-baris1">${en ? '<a class="kr-merek" href="english.html"><b data-kr="prodi" style="margin-left:0"></b> Study Program</a>' : '<a class="kr-merek" href="index.html">Program Studi<b data-kr="prodi"></b></a>'}
         <span class="kr-tautan"><button type="button" class="kr-cari-buka" aria-expanded="false" aria-controls="krCari">${IKON_CARI} ${T.cari}</button><a href="#" data-kr="daftar" class="kr-daftar" hidden>${T.daftar}</a>${bhsLain('')}${en ? '' : '<a href="ruang-kerja.html" class="kr-masuk">Masuk ruang kerja</a>'}</span></div>
       <nav class="kr-nav" id="krNav" aria-label="${T.menuUtama}"><ul>${!en && halamanAktif('calon-mahasiswa.html') ? '<li class="kr-hp"><a href="calon-mahasiswa.html">Untuk calon mahasiswa</a></li>' : ''}${menuAtas(aktif)}${en ? `<li class="kr-hp">${bhsLain('')}</li>` : bhsLain('li')}<li class="kr-hp"><a href="#cari" class="kr-cari-buka" role="button" aria-controls="krCari">${T.cariSitus}</a></li>${en ? '' : '<li class="kr-hp"><a href="ruang-kerja.html">Masuk ruang kerja &rarr;</a></li>'}</ul></nav>
     </div>
-    <a href="#" data-kr="daftar" class="kr-daftar-hp" hidden>${T.daftarHp}</a>
-    <button class="kr-burger" type="button" aria-expanded="false" aria-controls="krNav">${T.menu}</button>
   </div>
   <div class="kr-cari" id="krCari" hidden><div class="kr-cari-in" role="search">
     <input type="search" id="krCariKotak" autocomplete="off" placeholder="${T.kotak}" aria-label="${T.cariSitus}">
@@ -395,17 +397,31 @@ export function pasangKerangka({ aktif = '', muat = false, akar = '', bahasa = '
     e.stopPropagation();
   }));
   document.addEventListener('click', e => { if (!nav.contains(e.target)) tutupSemua(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupSemua(); });
   const kp = document.getElementById('krKepala'), burger = kp.querySelector('.kr-burger');
   burger.addEventListener('click', () => {
     const buka = !kp.classList.contains('buka');
     kp.classList.toggle('buka', buka); burger.setAttribute('aria-expanded', String(buka));
     burger.textContent = buka ? T.tutup : T.menu;
   });
+  const tutupPanel = () => { kp.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.textContent = T.menu; };
+  // Papan ketik (2026-12-23): Escape menutup kelompok menu yang terbuka lalu panel ponsel, dan fokus kembali ke tombolnya.
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const li = nav.querySelector('li.buka'), dalam = kp.contains(document.activeElement);
+    if (li) { tutupSemua(); if (li.contains(document.activeElement)) li.querySelector('button').focus(); }
+    else if (kp.classList.contains('buka')) { tutupPanel(); if (dalam) burger.focus(); }
+  });
+  // Fokus pindah: di laptop kelompok menu yang ditinggalkan tertutup; panel ponsel tertutup bila fokus keluar dari kepala.
+  kp.addEventListener('focusout', e => {
+    const ke = e.relatedTarget;
+    if (!ke) return;
+    if (!kp.contains(ke)) { tutupSemua(); tutupPanel(); }
+    else if (!kp.classList.contains('buka')) tutupSemua(ke.closest('.kr-nav li.buka'));
+  });
   // Butir yang menuju bagian di halaman yang sama (mis. english.html#curriculum): tutup menu supaya isinya terlihat.
   nav.addEventListener('click', e => {
     if (!e.target.closest('a[href]')) return;
-    tutupSemua(); kp.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.textContent = T.menu;
+    tutupSemua(); tutupPanel();
   });
   pasangCariKepala(kp, burger);
   // Statistik kunjungan ramah privasi (142-patch-kunjungan-publik.sql): satu "lihat" per halaman dibuka, dan klik ke
@@ -464,7 +480,15 @@ function pasangCariKepala(kp, burger){
     if (ev.key === 'ArrowDown') { ev.preventDefault(); tandai(aktif + 1); }
     else if (ev.key === 'ArrowUp') { ev.preventDefault(); tandai(aktif - 1); }
     else if (ev.key === 'Enter') { const a = xs[Math.max(aktif, 0)]; if (a) location.href = a.getAttribute('href'); }
-    else if (ev.key === 'Escape') { buka(false); tombol[0]?.focus(); }
+  });
+  // Escape dari kotak maupun hasil; fokus ke tombol Cari yang terlihat (di ponsel: tombol Menu).
+  panel.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    ev.stopPropagation(); buka(false); (tombol.find(t => t.offsetParent) || burger).focus();
+  });
+  panel.addEventListener('focusout', ev => {
+    const ke = ev.relatedTarget;
+    if (ke && !panel.contains(ke) && !ke.closest('.kr-cari-buka')) buka(false);
   });
   document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target)) buka(false); });
   // Hasil yang menuju anchor di halaman yang sama: tutup panel supaya isinya terlihat.

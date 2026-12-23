@@ -74,8 +74,9 @@
   .e-j{font-weight:600;line-height:1.4}
   .e-m{font-size:13.5px;color:var(--muted);margin-top:3px}
   .e-p{font-size:13.5px;margin-top:4px}
-  .e-p a{color:var(--biru-2);text-decoration:none}
-  .e-p a:hover{text-decoration:underline}
+  /* Garis bawah: nama bertautan di tengah nama lain tidak boleh dibedakan dengan warna saja (audit axe 2026-12-23). */
+  .e-p a{color:var(--biru-2);text-decoration:underline;text-underline-offset:2px}
+  .e-p a:hover{text-decoration-thickness:2px}
   .lencana{flex:none;font-family:var(--mono);font-size:12px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--w)}
   .lencana.terang{color:var(--biru-gelap)}
   .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD} .s2{--w:#eb6834}
@@ -83,7 +84,7 @@
   @media(max-width:600px){.karya .e{flex-direction:column;gap:6px}.jml{margin-left:0;width:100%}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=3b1b22fc">
+<link rel="modulepreload" href="kerangka.js?v=50dc02e8">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -119,7 +120,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=3b1b22fc';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=50dc02e8';
 import { urlPublikasi, aTautan, htmlDoi } from './tautan-publikasi.js?v=f518b06a';   // judul dan DOI bisa diklik (pemilik 2026-11-24)
 
 const SINTA = window.PROFIL_SINTA || 'https://sinta.kemdiktisaintek.go.id/authors/profile/';
