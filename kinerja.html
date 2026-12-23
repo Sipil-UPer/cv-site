@@ -248,14 +248,17 @@ function gambar(){
 
   // 1. Dosen
   const jab = dt.jabatan || {};
-  const barisJab = JABATAN.map(([k, l]) => [l, jab[k] || 0]).filter(b => b[1]);
+  // Guru besar kehormatan ("Prof (HC)" pada nama) dipisah dari guru besar (pemilik 2026-12-23).
+  const nHC = Math.min(jab.guru_besar || 0, (D.dosen || []).filter(d => d.jabatan === 'Guru Besar' && /\(\s*H\.?C\.?\s*\)/i.test(d.nama_gelar || '')).length);
+  const nGB = (jab.guru_besar || 0) - nHC;
+  const barisJab = JABATAN.flatMap(([k, l]) => k === 'guru_besar' ? [[l, nGB], ['Guru Besar Kehormatan', nHC]] : [[l, jab[k] || 0]]).filter(b => b[1]);
   const daftarRek = [...rek].sort((a, b) => (b.tahun || 0) - (a.tahun || 0)).slice(0, 6).map(r =>
     `<li>${esc((r.nama_kegiatan || '').trim())}<small>${esc(r.dosen || '')} · ${esc(BENTUK[r.bentuk] || rapi(r.bentuk))} · ${esc(rapi(r.tingkat))} · ${esc(r.tahun || '')}</small></li>`).join('');
   const sDosen = bagian('dosen', 'Dosen', ['daftar.html?jenis=dosen', 'Daftar dosen'], `<div class="grid2">
-    ${kartu('Kualifikasi dan jabatan fungsional', `DTPS (dosen tetap program studi) yang mengajar pada tahun akademik berjalan${nTB > 0 ? `; ${nTB} dosen tetap lain sedang tugas belajar` : ''}`, `<div class="angka-k">
+    ${kartu('Kualifikasi dan jabatan akademik', `DTPS (dosen tetap program studi) yang mengajar pada tahun akademik berjalan${nTB > 0 ? `; ${nTB} dosen tetap lain sedang tugas belajar` : ''}`, `<div class="angka-k">
       <div><b>${N(nDosen)}</b><span>DTPS</span></div>
       ${dt.doktor != null ? `<div><b>${N(dt.doktor)}</b><span>bergelar doktor (${Math.round(100 * dt.doktor / (nDosen || 1))}% DTPS)</span></div>` : ''}
-      ${jab.guru_besar ? `<div><b>${N(jab.guru_besar)}</b><span>guru besar</span></div>` : ''}</div>${mendatar(barisJab)}`)}
+      ${nGB ? `<div><b>${N(nGB)}</b><span>guru besar</span></div>` : ''}${nHC ? `<div><b>${N(nHC)}</b><span>guru besar kehormatan</span></div>` : ''}</div>${mendatar(barisJab)}`)}
     ${kartu('Rekognisi dosen', 'Pembicara undangan, editor, penelaah, penghargaan', daftarRek ? `<ul class="daftar-r">${daftarRek}</ul>` : '')}
   </div>`);
 

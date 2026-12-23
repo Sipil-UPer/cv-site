@@ -9492,6 +9492,14 @@
    "kabar:2": "kabar/1iiz4pvQb4gk6ctIYSUMM8KcjQq5kt6Xu.jpg",
    "kabar:1": "kabar/1gNVV2eHTZY_cMrdd8UoMXKHIBGSc81a2.jpg"
   },
+  "tanpa_waktu_tunggu": true,
+  "tempat_praktikum": {
+   "41303": "laboratorium universitas",
+   "41310": "laboratorium universitas",
+   "51503": "laboratorium universitas",
+   "41317": "laboratorium fakultas",
+   "41309": "laboratorium komputer"
+  },
   "judul_en": {
    "kabar:5": "Public Lecture: Harbour Protection Structures and Structural Strengthening with FRP",
    "kabar:4": "Rainwater Harvesting System for SDN Barengkok II Elementary School",
@@ -9531,6 +9539,11 @@
     "judul": "Langkah pendaftaran dan pembayaran",
     "url": "https://universitaspertamina.ac.id/pendaftaran",
     "ket": "Tahapan daftar online, pembayaran seleksi lewat virtual account, dan informasi biaya yang dikirim lewat email konfirmasi."
+   },
+   {
+    "judul": "Biaya pendidikan",
+    "url": "https://universitaspertamina.ac.id/pendaftaran/biaya-pendidikan",
+    "ket": "Dasar penentuan biaya SPI menurut penghasilan orang tua, dan dokumen penghasilan yang dilampirkan saat mendaftar."
    },
    {
     "judul": "Daftar beasiswa",
