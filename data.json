@@ -9492,6 +9492,12 @@
    "kabar:2": "kabar/1iiz4pvQb4gk6ctIYSUMM8KcjQq5kt6Xu.jpg",
    "kabar:1": "kabar/1gNVV2eHTZY_cMrdd8UoMXKHIBGSc81a2.jpg"
   },
+  "judul_kabar": {
+   "kabar:5": "Kuliah Umum: Bangunan Pelindung Pelabuhan dan Perkuatan Struktur dengan FRP",
+   "kabar:4": "Sistem Panen Air Hujan untuk SDN Barengkok II",
+   "kabar:3": "Mengukur Debit Sungai Angke dan Sungai Bekasi",
+   "kabar:1": "Survei Pengguna LRT Jabodebek dan Transjakarta"
+  },
   "tagline": "Rekayasa teknik sipil yang inovatif untuk infrastruktur berkelanjutan, khususnya di bidang energi.",
   "kontak": {
    "address": "Jl. Teuku Nyak Arief, Simprug, Kebayoran Lama, Jakarta 12220",
@@ -9523,11 +9529,15 @@
    }
   ],
   "karier": [
-   "Industri infrastruktur",
-   "Konsultan konstruksi",
-   "Analis kontrol kualitas",
-   "Pengawas dan penyedia properti pemerintah",
-   "Manajer kontrol kualitas sistem"
+   "Kontraktor",
+   "Konsultan perencana dan pengawas",
+   "Instansi pemerintah",
+   "Perusahaan energi"
+  ],
+  "contoh_pekerjaan": [
+   "Perencana struktur",
+   "Pengawas proyek",
+   "Pengendali mutu"
   ],
   "faq": [
    {
