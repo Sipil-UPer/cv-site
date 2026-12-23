@@ -13,29 +13,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
 <style>
   /* Kinerja program studi (pemilik 2026-11-16): kerangka publik yang sama dengan halaman lain, angka per
      kelompok, dan grafik SVG tanpa pustaka luar. Warna grafik divalidasi (skill dataviz): dua kategori
      biru-3 + oranye; data berurutan satu rona biru, gelap = tingkat tertinggi. */
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
   .s1{--w:var(--biru-3)} .s2{--w:#eb6834}
-  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#4F86C6} .o4{--w:#8FB2DD}
-  .kepala{background:var(--biru);color:#fff}
-  .kepala-in{max-width:1120px;margin:0 auto;padding:38px 20px 30px;display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;justify-content:space-between}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--biru-m2)}
-  h1{font-family:var(--serif);font-size:clamp(30px,4.6vw,48px);margin:8px 0 6px;line-height:1.08}
-  .kepala p{margin:0;color:var(--biru-m4);max-width:620px}
+  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD}
+  .kepala-in{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;justify-content:space-between}
   .periode{display:inline-flex;border:1px solid rgba(255,255,255,.45)}
   .periode button{font:inherit;font-size:14px;background:transparent;color:#fff;border:0;padding:7px 14px;cursor:pointer}
   .periode button[aria-pressed="true"]{background:#fff;color:var(--biru);font-weight:600}
-  .ringkas{max-width:1120px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  .ringkas a{background:var(--biru-gelap);color:#fff;text-decoration:none;padding:14px 18px;border-left:1px solid rgba(255,255,255,.15)}
-  .ringkas a:hover{background:var(--biru)}
-  .ringkas b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1}
-  .ringkas span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--biru-m4)}
-  .ringkas small{display:block;font-size:12.5px;color:var(--biru-m2);margin-top:2px}
-  .isi{max-width:1120px;margin:0 auto;padding:8px 20px 50px}
+  .isi{max-width:var(--lebar);margin:0 auto;padding:8px 20px 50px}
   .bag{margin-top:34px}
   .bag-kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:12px}
   h2{font-family:var(--serif);font-size:28px;color:var(--biru);margin:0;padding-bottom:4px;border-bottom:3px solid var(--aksen)}
@@ -51,7 +42,7 @@
   .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:0 0 4px}
   .legenda i{display:inline-block;width:10px;height:10px;background:var(--w);margin-right:5px;border-radius:2px;vertical-align:-1px}
   svg.grafik{width:100%;height:auto;display:block;overflow:visible}
-  svg.grafik text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+  svg.grafik text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
   svg.grafik text.total{fill:var(--ink);font-weight:500}
   svg.grafik .bantu{stroke:var(--line);stroke-width:1}
   svg.grafik .dasar{stroke:var(--muted);stroke-width:1}
@@ -88,7 +79,8 @@
 .cpl-pub .cn{text-align:right;font-family:var(--mono)} .cpl-pub .cs{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
+<link rel="modulepreload" href="kerangka.js?v=52b73400">
+<link rel="modulepreload" href="mitra-publik.js?v=e3be4d4b">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -112,7 +104,7 @@
       <p>Dosen, publikasi, penelitian dan pengabdian, prestasi mahasiswa, serta kerja sama, dari data terverifikasi.</p></div>
     <div class="periode" role="group" aria-label="Periode">
       <button type="button" data-p="semua" aria-pressed="true">Semua tahun</button>
-      <button type="button" data-p="3ts" aria-pressed="false">3 TS terakhir</button>
+      <button type="button" data-p="3ts" aria-pressed="false">3 tahun akademik terakhir</button>
     </div>
   </div></div>
   <nav class="ringkas" id="ringkas" aria-label="Angka utama"><p class="kosong">Memuat…</p></nav>
@@ -137,7 +129,8 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=a953b5e8';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=52b73400';
+import { mitraPublik } from './mitra-publik.js?v=e3be4d4b';
 pasangKerangka({ aktif: 'kinerja' });
 
 const $ = id => document.getElementById(id);
@@ -228,28 +221,22 @@ function sumbu(...kumpulan){
   return Array.from({ length: akhir - awal + 1 }, (_, i) => awal + i);
 }
 
-// Mitra dari karya: nama tanpa beda huruf besar-kecil (sama dengan halaman Kerja sama).
-function mitra(xs){
-  const m = new Map();
-  xs.forEach(x => (x.mitra || []).forEach(t => { const k = (t.nama || '').trim().toLowerCase(); if (k && !m.has(k)) m.set(k, t.tingkat || ''); }));
-  (D.kerja_sama || []).forEach(k => { const n = (k.mitra || '').trim().toLowerCase(); if (n && !m.has(n)) m.set(n, k.tingkat === 'wilayah' ? 'wilayah_lokal' : k.tingkat || ''); });
-  return m;
-}
-
 function gambar(){
   const pub = saring(D.publikasi), keg = saring(D.kegiatan), pres = saring(D.prestasi_agregat), rek = saring(D.rekognisi),
         lua = saring(D.luaran_dosen), mhs = saring(D.mahasiswa_agregat);
   const pen = keg.filter(k => k.kategori === 'penelitian'), pkm = keg.filter(k => k.kategori === 'pkm');
   const dt = D.dtps || {}, nDosen = dt.jumlah || (D.dosen || []).length;
+  // Umum: dosen tetap termasuk yang tugas belajar (11). DTPS (10) = dasar persentase doktor (pemilik 2026-12-23).
+  const nTetap = dt.dosen_tetap || nDosen, nTB = nTetap - nDosen;
   const nPres = pres.reduce((a, b) => a + (b.jumlah || 0), 0);
-  const M = mitra([...pub, ...keg]);
+  const M = mitraPublik({ ...D, publikasi: pub, kegiatan: keg });
   const nIntl = [...M.values()].filter(t => t === 'internasional').length;
   const sdgSet = new Set([...pub, ...keg, ...lua].flatMap(k => k.sdgs || []));
   const scopus = pub.filter(p => /^scopus(_|$)/.test(p.indeksasi || '')).length;   // Q1-Q4 dan tanpa kuartil (153)
 
   // Angka utama, masing-masing menaut ke rinciannya.
   $('ringkas').innerHTML = [
-    [nDosen, 'Dosen tetap', dt.doktor != null && nDosen ? `${Math.round(100 * dt.doktor / nDosen)}% bergelar doktor` : '', '#dosen'],
+    [nTetap, 'Dosen tetap', nTB > 0 ? `termasuk ${nTB} tugas belajar` : '', '#dosen'],
     [pub.length, 'Publikasi', `${scopus} terindeks Scopus`, '#publikasi'],
     [pen.length, 'Penelitian', '', '#riset'],
     [pkm.length, 'Pengabdian', '', '#riset'],
@@ -264,9 +251,9 @@ function gambar(){
   const daftarRek = [...rek].sort((a, b) => (b.tahun || 0) - (a.tahun || 0)).slice(0, 6).map(r =>
     `<li>${esc((r.nama_kegiatan || '').trim())}<small>${esc(r.dosen || '')} · ${esc(BENTUK[r.bentuk] || rapi(r.bentuk))} · ${esc(rapi(r.tingkat))} · ${esc(r.tahun || '')}</small></li>`).join('');
   const sDosen = bagian('dosen', 'Dosen', ['daftar.html?jenis=dosen', 'Daftar dosen'], `<div class="grid2">
-    ${kartu('Kualifikasi dan jabatan fungsional', 'Dosen tetap program studi', `<div class="angka-k">
-      <div><b>${N(nDosen)}</b><span>dosen tetap</span></div>
-      ${dt.doktor != null ? `<div><b>${N(dt.doktor)}</b><span>bergelar doktor</span></div>` : ''}
+    ${kartu('Kualifikasi dan jabatan fungsional', `DTPS (dosen tetap program studi) yang mengajar pada tahun akademik berjalan${nTB > 0 ? `; ${nTB} dosen tetap lain sedang tugas belajar` : ''}`, `<div class="angka-k">
+      <div><b>${N(nDosen)}</b><span>DTPS</span></div>
+      ${dt.doktor != null ? `<div><b>${N(dt.doktor)}</b><span>bergelar doktor (${Math.round(100 * dt.doktor / (nDosen || 1))}% DTPS)</span></div>` : ''}
       ${jab.guru_besar ? `<div><b>${N(jab.guru_besar)}</b><span>guru besar</span></div>` : ''}</div>${mendatar(barisJab)}`)}
     ${kartu('Rekognisi dosen', 'Pembicara undangan, editor, penelaah, penghargaan', daftarRek ? `<ul class="daftar-r">${daftarRek}</ul>` : '')}
   </div>`);

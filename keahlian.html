@@ -12,24 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
-       font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px 90px}
+       font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--lebar);margin:0 auto;padding:0 20px 90px}
   a{color:var(--biru-2)}
-  .hero{position:relative;background:var(--biru);color:#fff;overflow:hidden;border-bottom:4px solid var(--merah)}
-  .hero-in{position:relative;max-width:960px;margin:0 auto;padding:30px 20px 0}
-  .balik{display:inline-flex;gap:7px;align-items:center;text-decoration:none;font-family:var(--mono);font-size:11px;
+  .balik{display:inline-flex;gap:7px;align-items:center;text-decoration:none;font-family:var(--mono);font-size:12px;
          letter-spacing:.1em;text-transform:uppercase;color:var(--biru-m2);margin-bottom:20px}
   .balik:hover{color:#fff}
-  h1{font-family:var(--serif);font-size:clamp(24px,4.2vw,34px);font-weight:600;letter-spacing:-.018em;margin:0;line-height:1.14;color:#fff}
-  .prodi{color:var(--biru-m4);font-size:14.5px;margin-top:7px}
-  .angka{display:flex;flex-wrap:wrap;margin-top:28px;border-top:1px solid rgba(255,255,255,.18)}
-  .angka div{flex:1 1 130px;padding:16px 18px 18px;border-right:1px solid rgba(255,255,255,.12)}
-  .angka div:last-child{border-right:0}
-  .angka b{display:block;font-family:var(--mono);font-size:28px;font-weight:400;line-height:1;color:#fff}
-  .angka span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--biru-m2);display:block;margin-top:8px}
   .tab{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 4px}
   .tab button{font:inherit;font-size:13.5px;padding:7px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;border-radius:2px}
   .tab button[aria-pressed="true"]{background:var(--biru);color:#fff;border-color:var(--biru)}
@@ -48,7 +40,7 @@
   .skor{float:right;font-family:var(--mono);font-size:12px;color:var(--muted)}
   ul.karya{margin:6px 0 0;padding-left:18px;font-size:13.5px}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:400;
+  th{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:400;
      padding:10px 10px 8px 0;border-bottom:1px solid var(--line)}
   td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
   td.num{font-family:var(--mono);text-align:right}
@@ -57,9 +49,10 @@
   textarea{width:100%;min-height:130px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
   .saring{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13.5px;margin:10px 0}
   footer{margin-top:50px;padding-top:20px;border-top:3px solid var(--biru);font-size:12.5px;color:var(--muted)}
+  .saring label,.saring select{max-width:100%}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
+<link rel="modulepreload" href="kerangka.js?v=52b73400">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -104,7 +97,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=a953b5e8';
+import { pasangKerangka } from './kerangka.js?v=52b73400';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Peta keahlian dosen (pemilik 2026-11-11; 60-patch-keahlian.sql). Publik, hanya data.json:
 // kata kunci dan bidang keahlian dari profil dosen (disetujui admin), topik OpenAlex
@@ -118,6 +111,8 @@ const $ = id => document.getElementById(id);
 // Nama dengan gelar bila diisi (pemilik 2026-11-19), dicari lewat slug.
 const namaGelar = x => (D?.dosen || []).find(d => d.slug === x.slug)?.nama_gelar || x.nama;
 let D = null, P = [], B = null, TAB = new URLSearchParams(location.search).get('tab') || 'cari';
+// Contoh penerapan di sektor energi per bidang (config field_themes); dulu di beranda, dipindah ke sini 2026-12-23.
+const KAITAN = {};
 // ?bidang=KODE (kartu bidang di beranda, 2026-12-07): Peta topik langsung tersaring ke bidang itu.
 const BIDANG = new URLSearchParams(location.search).get('bidang') || '';
 const namaTopik = k => B?.perKode.get(k)?.nama || k;
@@ -195,7 +190,7 @@ function gambarPetaBaku(){
   let bidangLalu = '';
   $('tPeta').innerHTML = xs.length ? `<table><thead><tr><th>Topik</th><th class="num">Dosen</th><th>Dosen yang memilih (angka = karya)</th>
       <th>Berkarya, belum memilih</th><th class="num">Karya</th></tr></thead><tbody>${xs.map(r => {
-        const b = r.bidang !== bidangLalu ? (bidangLalu = r.bidang, `<tr><td colspan="5"><b>${esc(B.bidang.find(x => x.kode === r.bidang)?.nama || r.bidang)}</b></td></tr>`) : '';
+        const b = r.bidang !== bidangLalu ? (bidangLalu = r.bidang, `<tr><td colspan="5"><b>${esc(B.bidang.find(x => x.kode === r.bidang)?.nama || r.bidang)}</b>${KAITAN[r.bidang] ? ` · ${esc(KAITAN[r.bidang])}` : ''}</td></tr>`) : '';
         return `${b}<tr><td>${esc(r.nama)}<br><span class="ket">${esc(r.nama_en)}</span></td>
           <td class="num${r.tunggal ? ' tunggal' : ''}">${r.pilih.length}</td><td>${sel(r)}</td><td class="ket">${selLain(r)}</td><td class="num">${r.nKarya}</td></tr>`;
       }).join('')}</tbody></table>` : '<p class="kosong">Tidak ada topik yang cocok dengan saringan.</p>';
@@ -265,6 +260,7 @@ fetch('data.json', {cache: 'no-cache'})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => {
     D = d; P = profilKeahlian(d); B = daftarBaku(d);
+    (d.situs?.tema_bidang || []).forEach(t => (t.bidang || []).forEach(b => { if (b.kaitan) KAITAN[b.kode] = b.kaitan; }));
     if (d.prodi) document.title = 'Kepakaran dosen — ' + ['Program Studi ' + d.prodi, d.institusi].filter(Boolean).join(' ');
     $('hProdi').textContent = [d.prodi, d.institusi].filter(Boolean).join(' · ');
     if (B) {

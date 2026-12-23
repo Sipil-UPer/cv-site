@@ -1,6 +1,6 @@
 // Kotak cari di menu ruang kerja (pemilik 2026-11-12; logika di cari.js). Dimuat menu.js saat
 // kotak pertama kali difokuskan, supaya halaman lain tidak ikut memuat indeks.
-import { cari, kelompokkan, indeksHalaman, indeksButir, indeksPublik, cariSupabase } from './cari.js?v=3f7044be';
+import { cari, kelompokkan, indeksHalaman, indeksButir, indeksPublik, cariSupabase } from './cari.js?v=4071a847';
 import { fiturAktif, halamanAktif } from './fitur.js?v=f77632b5';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

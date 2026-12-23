@@ -46,7 +46,6 @@
     }
    ],
    "kelompok": "TRN",
-   "nip": "119022",
    "nama_gelar": "Ir. Adita Utami, S.T., M.T.",
    "foto": "foto-profil/1ywaCtjC_Z7RQxeu4L3OHXKMFnAZw5AMp.jpg"
   },
@@ -73,7 +72,6 @@
    "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "STR",
-   "nip": "116038",
    "nama_gelar": "Dr. Ir. Arianta, IPM",
    "foto": "foto-profil/1SEsrPiUxVC45Jp-sE1VfVee3Vm2nXBB4.jpg"
   },
@@ -98,7 +96,6 @@
    "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "GEO",
-   "nip": "120011",
    "tautan": [
     {
      "label": "Google scholar",
@@ -144,7 +141,6 @@
    "kontak": true,
    "jabatan": "Asisten Ahli",
    "kelompok": "AIR",
-   "nip": "118003",
    "nama_gelar": "Fera Dwi Setyani, M.T.",
    "foto": "foto-profil/1a1YVJ_JaRE7H2KKsUVsiFYMFm3CdqgEe.jpg"
   },
@@ -195,7 +191,6 @@
    "kontak": true,
    "jabatan": "Asisten Ahli",
    "kelompok": "STR",
-   "nip": "119023",
    "nama_gelar": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
    "foto": "foto-profil/1OFLzKgyGTM__gfbVWEc66eCghfWo3mxZ.jpg"
   },
@@ -255,7 +250,6 @@
     }
    ],
    "kelompok": "MRK",
-   "nip": "122012",
    "nama_gelar": "Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng",
    "foto": "foto-profil/14AUypR1oemSOOvgKtZiiefgZo36Ubpq1.jpg"
   },
@@ -316,7 +310,6 @@
    "kontak": true,
    "jabatan": "Lektor",
    "kelompok": "AIR",
-   "nip": "118004",
    "tautan": [
     {
      "label": "HESLab (Hydro-Environmental System Lab)",
@@ -409,7 +402,6 @@
     }
    ],
    "kelompok": "TRN",
-   "nip": "116151",
    "nama_gelar": "Dr. Ir. Vani Arliani, ST, MT",
    "foto": "foto-profil/1ehPvswX9P8KA6chANwk40tvaKdQflJFL.jpg"
   },
@@ -439,7 +431,7 @@
    "nomor": "1",
    "halaman": null,
    "indeksasi": "sinta_5_6",
-   "doi": "https://doi.org/10.61293/anggapa.v5i1.950",
+   "doi": "10.61293/anggapa.v5i1.950",
    "url": null,
    "mitra": [
     {
@@ -471,7 +463,8 @@
      "peran": "penulis_pertama",
      "korespondensi": true
     }
-   ]
+   ],
+   "terbit": "2026-05-13"
   },
   {
    "judul": "Analisis Biaya Kemacetan Pada Simpang Jalan Raya Pos Pengumben Kota Jakarta Barat",
@@ -512,7 +505,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "sinta_5_6",
-   "doi": "https://doi.org/10.31284/j.jts.2026.v7i1.8894",
+   "doi": "10.31284/j.jts.2026.v7i1.8894",
    "url": "https://ejurnal.itats.ac.id/jts/article/view/8894",
    "mitra": [],
    "mahasiswa": 1,
@@ -539,7 +532,7 @@
    "nomor": "6",
    "halaman": " 4620-4629",
    "indeksasi": "scopus_q2",
-   "doi": "10.13189/cea.2026.140633 ",
+   "doi": "10.13189/cea.2026.140633",
    "url": "https://www.hrpub.org/journals/article_info.php?aid=16405",
    "mitra": [
     {
@@ -608,7 +601,8 @@
      "korespondensi": false,
      "luar": true
     }
-   ]
+   ],
+   "terbit": "2026-12"
   },
   {
    "judul": "Damage Detection in Concrete Beams through Cement-based Piezoelectric Composites Polarized under Low Electric Fields",
@@ -659,7 +653,8 @@
      "peran": "penulis_pertama",
      "korespondensi": true
     }
-   ]
+   ],
+   "terbit": "2026-06-01"
   },
   {
    "judul": "Development and Validation of GIS-Based Multi-Vulnerability Mapping for Floods and Landslides in Parung Panjang",
@@ -673,7 +668,7 @@
    "nomor": "02",
    "halaman": "294–302",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.32736/sisfokom.v15i02.2623",
+   "doi": "10.32736/sisfokom.v15i02.2623",
    "url": "https://jurnal.atmaluhur.ac.id/index.php/sisfokom/article/view/2623",
    "mitra": [
     {
@@ -705,7 +700,8 @@
      "peran": "anggota",
      "korespondensi": false
     }
-   ]
+   ],
+   "terbit": "2026-04-01"
   },
   {
    "judul": "Evaluasi PotensiTerjadinyaVeer Offpada area Rapid Exit Taxiwaydi Bandara Internasional Minangkabau dengan Forecastingdi Tahun 2044",
@@ -747,7 +743,8 @@
      "peran": "penulis_pertama",
      "korespondensi": true
     }
-   ]
+   ],
+   "terbit": "2026-09-30"
   },
   {
    "judul": "GSMaP Indonesia Data Repository: Processed NetCDF Archive of GSMaP Products for Indonesia",
@@ -788,7 +785,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.33474/jipemas.v9i2.24930",
+   "doi": "10.33474/jipemas.v9i2.24930",
    "url": "https://riset.unisma.ac.id/index.php/jipemas/article/view/24930",
    "mitra": [],
    "mahasiswa": 0,
@@ -852,7 +849,7 @@
    "nomor": "2",
    "halaman": "1-10",
    "indeksasi": "sinta_1_2",
-   "doi": "doi.org/10.9744/ced.28.1.1-10",
+   "doi": "10.9744/ced.28.1.1-10",
    "url": "https://ced.petra.ac.id/index.php/civ/article/view/30370",
    "mitra": [
     {
@@ -894,7 +891,8 @@
      "korespondensi": false,
      "luar": true
     }
-   ]
+   ],
+   "terbit": "2026-03-01"
   },
   {
    "judul": "Inhibiting Factors of Engineering Consultant",
@@ -908,7 +906,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "scopus_q4",
-   "doi": "https://link.springer.com/chapter/10.1007/978-3-032-18451-1_26",
+   "doi": "10.1007/978-3-032-18451-1_26",
    "url": "https://link.springer.com/chapter/10.1007/978-3-032-18451-1_26",
    "mitra": [],
    "mahasiswa": 0,
@@ -935,7 +933,7 @@
    "nomor": null,
    "halaman": "47–57",
    "indeksasi": "tidak_terindeks",
-   "doi": "doi:10.4028/p-yrw5zA",
+   "doi": "10.4028/p-yrw5zA",
    "url": null,
    "mitra": [],
    "mahasiswa": 0,
@@ -977,7 +975,7 @@
    "nomor": "1",
    "halaman": "76–85",
    "indeksasi": "scopus_q3",
-   "doi": "https://doi.org/10.5109/7405129  ",
+   "doi": "10.5109/7405129",
    "url": "https://catalog.lib.kyushu-u.ac.jp/opac_detail_md/?lang=1&amode=MD100000&bibid=7405129",
    "mitra": [
     {
@@ -1009,7 +1007,8 @@
      "peran": "penulis_pertama",
      "korespondensi": true
     }
-   ]
+   ],
+   "terbit": "2026-03"
   },
   {
    "judul": "Monitoring Compressive Strength Development of Mortar Using Cement-Based Piezoelectric Composite Under Low Electric Field Polarization",
@@ -1060,7 +1059,8 @@
      "peran": "penulis_pertama",
      "korespondensi": false
     }
-   ]
+   ],
+   "terbit": "2026-05-01"
   },
   {
    "judul": "Quantifying Corrosion Impact on Aging Offshore Platforms Using Nonlinear Pushover Analysis",
@@ -1074,7 +1074,7 @@
    "nomor": null,
    "halaman": "392–403",
    "indeksasi": "scopus_q4",
-   "doi": "https://doi.org/10.1007/978-3-032-18451-1_29",
+   "doi": "10.1007/978-3-032-18451-1_29",
    "url": "https://link.springer.com/chapter/10.1007/978-3-032-18451-1_29",
    "mitra": [],
    "mahasiswa": 1,
@@ -1193,7 +1193,8 @@
      "peran": "anggota",
      "korespondensi": false
     }
-   ]
+   ],
+   "terbit": "2026-05-08"
   },
   {
    "judul": "Youth Empowerment for Smart Village Using Solar Energy and IoT in Cibarengkok: Pemberdayaan Karang Taruna Cibarengkok melalui Panel Surya dan IoT untuk Pengembangan Smart Village",
@@ -1207,7 +1208,7 @@
    "nomor": "1",
    "halaman": "219–227",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.31849/dinamisia.v10i1.29548",
+   "doi": "10.31849/dinamisia.v10i1.29548",
    "url": "https://journal.unilak.ac.id/index.php/dinamisia/article/view/29548/9042",
    "mitra": [
     {
@@ -1239,7 +1240,8 @@
      "peran": "anggota",
      "korespondensi": false
     }
-   ]
+   ],
+   "terbit": "2026-02-11"
   },
   {
    "judul": " Quantitative risk-based inspection analysis for assessing offshore structure",
@@ -1299,7 +1301,7 @@
    "nomor": "1",
    "halaman": "21–25",
    "indeksasi": "tidak_terindeks",
-   "doi": "https://doi.org/10.64472/jciet.v1i1.5",
+   "doi": "10.64472/jciet.v1i1.5",
    "url": "https://novamindpress.org/index.php/JCIET/article/view/5",
    "mitra": [
     {
@@ -1331,7 +1333,8 @@
      "peran": "penulis_pertama",
      "korespondensi": true
     }
-   ]
+   ],
+   "terbit": "2025-07-11"
   },
   {
    "judul": "Empowering Smart Village through Solar-Powered IoT Systems: A Case Study on Rural Electrification and Water Management in Indonesia",
@@ -1391,7 +1394,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "sinta_5_6",
-   "doi": "https://doi.org/10.31284/j.jts.2024.v5i2.6448",
+   "doi": "10.31284/j.jts.2024.v5i2.6448",
    "url": "https://ejurnal.itats.ac.id/jts/article/view/6448",
    "mitra": [],
    "mahasiswa": 1,
@@ -1477,7 +1480,8 @@
      "peran": "anggota",
      "korespondensi": false
     }
-   ]
+   ],
+   "terbit": "2026-02"
   },
   {
    "judul": "Pemanfaatan Kincir Angin Sebagai Sumber Listrik Pompa Fertilisasi Air Bersih dan Akses Penerangan di Desa Tanjung Seteko Kabupaten Ogan Ilir",
@@ -1491,7 +1495,7 @@
    "nomor": "1",
    "halaman": "37–44",
    "indeksasi": "tidak_terindeks",
-   "doi": "https://doi.org/10.52958/abdikom.v3i1.10355",
+   "doi": "10.52958/abdikom.v3i1.10355",
    "url": "https://ejournal.upnvj.ac.id/abdikom/article/view/10355",
    "mitra": [
     {
@@ -1537,7 +1541,7 @@
    "nomor": null,
    "halaman": "3–16",
    "indeksasi": "tidak_terindeks",
-   "doi": "https://doi.org/10.4028/p-iI3FNz",
+   "doi": "10.4028/p-iI3FNz",
    "url": "https://www.scientific.net/MSF.1154.3",
    "mitra": [],
    "mahasiswa": 0,
@@ -1583,7 +1587,7 @@
    "nomor": "4",
    "halaman": "2058–2069",
    "indeksasi": "scopus_q3",
-   "doi": "https://doi.org/10.5109/7402637",
+   "doi": "10.5109/7402637",
    "url": "https://catalog.lib.kyushu-u.ac.jp/opac_detail_md/?lang=0&amode=MD100000&bibid=7402637",
    "mitra": [
     {
@@ -1685,7 +1689,7 @@
    "nomor": "1",
    "halaman": "22–29",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.31961/gradasi.v8i1.2338",
+   "doi": "10.31961/gradasi.v8i1.2338",
    "url": "https://ejurnal.poliban.ac.id/index.php/Teknik_Sipil/article/view/2338",
    "mitra": [],
    "mahasiswa": 0,
@@ -1798,7 +1802,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "sinta_5_6",
-   "doi": "https://doi.org/10.31284/j.jts.2024.v5i1.5848",
+   "doi": "10.31284/j.jts.2024.v5i1.5848",
    "url": "https://ejurnal.itats.ac.id/jts/article/view/5848",
    "mitra": [],
    "mahasiswa": 2,
@@ -1967,7 +1971,7 @@
    "nomor": "2",
    "halaman": "209–221",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.33366/rekabuana.v8i2.5143",
+   "doi": "10.33366/rekabuana.v8i2.5143",
    "url": "https://jurnal.unitri.ac.id/index.php/rekabuana/article/view/5143",
    "mitra": [
     {
@@ -2231,7 +2235,7 @@
    "nomor": "2",
    "halaman": "92-99",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.25139/jprs.v6i2.6102",
+   "doi": "10.25139/jprs.v6i2.6102",
    "url": "https://ejournal.unitomo.ac.id/index.php/gestram/article/view/6102",
    "mitra": [
     {
@@ -2286,7 +2290,7 @@
    "nomor": "3",
    "halaman": "189–198",
    "indeksasi": "sinta_3_4",
-   "doi": "https://doi.org/10.33084/mits.v11i3.4900",
+   "doi": "10.33084/mits.v11i3.4900",
    "url": "https://journal.umpr.ac.id/index.php/mits/article/view/4900",
    "mitra": [],
    "mahasiswa": 1,
@@ -2634,7 +2638,7 @@
    "nomor": "108",
    "halaman": null,
    "indeksasi": "scopus_q3",
-   "doi": "https://doi.org/10.21660/2023.108.3734 ",
+   "doi": "10.21660/2023.108.3734",
    "url": "https://geomatejournal.com/geomate/article/view/3734",
    "mitra": [
     {
@@ -2731,7 +2735,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": "sinta_5_6",
-   "doi": "https://doi.org/10.31284/j.jts.2023.v4i2.5042",
+   "doi": "10.31284/j.jts.2023.v4i2.5042",
    "url": "https://ejurnal.itats.ac.id/jts/article/view/5042",
    "mitra": [],
    "mahasiswa": 1,
@@ -2838,7 +2842,7 @@
    "nomor": null,
    "halaman": null,
    "indeksasi": null,
-   "doi": "https://doi.org/10.2991/978-94-6463-134-0_53",
+   "doi": "10.2991/978-94-6463-134-0_53",
    "url": "https://www.atlantis-press.com/proceedings/mest-22/125985996",
    "mitra": [
     {
@@ -9477,6 +9481,14 @@
   }
  },
  "situs": {
+  "kalimat_beranda": "Struktur, sumber daya air, transportasi, geoteknik, dan manajemen konstruksi, dengan kekhasan infrastruktur energi.",
+  "foto_kabar": {
+   "kabar:5": "kabar/1Ri0CN4Gyi_ptUZFl-n7TUyvQqdkn9Pao.jpg",
+   "kabar:4": "kabar/1lgq7jyh-UAcXjSfheqkXixmx8KejPCss.jpg",
+   "kabar:3": "kabar/1e_3DXtRLDpfUZipEnmLY2liCivk8HApF.jpg",
+   "kabar:2": "kabar/1iiz4pvQb4gk6ctIYSUMM8KcjQq5kt6Xu.jpg",
+   "kabar:1": "kabar/1gNVV2eHTZY_cMrdd8UoMXKHIBGSc81a2.jpg"
+  },
   "tagline": "Rekayasa teknik sipil yang inovatif untuk infrastruktur berkelanjutan, khususnya di bidang energi.",
   "kontak": {
    "address": "Jl. Teuku Nyak Arief, Simprug, Kebayoran Lama, Jakarta 12220",
@@ -9521,7 +9533,7 @@
    },
    {
     "tanya": "Berapa lama masa studi dan berapa sks yang harus ditempuh?",
-    "jawab": "Program sarjana (S1) dirancang untuk 8 semester. Pada Kurikulum 2026 mahasiswa menempuh 147 sks: 135 sks mata kuliah wajib dan 12 sks mata kuliah pilihan. Lulusan bergelar Sarjana Teknik (S.T.)."
+    "jawab": "Program sarjana (S1) dirancang untuk 8 semester. Pada Kurikulum 2026 mahasiswa menempuh 146 sks: 134 sks mata kuliah wajib dan 12 sks mata kuliah pilihan. Lulusan bergelar Sarjana Teknik (S.T.)."
    },
    {
     "tanya": "Apa kekhasan Teknik Sipil Universitas Pertamina?",
@@ -9545,7 +9557,7 @@
    },
    {
     "tanya": "Laboratorium apa saja yang tersedia?",
-    "jawab": "Praktikum dan penelitian didukung Laboratorium Transportasi dan Rekayasa Jalan, Laboratorium Mekanika Tanah, serta Laboratorium Struktur (Bahan dan Konstruksi). Uraiannya ada di halaman Laboratorium."
+    "jawab": "Praktikum dan penelitian didukung Laboratorium Mekanika Tanah, Laboratorium Rekayasa Transportasi, dan Laboratorium Teknologi Bahan. Uraiannya ada di halaman Laboratorium."
    },
    {
     "tanya": "Bagaimana cara mendaftar, berapa biayanya, dan adakah beasiswa?",
@@ -9557,9 +9569,9 @@
    }
   ],
   "laboratorium": [
-   "Laboratorium Transportasi dan Rekayasa Jalan",
    "Laboratorium Mekanika Tanah",
-   "Laboratorium Struktur (Bahan dan Konstruksi)"
+   "Laboratorium Rekayasa Transportasi",
+   "Laboratorium Teknologi Bahan"
   ],
   "tema_bidang": [
    {
@@ -9945,7 +9957,7 @@
   ],
   "kuis": [
    {
-    "tanya": "Saat melihat sebuah kota, apa yang paling membuatmu penasaran?",
+    "tanya": "Saat melihat sebuah kota, hal apa yang paling menarik perhatian Anda?",
     "pilihan": [
      {
       "teks": "Bagaimana gedung tinggi dan jembatan bisa berdiri kokoh",
@@ -9980,7 +9992,7 @@
     ]
    },
    {
-    "tanya": "Kegiatan mana yang paling ingin kamu coba?",
+    "tanya": "Kegiatan mana yang paling ingin Anda coba?",
     "pilihan": [
      {
       "teks": "Menguji kekuatan beton dan baja sampai patah",
@@ -10015,7 +10027,7 @@
     ]
    },
    {
-    "tanya": "Masalah mana yang paling ingin kamu bantu selesaikan?",
+    "tanya": "Masalah mana yang paling ingin Anda bantu selesaikan?",
     "pilihan": [
      {
       "teks": "Bangunan yang tidak tahan gempa",
@@ -10050,7 +10062,7 @@
     ]
    },
    {
-    "tanya": "Infrastruktur energi mana yang paling menarik bagimu?",
+    "tanya": "Infrastruktur energi mana yang paling menarik bagi Anda?",
     "pilihan": [
      {
       "teks": "Anjungan lepas pantai, pipa bawah laut, dan bangunan terapung",
@@ -10085,7 +10097,7 @@
     ]
    },
    {
-    "tanya": "Kamu paling menikmati pekerjaan yang ...",
+    "tanya": "Pekerjaan mana yang paling Anda nikmati?",
     "pilihan": [
      {
       "teks": "menghitung dan menggambar rancangan secara teliti",
@@ -10120,7 +10132,8 @@
     ]
    }
   ],
-  "aturan_pilihan": "Setiap mahasiswa wajib mengambil 2 mata kuliah pilihan sesuai bidang peminatan topik tugas akhirnya.",
+  "aturan_pilihan": "Mahasiswa mengambil 12 sks mata kuliah pilihan mulai semester VI, termasuk 2 mata kuliah sesuai bidang peminatan topik tugas akhirnya.",
+  "pilihan_sks": 12,
   "peminatan_lain": [
    {
     "kode": "UMUM",
@@ -10971,6 +10984,10 @@
  },
  "testimoni": [],
  "kalender": [],
+ "terbit": {
+  "lowongan": 0,
+  "survei": 0
+ },
  "prestasi_agregat": [
   {
    "tahun": 2026,

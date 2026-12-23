@@ -16,6 +16,10 @@ const angka = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).
 const diTS = (xs, ts) => (xs || []).filter(x => +x.tahun_ts === +ts);
 const ta = ts => `${ts - 1}/${ts}`;
 const rapi = s => String(s || '').replace(/_/g, ' ');
+// Kode indeksasi -> nama resmi; tanpa indeksasi memakai tingkatnya.
+const INDEKS = { scopus_q1: 'Scopus Q1', scopus_q2: 'Scopus Q2', scopus_q3: 'Scopus Q3', scopus_q4: 'Scopus Q4', scopus: 'Scopus', wos: 'Web of Science',
+  sinta_1_2: 'SINTA 1–2', sinta_3_4: 'SINTA 3–4', sinta_5_6: 'SINTA 5–6', tidak_terindeks: 'Tidak terindeks' };
+const mutu = x => INDEKS[x.indeksasi] || kapital(x.indeksasi || x.tingkat);
 const kapital = s => { const t = rapi(s); return t.charAt(0).toUpperCase() + t.slice(1); };
 const BULAN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 /** TS 1 September s.d. 31 Agustus (sama dengan bangun.py): bulan >= 9 masuk TS tahun berikutnya. */
@@ -50,6 +54,8 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   let no = 0;
   const h1 = t => out.push({ h: 1, t: `${++no}. ${t}` }), h2 = t => out.push({ h: 2, t });
   const p = (t, i = false) => out.push({ p: t, i }), tb = rows => out.push({ tabel: rows });
+  // Bagian tanpa data: kalimat biasa di laporan admin; pada versi publik dilipat menjadi satu catatan (lipatKosong).
+  const kosong = t => out.push({ p: t, i: true, kosong: true });
   const gr = grafik => { if (grafik.kategori.length >= 2 && grafik.seri.some(s => s.nilai.some(v => +v > 0))) out.push({ grafik }); };
   const A = D.akreditasi || {};
   out.push({ sampul: ['LAPORAN KINERJA TAHUNAN PROGRAM STUDI',[D.prodi, D.institusi].filter(Boolean).join(' '),
@@ -72,10 +78,12 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
 
   // 1. Ringkasan
   h1('Ringkasan kinerja');
-  tb([['Aspek', kal ? `Tahun ${ts}` : `TS ${ta(ts)}`, 'Keterangan'],
+  const barisRingkas = [['Aspek', kal ? `Tahun ${ts}` : `TS ${ta(ts)}`, 'Keterangan'],
     ['Mahasiswa aktif', angka(taRow?.mahasiswa_aktif), catTS],
     ['Mahasiswa baru', angka(baru?.masuk), baru ? `angkatan ${baru.tahun_masuk}` : 'data kohort belum ada'],
-    ['Dosen tetap (DTPS)', angka(dt.jumlah), `${angka(dt.doktor)} bergelar doktor (data terkini)`],
+    publik && dt.dosen_tetap != null
+      ? ['Dosen tetap', angka(dt.dosen_tetap), `${angka(dt.jumlah)} DTPS (dosen tetap program studi yang mengajar pada tahun akademik berjalan), ${angka(dt.doktor)} bergelar doktor (data terkini)`]
+      : ['Dosen tetap (DTPS)', angka(dt.jumlah), `${angka(dt.doktor)} bergelar doktor (data terkini)`],
     ['Publikasi', angka(pub.length), `${pub.filter(x => /^(scopus|wos)/.test(x.indeksasi || '')).length} terindeks Scopus/WoS`],
     ['Penelitian', angka(keg.filter(k => k.kategori === 'penelitian').length), ''],
     ['Pengabdian kepada masyarakat', angka(keg.filter(k => k.kategori === 'pkm').length), ''],
@@ -86,7 +94,10 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     ['Kegiatan prodi (kabar)', angka(kabar.length), 'kuliah tamu, kunjungan, survei lapangan, dan sejenisnya'],
     ['Survei kepuasan', angka(survei.length), survei.length ? `${angka(survei.reduce((a, s) => a + +s.n, 0))} responden (rekap terbit)` : 'belum ada rekap terbit'],
     ['Lulusan terlacak (tracer)', tr ? `${angka(tr.terlacak)} dari ${angka(tr.lulusan)}` : '—',
-      tr ? `lulusan ${tr.tahun_lulus}; rata-rata waktu tunggu ${angka(tr.waktu_tunggu_bulan)} bulan` : 'belum ada tracer lulusan TS-1']]);
+      tr ? `lulusan ${tr.tahun_lulus}; rata-rata waktu tunggu ${angka(tr.waktu_tunggu_bulan)} bulan` : 'belum ada tracer lulusan TS-1']];
+  // Versi publik: baris tanpa data atau bernilai 0 masuk catatan di akhir laporan, bukan tabel.
+  const isiBaris = r => !['0', '—'].includes(r[1]), takAda = publik ? barisRingkas.slice(1).filter(r => !isiBaris(r)).map(r => r[0]) : [];
+  tb(publik ? [barisRingkas[0], ...barisRingkas.slice(1).filter(isiBaris)] : barisRingkas);
 
   // Tren lima periode terakhir (sampai periode laporan): karya dosen.
   const lima = [4, 3, 2, 1, 0].map(k => +ts - k);
@@ -102,13 +113,16 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   const kohort = (A.kohort || []).filter(x => +x.tahun_masuk <= (kal ? +ts : +ts - 1)).sort((a, b) => +b.tahun_masuk - +a.tahun_masuk).slice(0, 7);
   if (kohort.length) {
     h2('Kohort mahasiswa');
+    // Versi publik: 0 pada angkatan yang belum mencapai masa studi itu ditulis "belum", bukan 0.
+    const lulus = (v, k, thn) => publik && !+v && +ts < +k.tahun_masuk + thn ? 'belum' : angka(v);
     tb([['Tahun masuk', 'Mahasiswa baru', 'Lulus', 'Lulus 3,5–4,5 tahun', 'Lulus 4,5–5,5 tahun', 'Lulus > 5,5 tahun'],
-      ...kohort.map(k => [String(k.tahun_masuk), angka(k.masuk), angka(k.lulus), angka(k.lulus_3_5_sd_4_5), angka(k.lulus_4_5_sd_5_5),
-        angka((+k.lulus_5_5_sd_6_5 || 0) + (+k.lulus_6_5_sd_8 || 0))])]);
+      ...kohort.map(k => [String(k.tahun_masuk), angka(k.masuk), lulus(k.lulus, k, 4), lulus(k.lulus_3_5_sd_4_5, k, 4), lulus(k.lulus_4_5_sd_5_5, k, 5),
+        lulus((+k.lulus_5_5_sd_6_5 || 0) + (+k.lulus_6_5_sd_8 || 0), k, 6)])]);
+    if (publik && kohort.some(k => !+k.lulus && +ts < +k.tahun_masuk + 4)) p('"Belum" berarti angkatan tersebut belum mencapai masa studi yang dimaksud.', true);
     const naik = [...kohort].reverse();
     gr({ judul: 'Mahasiswa baru dan lulusan per angkatan', jenis: 'kolom', kategori: naik.map(k => String(k.tahun_masuk)),
       seri: [{ nama: 'Mahasiswa baru', nilai: naik.map(k => +k.masuk || 0) }, { nama: 'Lulus', nilai: naik.map(k => +k.lulus || 0) }] });
-  } else p('Data kohort belum ada.', true);
+  } else kosong('Data kohort belum ada.');
   h2(`Tracer study lulusan ${ts - 1}`);
   if (tr) {
     const kerja = (+tr.wt_kurang_3 || 0) + (+tr.wt_3_18 || 0) + (+tr.wt_lebih_18 || 0);
@@ -120,7 +134,7 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
       ['Tempat kerja internasional / nasional / wilayah', `${angka(tr.kerja_internasional)} / ${angka(tr.kerja_nasional)} / ${angka(tr.kerja_wilayah)}`]]);
     gr({ judul: `Waktu tunggu kerja lulusan ${tr.tahun_lulus}`, jenis: 'batang', kategori: ['< 3 bulan', '3–18 bulan', '> 18 bulan'],
       seri: [{ nama: 'Lulusan', nilai: [+tr.wt_kurang_3 || 0, +tr.wt_3_18 || 0, +tr.wt_lebih_18 || 0] }] });
-  } else p(`Belum ada data tracer study lulusan ${ts - 1}.`, true);
+  } else kosong(`Belum ada data tracer study lulusan ${ts - 1}.`);
 
   // 3. Prestasi
   h1('Prestasi mahasiswa');
@@ -132,7 +146,8 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     tb([['Kegiatan', 'Tingkat', 'Capaian', 'Mahasiswa'], ...prestasi.map(x => [
       [x.kegiatan, x.penyelenggara].filter(Boolean).join(' — '), kapital(x.tingkat), x.capaian || '',
       (x.mahasiswa || []).join(', ')])]);
-  } else p(presAgr ? `${presAgr} prestasi tercatat pada ${PER}.` : 'Belum ada prestasi yang tercatat.', true);
+  } else if (presAgr) p(`${presAgr} prestasi tercatat pada ${PER}.`, true);
+  else kosong('Belum ada prestasi yang tercatat.');
 
   // 4. Kepuasan
   h1('Kepuasan pemangku kepentingan');
@@ -142,7 +157,7 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
       [labelKelompok(s.kelompok), s.judul || '', angka(s.n), angka(rk.rerata), rk.puas == null ? '—' : `${angka(rk.puas)}%`])]);
     const bawah = rks.flatMap(([s, rk]) => aspekTindakLanjut(rk, s).map(a => `${labelKelompok(s.kelompok)}, ${a.label} (${a.alasan.join('; ')})`));
     p(bawah.length ? `Aspek di bawah ambang yang ditindaklanjuti: ${bawah.join('; ')}.` : 'Semua aspek berada di atas ambang (% puas ≥ 75 dan rerata ≥ 3).');
-  } else p(`Belum ada rekap survei kepuasan ${PER} yang diterbitkan.`, true);
+  } else kosong(`Belum ada rekap survei kepuasan ${PER} yang diterbitkan.`);
   const peng = diTS(A.kepuasan, ts);
   if (peng.length) {
     h2(`Kepuasan pengguna lulusan (Tabel 6.g.2)${kal ? `, ${catTS}` : ''}`);
@@ -271,7 +286,7 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
       return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
     gr({ judul: 'Tingkat kepentingan dan penguasaan CPL (skala 1–5)', jenis: 'kolom', kategori: kodeCpl.map(k => `CPL-${k}`),
       seri: [{ nama: 'Penting', nilai: kodeCpl.map(k => rr(k, 'penting')) }, { nama: 'Dikuasai', nilai: kodeCpl.map(k => rr(k, 'kuasai')) }] });
-  } else p('Belum ada survei dengan pertanyaan CPL yang rekapnya diterbitkan pada periode ini.', true);
+  } else kosong('Belum ada survei dengan pertanyaan CPL yang rekapnya diterbitkan pada periode ini.');
 
   // 6. IKU/IKT (admin)
   if (!publik) {
@@ -303,7 +318,8 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   h1('Kontribusi pada SDGs');
   const karya = [...pub, ...keg, ...lua];
   const sdg = SDGS.map(([n, nama]) => [n, nama, karya.filter(k => (k.sdgs || []).includes(n)).length]).filter(x => x[2]);
-  p(`${karya.filter(k => (k.sdgs || []).length).length} dari ${karya.length} karya ${PER} terkait SDGs.`);
+  if (!karya.length) kosong('Belum ada karya terverifikasi.');
+  else p(`${karya.filter(k => (k.sdgs || []).length).length} dari ${karya.length} karya ${PER} terkait SDGs.`);
   if (sdg.length) {
     tb([['SDG', 'Tujuan', 'Jumlah karya'], ...sdg.map(([n, nama, j]) => [String(n), nama, angka(j)])]);
     gr({ judul: `Karya per SDG, ${PER}`, jenis: 'batang', kategori: sdg.map(([n, nama]) => `${n}. ${nama}`.slice(0, 38)),
@@ -313,22 +329,22 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
   // Kegiatan prodi
   h1('Kegiatan program studi');
   if (kabar.length) tb([['Tanggal', 'Kegiatan', 'Jenis', 'Tempat'], ...kabar.map(k => [tglPendek(k.tanggal), k.judul || '', kapital(k.jenis), k.tempat || ''])]);
-  else p('Belum ada kabar kegiatan yang diterbitkan pada periode ini.', true);
+  else kosong('Belum ada kabar kegiatan yang diterbitkan pada periode ini.');
 
   // Karya
   h1('Publikasi');
   if (pub.length) {
-    const idx = [...new Set(pub.map(x => rapi(x.indeksasi || x.tingkat) || 'lainnya'))];
-    gr({ judul: `Publikasi per indeksasi/tingkat, ${PER}`, jenis: 'batang', kategori: idx.map(kapital),
-      seri: [{ nama: 'Publikasi', nilai: idx.map(t => pub.filter(x => (rapi(x.indeksasi || x.tingkat) || 'lainnya') === t).length) }] });
+    const idx = [...new Set(pub.map(x => mutu(x) || 'Lainnya'))];
+    gr({ judul: `Publikasi per indeksasi/tingkat, ${PER}`, jenis: 'batang', kategori: idx,
+      seri: [{ nama: 'Publikasi', nilai: idx.map(t => pub.filter(x => (mutu(x) || 'Lainnya') === t).length) }] });
   }
   if (pub.length) tb([['Judul', 'Terbitan', 'Indeksasi/tingkat', 'Penulis'], ...pub.map(x => [x.judul, x.terbitan || '',
-    rapi(x.indeksasi || x.tingkat), (x.penulis || []).map(a => a.nama).join(', ')])]);
-  else p('Belum ada publikasi terverifikasi.', true);
+    mutu(x), (x.penulis || []).map(a => a.nama).join(', ')])]);
+  else kosong('Belum ada publikasi terverifikasi.');
   h1('Penelitian dan pengabdian kepada masyarakat');
   if (keg.length) tb([['Judul', 'Jenis', 'Skema', 'Tim'], ...keg.map(k => [k.judul, k.kategori === 'pkm' ? 'PkM' : 'Penelitian',
     k.skema || '', (k.penulis || []).map(a => a.nama).join(', ')])]);
-  else p('Belum ada kegiatan terverifikasi.', true);
+  else kosong('Belum ada kegiatan terverifikasi.');
 
   if (!publik) {
     h1('Kesiapan akreditasi');
@@ -349,6 +365,30 @@ export function susunLaporan(C, { publik = false, kalender = false } = {}){
     }
     p('[Isi: hasil rapat tinjauan manajemen, rencana tindak lanjut, dan penanggung jawabnya.]', true);
   }
+  return publik ? lipatKosong(out, takAda) : out;
+}
+
+/** Versi publik (pemilik 2026-12-23): bagian yang hanya berisi kalimat "belum ada" dibuang, nomor bagian diurutkan ulang, dan
+ *  namanya (beserta baris ringkasan yang kosong) disebut dalam satu catatan di akhir. */
+function lipatKosong(bloks, takAda){
+  const buang = new Set(), nama = [], tanpaNo = t => t.replace(/^\d+\. /, '');
+  const potong = level => bloks.forEach((b, i) => {
+    if (b.h !== level || buang.has(b)) return;
+    const isi = [];
+    for (let j = i + 1; j < bloks.length && !(bloks[j].h && bloks[j].h <= level); j++) if (!buang.has(bloks[j])) isi.push(bloks[j]);
+    if (isi.some(x => !x.kosong)) return;
+    [b, ...isi].forEach(x => buang.add(x));
+    nama.push(tanpaNo(b.t));
+  });
+  potong(2); potong(1);
+  let no = 0;
+  const out = bloks.filter(b => !buang.has(b)).map(b => b.h === 1 ? { ...b, t: `${++no}. ${tanpaNo(b.t)}` } : b);
+  // Baris ringkasan yang sudah diwakili nama bagiannya tidak disebut dua kali.
+  const WAKIL = { 'Kegiatan prodi (kabar)': /^Kegiatan program studi/, 'Survei kepuasan': /^Kepuasan/, 'Prestasi mahasiswa': /^Prestasi/, Publikasi: /^Publikasi/,
+    Penelitian: /^Penelitian/, 'Pengabdian kepada masyarakat': /^Penelitian/, 'Lulusan terlacak (tracer)': /^Tracer/ };
+  const lain = takAda.filter(t => !(WAKIL[t] && nama.some(n => WAKIL[t].test(n))));
+  const semua = [...lain, ...nama].map(t => /^(CPL|HKI)/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+  if (semua.length) out.push({ p: `Belum ada data tercatat pada periode ini untuk: ${semua.join('; ')}.`, i: true });
   return out;
 }
 

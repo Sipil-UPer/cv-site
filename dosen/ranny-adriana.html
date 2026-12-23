@@ -20,22 +20,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tema.css?v=64bac1d7">
+<link rel="stylesheet" href="../publik.css?v=64bac1d7">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--biru-2)}
-.lewati{position:absolute;left:-999px}.lewati:focus{left:8px;top:8px;background:#fff;padding:8px 12px;z-index:9}
-.hero{background:var(--biru);color:#fff;border-bottom:4px solid var(--merah)}
-.hero-in{max-width:1080px;margin:0 auto;padding:22px 20px 34px}
 .atas{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.jejak{font-size:13px;color:var(--biru-m3);margin:14px 0 26px}
+.jejak{font-size:13.5px;color:var(--biru-m3);margin:0 0 20px}
 .jejak a{color:var(--biru-m3);text-decoration:none}.jejak a:hover{color:#fff;text-decoration:underline}
 .profil{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .avatar{width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;background:#fff;color:var(--biru);
   font-family:var(--serif);font-size:40px;font-weight:700;box-shadow:0 0 0 5px rgba(255,255,255,.18)}
 .avatar.foto{object-fit:cover;background:var(--biru-m8)}
-.peran{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--biru-m2)}
-h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.4vw,42px);line-height:1.1;margin:6px 0 8px;letter-spacing:-.01em}
+.peran{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--biru-m2)}
 .bidang{font-size:17px;color:var(--biru-m5)}
 .bidang a{color:#fff;text-decoration:underline;text-underline-offset:3px}.bidang a:hover{color:var(--biru-m3)}
 .tautan{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -43,12 +40,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.4vw,42px);lin
   border:1px solid rgba(255,255,255,.45);padding:6px 12px;border-radius:2px}
 .tautan a:hover{background:rgba(255,255,255,.12)}
 .tautan a.utama{background:var(--aksen);border-color:var(--aksen);color:var(--biru-gelap)}
-.angka{background:#fff;border-bottom:1px solid var(--line)}
-.angka-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.angka div{padding:18px 20px;border-right:1px solid var(--line)}.angka div:last-child{border-right:0}
-.angka b{display:block;font-family:var(--mono);font-size:28px;font-weight:400;color:var(--biru);line-height:1}
-.angka span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px}
-main{max-width:1080px;margin:0 auto;padding:10px 20px 70px}
+main{max-width:var(--lebar);margin:0 auto;padding:10px 20px 70px}
 .topik{margin:28px 0 0}
 .chip{display:inline-block;font-size:13px;padding:4px 10px;margin:0 6px 6px 0;border-radius:2px;background:var(--biru-m8);color:var(--biru)}
 h2{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--biru);margin:40px 0 4px;display:flex;align-items:baseline;gap:10px}
@@ -66,18 +58,18 @@ ol.didik{list-style:none;margin:0;padding:0}
 ol.didik li{background:#fff;border:1px solid var(--line);border-left:3px solid var(--aksen);padding:12px 16px;margin:8px 0;border-radius:2px}
 ol.didik .judul{font-weight:600;color:var(--ink)}
 ol.didik .meta{font-size:13.5px;color:var(--muted);margin-top:3px}
-.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:2px;
+.tag{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:2px;
   background:var(--biru-m8);color:var(--biru);margin-right:6px;vertical-align:1px}
 .tag.int{background:var(--aksen);color:var(--biru-gelap)}
 .tag.pkm{background:var(--merah-m3);color:var(--merah)}
 .kosong{color:var(--muted);font-size:14px}
-footer{background:var(--biru);color:var(--biru-m4);font-size:13.5px}
-footer div{max-width:1080px;margin:0 auto;padding:26px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:#fff;margin-right:14px}
+.data-per{margin:40px 0 0;font-size:13.5px;color:var(--muted)}
+.nip button{font:inherit;font-size:13px;font-weight:600;margin-left:8px;padding:3px 10px;color:#fff;background:none;border:1px solid rgba(255,255,255,.45);border-radius:2px;cursor:pointer}
+.nip button:hover{background:rgba(255,255,255,.12)}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.alat{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
-.alat-in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.alat{position:sticky;top:var(--kepala-t);z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.alat-in{max-width:var(--lebar);margin:0 auto;padding:8px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .lompat{display:flex;gap:2px;flex-wrap:wrap;margin-left:-10px}
 .lompat a{font-size:13.5px;font-weight:600;color:var(--biru);text-decoration:none;padding:5px 10px;border-radius:2px}
 .lompat a:hover{background:var(--biru-m8)}
@@ -86,11 +78,11 @@ footer a{color:#fff;margin-right:14px}
 .cari input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
 .cari input:focus{outline:2px solid var(--biru-3);outline-offset:0}
 .cari output{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
-section[id]{scroll-margin-top:70px}
+section[id]{scroll-margin-top:calc(var(--kepala-t) + 70px)}
 a.chip{text-decoration:none}a.chip:hover{text-decoration:underline}
-.peran-k{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;margin-left:8px;border:1px solid var(--biru-3);color:var(--biru);border-radius:2px;vertical-align:1px;white-space:nowrap}
+.peran-k{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;margin-left:8px;border:1px solid var(--biru-3);color:var(--biru);border-radius:2px;vertical-align:1px;white-space:nowrap}
 .sdgs{margin-top:6px}
-.sdg{display:inline-block;font-family:var(--mono);font-size:10.5px;color:#fff;padding:1px 6px;margin:0 4px 4px 0;border-radius:2px;text-decoration:none}
+.sdg{display:inline-block;font-family:var(--mono);font-size:12px;color:#fff;padding:1px 6px;margin:0 4px 4px 0;border-radius:2px;text-decoration:none}
 .sdg-ring{margin:12px 0 0;font-size:14px}.sdg-ring b{margin-right:6px}
 p.sub{margin:-4px 0 6px;font-size:13.5px;color:var(--muted)}
 .bahasa{margin:0}.bahasa a{color:#fff;font-size:13.5px;font-weight:600;border:1px solid rgba(255,255,255,.45);padding:5px 11px;border-radius:2px;text-decoration:none}
@@ -122,8 +114,7 @@ ul.rekan span{display:block;font-size:13px;color:var(--muted)}
 p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid var(--aksen);padding:12px 16px;max-width:760px}
 @media (max-width:560px){.kontak .dua{grid-template-columns:1fr}}
 .tak-ada{color:var(--muted);font-size:14px;margin:24px 0}
-@media (max-width:760px){.angka-in{grid-template-columns:repeat(3,1fr)}.angka div:nth-child(3){border-right:0}.avatar{width:84px;height:84px;font-size:30px}}
-@media (max-width:420px){.angka-in{grid-template-columns:repeat(2,1fr)}.angka div{border-right:0}}
+@media (max-width:760px){.avatar{width:84px;height:84px;font-size:30px}.atas{margin-bottom:18px}.jejak{margin:0}}
 </style>
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -137,10 +128,8 @@ p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid va
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Beranda","item":"https://sipil-uper.github.io/cv-site/"},{"@type":"ListItem","position":2,"name":"Dosen","item":"https://sipil-uper.github.io/cv-site/daftar.html?jenis=dosen"},{"@type":"ListItem","position":3,"name":"Ranny Adriana","item":"https://sipil-uper.github.io/cv-site/dosen/ranny-adriana.html"}]}</script>
 </head>
 <body>
-<a class="lewati" href="#isi">Lewati ke isi</a>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
-  <div class="atas"><div class="logo-deret"><img src="../logo-up.webp?v=64bac1d7" alt="Universitas Pertamina" width="271" height="200"><img src="../logo-dekade.webp?v=64bac1d7" alt="1 Dekade" width="271" height="200"><img src="../logo-diktisaintek.webp?v=64bac1d7" alt="Diktisaintek Berdampak" width="397" height="136"></div><p class="bahasa"><a href="ranny-adriana-en.html" hreflang="en" lang="en">English</a></p></div>
-  <nav class="jejak" aria-label="Jejak halaman"><a href="../index.html">Beranda</a> › <a href="../daftar.html?jenis=dosen">Dosen</a> › Ranny Adriana</nav>
+  <div class="atas"><nav class="jejak" aria-label="Jejak halaman"><a href="../index.html">Beranda</a> › <a href="../daftar.html?jenis=dosen">Dosen</a> › Ranny Adriana</nav><p class="bahasa"><a href="ranny-adriana-en.html" hreflang="en" lang="en">English</a></p></div>
   <div class="profil">
     <div class="avatar" aria-hidden="true">RA</div>
     <div>
@@ -155,7 +144,7 @@ p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid va
     </div>
   </div>
 </div></div>
-<section class="angka" aria-label="Ringkasan karya"><div class="angka-in"><div><b>1</b><span>Publikasi</span></div><div><b>1</b><span>Internasional</span></div><div><b>3</b><span>Penelitian</span></div><div><b>2</b><span>Pengabdian</span></div><div><b>0</b><span>Rekognisi & luaran</span></div></div></section>
+<section class="ringkas" aria-label="Ringkasan karya"><div><b>1</b><span>Publikasi</span></div><div><b>1</b><span>Internasional</span></div><div><b>3</b><span>Penelitian</span></div><div><b>2</b><span>Pengabdian</span></div></section>
 <div class="alat"><div class="alat-in"><nav class="lompat" aria-label="Bagian profil"><a href="#publikasi">Publikasi <small>1</small></a><a href="#penelitian">Penelitian <small>3</small></a><a href="#pengabdian">Pengabdian <small>2</small></a></nav><label class="cari" hidden><span class="sr">Cari karya dosen ini</span><input type="search" placeholder="Cari judul, jurnal, tahun, atau rekan&hellip;"><output aria-live="polite"></output></label></div></div>
 <main id="isi">
   
@@ -164,8 +153,9 @@ p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid va
   
   
   
-  <section class="grafik" aria-labelledby="judul-grafik"><h2 id="judul-grafik">Karya per tahun</h2><div class="garis"></div><div class="legenda"><span><i style="background:#135CB2"></i>Publikasi</span><span><i style="background:#8A9A1F"></i>Penelitian</span><span><i style="background:#C8102E"></i>Pengabdian</span></div><ol class="batang"><li><span class="th">2026</span><span class="jalur"><span class="bar" role="img" aria-label="2026: 0 publikasi, 0 penelitian, 0 pengabdian" style="width:0.0%"></span></span><span class="jml">0</span></li><li><span class="th">2025</span><span class="jalur"><span class="bar" role="img" aria-label="2025: 1 publikasi, 1 penelitian, 1 pengabdian" style="width:100.0%"><i style="flex:1 1 0;background:#135CB2" title="Publikasi 2025: 1"></i><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2025: 1"></i><i style="flex:1 1 0;background:#C8102E" title="Pengabdian 2025: 1"></i></span></span><span class="jml">3</span></li><li><span class="th">2024</span><span class="jalur"><span class="bar" role="img" aria-label="2024: 0 publikasi, 0 penelitian, 1 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#C8102E" title="Pengabdian 2024: 1"></i></span></span><span class="jml">1</span></li><li><span class="th">2023</span><span class="jalur"><span class="bar" role="img" aria-label="2023: 0 publikasi, 1 penelitian, 0 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2023: 1"></i></span></span><span class="jml">1</span></li><li><span class="th">2022</span><span class="jalur"><span class="bar" role="img" aria-label="2022: 0 publikasi, 1 penelitian, 0 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2022: 1"></i></span></span><span class="jml">1</span></li><li><span class="th">2021</span><span class="jalur"><span class="bar" role="img" aria-label="2021: 0 publikasi, 0 penelitian, 0 pengabdian" style="width:0.0%"></span></span><span class="jml">0</span></li></ol><p class="sub">Publikasi, penelitian, dan pengabdian terverifikasi, 2021–2026.</p></section>
-  <section id="publikasi"><h2>Publikasi <small>1</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag int">Internasional</span><a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">Stress Corrosion Cracking of Aluminum in Chloride-Containing Solution</a></div><div class="meta"><a href="arianta.html">Arianta</a>, <b>Ranny Adriana</b> · <i>Materials Science Forum</i>, Vol. 1154, hlm. 3–16 · Tidak TERINDEKS · DOI <a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">10.4028/p-iI3FNz</a></div></li></ol></section>
+  
+  <section class="grafik" aria-labelledby="judul-grafik"><h2 id="judul-grafik">Karya per tahun</h2><div class="garis"></div><div class="legenda"><span><i style="background:#135CB2"></i>Publikasi</span><span><i style="background:#8A9A1F"></i>Penelitian</span><span><i style="background:#C8102E"></i>Pengabdian</span></div><ol class="batang"><li><span class="th">2025</span><span class="jalur"><span class="bar" role="img" aria-label="2025: 1 publikasi, 1 penelitian, 1 pengabdian" style="width:100.0%"><i style="flex:1 1 0;background:#135CB2" title="Publikasi 2025: 1"></i><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2025: 1"></i><i style="flex:1 1 0;background:#C8102E" title="Pengabdian 2025: 1"></i></span></span><span class="jml">3</span></li><li><span class="th">2024</span><span class="jalur"><span class="bar" role="img" aria-label="2024: 0 publikasi, 0 penelitian, 1 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#C8102E" title="Pengabdian 2024: 1"></i></span></span><span class="jml">1</span></li><li><span class="th">2023</span><span class="jalur"><span class="bar" role="img" aria-label="2023: 0 publikasi, 1 penelitian, 0 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2023: 1"></i></span></span><span class="jml">1</span></li><li><span class="th">2022</span><span class="jalur"><span class="bar" role="img" aria-label="2022: 0 publikasi, 1 penelitian, 0 pengabdian" style="width:33.3%"><i style="flex:1 1 0;background:#8A9A1F" title="Penelitian 2022: 1"></i></span></span><span class="jml">1</span></li></ol><p class="sub">Publikasi, penelitian, dan pengabdian terverifikasi, 2022–2025.</p></section>
+  <section id="publikasi"><h2>Publikasi <small>1</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag int">Internasional</span><a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">Stress Corrosion Cracking of Aluminum in Chloride-Containing Solution</a></div><div class="meta"><a href="arianta.html">Arianta</a>, <b>Ranny Adriana</b> · <i>Materials Science Forum</i>, Vol. 1154, hlm. 3–16 · Tidak terindeks · DOI <a href="https://doi.org/10.4028/p-iI3FNz" rel="noopener">10.4028/p-iI3FNz</a></div></li></ol></section>
   
   <section id="penelitian"><h2>Penelitian <small>3</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Pemodelan Pengaruh Land Subsidence dan Sea Level Rise Terhadap Kondisi Hidrodinamika Pesisir Pantai Utara Jawa Tengah</div><div class="meta">Anggota · Hibah internal universitas · Nasional · 4 mahasiswa terlibat</div></li></ol><h3 class="tahun">2023</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>STUDI KETAHANAN BETON TERHADAP ASAM</div><div class="meta">Anggota · Hibah internal universitas · Wilayah/lokal · 3 mahasiswa terlibat</div></li></ol><h3 class="tahun">2022</h3><ol class="karya"><li><div class="judul"><span class="tag">Penelitian</span>Time And Cost Optimization with The Integration of Building Information Modeling (BIM) 4D and Time Cost Trade-Off Methods (Case Study: Pemali Bridge Project)</div><div class="meta">Anggota · Mandiri / biaya sendiri · Nasional</div></li></ol></section>
   <section id="pengabdian"><h2>Pengabdian kepada masyarakat <small>2</small></h2><div class="garis"></div><h3 class="tahun">2025</h3><ol class="karya"><li><div class="judul"><span class="tag pkm">Pengabdian</span>Gerakan Penanaman Mangrove untuk Keberlanjutan dan Ketahanan Pesisir Dumai</div><div class="meta">Anggota · Hibah internal universitas · Wilayah/lokal · Mitra: Kelurahan Mundam, Pertamina RU II Dumai</div></li></ol><h3 class="tahun">2024</h3><ol class="karya"><li><div class="judul"><span class="tag pkm">Pengabdian</span>Barengkok Education: Program Peningkatan Kemampuan Literasi dan Keterampilan untuk Siswa SMP Satu Atap Negeri 1 Barengkok di Desa Barengkok, Jasinga, Bogor, Jawa Barat</div><div class="meta">Anggota · Hibah internal lainnya · Nasional</div></li></ol></section>
@@ -175,9 +165,8 @@ p.terkirim{background:#fff;border:1px solid var(--line);border-left:3px solid va
   <section class="rekan" aria-labelledby="judul-rekan"><h2 id="judul-rekan">Rekan peneliti di prodi</h2><div class="garis"></div><p class="sub">Dosen prodi yang paling sering menulis, meneliti, atau mengabdi bersama.</p><ul class="rekan"><li><a href="arianta.html">Dr. Ir. Arianta, IPM</a> <span>3 karya bersama</span></li><li><a href="fera-dwi-setyani.html">Fera Dwi Setyani, M.T.</a> <span>1 karya bersama</span></li><li><a href="adita-utami.html">Ir. Adita Utami, S.T., M.T.</a> <span>1 karya bersama</span></li><li><a href="teuku-mahlil.html">Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM</a> <span>1 karya bersama</span></li><li><a href="nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi, Ph.D</a> <span>1 karya bersama</span></li><li><a href="m-fanshurullah-asa.html">Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng</a> <span>1 karya bersama</span></li></ul></section>
   
   <section id="kontak" class="kontak" hidden aria-labelledby="judul-kontak"><h2 id="judul-kontak">Hubungi dosen</h2><div class="garis"></div><p class="sub">Pesan Anda diteruskan ke email Ranny Adriana. Alamat email dosen tidak ditampilkan; dosen membalas langsung ke email Anda.</p><form id="formKontak" data-dosen="55d9931af778" data-bahasa="id" data-tombol="Kirim pesan" data-teks="{&quot;kirim&quot;: &quot;Mengirim…&quot;, &quot;ok&quot;: &quot;Pesan terkirim ke dosen. Balasan akan dikirim ke email Anda.&quot;, &quot;gagal&quot;: &quot;Pesan belum terkirim. Coba lagi beberapa saat lagi.&quot;}"><div class="dua"><label>Nama<input name="nama" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label></div><label>Perihal<input name="subjek" required minlength="3" maxlength="150"></label><label>Pesan<textarea name="pesan" required minlength="20" maxlength="3000" rows="6"></textarea></label><label class="jebakan" aria-hidden="true">Website<input name="situs_web" tabindex="-1" autocomplete="off"></label><p class="ket">Nama, email, dan pesan Anda hanya dipakai untuk meneruskan pesan ini. <a href="../privasi.html">Kebijakan privasi</a></p><button type="submit">Kirim pesan</button><output aria-live="polite"></output></form></section>
+  <p class="data-per">Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 23 Desember 2026</p>
 </main>
-<footer><div><span>Program Studi Teknik Sipil, Universitas Pertamina · data terverifikasi program studi, diperbarui 23 Desember 2026</span>
-  <span><a href="../index.html">Beranda</a><a href="../kurikulum.html">Kurikulum</a><a href="../privasi.html">Kebijakan privasi</a></span></div></footer>
 <script>(()=>{const k=document.querySelector('.cari');if(!k)return;k.hidden=false;
 const i=k.querySelector('input'),o=k.querySelector('output'),m=document.getElementById('isi');
 const nb=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -189,7 +178,9 @@ m.querySelectorAll('ol.karya').forEach(l=>{const ada=[...l.children].some(c=>!c.
 const h=l.previousElementSibling;if(h&&h.matches('h3.tahun'))h.hidden=!ada;});
 m.querySelectorAll('section[id]').forEach(s=>{s.hidden=q.length>0&&!s.querySelector('ol.karya li:not([hidden])');});
 o.textContent=q.length?n+' cocok':'';kos.hidden=!(q.length&&!n);kos.textContent='Tidak ada karya yang cocok dengan “'+i.value.trim()+'”.';});})();</script>
+
 <script src="../config.js?v=64bac1d7"></script>
+<script src="../galat.js?v=64bac1d7"></script>
 <script>(()=>{const f=document.getElementById('formKontak'),u=String(window.UPLOAD_URL||'').trim();if(!f||!u)return;
 const t0=Date.now(),T=JSON.parse(f.dataset.teks);document.getElementById('kontak').hidden=false;
 const tl=document.querySelector('.hero .tautan');if(tl){const a=document.createElement('a');a.href='#kontak';a.className='utama';a.textContent=f.dataset.tombol;tl.prepend(a);}
@@ -199,5 +190,10 @@ try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;cha
 dosen:f.dataset.dosen,bahasa:f.dataset.bahasa,nama:v('nama'),email:v('email'),subjek:v('subjek'),pesan:v('pesan'),jebakan:v('situs_web'),lama:Date.now()-t0})});
 const x=await r.json();if(x.ok){const p=document.createElement('p');p.className='terkirim';p.textContent=T.ok;f.replaceWith(p);return;}
 o.textContent=T[x.kode]||(f.dataset.bahasa==='en'?T.gagal:(x.error||T.gagal));}catch(e){o.textContent=T.gagal;}b.disabled=false;});})();</script>
+<script type="module">
+import { pasangKerangka, isiKerangka } from '../kerangka.js?v=64bac1d7';
+pasangKerangka({ aktif: 'dosen', akar: '../', pasangan: 'dosen/ranny-adriana-en.html' });
+fetch('../kerangka.json', {cache: 'no-cache'}).then(r => r.json()).then(isiKerangka).catch(() => {});
+</script>
 </body>
 </html>

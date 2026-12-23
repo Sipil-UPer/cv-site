@@ -7,45 +7,30 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Kontribusi SDGs — Program Studi Teknik Sipil Universitas Pertamina (UPer)</title>
+<meta name="description" content="Publikasi, penelitian, dan pengabdian kepada masyarakat program studi menurut Tujuan Pembangunan Berkelanjutan (SDGs) yang didukungnya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
-       font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:900px;margin:0 auto;padding:0 20px 90px}
+       font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--lebar);margin:0 auto;padding:0 20px 90px}
   a{color:var(--biru-2)}
 
-  .hero{position:relative;background:var(--biru);color:#fff;overflow:hidden;
-        border-bottom:4px solid var(--merah)}
-  .hero::before{content:'';position:absolute;inset:0;opacity:.13;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='70' viewBox='0 0 140 70'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M0 69.5H140M0 .5H140'/%3E%3Cpath d='M0 70L35 0L70 70L105 0L140 70'/%3E%3Cpath d='M35 0V70M105 0V70'/%3E%3C/g%3E%3C/svg%3E");
-    background-size:140px 70px}
-  .hero-in{position:relative;max-width:900px;margin:0 auto;padding:30px 20px 0}
   .balik{display:inline-flex;gap:7px;align-items:center;text-decoration:none;
-         font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+         font-family:var(--mono);font-size:12px;letter-spacing:.1em;
          text-transform:uppercase;color:var(--biru-m2);margin-bottom:20px}
   .balik:hover{color:#fff}
-  h1{font-family:var(--serif);font-size:clamp(24px,4.2vw,34px);font-weight:600;
-     letter-spacing:-.018em;margin:0;line-height:1.14;color:#fff}
-  .prodi{color:var(--biru-m4);font-size:14.5px;margin-top:7px}
   .tautan{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .tautan a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  .tautan a{font-family:var(--mono);font-size:12px;letter-spacing:.06em;
     text-transform:uppercase;text-decoration:none;color:#fff;
     border:1px solid rgba(255,255,255,.35);padding:5px 11px;border-radius:2px}
   .tautan a:hover{background:rgba(255,255,255,.12)}
 
-  .angka{display:flex;flex-wrap:wrap;margin-top:28px;
-         border-top:1px solid rgba(255,255,255,.18)}
-  .angka div{flex:1 1 130px;padding:16px 18px 18px;
-             border-right:1px solid rgba(255,255,255,.12)}
-  .angka div:last-child{border-right:0}
-  .angka b{display:block;font-family:var(--mono);font-size:28px;font-weight:400;
-           line-height:1;color:#fff}
-  .angka span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
-              text-transform:uppercase;color:var(--biru-m2);display:block;margin-top:8px}
+
 
   h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:36px 0 0;
      color:var(--biru)}
@@ -57,20 +42,20 @@
   .e-b{flex:1;min-width:0}
   .e-j{font-weight:500;line-height:1.4}
   .e-m{font-size:13px;color:var(--muted);margin-top:3px}
-  .e-p{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:5px}
+  .e-p{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:5px}
   .e-p a{color:var(--muted)}
-  .pill{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  .pill{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
         padding:3px 8px;border-radius:2px;background:var(--biru-m8);color:var(--biru);
         white-space:nowrap;align-self:flex-start;margin-top:2px}
   .pill.pkm{background:#E6F3EC;color:var(--hijau)}
-  .peran{display:inline-block;font-family:var(--mono);font-size:9.5px;
+  .peran{display:inline-block;font-family:var(--mono);font-size:12px;
     letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px;
     background:var(--merah);color:#fff;margin-left:7px;vertical-align:1px}
   .peran.kor{background:var(--biru-2)}
   .kosong{color:var(--muted);font-size:13.5px;padding:20px 0}
 
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  th{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
      color:var(--muted);text-align:left;font-weight:400;padding:12px 10px 10px 0;
      border-bottom:1px solid var(--line)}
   td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line-soft)}
@@ -87,17 +72,17 @@
   .sdg{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--w);border-radius:2px;
     padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
   .sdg[aria-pressed="true"]{box-shadow:0 0 0 2px var(--w)}
-  .sdg .no{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .sdg .no{font-family:var(--mono);font-size:12px;color:var(--muted)}
   .sdg .nm{font-weight:600;font-size:13.5px;line-height:1.3;margin:2px 0 6px}
   .sdg .n{font-family:var(--mono);font-size:22px}
-  .sdg .rinci{font-size:11.5px;color:var(--muted)}
+  .sdg .rinci{font-size:12px;color:var(--muted)}
   .sdg.nol{opacity:.55}
   ol.daftar{padding-left:20px;font-size:14px}
   ol.daftar li{margin:6px 0}
   .ket{color:var(--muted);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
+<link rel="modulepreload" href="kerangka.js?v=52b73400">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -108,6 +93,7 @@
 <link rel="canonical" href="https://sipil-uper.github.io/cv-site/sdgs.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<meta property="og:description" content="Publikasi, penelitian, dan pengabdian kepada masyarakat program studi menurut Tujuan Pembangunan Berkelanjutan (SDGs) yang didukungnya.">
 <meta property="og:url" content="https://sipil-uper.github.io/cv-site/sdgs.html">
 <meta property="og:locale" content="id_ID">
 <meta property="og:image" content="https://sipil-uper.github.io/cv-site/bagikan.png">
@@ -146,7 +132,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=a953b5e8';
+import { pasangKerangka } from './kerangka.js?v=52b73400';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Rekap karya per Tujuan Pembangunan Berkelanjutan (SDGs). SDG dipilih dosen
 // pada isian karya (47-patch-sdgs.sql); data dari data.json publik.

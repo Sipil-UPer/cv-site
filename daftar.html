@@ -6,27 +6,38 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Daftar — Program Studi Teknik Sipil Universitas Pertamina (UPer)</title>
-<meta name="description" content="Daftar dosen, publikasi, penelitian, pengabdian, dan prestasi mahasiswa program studi.">
+<title>Dosen, publikasi, penelitian, dan pengabdian — Program Studi Teknik Sipil Universitas Pertamina (UPer)</title>
+<meta name="description" content="Daftar dosen, publikasi, penelitian, dan pengabdian kepada masyarakat program studi.">
+<script>
+// Judul dan deskripsi menurut ?jenis= sejak awal, sebelum data dimuat (pemilik 2026-12-23).
+(function () {
+  var j = { dosen: ['Dosen', 'Daftar dosen tetap program studi menurut kelompok keahlian, dengan bidang, topik, dan karyanya.'],
+    publikasi: ['Publikasi', 'Artikel jurnal dan prosiding dosen program studi, dengan mutu terbitan dan tautan DOI.'],
+    penelitian: ['Penelitian', 'Penelitian dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.'],
+    pkm: ['Pengabdian', 'Pengabdian kepada masyarakat oleh dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.']
+  }[new URLSearchParams(location.search).get('jenis')];
+  if (!j) return;
+  document.title = document.title.replace(/^.*? — /, j[0] + ' — ');
+  document.querySelector('meta[name="description"]').content = j[1];
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
 <style>
   /* Daftar dosen, publikasi, penelitian, pengabdian (pemilik 2026-11-16): kerangka publik bersama, kartu
      dosen, lencana mutu publikasi (warna sama dengan kinerja.html), dikelompokkan per tahun. */
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6}
-  .kepala{background:var(--biru);color:#fff}
-  .kepala-in{max-width:1120px;margin:0 auto;padding:36px 20px 0}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--biru-m2)}
-  h1{font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);margin:8px 0 4px;line-height:1.08}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  .kepala-in{padding-bottom:0}
   .kepala p{margin:0 0 18px;color:var(--biru-m4)}
   .jenis{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:16px}
   .jenis a{padding:6px 14px;border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
   .jenis a:hover{background:rgba(255,255,255,.12)}
   .jenis a[aria-current="page"]{background:#fff;color:var(--biru);border-color:#fff;font-weight:600}
-  .isi{max-width:1120px;margin:0 auto;padding:20px 20px 50px}
+  .isi{max-width:var(--lebar);margin:0 auto;padding:20px 20px 50px}
   .saring{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
   .saring select, .saring input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
   .saring input{flex:1;min-width:220px}
@@ -43,7 +54,6 @@
   .dsn h3 a:hover{color:var(--biru-2);text-decoration:underline}
   .bidang{font-size:13.5px;color:var(--biru-2);font-weight:500;margin-top:1px}
   .topik{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0}
-  .nip{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:2px}
   .tb{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--biru-gelap);background:var(--aksen);padding:1px 8px}
   .topik span{font-size:12px;background:var(--biru-m10);color:var(--biru);padding:1px 7px}
   .dsn .k > div{min-width:0}
@@ -52,7 +62,7 @@
   .hitung span{white-space:nowrap}
   .hitung b{font-family:var(--mono);color:var(--ink);font-weight:500;margin-right:3px}
   .profil{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-  .profil a{font-family:var(--mono);font-size:11px;padding:1px 7px;border:1px solid var(--line);color:var(--biru-2);text-decoration:none}
+  .profil a{font-family:var(--mono);font-size:12px;padding:1px 7px;border:1px solid var(--line);color:var(--biru-2);text-decoration:none}
   .profil a:hover{border-color:var(--biru-2)}
   /* Daftar karya per tahun */
   .tahun{font-family:var(--serif);font-size:22px;color:var(--biru);margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
@@ -66,20 +76,20 @@
   .e-p{font-size:13.5px;margin-top:4px}
   .e-p a{color:var(--biru-2);text-decoration:none}
   .e-p a:hover{text-decoration:underline}
-  .lencana{flex:none;font-family:var(--mono);font-size:11px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--w)}
+  .lencana{flex:none;font-family:var(--mono);font-size:12px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--w)}
   .lencana.terang{color:var(--biru-gelap)}
-  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#4F86C6} .o4{--w:#8FB2DD} .s2{--w:#eb6834}
+  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD} .s2{--w:#eb6834}
   .catatan{margin-top:26px;color:var(--muted);font-size:13px}
   @media(max-width:600px){.karya .e{flex-direction:column;gap:6px}.jml{margin-left:0;width:100%}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
+<link rel="modulepreload" href="kerangka.js?v=52b73400">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
-<meta property="og:title" content="Daftar — Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<meta property="og:title" content="Dosen, publikasi, penelitian, dan pengabdian — Program Studi Teknik Sipil Universitas Pertamina (UPer)">
 </head>
 <body>
 <main id="utama">
@@ -109,7 +119,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=a953b5e8';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=52b73400';
 import { urlPublikasi, aTautan, htmlDoi } from './tautan-publikasi.js?v=f518b06a';   // judul dan DOI bisa diklik (pemilik 2026-11-24)
 
 const SINTA = window.PROFIL_SINTA || 'https://sinta.kemdiktisaintek.go.id/authors/profile/';
@@ -181,10 +191,10 @@ function dosen(){
         : `<span class="foto inisial" aria-hidden="true">${esc(inisial(d.nama))}</span>`}
       <div><h3><a href="dosen/${encodeURIComponent(d.slug)}.html">${esc(d.nama_gelar || d.nama)}</a></h3>
         ${d.bidang_keahlian ? `<div class="bidang">${esc(d.bidang_keahlian)}</div>` : ''}
-        ${d.nip ? `<div class="nip">NIP ${esc(d.nip)}</div>` : ''}
         ${d.tugas_belajar ? `<div class="tb">Sedang tugas belajar · ${esc(d.tugas_belajar)}</div>` : ''}
         ${topik.length ? `<div class="topik">${topik.slice(0, 3).map(t => `<span>${esc(t)}</span>`).join('')}${topik.length > 3 ? `<span>+${topik.length - 3}</span>` : ''}</div>` : ''}
-        <div class="hitung"><span><b>${nPub}</b>publikasi</span><span><b>${nPen}</b>penelitian</span><span><b>${nPkm}</b>pengabdian</span><span><b>${nRek}</b>rekognisi</span></div>
+        ${nPub + nPen + nPkm + nRek ? `<div class="hitung">${[[nPub, 'publikasi'], [nPen, 'penelitian'], [nPkm, 'pengabdian'], [nRek, 'rekognisi']]
+          .filter(([n]) => n).map(([n, l]) => `<span><b>${n}</b>${l}</span>`).join('')}</div>` : ''}
         ${profil ? `<div class="profil">${profil}</div>` : ''}</div></article>`;
   };
   const isi = () => {

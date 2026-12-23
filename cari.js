@@ -91,7 +91,6 @@ export function indeksPublik(D, aktif = () => true){
     ['kerja-praktik.html', 'Kerja praktik dan magang', 'alur, syarat, dokumen, tempat KP, pengajuan surat pengantar dan selesai KP',
      'kp kerja praktik magang surat pengantar laporan selesai'],
     ['alumni.html', 'Alumni dan tracer study', 'waktu tunggu, kesesuaian bidang, tempat kerja lulusan', 'tracer lulusan alumni'],
-    ['hasil-survei.html', 'Hasil survei kepuasan', 'rekap survei', 'kepuasan'],
     ['profil-prodi.html', 'Profil program studi', 'sejarah, visi dan misi, sambutan, pengelola',
      'sejarah visi misi tujuan sambutan kaprodi ketua program studi pengelola'],
     ['kurikulum.html', 'Kurikulum', 'profil lulusan, capaian pembelajaran lulusan, mata kuliah per semester',
@@ -118,6 +117,7 @@ export function indeksPublik(D, aktif = () => true){
   if ((D?.kalender || []).length || D?.situs?.kalender_resmi)
     umum.push(['layanan-mahasiswa.html#kalender', 'Kalender akademik', 'registrasi, perkuliahan, ujian, yudisium, libur',
       'jadwal kuliah krs uts uas libur semester wisuda']);
+  if (D?.terbit?.survei !== 0) umum.push(['hasil-survei.html', 'Hasil survei kepuasan', 'rekap survei', 'kepuasan']);
   if ((D?.arsip_ta || []).length)
     umum.push(['tugas-akhir.html', 'Arsip tugas akhir', 'judul tugas akhir mahasiswa per bidang keahlian', 'ta skripsi judul tugas akhir']);
   if (Object.keys(D?.situs?.kontak || {}).length)

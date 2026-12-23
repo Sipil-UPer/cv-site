@@ -1,0 +1,53 @@
+/* =====================================================================
+   publik.css — komponen bersama halaman publik (pemilik 2026-12-23, tampilan publik tahap 2).
+   Dipasang sesudah tema.css dan sebelum <style> tiap halaman; ruang kerja tidak memakainya.
+   Kepala halaman (.kepala atau .hero), kartu angka, lebar isi, dan warna tautan diatur di sini saja:
+   jangan menulis ulang aturannya di halaman.
+   ===================================================================== */
+:root{
+  --lebar:1120px;        /* satu lebar isi untuk semua halaman publik */
+  --lebar-baca:820px;    /* halaman baca panjang dan formulir (body.baca): kolom teks, rata kiri dengan judul */
+  --kepala-t:88px;       /* tinggi kepala situs yang menempel (kerangka.js) */
+}
+@media (max-width:900px){ :root{--kepala-t:56px} }
+@media (max-width:420px){ :root{--kepala-t:46px} }
+
+body{font-size:16px}
+a{color:var(--aksi)}
+.baca .wrap>*,.baca .isi>*{max-width:var(--lebar-baca)}
+
+/* Kepala halaman: nama prodi kecil, judul, keterangan, garis merah. */
+.kepala,.hero{background:var(--biru);color:#fff;border-bottom:4px solid var(--merah)}
+.kepala-in,.hero-in{max-width:var(--lebar);margin:0 auto;padding:34px 20px 28px}
+.hero-in{display:flex;flex-direction:column}
+.kepala h1,.hero h1{font-family:var(--serif);font-size:clamp(30px,4.4vw,44px);font-weight:700;line-height:1.1;letter-spacing:-.01em;margin:4px 0 6px;color:#fff}
+.kepala .eyebrow,.hero .prodi{font-family:var(--sans);font-size:14px;font-weight:500;line-height:1.5;color:var(--biru-m3);margin:0}
+.kepala .eyebrow a{color:inherit}
+.hero .prodi{order:-1}
+.hero a.balik{order:-2;align-self:flex-start;margin-bottom:10px;color:var(--biru-m4);font-size:14px;text-decoration:none}
+.hero a.balik:hover{text-decoration:underline}
+.kepala p{margin:0;color:var(--biru-m4);max-width:680px;font-size:17px}
+
+/* Kartu angka: deret sesudah kepala (.ringkas) atau di dalam kepala (.angka) tampil sama. */
+.kepala:has(+.ringkas),.hero:has(+.ringkas){border-bottom:0}
+.kepala+.ringkas,.hero+.ringkas{background:var(--biru);border-bottom:4px solid var(--merah);
+  padding:0 max(20px,calc((100% - var(--lebar))/2 + 20px));display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.hero .angka,.kepala .angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:22px 0 -28px}
+.kepala+.ringkas>*,.hero+.ringkas>*,.hero .angka>div,.kepala .angka>div{display:block;background:var(--biru-gelap);color:#fff;text-decoration:none;padding:14px 18px;border-left:1px solid rgba(255,255,255,.15)}
+.kepala+.ringkas>a:hover{background:var(--biru-3)}
+.kepala+.ringkas b,.hero+.ringkas b,.hero .angka b,.kepala .angka b{display:block;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.1;color:#fff}
+.kepala+.ringkas span,.hero+.ringkas span,.hero .angka span,.kepala .angka span{display:block;font-family:var(--sans);font-size:13px;line-height:1.4;color:var(--biru-m4);margin-top:3px}
+.kepala+.ringkas small{display:block;font-size:12.5px;color:var(--biru-m2);margin-top:2px}
+/* Kartu angka di dalam isi halaman (laboratorium, KP, alumni). */
+.angka-isi{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 20px}
+.angka-isi>div{background:#fff;border:1px solid var(--line);padding:10px 16px;min-width:140px}
+.angka-isi b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--biru)}
+.angka-isi span{font-size:13px;color:var(--muted)}
+@media (max-width:640px){
+  .kepala-in,.hero-in{padding-top:24px}
+  .kepala+.ringkas,.hero+.ringkas,.hero .angka,.kepala .angka{grid-template-columns:1fr 1fr}
+  /* Jumlah kartu ganjil: kartu terakhir selebar baris, tidak menyisakan kotak kosong. */
+  .kepala+.ringkas>:last-child:nth-child(odd),.hero+.ringkas>:last-child:nth-child(odd),.hero .angka>:last-child:nth-child(odd),.kepala .angka>:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* width/height pada <img srcset> hanya memberi rasio; :where tidak mengalahkan aturan ukuran halaman mana pun. */
+:where(img[srcset]){height:auto}

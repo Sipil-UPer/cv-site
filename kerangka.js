@@ -1,8 +1,9 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=a953b5e8';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=52b73400';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
+//   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
 //   isiKerangka(D);                           // setelah data.json: nama prodi, kontak, media sosial
 // Logo: window.LOGO_KEPALA di config.js; tanpa itu logo.png. Menu hanya memuat halaman yang ada
 // dan modul yang menyala (fitur.js). Tautan relatif (situs akan pindah ke subdomain kampus).
@@ -36,7 +37,7 @@ export const MENU = [
     { judul: 'Peminatan dan mata kuliah pilihan', href: 'peminatan.html' },
     { judul: 'Ekuivalensi kurikulum', href: 'ekuivalensi-kurikulum.html' },
     // Kalender akademik (patch 148), pemilik 2026-11-22.
-    { judul: 'Kalender akademik', href: 'layanan-mahasiswa.html#kalender' },
+    { judul: 'Kalender akademik', href: 'layanan-mahasiswa.html#kalender', kr: 'kalender' },
     { judul: 'Jadwal seminar/sidang TA', href: 'layanan-mahasiswa.html#jadwal-ta' },
     // Arsip judul TA (pemilik 2026-11-22): tampil bila ada judul.
     { judul: 'Arsip tugas akhir', href: 'tugas-akhir.html', kr: 'ta' },
@@ -49,13 +50,15 @@ export const MENU = [
     { judul: 'Pengabdian kepada masyarakat', href: 'daftar.html?jenis=pkm' },
     { judul: 'Kontribusi SDGs', href: 'sdgs.html' },
   ] },
-  // Mahasiswa dikelompokkan per subjudul (pemilik 2026-11-27).
-  { id: 'mahasiswa', judul: 'Mahasiswa', isi: [
-    { sub: 'Calon mahasiswa' },
+  // Calon mahasiswa dipisah dari Mahasiswa (pemilik 2026-12-23).
+  { id: 'calon', judul: 'Calon mahasiswa', isi: [
     // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
     { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
     // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
     { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
+  ] },
+  // Mahasiswa dikelompokkan per subjudul (pemilik 2026-11-27).
+  { id: 'mahasiswa', judul: 'Mahasiswa', isi: [
     { sub: 'Layanan' },
     // Selaras dengan 4 tombol utama Layanan mahasiswa (pemilik 2026-11-19).
     { judul: 'Layanan mahasiswa', href: 'layanan-mahasiswa.html' },
@@ -76,17 +79,66 @@ export const MENU = [
     { judul: 'Alumni dan tracer study', href: 'alumni.html' },
     // Lowongan kerja dan magang (202, pemilik 2026-11-28): dari mitra, alumni, pemangku.
     { sub: 'Karier' },
-    { judul: 'Lowongan kerja dan magang', href: 'karier.html' },
+    { judul: 'Lowongan kerja dan magang', href: 'karier.html', kr: 'lowongan' },
   ] },
   { id: 'kinerja', judul: 'Kinerja', isi: [
     { judul: 'Kinerja program studi', href: 'kinerja.html' },
     { judul: 'Laporan kinerja tahunan', href: 'laporan-tahunan.html' },
-    { judul: 'Hasil survei kepuasan', href: 'hasil-survei.html' },
+    { judul: 'Hasil survei kepuasan', href: 'hasil-survei.html', kr: 'survei' },
   ] },
   // Halaman Kontak (pemilik 2026-11-22); tampil bila kontak diisi di config.
   { id: 'kontak', judul: 'Kontak', href: 'kontak.html', isi: [] },
 ];
 // Nilai aktif lama (sebelum 2026-11-19) tetap dikenali, mis. halaman buatan halaman_publik.py versi lama.
+
+// Menu halaman berbahasa Inggris (english.html, course-*.html, dosen/*-en.html), pemilik 2026-12-23. `id: true` = halamannya
+// hanya berbahasa Indonesia, diberi tanda "(in Indonesian)".
+export const MENU_EN = [
+  { id: 'programme', judul: 'Programme', isi: [
+    { judul: 'About the programme', href: 'english.html#about' },
+    { judul: 'Graduate profiles', href: 'english.html#profiles' },
+    { judul: 'Programme learning outcomes', href: 'english.html#outcomes' },
+    { judul: 'Curriculum', href: 'english.html#curriculum' },
+    { judul: 'Areas of expertise', href: 'english.html#expertise' },
+  ] },
+  { id: 'dosen', judul: 'Lecturers and research', isi: [
+    { judul: 'Lecturers', href: 'english.html#lecturers' },
+    { judul: 'Recent international publications', href: 'english.html#publications' },
+    { judul: 'All publications', href: 'daftar.html?jenis=publikasi', id: true },
+    { judul: 'Research projects', href: 'daftar.html?jenis=penelitian', id: true },
+  ] },
+  { id: 'admission', judul: 'Admission', isi: [
+    { judul: 'Admission information', href: 'english.html#admission' },
+    { judul: 'Prospective students', href: 'calon-mahasiswa.html', id: true },
+    { judul: 'Tuition and scholarships', href: 'biaya-beasiswa.html', kr: 'biaya', id: true },
+  ] },
+  { id: 'more', judul: 'More', isi: [
+    { judul: 'Home', href: 'index.html', id: true },
+    { judul: 'Laboratories', href: 'laboratorium.html', id: true },
+    { judul: 'Partnerships', href: 'kerja-sama.html', id: true },
+    { judul: 'Programme performance', href: 'kinerja.html', id: true },
+    { judul: 'Contact', href: 'kontak.html', kr: 'kontak', id: true },
+  ] },
+];
+const TEKS = {
+  id: { lewati: 'Lewati ke isi', beranda: 'Beranda', cari: 'Cari', daftar: 'Pendaftaran', daftarHp: 'Daftar<span class="kr-sr"> mahasiswa baru</span>',
+    menuUtama: 'Menu utama', cariSitus: 'Cari di situs', kotak: 'Cari dosen, mata kuliah, bidang, publikasi, halaman…', menu: 'Menu', tutup: 'Tutup',
+    kosong: q => `Tidak ada yang cocok dengan "${q}".`, gagal: 'Pencarian belum bisa dimuat. Coba muat ulang halaman.', tautan: 'Tautan',
+    ruang: 'Ruang kerja dosen', privasi: 'Kebijakan privasi', peta: 'Peta situs', telepon: 'Telepon', layanan: 'Layanan', ikuti: 'Ikuti kami',
+    akreditasi: 'Terakreditasi' },
+  en: { lewati: 'Skip to content', beranda: 'Home', cari: 'Search', daftar: 'Apply', daftarHp: 'Apply',
+    menuUtama: 'Main menu', cariSitus: 'Search the site', kotak: 'Search lecturers, courses, publications… (results in Indonesian)', menu: 'Menu', tutup: 'Close',
+    kosong: q => `Nothing matches "${q}".`, gagal: 'Search could not be loaded. Please reload the page.', tautan: 'Links',
+    ruang: 'Staff workspace (in Indonesian)', privasi: 'Privacy policy (in Indonesian)', peta: 'Site map (in Indonesian)', telepon: 'Phone', layanan: 'Hours',
+    ikuti: 'Follow us', akreditasi: 'Accredited' },
+};
+const PERINGKAT_EN = { unggul: 'Excellent', 'baik sekali': 'Very Good', baik: 'Good' };   // sama dengan halaman_publik.PERINGKAT_EN
+const HARI_EN = { Senin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Kamis: 'Thursday', Jumat: 'Friday', Sabtu: 'Saturday', Minggu: 'Sunday' };
+// Diisi pasangKerangka: bahasa halaman, awalan alamat ('../' untuk dosen/<slug>.html), dan halaman kembarannya.
+let BHS = 'id', AKAR = '', T = TEKS.id;
+/** Alamat relatif diberi awalan AKAR; jangkar, alamat lengkap, dan jalur mutlak tetap. */
+export const rute = (h, akar = AKAR) => (/^(#|\/|[a-z][a-z0-9+.-]*:)/i.test(String(h)) ? h : akar + h);
+
 const AKTIF_LAMA = { riset: 'dosen', berita: 'profil' };
 
 const LOGO = () => (Array.isArray(globalThis.LOGO_KEPALA) && globalThis.LOGO_KEPALA.length
@@ -168,11 +220,12 @@ const CSS = `
 .kr-sub a{display:block;padding:8px 18px;font-size:14px;color:var(--ink);text-decoration:none}
 .kr-sub a:hover{background:var(--biru-m11);color:var(--biru)}
 .kr-sub small{display:block;font-size:12px;color:var(--muted)}
-.kr-subjudul{padding:10px 18px 2px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kr-subjudul{padding:10px 18px 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .kr-subjudul:first-child{padding-top:4px}
 /* Tanpa opacity (pemeriksaan aksesibilitas 2026-11-28): .7 membuat kontras 3,78 < 4,5 di atas biru; warna kaki = 6,02. */
-.kr-kaki .kr-subjudul{padding:8px 0 2px;color:inherit;font-size:11px}
+.kr-kaki .kr-subjudul{padding:8px 0 2px;color:inherit;font-size:12px}
 .kr-hp{display:none}
+.kr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .kr-tautan .kr-cari-buka{background:none;border:0;font:inherit;color:#fff;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:5px}
 .kr-tautan .kr-cari-buka:hover{color:var(--aksen,#fff)}
 .kr-cari{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.12)}
@@ -180,13 +233,14 @@ const CSS = `
 .kr-cari input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:2px}
 .kr-cari input:focus{outline:2px solid var(--biru-2,#06c);outline-offset:-1px}
 .kr-cari-hasil{max-height:min(60vh,520px);overflow:auto;margin-top:8px}
-.kr-cari-hasil h4{margin:12px 0 4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kr-cari-hasil h4{margin:12px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .kr-cari-hasil a{display:block;padding:7px 10px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
 .kr-cari-hasil a:hover,.kr-cari-hasil a.aktif{background:var(--biru-m11,#eef3fb);border-left-color:var(--aksen,var(--merah))}
 .kr-cari-hasil b{display:block;font-weight:600;color:var(--biru)}
 .kr-cari-hasil span{display:block;font-size:13px;color:var(--muted)}
 .kr-cari-hasil p{margin:8px 0;color:var(--muted)}
 .kr-burger{display:none;align-self:center;margin:0 16px 0 auto;font:inherit;font-size:14px;background:none;border:1px solid rgba(255,255,255,.55);padding:8px 12px;cursor:pointer;color:#fff;flex:none}
+.kr-daftar-hp{display:none}
 @media (max-width:1100px){
   .kr-kanan{justify-content:center}
   .kr-baris1{padding-top:0}
@@ -197,20 +251,28 @@ const CSS = `
   .kr-nav>ul{flex-direction:column;padding:6px 0}
   .kr-nav button,.kr-nav>ul>li>a{width:100%;padding:12px 20px;justify-content:space-between;border-bottom:0;color:var(--ink);font-size:15.5px}
   .kr-sub{position:static;box-shadow:none;border:0;border-left:3px solid var(--aksen,var(--merah));margin:0 20px 8px;padding:0}
-  .kr-nav li.kr-hp{display:block;border-top:1px solid var(--line);margin-top:4px}
+  .kr-nav li.kr-hp:not([hidden]){display:block;border-top:1px solid var(--line);margin-top:4px}
   .kr-nav li.kr-hp a{color:var(--biru);font-weight:600}
 }
-@media (max-width:760px){
+/* 900, bukan 760 (2026-12-23): baris atas dan deret logo butuh 885 px; pada 768 px halaman ikut melebar. */
+@media (max-width:900px){
   .kr-kepala-in{min-height:56px}
   .kr-logo img{height:56px}
   .kr-kanan{flex:0 0 0;padding:0}
   .kr-baris1{display:none}
+  /* Pendaftaran selalu terlihat di ponsel (pemilik 2026-12-23); baris atas disembunyikan pada lebar ini. */
+  .kr-daftar-hp:not([hidden]){display:inline-flex;align-items:center;align-self:center;flex:none;margin-left:auto;min-height:36px;
+    padding:0 11px;background:var(--aksen);color:var(--biru-gelap);font-size:14px;font-weight:600;text-decoration:none;border-radius:2px}
   .kr-burger{margin-left:auto}
+  .kr-daftar-hp:not([hidden])+.kr-burger{margin-left:8px}
+  /* Lengkung di ujung kanan gambar logo boleh terpotong supaya Daftar dan Menu muat di 360 px. */
+  .kr-logo{flex:0 1 auto;min-width:0;overflow:hidden}
+  .kr-logo img{max-width:none}
 }
 @media (max-width:420px){ .kr-kepala-in{min-height:46px} .kr-logo img{height:46px} .kr-burger{margin-right:10px;padding:6px 10px} }
 .kr-kaki{background:var(--biru);color:var(--biru-m4);margin-top:70px;font-size:14px}
-.kr-kaki-in{max-width:1180px;margin:0 auto;padding:44px 20px 28px;display:grid;grid-template-columns:1.3fr repeat(6,1fr);gap:24px}
-.kr-kaki h2{border-bottom:2px solid var(--aksen,transparent);padding-bottom:6px;display:inline-block;font-family:var(--mono);font-size:11px;
+.kr-kaki-in{max-width:var(--lebar,1120px);margin:0 auto;padding:44px 20px 28px;display:grid;grid-template-columns:1.3fr repeat(6,1fr);gap:24px}
+.kr-kaki h2{border-bottom:2px solid var(--aksen,transparent);padding-bottom:6px;display:inline-block;font-family:var(--mono);font-size:12px;
   letter-spacing:.12em;text-transform:uppercase;color:#fff;margin:0 0 12px;font-weight:500}
 .kr-kaki ul{list-style:none;margin:0;padding:0}
 .kr-kaki li{margin:0 0 7px}
@@ -219,7 +281,7 @@ const CSS = `
 .kr-kaki .kr-nama{font-family:var(--serif);font-size:21px;font-weight:700;color:#fff;margin:0 0 4px}
 .kr-kaki address{font-style:normal;margin-top:14px;line-height:1.6}
 .kr-kaki-bawah{border-top:1px solid rgba(255,255,255,.12)}
-.kr-kaki-bawah div{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px}
+.kr-kaki-bawah div{max-width:var(--lebar,1120px);margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px}
 @media (max-width:1000px){.kr-kaki-in{grid-template-columns:repeat(3,1fr)}.kr-kaki-in>div:first-child{grid-column:1/-1}}
 /* Ponsel: kelompok menu tidak diulang di kaki (sudah ada di tombol Menu); identitas, kontak, media sosial, tautan tetap. */
 @media (max-width:620px){.kr-kaki-in{grid-template-columns:1fr;gap:18px;padding-top:30px}.kr-kaki-grup{display:none}.kr-kaki li{margin:0 0 5px}.kr-kaki{font-size:13.5px;margin-top:48px}}
@@ -230,11 +292,11 @@ const SOSIAL = { instagram: 'Instagram', instagram_himpunan: 'Instagram HMTS (hi
 
 // Subjudul dibuang bila tak ada butir sesudahnya (sebelum subjudul berikut); kelompok yang hanya berisi subjudul dibuang.
 const tanpaSubKosong = xs => xs.filter((x, i) => !x.sub || (xs[i + 1] && !xs[i + 1].sub));
-const menuAda = () => MENU.map(m => ({ ...m, isi: tanpaSubKosong(m.isi.filter(x => x.sub || x.kr || halamanAktif(x.href))) }))
+const menuAda = () => (BHS === 'en' ? MENU_EN : MENU).map(m => ({ ...m, isi: tanpaSubKosong(m.isi.filter(x => x.sub || x.kr || halamanAktif(x.href))) }))
   .filter(m => m.isi.some(x => !x.sub) || m.href).map(m => m.isi.some(x => !x.sub) ? m : { ...m, isi: [] });
 // Butir ber-kr disembunyikan sampai isiKerangka mengisi alamatnya.
 const butir = x => x.sub ? `<li class="kr-subjudul">${esc(x.sub)}</li>`
-  : `<li${x.kr ? ` data-kr-menu="${x.kr}" hidden` : ''}><a href="${esc(x.href)}">${esc(x.judul)}${x.ket ? `<small>${esc(x.ket)}</small>` : ''}</a></li>`;
+  : `<li${x.kr ? ` data-kr-menu="${x.kr}" hidden` : ''}><a href="${esc(x.href)}"${x.id ? ' hreflang="id"' : ''}>${esc(x.judul)}${x.id ? ' (in Indonesian)' : ''}${x.ket ? `<small>${esc(x.ket)}</small>` : ''}</a></li>`;
 
 function menuAtas(aktif){
   aktif = AKTIF_LAMA[aktif] || aktif;
@@ -252,12 +314,14 @@ function menuKaki(){
     `<div class="kr-kaki-grup"><h2>${esc(m.judul)}</h2><ul>${m.isi.map(x => butir({ ...x, ket: '' })).join('')}</ul></div>`).join('');
 }
 
-export function pasangKerangka({ aktif = '', muat = false } = {}){
+export function pasangKerangka({ aktif = '', muat = false, akar = '', bahasa = 'id', pasangan = '' } = {}){
+  BHS = TEKS[bahasa] ? bahasa : 'id'; T = TEKS[BHS]; AKAR = akar;
+  const en = BHS === 'en';
   // Situs publik atau modul halaman ini dimatikan (templat akreditasi, pemilik 2026-11-23): alihkan.
   if (alihkanBilaMati()) return;
   // muat: halaman yang tidak memanggil isiKerangka sendiri; nama prodi, kontak, berita dari data.json.
   // kerangka.json (beberapa KB, bangun.py) cukup untuk kepala/kaki; data.json lengkap hanya bila kerangka.json belum ada.
-  if (muat) fetch('kerangka.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null))
+  if (muat) fetch(rute('kerangka.json'), {cache: 'no-cache'}).then(r => r.ok ? r.json() : fetch(rute('data.json'), {cache: 'no-cache'}).then(r => r.ok ? r.json() : null))
     .then(d => { if (d) isiKerangka(d); }).catch(() => {});
   const gaya = document.createElement('style');
   gaya.textContent = CSS;
@@ -266,35 +330,47 @@ export function pasangKerangka({ aktif = '', muat = false } = {}){
   // "Lewati ke isi" menuju <main> halaman, apa pun id-nya (beberapa halaman memakai id="isi").
   const utama = document.querySelector('main');
   if (utama && !utama.id) utama.id = 'utama';
+  // Tautan ke bahasa lain: halaman kembarannya bila ada. English tersembunyi sampai isiKerangka tahu english.html dibuat.
+  const bhsLain = li => {
+    if (en) return `<a href="${esc(pasangan || 'index.html')}" lang="id" hreflang="id">Bahasa Indonesia</a>`;
+    const a = h => `<a href="${esc(pasangan || 'english.html')}" lang="en" hreflang="en"${h}>English</a>`;
+    return li ? `<li class="kr-hp" data-kr="english" hidden>${a('')}</li>` : a(' data-kr="english" hidden');
+  };
+  const beriAkar = el => { if (AKAR) el.querySelectorAll('a[href],img[src]').forEach(x => {
+    const s = x.tagName === 'IMG' ? 'src' : 'href'; x.setAttribute(s, rute(x.getAttribute(s))); }); };
   const kepala = document.createElement('div');
-  kepala.innerHTML = `<a class="kr-lewati" href="#${esc(utama?.id || 'utama')}">Lewati ke isi</a>
+  kepala.innerHTML = `<a class="kr-lewati" href="#${esc(utama?.id || 'utama')}">${T.lewati}</a>
   <header class="kr-kepala" id="krKepala"><div class="kr-kepala-in">
-    <a class="kr-logo" href="index.html" aria-label="Beranda">${LOGO().map(l =>
+    <a class="kr-logo" href="${en ? 'english.html' : 'index.html'}" aria-label="${T.beranda}">${LOGO().map(l =>
       `<img src="${esc(l.src)}" alt="${esc(l.alt)}"${l.w ? ` width="${l.w}" height="${l.h}"` : ''}>`).join('')}</a>
     <div class="kr-kanan">
-      <div class="kr-baris1"><a class="kr-merek" href="index.html">Program Studi<b data-kr="prodi"></b></a>
-        <span class="kr-tautan"><button type="button" class="kr-cari-buka" aria-expanded="false" aria-controls="krCari">${IKON_CARI} Cari</button><a href="#" data-kr="daftar" class="kr-daftar" hidden>Pendaftaran</a><a href="english.html" data-kr="english" lang="en" hidden>English</a><a href="ruang-kerja.html" class="kr-masuk">Masuk ruang kerja</a></span></div>
-      <nav class="kr-nav" id="krNav" aria-label="Menu utama"><ul>${menuAtas(aktif)}<li class="kr-hp"><a href="#cari" class="kr-cari-buka" role="button" aria-controls="krCari">Cari di situs</a></li><li class="kr-hp"><a href="ruang-kerja.html">Masuk ruang kerja &rarr;</a></li></ul></nav>
+      <div class="kr-baris1">${en ? '<a class="kr-merek" href="english.html"><b data-kr="prodi" style="margin-left:0"></b> Study Program</a>' : '<a class="kr-merek" href="index.html">Program Studi<b data-kr="prodi"></b></a>'}
+        <span class="kr-tautan"><button type="button" class="kr-cari-buka" aria-expanded="false" aria-controls="krCari">${IKON_CARI} ${T.cari}</button><a href="#" data-kr="daftar" class="kr-daftar" hidden>${T.daftar}</a>${bhsLain('')}${en ? '' : '<a href="ruang-kerja.html" class="kr-masuk">Masuk ruang kerja</a>'}</span></div>
+      <nav class="kr-nav" id="krNav" aria-label="${T.menuUtama}"><ul>${!en && halamanAktif('calon-mahasiswa.html') ? '<li class="kr-hp"><a href="calon-mahasiswa.html">Untuk calon mahasiswa</a></li>' : ''}${menuAtas(aktif)}${en ? `<li class="kr-hp">${bhsLain('')}</li>` : bhsLain('li')}<li class="kr-hp"><a href="#cari" class="kr-cari-buka" role="button" aria-controls="krCari">${T.cariSitus}</a></li>${en ? '' : '<li class="kr-hp"><a href="ruang-kerja.html">Masuk ruang kerja &rarr;</a></li>'}</ul></nav>
     </div>
-    <button class="kr-burger" type="button" aria-expanded="false" aria-controls="krNav">Menu</button>
+    <a href="#" data-kr="daftar" class="kr-daftar-hp" hidden>${T.daftarHp}</a>
+    <button class="kr-burger" type="button" aria-expanded="false" aria-controls="krNav">${T.menu}</button>
   </div>
   <div class="kr-cari" id="krCari" hidden><div class="kr-cari-in" role="search">
-    <input type="search" id="krCariKotak" autocomplete="off" placeholder="Cari dosen, mata kuliah, bidang, publikasi, halaman…" aria-label="Cari di situs">
+    <input type="search" id="krCariKotak" autocomplete="off" placeholder="${T.kotak}" aria-label="${T.cariSitus}">
     <div class="kr-cari-hasil" id="krCariHasil" aria-live="polite"></div></div></div></header>`;
+  beriAkar(kepala);
   document.body.prepend(...kepala.childNodes);
 
   const kaki = document.createElement('footer');
   kaki.className = 'kr-kaki';
-  kaki.id = 'kontak';
+  if (!document.getElementById('kontak')) kaki.id = 'kontak';   // halaman dosen: #kontak = formulir pesan
+  const NAMA = en ? '<span data-kr="prodi"></span> Study Program' : 'Program Studi <span data-kr="prodi"></span>';
   kaki.innerHTML = `<div class="kr-kaki-in">
-    <div><div class="kr-nama">Program Studi <span data-kr="prodi"></span></div><div data-kr="institusi"></div><div data-kr="akreditasi" hidden style="margin-top:6px;color:#fff;font-weight:600"></div>
+    <div><div class="kr-nama">${NAMA}</div><div data-kr="institusi"></div><div data-kr="akreditasi" hidden style="margin-top:6px;color:#fff;font-weight:600"></div>
       <address data-kr="kontak" hidden></address></div>
     ${menuKaki()}
-    <div><div data-kr="sosial" hidden></div><h2>Tautan</h2><ul>
-      <li><a href="ruang-kerja.html">Ruang kerja dosen</a></li><li><a href="privasi.html">Kebijakan privasi</a></li><li><a href="peta-situs.html">Peta situs</a></li></ul></div>
+    <div><div data-kr="sosial" hidden></div><h2>${T.tautan}</h2><ul>
+      <li><a href="ruang-kerja.html">${T.ruang}</a></li><li><a href="privasi.html">${T.privasi}</a></li><li><a href="peta-situs.html">${T.peta}</a></li></ul></div>
   </div>
-  <div class="kr-kaki-bawah"><div><span>© ${new Date().getFullYear()} Program Studi <span data-kr="prodi"></span><span data-kr="koma-institusi"></span></span>
-    <span><a href="privasi.html">Kebijakan privasi</a></span></div></div>`;
+  <div class="kr-kaki-bawah"><div><span>© ${new Date().getFullYear()} ${NAMA}<span data-kr="koma-institusi"></span></span>
+    <span><a href="privasi.html">${T.privasi}</a></span></div></div>`;
+  beriAkar(kaki);
   document.body.appendChild(kaki);
   tampilkanKakiSetelahTenang(kaki, document.getElementById('krKepala'));
 
@@ -314,7 +390,12 @@ export function pasangKerangka({ aktif = '', muat = false } = {}){
   burger.addEventListener('click', () => {
     const buka = !kp.classList.contains('buka');
     kp.classList.toggle('buka', buka); burger.setAttribute('aria-expanded', String(buka));
-    burger.textContent = buka ? 'Tutup' : 'Menu';
+    burger.textContent = buka ? T.tutup : T.menu;
+  });
+  // Butir yang menuju bagian di halaman yang sama (mis. english.html#curriculum): tutup menu supaya isinya terlihat.
+  nav.addEventListener('click', e => {
+    if (!e.target.closest('a[href]')) return;
+    tutupSemua(); kp.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.textContent = T.menu;
   });
   pasangCariKepala(kp, burger);
   // Statistik kunjungan ramah privasi (142-patch-kunjungan-publik.sql): satu "lihat" per halaman dibuka, dan klik ke
@@ -339,8 +420,8 @@ function pasangCariKepala(kp, burger){
         hasil = document.getElementById('krCariHasil'), tombol = [...kp.querySelectorAll('.kr-cari-buka')];
   let siap = null, aktif = -1;
   const muat = () => siap ??= Promise.all([
-    import('./cari.js?v=3f7044be'),
-    DATA_KERANGKA ? Promise.resolve(DATA_KERANGKA) : fetch('data.json', {cache: 'no-cache'}).then(r => r.json()),
+    import('./cari.js?v=4071a847'),
+    DATA_KERANGKA ? Promise.resolve(DATA_KERANGKA) : fetch(rute('data.json'), {cache: 'no-cache'}).then(r => r.json()),
   ]).then(([m, D]) => ({ m, idx: m.indeksPublik(D, k => !(window.FITUR_MATI || []).includes(k)) }));
   const tampil = async () => {
     const q = kotak.value.trim();
@@ -350,17 +431,17 @@ function pasangCariKepala(kp, burger){
       if (kotak.value.trim() !== q) return;
       const g = m.kelompokkan(m.cari(idx, q));
       hasil.innerHTML = g.length ? g.map(x => `<h4>${esc(x.label)}</h4>` + x.entri.map(r =>
-        `<a href="${esc(r.href)}"><b>${esc(r.judul)}</b>${r.ket ? `<span>${esc(r.ket)}</span>` : ''}</a>`).join('')).join('')
-        : `<p>Tidak ada yang cocok dengan "${esc(q)}".</p>`;
+        `<a href="${esc(rute(r.href))}"><b>${esc(r.judul)}</b>${r.ket ? `<span>${esc(r.ket)}</span>` : ''}</a>`).join('')).join('')
+        : `<p>${esc(T.kosong(q))}</p>`;
       aktif = -1;
-    } catch { hasil.innerHTML = '<p>Pencarian belum bisa dimuat. Coba muat ulang halaman.</p>'; }
+    } catch { hasil.innerHTML = `<p>${T.gagal}</p>`; }
   };
   const buka = b => {
     panel.hidden = !b;
     tombol.forEach(t => t.setAttribute('aria-expanded', String(b)));
     if (b) {
       // Di ponsel: tutup panel menu dulu (langsung, bukan burger.click(), yang akan menutup panel cari lagi).
-      if (kp.classList.contains('buka')) { kp.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.textContent = 'Menu'; }
+      if (kp.classList.contains('buka')) { kp.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.textContent = T.menu; }
       kotak.focus(); muat().catch(() => {}); tampil();
     }
   };
@@ -386,16 +467,17 @@ export function isiKerangka(D){
   if (!D.jumlah) DATA_KERANGKA = D;
   const J = D.jumlah || {};
   const isi = (k, html) => document.querySelectorAll(`[data-kr="${k}"]`).forEach(el => { el.innerHTML = html; });
-  isi('prodi', esc(D.prodi || ''));
+  const en = BHS === 'en';
+  isi('prodi', esc((en && D.situs?.prodi_en) || D.prodi || ''));
   // Singkatan institusi untuk pencarian, mis. "Universitas Pertamina (UPer)" (config public_site institution_short, 2026-11-30).
   const sk = D.situs?.singkatan && !String(D.institusi || '').toLowerCase().includes(String(D.situs.singkatan).toLowerCase()) ? D.situs.singkatan : '';
   isi('institusi', esc(D.institusi || '') + (D.institusi && sk ? ` (${esc(sk)})` : ''));
   isi('koma-institusi', D.institusi ? ', ' + esc(D.institusi) : '');
   const k = D.situs?.kontak || {};
   const baris = [k.address && esc(k.address),
-    k.phone && `Telepon <a href="tel:${esc(k.phone.replace(/[^\d+]/g, ''))}">${esc(k.phone)}</a>`,
+    k.phone && `${T.telepon} <a href="tel:${esc(k.phone.replace(/[^\d+]/g, ''))}">${esc(k.phone)}</a>`,
     k.email && `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`,
-    k.hours && `Layanan: ${esc(k.hours)}`].filter(Boolean);
+    k.hours && `${T.layanan}: ${esc(en ? String(k.hours).replace(/\b(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)\b/g, h => HARI_EN[h]) : k.hours)}`].filter(Boolean);
   document.querySelectorAll('[data-kr="kontak"]').forEach(el => { el.innerHTML = baris.join('<br>'); el.hidden = !baris.length; });
   // Menu Kontak hanya bila kontak diisi (config.yaml public_site.contact).
   document.querySelectorAll('[data-kr-menu="kontak"]').forEach(el => { el.hidden = !baris.length; });
@@ -411,10 +493,20 @@ export function isiKerangka(D){
   document.querySelectorAll('[data-kr-menu="galeri"]').forEach(el => { el.hidden = !nFoto; });
   document.querySelectorAll('[data-kr-menu="biaya"]').forEach(el => { el.hidden = !(D.situs?.biaya || []).length; });
   document.querySelectorAll('[data-kr-menu="ta"]').forEach(el => { el.hidden = !(J.arsip_ta ?? (D.arsip_ta || []).length); });
+  // Halaman kosong tidak tampil di menu (pemilik 2026-12-23): hanya disembunyikan bila jumlahnya diketahui 0.
+  const nKal = J.kalender ?? (D.kalender ? D.kalender.length || +!!D.situs?.kalender_resmi : null);
+  for (const [k, n] of [['kalender', nKal], ['lowongan', J.lowongan ?? D.terbit?.lowongan], ['survei', J.survei ?? D.terbit?.survei]])
+    document.querySelectorAll(`[data-kr-menu="${k}"]`).forEach(el => { el.hidden = n === 0; });
+  // Subjudul menu ikut tersembunyi bila semua butir di bawahnya tersembunyi.
+  document.querySelectorAll('.kr-subjudul').forEach(el => {
+    let x = el.nextElementSibling, ada = false;
+    for (; x && !x.classList.contains('kr-subjudul'); x = x.nextElementSibling) ada ||= !x.hidden;
+    el.hidden = !ada;
+  });
   // Status akreditasi di kaki halaman (hanya bila masih berlaku; bangun.py akreditasi_publik).
   const ak = D.akreditasi_prodi || {};
   document.querySelectorAll('[data-kr="akreditasi"]').forEach(el => {
-    el.textContent = ak.peringkat ? `Terakreditasi ${ak.peringkat}${ak.lembaga ? ' · ' + ak.lembaga : ''}` : '';
+    el.textContent = ak.peringkat ? `${T.akreditasi} ${(en && PERINGKAT_EN[String(ak.peringkat).toLowerCase()]) || ak.peringkat}${ak.lembaga ? ' · ' + ak.lembaga : ''}` : '';
     el.hidden = !ak.peringkat;
   });
   document.querySelectorAll('[data-kr="daftar"]').forEach(el => {
@@ -425,8 +517,8 @@ export function isiKerangka(D){
   document.querySelectorAll('[data-kr="english"]').forEach(el => { el.hidden = !D.situs?.prodi_en; });
   const s = Object.entries(D.situs?.sosial || {});
   document.querySelectorAll('[data-kr="sosial"]').forEach(el => {
-    el.innerHTML = s.length ? `<h2>Ikuti kami</h2><ul>${s.map(([n, u]) =>
-      `<li><a href="${esc(u)}" rel="noopener">${esc(SOSIAL[n] || n)}</a></li>`).join('')}</ul><br>` : '';
+    el.innerHTML = s.length ? `<h2>${T.ikuti}</h2><ul>${s.map(([n, u]) =>
+      `<li><a href="${esc(u)}" rel="noopener">${esc((en && n === 'instagram_himpunan' ? 'Instagram HMTS (student association)' : SOSIAL[n]) || n)}</a></li>`).join('')}</ul><br>` : '';
     el.hidden = !s.length;
   });
 }

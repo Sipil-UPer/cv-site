@@ -13,18 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
 <style>
   /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
   *{box-sizing:border-box}
   [hidden]{display:none !important}   /* .dua/.fld berdisplay grid/block mengalahkan hidden */
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
-  .hero{background:var(--biru);color:#fff;border-bottom:4px solid var(--merah)}
-  .hero-in{max-width:860px;margin:0 auto;padding:22px 16px 18px}
-  .hero a.balik{color:var(--biru-m4);font-size:13px;text-decoration:none}
-  .hero a.balik:hover{text-decoration:underline}
-  h1{font-family:var(--serif);font-size:clamp(22px,4.2vw,30px);font-weight:600;margin:6px 0 0;line-height:1.2;color:#fff}
-  .prodi{color:var(--biru-m4);font-size:14px;margin-top:6px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--lebar);margin:0 auto;padding:0 20px 80px}
   h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:26px 0 8px}
   .ket, .kosong{color:var(--muted)} .ket{font-size:13.5px}
   .kotak{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:10px}
@@ -77,7 +72,7 @@
   .jalur li b{display:block;font-size:14px}
   .jalur li.selesai{border-top-color:var(--hijau)} .jalur li.kini{border-top-color:var(--biru);box-shadow:0 0 0 1px var(--biru)}
   .jalur li.kembali{border-top-color:var(--emas)} .jalur li.tolak{border-top-color:var(--merah)} .jalur li.batal{border-top-color:var(--muted)}
-  .jalur .tanda{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted)}
+  .jalur .tanda{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--muted)}
   .jalur .cat{margin-top:4px;white-space:pre-line;color:var(--ink)}
   .jalur.kemajuan .b.kecil{margin-top:4px}
   .status{font-weight:600}
@@ -85,7 +80,7 @@
   .nilai-layanan .bintang label{flex:1 1 90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer;text-align:center}
   .nilai-layanan .bintang label:has(input:checked){border-color:var(--biru);background:var(--biru-m4, rgba(0,0,0,.04))}
   .nilai-layanan .bintang input{position:absolute;opacity:0}
-  .nilai-layanan .bintang span{font-weight:700;font-size:18px}.nilai-layanan .bintang small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+  .nilai-layanan .bintang span{font-weight:700;font-size:18px}.nilai-layanan .bintang small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
   .nilai-layanan .bintang label:has(input:focus-visible){outline:2px solid var(--biru)}
   .nilai-layanan textarea{width:100%;min-height:60px;margin:4px 0 8px}
   h3.sub-h{font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 0;text-transform:uppercase;letter-spacing:.04em}
@@ -99,7 +94,7 @@
   .daftar li.prodi-berkas{background:var(--bg)}
   /* Berkas yudisium (122): tanda per butir; berkas di bawah butirnya. */
   .daftar.yud li{align-items:flex-start}
-  .tanda-yud{display:inline-block;min-width:62px;text-align:center;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:999px;
+  .tanda-yud{display:inline-block;min-width:62px;text-align:center;font-size:12px;font-weight:600;padding:1px 6px;border-radius:999px;
     margin-right:6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
   .daftar.yud li.ada .tanda-yud{background:var(--hijau-m3,#e6f4ea);color:var(--hijau,#1e7b34);border-color:transparent}
   .daftar.yud li.kurang .tanda-yud{background:var(--merah-m3);color:var(--merah);border-color:transparent}
@@ -118,7 +113,7 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=a953b5e8">
+<link rel="modulepreload" href="kerangka.js?v=52b73400">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
@@ -144,7 +139,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<body>
+<body class="baca">
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <a class="balik" href="layanan-mahasiswa.html">&larr; Layanan mahasiswa</a>
   <h1>Pengajuan</h1><div class="prodi" id="hProdi"></div>
@@ -169,7 +164,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=a953b5e8';
+import { pasangKerangka } from './kerangka.js?v=52b73400';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
