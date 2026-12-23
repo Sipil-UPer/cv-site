@@ -1,6 +1,6 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=52b73400';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=3b1b22fc';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
@@ -13,7 +13,8 @@ import { catatKunjunganPublik } from './kunjungan-publik.js?v=4da4a3e2';
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
 
 // Enam kelompok menu (pemilik 2026-11-19, tahap 2; 2026-11-27 Akademik dipisah dari Profil dan Mahasiswa agar mudah
-// dicari): Profil, Akademik, Dosen dan riset, Mahasiswa, Kinerja, Kontak; Pendaftaran dan Masuk ruang kerja di baris atas.
+// dicari; 2026-12-23 disusun ulang): Profil, Akademik, Dosen dan Riset, Kemahasiswaan, Kinerja, Calon Mahasiswa, Kontak.
+// Pendaftaran dan Masuk ruang kerja di baris atas. PETA di halaman_publik.py memakai susunan yang sama.
 // Kaki halaman disusun dari MENU yang sama. Butir { sub } = subjudul di dalam kelompok (disembunyikan bila tak ada butir
 // sesudahnya). Butir ber-`ket` menampilkan keterangan kecil di menu atas.
 // Butir ber-`kr` (Kegiatan prodi, Berita, ...) diisi isiKerangka dari data.json dan tersembunyi bila kosong.
@@ -42,7 +43,7 @@ export const MENU = [
     // Arsip judul TA (pemilik 2026-11-22): tampil bila ada judul.
     { judul: 'Arsip tugas akhir', href: 'tugas-akhir.html', kr: 'ta' },
   ] },
-  { id: 'dosen', judul: 'Dosen dan riset', isi: [
+  { id: 'dosen', judul: 'Dosen dan Riset', isi: [
     { judul: 'Daftar dosen', href: 'daftar.html?jenis=dosen' },
     { judul: 'Kepakaran dosen', href: 'keahlian.html' },
     { judul: 'Publikasi', href: 'daftar.html?jenis=publikasi' },
@@ -50,15 +51,8 @@ export const MENU = [
     { judul: 'Pengabdian kepada masyarakat', href: 'daftar.html?jenis=pkm' },
     { judul: 'Kontribusi SDGs', href: 'sdgs.html' },
   ] },
-  // Calon mahasiswa dipisah dari Mahasiswa (pemilik 2026-12-23).
-  { id: 'calon', judul: 'Calon mahasiswa', isi: [
-    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
-    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
-    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
-    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
-  ] },
   // Mahasiswa dikelompokkan per subjudul (pemilik 2026-11-27).
-  { id: 'mahasiswa', judul: 'Mahasiswa', isi: [
+  { id: 'mahasiswa', judul: 'Kemahasiswaan', isi: [
     { sub: 'Layanan' },
     // Selaras dengan 4 tombol utama Layanan mahasiswa (pemilik 2026-11-19).
     { judul: 'Layanan mahasiswa', href: 'layanan-mahasiswa.html' },
@@ -85,6 +79,13 @@ export const MENU = [
     { judul: 'Kinerja program studi', href: 'kinerja.html' },
     { judul: 'Laporan kinerja tahunan', href: 'laporan-tahunan.html' },
     { judul: 'Hasil survei kepuasan', href: 'hasil-survei.html', kr: 'survei' },
+  ] },
+  // Calon mahasiswa dipisah dari Mahasiswa (pemilik 2026-12-23).
+  { id: 'calon', judul: 'Calon Mahasiswa', isi: [
+    // Calon mahasiswa (pemilik 2026-11-20): halaman cerita prodi untuk calon mahasiswa, tanpa promosi berlebihan.
+    { judul: 'Untuk calon mahasiswa', href: 'calon-mahasiswa.html' },
+    // Biaya dan beasiswa (tautan resmi), pemilik 2026-11-22.
+    { judul: 'Biaya dan beasiswa', href: 'biaya-beasiswa.html', kr: 'biaya' },
   ] },
   // Halaman Kontak (pemilik 2026-11-22); tampil bila kontak diisi di config.
   { id: 'kontak', judul: 'Kontak', href: 'kontak.html', isi: [] },
@@ -208,14 +209,14 @@ const CSS = `
 .kr-nav{align-self:flex-end}
 .kr-nav>ul{list-style:none;margin:0;padding:0;display:flex}
 .kr-nav>ul>li{position:relative}
-.kr-nav button,.kr-nav>ul>li>a{font:inherit;font-size:16px;font-weight:500;color:#fff;background:none;border:0;
+.kr-nav button,.kr-nav>ul>li>a{font:inherit;font-size:16px;font-weight:500;color:#fff;background:none;border:0;white-space:nowrap;
   padding:8px 12px 13px;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent}
 .kr-nav button:hover,.kr-nav>ul>li>a:hover{color:var(--aksen,#fff)}
 .kr-nav .aktif>button,.kr-nav .aktif>a,.kr-nav li.buka>button{border-bottom-color:var(--aksen,var(--merah))}
 .kr-nav button::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
 .kr-sub{position:absolute;top:100%;right:0;min-width:260px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--aksen,var(--merah));
   box-shadow:0 12px 28px rgba(var(--biru-rgb),.16);padding:8px 0;list-style:none;margin:0;display:none}
-.kr-nav>ul>li:nth-child(-n+3)>.kr-sub{right:auto;left:0}
+.kr-nav>ul>li:nth-child(-n+2)>.kr-sub{right:auto;left:0}
 .kr-nav li.buka>.kr-sub{display:block}
 .kr-sub a{display:block;padding:8px 18px;font-size:14px;color:var(--ink);text-decoration:none}
 .kr-sub a:hover{background:var(--biru-m11);color:var(--biru)}
@@ -241,9 +242,20 @@ const CSS = `
 .kr-cari-hasil p{margin:8px 0;color:var(--muted)}
 .kr-burger{display:none;align-self:center;margin:0 16px 0 auto;font:inherit;font-size:14px;background:none;border:1px solid rgba(255,255,255,.55);padding:8px 12px;cursor:pointer;color:#fff;flex:none}
 .kr-daftar-hp{display:none}
-@media (max-width:1100px){
+/* Laptop (2026-12-23): tujuh nama menu butuh 827 px; logo 72 px dan jarak lebih rapat menjaganya tetap satu baris. */
+@media (max-width:1420px){
+  .kr-kepala-in{min-height:72px}
+  .kr-logo img{height:72px}
+  .kr-baris1{padding-top:6px}
+  .kr-nav button,.kr-nav>ul>li>a{font-size:15px;padding:6px 8px 8px}
+}
+/* 1240, bukan 1100 (2026-12-23): di bawah ini menu satu baris dan nama prodi tidak muat; logo setinggi ponsel, tombol Menu. */
+@media (max-width:1240px){
+  .kr-kepala-in{min-height:56px}
+  .kr-logo img{height:56px}
   .kr-kanan{justify-content:center}
-  .kr-baris1{padding-top:0}
+  .kr-baris1{padding-top:0;gap:10px}
+  .kr-tautan{gap:10px}
   .kr-burger{display:block}
   .kr-nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);
     box-shadow:0 12px 24px rgba(0,0,0,.12);max-height:calc(100vh - 100px);overflow:auto}
@@ -254,10 +266,8 @@ const CSS = `
   .kr-nav li.kr-hp:not([hidden]){display:block;border-top:1px solid var(--line);margin-top:4px}
   .kr-nav li.kr-hp a{color:var(--biru);font-weight:600}
 }
-/* 900, bukan 760 (2026-12-23): baris atas dan deret logo butuh 885 px; pada 768 px halaman ikut melebar. */
-@media (max-width:900px){
-  .kr-kepala-in{min-height:56px}
-  .kr-logo img{height:56px}
+/* 990 (2026-12-23): di bawah lebar ini nama prodi dan tautan baris atas tidak muat bersama deret logo. */
+@media (max-width:990px){
   .kr-kanan{flex:0 0 0;padding:0}
   .kr-baris1{display:none}
   /* Pendaftaran selalu terlihat di ponsel (pemilik 2026-12-23); baris atas disembunyikan pada lebar ini. */
