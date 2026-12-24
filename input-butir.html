@@ -343,6 +343,8 @@ function render(){
   gambarDaftarDokumen();
   $('simpan').onclick = simpan;
   BUTIR_MANUAL.forEach(b => perbaruiSkor(document.getElementById('b-' + b.no)));
+  // Tautan langsung ke satu butir (#b-12), dari daftar kerja di Kelengkapan LED: kartu baru ada setelah data dimuat.
+  if (/^#bd?-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 function kartu(b){

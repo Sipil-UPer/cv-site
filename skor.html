@@ -333,6 +333,7 @@
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="potret-skor.js?v=d4431358">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
+<link rel="modulepreload" href="butir-kerja.js?v=f5b95f08">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="data-lkps.js?v=eaa3b52f">
 <link rel="modulepreload" href="led-narasi.js?v=020ef24d">
@@ -479,6 +480,7 @@ import { LED, LKPS } from './dokumen-instrumen.js?v=b440b487';
 import { hitungTS, ampuPerTA } from './dosen-hitung.js?v=c9911183';
 import { isiPotret, bulanDari, svgTrenPotret, htmlRiwayatPotret } from './potret-skor.js?v=d4431358';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
+import { rpsDariMK, buktiUntukSkor } from './butir-kerja.js?v=f5b95f08';
 import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=f4b9c436';
 import { ambilDaftarLKPS } from './data-lkps.js?v=eaa3b52f';
 import { ambilNarasi } from './led-narasi.js?v=020ef24d';
@@ -523,7 +525,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-23-9ead51';
+const VERSI = '2026-12-24-8f7730';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -1256,25 +1258,9 @@ async function muatDataProdiSkor(){
 // Butir 15 unsur 1 dan 4 dari Data prodi › Mata kuliah (45-patch-rps-lengkap.sql,
 // pemilik 2026-11-10): semua MK aktif ber-RPS dan bercentang 9 komponen -> unsur 1;
 // ada RPS tetapi belum semua/lengkap -> unsur 4. Unggahan unsur 1/4 di kartu diabaikan.
-function rpsMK(){
-  if (!MK_DATA) return null;
-  const ada = m => !!(m.rps_ada || m.rps_url);
-  const lengkap = MK_DATA.filter(m => ada(m) && m.rps_9_komponen === true);
-  return { n: MK_DATA.length, ada: MK_DATA.filter(ada).length, lengkap: lengkap.length,
-           belum: MK_DATA.filter(m => !(ada(m) && m.rps_9_komponen === true)) };
-}
-function unsurRPS(){
-  const r = rpsMK();
-  if (!r || !r.n) return [];
-  return r.lengkap === r.n ? [{ tabel: 'butir', baris_id: 15, unsur: 1 }]
-       : r.ada ? [{ tabel: 'butir', baris_id: 15, unsur: 4 }] : [];
-}
-// Bukti per unsur yang dipakai untuk skor: unsur_bukti() + turunan data (RPS).
-function buktiEfektif(){
-  if (!UNSUR_BUKTI) return null;
-  return [...UNSUR_BUKTI.filter(b => !(b.tabel === 'butir' && +b.baris_id === 15 && [1, 4].includes(+b.unsur))), ...unsurRPS(),
-          ...(TINJAU?.unsur || []).map(n => ({ tabel: 'butir', baris_id: 15, unsur: n }))];
-}
+function rpsMK(){ return rpsDariMK(MK_DATA); }
+// Bukti per unsur yang dipakai untuk skor: unsur_bukti() + turunan data (RPS); aturannya di butir-kerja.js.
+function buktiEfektif(){ return buktiUntukSkor(UNSUR_BUKTI, { mk: MK_DATA, tinjau: TINJAU?.unsur }); }
 // Skor butir 20/22/24 dari bukti per unsur (unsur-butir.js); null = data belum terbaca.
 // "Dari bukti" (dulu kualitatif) = butir yang dinilai dari bukti per unsur. Butir manual
 // berumus angka (hitung: 18 JP/JB, 30 RBK dari BKD, 52 ΣTKi) dan butir 20/22/24

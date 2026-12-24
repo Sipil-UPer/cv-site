@@ -47,7 +47,17 @@
   .item summary{cursor:pointer}
   .item ul{margin:4px 0 0;padding-left:18px}
   .hanya-belum .item.selesai-baris{display:none}
-  @media (max-width:640px){.item{grid-template-columns:82px 1fr}.angka{text-align:left}}
+  /* Daftar kerja butir (pemilik 2026-12-24) */
+  #butir-kerja .item{grid-template-columns:104px 1fr 76px 50px}
+  #butir-kerja .item b{font-weight:600}
+  /* Ringkasan LKPS per tabel (pemilik 2026-12-24) */
+  .gulir-lkps{overflow-x:auto}
+  #lkps-tabel table{border-collapse:collapse;width:100%;font-size:13.5px}
+  #lkps-tabel :is(th,td){text-align:left;padding:6px 8px;border-top:1px solid var(--line-soft);vertical-align:top}
+  #lkps-tabel .r{text-align:right;font-family:var(--mono)}
+  #lkps-tabel code{font-size:12px;color:var(--muted)}
+  #lkps-tabel tr.nol .n{color:var(--merah);font-weight:600}
+  @media (max-width:640px){.item,#butir-kerja .item{grid-template-columns:96px 1fr}.angka{text-align:left}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="menu.js?v=f30a8a6d">
@@ -55,7 +65,11 @@
 <link rel="modulepreload" href="led-narasi.js?v=020ef24d">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="kelengkapan.js?v=12276163">
+<link rel="modulepreload" href="butir-kerja.js?v=f5b95f08">
+<link rel="modulepreload" href="ringkas-lkps.js?v=76568dd3">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
+<link rel="modulepreload" href="butir-manual.js?v=d3f77753">
+<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -68,12 +82,13 @@
 <link rel="modulepreload" href="rps-integrasi.js?v=a75972ea">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="led-isi.js?v=f5b7b201">
-<link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="butir-data.js?v=1200f2d8">
 <link rel="modulepreload" href="led-saran.js?v=17b7192d">
-<link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="dokumen-instrumen.js?v=b440b487">
+<link rel="modulepreload" href="pemilik-data.js?v=1775bfb4">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/unsur-butir.js?v=ec59787e">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="iku-otomatis.js?v=0c5f02bb">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
@@ -81,8 +96,6 @@
 <link rel="modulepreload" href="profil-dosen.js?v=ebdb432d">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
 <link rel="modulepreload" href="led-modul.js?v=2723206c">
-<link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
-<link rel="modulepreload" href="instrumen/lam-teknik-s1/rencana-bukti-isi.js?v=e8e472a1">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/dokumen.js?v=29bfb75b">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -124,7 +137,11 @@ import { ambilDaftarLKPS } from './data-lkps.js?v=eaa3b52f';
 import { bagianNarasi, ambilNarasi, ambilPenugasan } from './led-narasi.js?v=020ef24d';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=12276163';
+import { SARINGAN, buktiUntukSkor, daftarButir, ringkasButir, saringButir } from './butir-kerja.js?v=f5b95f08';
+import { TAB_LKPS, ringkasLkps, tabelKosong } from './ringkas-lkps.js?v=76568dd3';
 import { PIHAK } from './unsur-butir.js?v=f4b9c436';
+import { tkKepuasan } from './butir-manual.js?v=d3f77753';
+import { buktiButir } from './rencana-bukti.js?v=6ca842ca';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { denganOtomatis, muatTambahan, denganTambahan } from './capaian-iku.js?v=a1bda1a1';
 
@@ -138,6 +155,32 @@ const LABEL = { selesai: 'Selesai', sebagian: 'Sebagian', belum: 'Belum' };
 async function jumlahBaris(tabel){
   const { count, data, error } = await sb.from(tabel).select('*', { count: 'exact', head: true });
   return error ? null : count ?? (data || []).length;
+}
+
+// Semua baris satu tabel, per 1.000 (batas Supabase); null = tidak terbaca.
+async function semuaBaris(tabel, kolom = '*'){
+  const out = [];
+  for (let awal = 0; ; awal += 1000) {
+    const { data, error } = await sb.from(tabel).select(kolom).order('id').range(awal, awal + 999);
+    if (error) return null;
+    out.push(...(data || []));
+    if ((data || []).length < 1000) return out;
+  }
+}
+
+// Ringkasan LKPS dimuat sesudah halaman tampil, supaya halaman tidak menunggu isi semua tabel.
+async function tampilkanLkps(saya){
+  const [isi, bukti] = await Promise.all([
+    Promise.all(TAB_LKPS.map(async ([, t]) => [t, await semuaBaris(t)])).then(Object.fromEntries),
+    saya.peran === 'admin' ? semuaBaris('lkps_bukti', 'id,tabel,baris_id') : null]);
+  const xs = ringkasLkps(isi, bukti), tgl = s => s ? new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  $('lkps-kosong').textContent = `${tabelKosong(xs).length} dari ${xs.length} tabel kosong`;
+  $('lkps-isi').innerHTML = `<div class="gulir-lkps"><table><thead><tr><th>Tabel</th><th>Butir</th><th class="r">Baris</th><th>Terakhir diperbarui</th>
+    <th class="r">Tanpa bukti</th><th>Pemilik data</th><th></th></tr></thead><tbody>${xs.map(x => `<tr${x.jumlah === 0 ? ' class="nol"' : ''}>
+      <td>${esc(x.judul)}<br><code>${esc(x.tabel)}</code></td><td>${esc(x.butir)}</td><td class="r n">${x.jumlah ?? 'tidak terbaca'}</td>
+      <td>${esc(tgl(x.terakhir))}</td><td class="r">${x.jumlah ? x.tanpaBukti ?? 'hanya admin' : '—'}</td>
+      <td>${x.pemilik ? esc(x.pemilik) : '<span class="ket">belum ditetapkan</span>'}</td>
+      <td>${bolehBuka(saya, x.href) !== false ? `<a href="${esc(x.href)}">Buka</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function htmlItem(b, saya){
@@ -154,14 +197,19 @@ async function mulai(){
   $('hSub').textContent = `Masuk sebagai ${saya.nama} · dihitung saat halaman dibuka`;
   const baca = async t => (await sb.from(t).select('*')).data || [];
   // Kecepatan (2026-12-03, tahap 2): tambahan IKU, rekap evaluasi, dan tinjauan RPS ikut kelompok ini (dulu tiga gelombang sesudahnya).
-  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah, tambahan, rekapEvaluasi, tinjau] = await Promise.all([
+  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah, tambahan, rekapEvaluasi, tinjau, mkAktif, peta, unsur, rbk] = await Promise.all([
     fetch('data.json', {cache: 'no-cache'}), ambilDaftarLKPS(sb), ambilNarasi(sb), ambilPenugasan(sb), baca('dosen'), baca('butir_bukti'),
     baca('pengaturan'), baca('karya_bukti'), (async () => (await sb.from('karya').select('id,status,bukti_url').limit(5000)).data || [])(),
     Promise.all(TAB_AKTIF.map(async ([, t]) => [t, await jumlahBaris(t)])).then(Object.fromEntries),
     muatTambahan(sb),
     // null = fungsi belum ada (patch 68 belum dijalankan): baris evaluasi tidak tampil.
     sb.rpc('rekap_evaluasi').then(x => x.error ? null : (x.data || []), () => null),
-    bacaTinjauan(sb)]);
+    bacaTinjauan(sb),
+    // Daftar kerja butir: sumber yang sama dengan halaman Skor; null = tidak terbaca.
+    sb.from('ref_mata_kuliah').select('*').then(x => x.error ? null : (x.data || []).filter(m => m.aktif !== false)),
+    sb.from('lkps_peta_jalan').select('*').then(x => x.error ? null : x.data || []),
+    sb.rpc('unsur_bukti').then(x => x.error ? null : x.data || [], () => null),
+    sb.rpc('rbk_prodi').then(x => x.error ? null : x.data || [], () => null)]);
   const D = await r.json();
   const DT = denganTambahan(D, tambahan);   // kurikulum + rekap EDOM (sumber otomatis)
   const C = konteksNarasi(D, daftar);
@@ -178,6 +226,39 @@ async function mulai(){
       <small>${g.butir.filter(b => b.status === 'selesai').length} dari ${g.butir.length}</small></h2>
       ${g.butir.map(b => htmlItem(b, saya)).join('')}</section>`).join('')}</div>`;
   $('hanya').onchange = e => $('daftar').classList.toggle('hanya-belum', e.target.checked);
+  $('isi').insertAdjacentHTML('beforeend', `<section class="bag" id="lkps-tabel"><h2>Data LKPS per tabel <small id="lkps-kosong"></small></h2>
+    <div id="lkps-isi"><p class="kosong">Memuat isi tabel…</p></div>
+    <p class="kosong">"Tanpa bukti" = baris tanpa tautan atau dokumen bukti di Data prodi. Tabel kosong belum tentu kurang: sebagian memang tidak
+      berlaku bagi prodi.</p></section>`);
+  tampilkanLkps(saya).catch(e => { $('lkps-isi').innerHTML = `<p class="kosong">Isi tabel gagal dimuat: ${esc(e.message)}. Muat ulang halaman.</p>`; });
+  // Daftar kerja butir penilaian mandiri (pemilik 2026-12-24). Hanya instrumen LAM Teknik: nomor dan sumber datanya khusus.
+  if (BUTIR_LAM_TEKNIK) {
+    const kelompokNarasi = bagianNarasi(C);
+    const butir = daftarButir({ mk: mkAktif, peta, ts: C.ts, rbk, tk: tkKepuasan(D, C.ts),
+      bukti: buktiUntukSkor(unsur, { mk: mkAktif, tinjau: unsurDariTinjauan(tinjau).unsur }), kelompok: kelompokNarasi, tugas,
+      nama: e => (dosen.find(d => String(d.email).toLowerCase() === String(e).toLowerCase()) || {}).nama || e,
+      berkas: no => buktiButir(no, { dokumen: daftar.dokumen, butirBukti, ts: C.ts }).some(x => x.url)
+        || pengaturan.some(p => p.kunci === `bukti_b${no}` && String(p.nilai ?? '').trim()) });
+    const n = ringkasButir(butir);
+    $('isi').insertAdjacentHTML('beforeend', `<section class="bag" id="butir-kerja"><h2>Daftar kerja butir penilaian mandiri
+        <small>${n.lengkap} dari ${butir.length} lengkap</small></h2>
+      <div class="pihak-tab">${Object.entries(SARINGAN).map(([k, l]) =>
+        `<button type="button" data-saring="${k}">${esc(l)} (${n[k]})</button>`).join('')}</div>
+      <div id="butir-isi"></div>
+      <p class="kosong">Status dihitung dari bukti per unsur, sama dengan halaman Skor; butir 18, 30, dan 52 dari datanya.
+        "Lengkap" berarti semua unsur berbukti, bukan mutunya sudah dinilai. Penanggung jawab narasi diatur di Narasi LED.</p></section>`);
+    const gambarButir = k => {
+      const xs = saringButir(butir, k);
+      $('butir-isi').innerHTML = xs.map(b => `<div class="item"><span class="chip ${b.status === 'lengkap' ? 'selesai' : b.status}">${esc(b.label)}</span>
+        <div><b>Butir ${esc(b.no)}. ${esc(b.judul)}</b><div class="ket">${esc(b.kriteria)}</div>
+          <div class="ket">Bukti: ${esc(b.pihak || '—')} · Narasi: ${esc(b.narasi || 'belum ditugaskan')}${b.berkas ? '' : ' · <b>tanpa bukti</b>'}</div></div>
+        <span class="angka">${b.n ? `${b.ada} / ${b.n}` : ''}</span>${bolehBuka(saya, b.href) !== false ? `<a href="${esc(b.href)}">Isi</a>` : '<span></span>'}</div>`).join('')
+        || '<p class="kosong">Tidak ada butir pada saringan ini.</p>';
+      document.querySelectorAll('[data-saring]').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.saring === k)));
+    };
+    document.querySelectorAll('[data-saring]').forEach(t => { t.onclick = () => gambarButir(t.dataset.saring); });
+    gambarButir(n.belum ? 'belum' : 'semua');
+  }
   // Tugas per pihak: unsur penilaian yang belum berbukti, per penanggung jawab.
   const tugasPihak = tugasPerPihak(butirBukti, unsurDariTinjauan(tinjau).unsur.map(n => `15|${n}`));
   let pihak = Object.keys(PIHAK).find(k => tugasPihak[k].length) || 'P';
