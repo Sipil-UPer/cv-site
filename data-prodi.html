@@ -133,6 +133,7 @@
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="bkd.js?v=69954f76">
 <link rel="modulepreload" href="usul-luaran.js?v=476c6706">
+<link rel="modulepreload" href="arsip-ta-massal.js?v=fec17f87">
 <link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
@@ -211,6 +212,7 @@ import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { tautanBerkas, privatkanLama, adalahPrivat } from './tautan-privat.js?v=a1c94639';
 import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=69954f76';
 import { JENIS_USUL, simpanUsul, usulanLuaran } from './usul-luaran.js?v=476c6706';
+import { rekapArsip, sasaranArsip, simpanArsip, tahunSidang } from './arsip-ta-massal.js?v=fec17f87';
 import { teksPelaksanaan } from './rekap-kp.js?v=6b0b7972';
 // Rentang nomor butir instrumen aktif (LAM Teknik 1-60, LAMDEPILAR 101-130; 159-patch, 2026-11-24).
 const NO_BUTIR = Object.keys(BOBOT).map(Number);
@@ -1607,6 +1609,49 @@ async function setujuiUsul(tombol){
     : `"${u.baris.judul}" ditambahkan.${u.kurang.length ? ` Lengkapi ${u.kurang.join(', ')} lewat Ubah.` : ''}`);
 }
 
+// Arsip judul TA di situs publik: tandai banyak sidang akhir sekaligus (pemilik 2026-12-24). Hanya admin; pratinjau, lalu konfirmasi.
+let ARSIP_UBAH = null;   // { ids, sembunyi } dari pratinjau terakhir
+function gambarArsipMassal(pesan = '', buruk = false){
+  const box = $('arsip-massal'), rk = rekapArsip(BARIS), jml = k => rk.reduce((a, x) => a + x[k], 0);
+  const buka = !!box.querySelector('details')?.open, th = rk.map(x => x.tahun), opsiTh = p => th.map(t => `<option${t === p ? ' selected' : ''}>${t}</option>`).join('');
+  ARSIP_UBAH = null;
+  box.innerHTML = `<details class="massal"${buka || pesan ? ' open' : ''}><summary><b>Arsip judul TA di situs publik</b>
+      (${jml('tampil')} tampil, ${jml('sembunyi')} disembunyikan)</summary>
+    ${pesan ? `<p class="msg ${buruk ? 'buruk' : 'ok'}" role="status">${esc(pesan)}</p>` : ''}
+    ${rk.length ? `<p class="ket">Sidang akhir yang selesai. Yang tampil di situs: judul, bulan dan tahun, bidang, dan dosen pembimbing; tanpa nama dan NIM.
+      Perubahan tampil setelah situs dibangun ulang.</p>
+    <table class="t" style="width:auto"><thead><tr><th>Tahun sidang</th><th>Tampil</th><th>Disembunyikan</th></tr></thead><tbody>${rk.map(x =>
+      `<tr><td>${x.tahun}</td><td>${x.tampil}</td><td>${x.sembunyi}</td></tr>`).join('')}</tbody></table>
+    <div class="aksi"><label>Tahun <select id="am_dari">${opsiTh(th.at(-1))}</select></label> <label>sampai <select id="am_sampai">${opsiTh(th[0])}</select></label>
+      <label>Tindakan <select id="am_aksi"><option value="tampil">Tampilkan di arsip publik</option><option value="sembunyi">Sembunyikan</option></select></label>
+      <button type="button" class="btn ghost" data-arsip="lihat">Pratinjau</button></div>
+    <div id="am_pratinjau" role="status"></div>` : '<p class="kosong">Belum ada sidang akhir yang selesai.</p>'}</details>`;
+  ['am_dari', 'am_sampai', 'am_aksi'].forEach(i => { if ($(i)) $(i).onchange = () => { ARSIP_UBAH = null; $('am_pratinjau').innerHTML = ''; }; });
+}
+function pratinjauArsip(){
+  const dari = +$('am_dari').value, sampai = +$('am_sampai').value, sembunyi = $('am_aksi').value === 'sembunyi';
+  const xs = dari <= sampai ? sasaranArsip(BARIS, { dari, sampai, sembunyi }) : [];
+  ARSIP_UBAH = xs.length ? { ids: xs.map(r => r.id), sembunyi } : null;
+  $('am_pratinjau').innerHTML = dari > sampai ? '<p class="msg buruk">Tahun awal melebihi tahun akhir.</p>' : !xs.length
+    ? '<p class="kosong">Tidak ada baris yang perlu diubah.</p>'
+    : `<p><b>${xs.length} judul</b> akan ${sembunyi ? 'disembunyikan dari' : 'ditampilkan di'} arsip publik.</p>
+      <details><summary>Lihat ${xs.length} judul</summary><ol>${xs.map(r => `<li>${esc(r.judul)} (${tahunSidang(r)})</li>`).join('')}</ol></details>
+      <div class="aksi"><button type="button" class="btn" data-arsip="simpan">Ya, ${sembunyi ? 'sembunyikan' : 'tampilkan'} ${xs.length} judul</button>
+        <button type="button" class="btn ghost" data-arsip="batal">Batal</button></div>`;
+}
+async function klikArsip(tombol){
+  const a = tombol.dataset.arsip;
+  if (a === 'lihat') return pratinjauArsip();
+  if (a === 'batal') { ARSIP_UBAH = null; $('am_pratinjau').innerHTML = ''; return; }
+  if (!ARSIP_UBAH) return;
+  const { ids, sembunyi } = ARSIP_UBAH, kata = sembunyi ? 'disembunyikan' : 'ditampilkan';
+  tombol.disabled = true;
+  const r = await simpanArsip(sb, ids, sembunyi).catch(e => ({ berubah: null, galat: e.message || String(e) }));
+  await muatBaris();
+  gambarArsipMassal(r.galat ? `Berhenti karena galat: ${r.galat}. ${r.berubah == null ? 'Periksa jumlah di tabel ini.' : `${r.berubah} dari ${ids.length} judul sudah ${kata}.`}`
+    : `${r.berubah} judul ${kata}.${r.berubah < ids.length ? ` ${ids.length - r.berubah} baris dilewati karena sudah diubah orang lain.` : ''}`, !!r.galat);
+}
+
 // Kerja sama tanpa bukti (tautan_bukti kosong dan tanpa berkas lkps_bukti): pengingat untuk dilengkapi lewat Ubah.
 function gambarTanpaBuktiKS(){
   const box = $('ks-tanpa-bukti');
@@ -2222,7 +2267,7 @@ async function bukaTab(){
   if (T.khusus) return bukaPustaka();
   $('panel').innerHTML = `<p class="ket">${nomorButir(T.butir).length
     ? `<b>${htmlTautanButir(nomorButir(T.butir), null, 'Dipakai di')}.</b>` : T.butir ? `<b>${esc(T.butir)}.</b>` : ''} ${esc(T.ket)}</p>${HAL_JADWAL ? '' : saranTab(T)}
-    ${T.id === 'kepuasan' ? '<div id="massal"></div>' : ''}${T.id === 'mk' ? '<div id="impor-mk"></div>' : ''}${T.id === 'kerjasama' ? '<div id="impor-ks"></div><div id="ks-tanpa-bukti"></div>' : ''}${JENIS_CPL[T.id] ? `${T.id === 'mk_cpl' ? '<div id="sebaran-cpl"></div>' : ''}<div id="impor-cpl"></div>` : ''}${T.id === 'target' ? '<div id="capaian-iku"></div><div id="impor-iku"></div>' : ''}${T.id === 'temuan' ? '<div id="ringkas-temuan"></div>' : ''}${T.id === 'kohort' ? '<div id="hitung-kohort"></div>' : ''}${T.id === 'luaran' ? '<div id="usul-luaran"></div>' : ''}${T.id === 'standar' ? '<div id="pantau-lembar"></div><div id="impor-standar"></div>' : ''}
+    ${T.id === 'jadwal_ta' && SAYA.peran === 'admin' ? '<div id="arsip-massal"></div>' : ''}${T.id === 'kepuasan' ? '<div id="massal"></div>' : ''}${T.id === 'mk' ? '<div id="impor-mk"></div>' : ''}${T.id === 'kerjasama' ? '<div id="impor-ks"></div><div id="ks-tanpa-bukti"></div>' : ''}${JENIS_CPL[T.id] ? `${T.id === 'mk_cpl' ? '<div id="sebaran-cpl"></div>' : ''}<div id="impor-cpl"></div>` : ''}${T.id === 'target' ? '<div id="capaian-iku"></div><div id="impor-iku"></div>' : ''}${T.id === 'temuan' ? '<div id="ringkas-temuan"></div>' : ''}${T.id === 'kohort' ? '<div id="hitung-kohort"></div>' : ''}${T.id === 'luaran' ? '<div id="usul-luaran"></div>' : ''}${T.id === 'standar' ? '<div id="pantau-lembar"></div><div id="impor-standar"></div>' : ''}
     <details class="formulir" id="formLipat"><summary id="formJudul">＋ Tambah baris</summary>
     <form id="form" novalidate><div class="grid">${kolomForm(T).map(isian).join('')}
       ${T.tanpaBukti ? '' : T.privat ? blokLKD() : blokBukti(T)}</div>
@@ -2404,6 +2449,7 @@ async function muatBaris(){
     if (T !== AKTIF) return;
   }
   if (T.id === 'kerjasama' && $('impor-ks') && !$('impor-ks').innerHTML) gambarImporKS();
+  if ($('arsip-massal') && !$('arsip-massal').innerHTML) gambarArsipMassal();
   if (T.id === 'kepuasan') gambarMassalKepuasan($('m_ta')?.value.trim());
   if (T.id === 'mk' && $('impor-mk') && !$('impor-mk').innerHTML) gambarImporMK();
   if (JENIS_CPL[T.id]) { await muatRefCPL(); if (T !== AKTIF) return; gambarKurikulumCPL(T); }
@@ -2598,6 +2644,8 @@ async function simpan(){
 async function klikPanel(e){
   const lk = e.target.closest('[data-lkd]');
   if (lk) return bukaLKD(sb, lk.dataset.lkd);
+  const am = e.target.closest('[data-arsip]');
+  if (am) return klikArsip(am);
   const us = e.target.closest('[data-usul],[data-usul-setuju],[data-usul-batal]');
   if (us) return us.dataset.usul ? pratinjauUsul(+us.dataset.usul) : us.dataset.usulSetuju ? setujuiUsul(us)
     : void (document.querySelector(`[data-usul-lihat="${us.dataset.usulBatal}"]`).innerHTML = '');
