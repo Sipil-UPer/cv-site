@@ -246,8 +246,7 @@ async function mulai(){
 
 // Isian butir di tabel pengaturan: komponen butir manual (butir-manual.js),
 // atau angka isian butir berumus (kunci yang dibaca skor.html lewat IS()).
-const ISIAN_DATA = { '9': [['BOP (isian bop, Rp)', 'bop']], '19': [['SKS basic sciences dan matematika', 'sks_basic_sciences']],
-  '26': [['NDTT, dosen tidak tetap', 'ndtt']], '36': [['Cadangan: karya bereputasi yang disitasi, 3 tahun (dipakai hanya bila belum ada sitasi per tahun; biasanya dihitung otomatis)', 'kib_3th']] };
+const ISIAN_DATA = { '19': [['SKS basic sciences dan matematika', 'sks_basic_sciences']] };
 function isianButir(no){
   const m = BUTIR_MANUAL.find(b => String(b.no) === no);
   if (!m) return ISIAN_DATA[no] || [];

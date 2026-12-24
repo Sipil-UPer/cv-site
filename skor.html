@@ -336,7 +336,7 @@
 <link rel="modulepreload" href="butir-kerja.js?v=f5b95f08">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="data-lkps.js?v=eaa3b52f">
-<link rel="modulepreload" href="led-narasi.js?v=020ef24d">
+<link rel="modulepreload" href="led-narasi.js?v=7175b97b">
 <link rel="modulepreload" href="tracer-skor.js?v=deb722cf">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="kesiapan-butir.js?v=200aab39">
@@ -348,7 +348,7 @@
 <link rel="modulepreload" href="impor-karya.js?v=88cbd881">
 <link rel="modulepreload" href="sitasi.js?v=a90be426">
 <link rel="modulepreload" href="data-butir.js?v=1adaaf96">
-<link rel="modulepreload" href="kelengkapan.js?v=12276163">
+<link rel="modulepreload" href="kelengkapan.js?v=4ff91455">
 <link rel="modulepreload" href="syarat-unggul.js?v=8b19c321">
 <link rel="modulepreload" href="simulasi-skor.js?v=75b7327a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
@@ -483,7 +483,7 @@ import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { rpsDariMK, buktiUntukSkor } from './butir-kerja.js?v=f5b95f08';
 import { UNSUR, hitungUnsur, UNSUR_BUTIR, KUNCI_UNSUR, skorKunci, unsurAda, pihakUnsur, pihakButir } from './unsur-butir.js?v=f4b9c436';
 import { ambilDaftarLKPS } from './data-lkps.js?v=eaa3b52f';
-import { ambilNarasi } from './led-narasi.js?v=020ef24d';
+import { ambilNarasi } from './led-narasi.js?v=7175b97b';
 import { cekPitaWT, adaTingkat, sesuaiTracer } from './tracer-skor.js?v=deb722cf';
 import { htmlRencana, buktiButir, RENCANA_BUKTI } from './rencana-bukti.js?v=6ca842ca';
 import { pecahPJ, saringKesiapan, ringkasPJ, csvKesiapan, URUT_PJ, TANPA_PJ } from './kesiapan-butir.js?v=200aab39';
@@ -495,7 +495,7 @@ import { tautanBerkas } from './tautan-privat.js?v=a1c94639';
 import { ambilBanyakDoi, rencanaSitasi, teksBatas, topikDari, rapiDoi } from './impor-karya.js?v=88cbd881';
 import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';
 import { dataButir, pendukungButir, ambilDataButir, htmlTabelData } from './data-butir.js?v=1adaaf96';
-import { TAB_DATA, namaButir } from './kelengkapan.js?v=12276163';
+import { TAB_DATA, namaButir } from './kelengkapan.js?v=4ff91455';
 // "butir 12" (LAM Teknik) / "elemen D.1" (LAMDEPILAR) di tengah kalimat (2026-12-09).
 const namaKecil = no => namaButir(no).replace(/^./, c => c.toLowerCase());
 import { statusSyarat, syaratButir, SYARAT_UNGGUL, SYARAT_RERATA, SASARAN,
@@ -525,7 +525,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Naikkan setiap kali skor.html / rincian.js / butir-manual.js / bobot.js
 // diubah. Ditampilkan di kaki halaman supaya ketahuan seketika kalau
 // peramban masih memakai salinan lama dari cache.
-const VERSI = '2026-12-24-8f7730';
+const VERSI = '2026-12-24-5f02f8';
 // Label versi di judul diisi dari VERSI supaya keduanya tidak bisa berbeda.
 { const el = document.querySelector('.versi-statis'); if (el) el.textContent = 'v' + VERSI; }
 // =====================================================================
@@ -848,8 +848,8 @@ async function unduhLED(){
   a.textContent = 'Menyusun draf LED…';
   try {
     // Mesin LED menurut instrumen (dokumen.js, 2026-11-24): LAM Teknik led.js, LAMDEPILAR led-kerangka.js.
-    const MESIN_LED = { 'led.js': () => import('./led.js?v=5a49b5ec'),
-                        'led-kerangka.js': () => import('./led-kerangka.js?v=2e0f6fc7') };
+    const MESIN_LED = { 'led.js': () => import('./led.js?v=963ad121'),
+                        'led-kerangka.js': () => import('./led-kerangka.js?v=5977518f') };
     if (!MESIN_LED[LED.mesin]) throw new Error(`mesin LED tidak dikenal: ${LED.mesin}`);
     const { buatLED } = await MESIN_LED[LED.mesin]();
     const ts = CTX_LED.tsData;

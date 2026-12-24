@@ -50,6 +50,7 @@
   /* Daftar kerja butir (pemilik 2026-12-24) */
   #butir-kerja .item{grid-template-columns:104px 1fr 76px 50px}
   #butir-kerja .item b{font-weight:600}
+  #butir-kerja select{font:inherit;max-width:100%;padding:3px 6px}
   /* Ringkasan LKPS per tabel (pemilik 2026-12-24) */
   .gulir-lkps{overflow-x:auto}
   #lkps-tabel table{border-collapse:collapse;width:100%;font-size:13.5px}
@@ -60,20 +61,20 @@
   @media (max-width:640px){.item,#butir-kerja .item{grid-template-columns:96px 1fr}.angka{text-align:left}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="menu.js?v=f30a8a6d">
 <link rel="modulepreload" href="data-lkps.js?v=eaa3b52f">
-<link rel="modulepreload" href="led-narasi.js?v=020ef24d">
+<link rel="modulepreload" href="led-narasi.js?v=7175b97b">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
-<link rel="modulepreload" href="kelengkapan.js?v=12276163">
+<link rel="modulepreload" href="kelengkapan.js?v=4ff91455">
 <link rel="modulepreload" href="butir-kerja.js?v=f5b95f08">
-<link rel="modulepreload" href="ringkas-lkps.js?v=76568dd3">
+<link rel="modulepreload" href="ringkas-lkps.js?v=e56741fe">
 <link rel="modulepreload" href="unsur-butir.js?v=f4b9c436">
 <link rel="modulepreload" href="butir-manual.js?v=d3f77753">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="capaian-iku.js?v=a1bda1a1">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -132,13 +133,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { bolehMutu } from './koordinator.js?v=462902c1';
 import { gerbang, bolehBuka } from './menu.js?v=f30a8a6d';
 import { ambilDaftarLKPS } from './data-lkps.js?v=eaa3b52f';
-import { bagianNarasi, ambilNarasi, ambilPenugasan } from './led-narasi.js?v=020ef24d';
+import { bagianNarasi, ambilNarasi, ambilPenugasan, ambilPenugasanButir, simpanPenugasanButir } from './led-narasi.js?v=7175b97b';
 import { bacaTinjauan, unsurDariTinjauan } from './tinjauan-rps.js?v=cd1785ab';
-import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=12276163';
+import { TAB_AKTIF, konteksNarasi, rekapKelengkapan, tugasPerPihak, namaButir } from './kelengkapan.js?v=4ff91455';
 import { SARINGAN, buktiUntukSkor, daftarButir, ringkasButir, saringButir } from './butir-kerja.js?v=f5b95f08';
-import { TAB_LKPS, ringkasLkps, tabelKosong } from './ringkas-lkps.js?v=76568dd3';
+import { TAB_LKPS, ringkasLkps, tabelKosong } from './ringkas-lkps.js?v=e56741fe';
 import { PIHAK } from './unsur-butir.js?v=f4b9c436';
 import { tkKepuasan } from './butir-manual.js?v=d3f77753';
 import { buktiButir } from './rencana-bukti.js?v=6ca842ca';
@@ -197,7 +199,7 @@ async function mulai(){
   $('hSub').textContent = `Masuk sebagai ${saya.nama} · dihitung saat halaman dibuka`;
   const baca = async t => (await sb.from(t).select('*')).data || [];
   // Kecepatan (2026-12-03, tahap 2): tambahan IKU, rekap evaluasi, dan tinjauan RPS ikut kelompok ini (dulu tiga gelombang sesudahnya).
-  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah, tambahan, rekapEvaluasi, tinjau, mkAktif, peta, unsur, rbk] = await Promise.all([
+  const [r, daftar, narasi, tugas, dosen, butirBukti, pengaturan, karyaBukti, karya, jumlah, tambahan, rekapEvaluasi, tinjau, mkAktif, peta, unsur, rbk, pjButir] = await Promise.all([
     fetch('data.json', {cache: 'no-cache'}), ambilDaftarLKPS(sb), ambilNarasi(sb), ambilPenugasan(sb), baca('dosen'), baca('butir_bukti'),
     baca('pengaturan'), baca('karya_bukti'), (async () => (await sb.from('karya').select('id,status,bukti_url').limit(5000)).data || [])(),
     Promise.all(TAB_AKTIF.map(async ([, t]) => [t, await jumlahBaris(t)])).then(Object.fromEntries),
@@ -209,7 +211,8 @@ async function mulai(){
     sb.from('ref_mata_kuliah').select('*').then(x => x.error ? null : (x.data || []).filter(m => m.aktif !== false)),
     sb.from('lkps_peta_jalan').select('*').then(x => x.error ? null : x.data || []),
     sb.rpc('unsur_bukti').then(x => x.error ? null : x.data || [], () => null),
-    sb.rpc('rbk_prodi').then(x => x.error ? null : x.data || [], () => null)]);
+    sb.rpc('rbk_prodi').then(x => x.error ? null : x.data || [], () => null),
+    ambilPenugasanButir(sb)]);
   const D = await r.json();
   const DT = denganTambahan(D, tambahan);   // kurikulum + rekap EDOM (sumber otomatis)
   const C = konteksNarasi(D, daftar);
@@ -234,29 +237,54 @@ async function mulai(){
   // Daftar kerja butir penilaian mandiri (pemilik 2026-12-24). Hanya instrumen LAM Teknik: nomor dan sumber datanya khusus.
   if (BUTIR_LAM_TEKNIK) {
     const kelompokNarasi = bagianNarasi(C);
+    const namaEmail = e => (dosen.find(d => String(d.email).toLowerCase() === String(e).toLowerCase()) || {}).nama || e;
     const butir = daftarButir({ mk: mkAktif, peta, ts: C.ts, rbk, tk: tkKepuasan(D, C.ts),
       bukti: buktiUntukSkor(unsur, { mk: mkAktif, tinjau: unsurDariTinjauan(tinjau).unsur }), kelompok: kelompokNarasi, tugas,
-      nama: e => (dosen.find(d => String(d.email).toLowerCase() === String(e).toLowerCase()) || {}).nama || e,
+      nama: namaEmail,
       berkas: no => buktiButir(no, { dokumen: daftar.dokumen, butirBukti, ts: C.ts }).some(x => x.url)
         || pengaturan.some(p => p.kunci === `bukti_b${no}` && String(p.nilai ?? '').trim()) });
     const n = ringkasButir(butir);
+    // Penanggung jawab per orang untuk tiap butir (pemilik 2026-12-24); hak ubah sama dengan led_penugasan: admin dan GKM.
+    const aturPJ = !!pjButir && bolehMutu(saya);
+    const orang = dosen.filter(d => d.email && d.aktif !== false).sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+    const htmlPJ = no => {
+      const e = (pjButir || {})[no] || '', sama = d => String(d.email).toLowerCase() === e.toLowerCase();
+      if (!aturPJ) return `Penanggung jawab: ${pjButir ? esc(e ? namaEmail(e) : 'belum dipilih') : 'tidak terbaca'}`;
+      return `<label>Penanggung jawab: <select data-pj="${esc(no)}"><option value="">belum dipilih</option>${
+        e && !orang.some(sama) ? `<option value="${esc(e)}" selected>${esc(namaEmail(e))} (tidak aktif)</option>` : ''}${
+        orang.map(d => `<option value="${esc(d.email)}"${sama(d) ? ' selected' : ''}>${esc(d.nama)}</option>`).join('')}</select></label>`;
+    };
     $('isi').insertAdjacentHTML('beforeend', `<section class="bag" id="butir-kerja"><h2>Daftar kerja butir penilaian mandiri
         <small>${n.lengkap} dari ${butir.length} lengkap</small></h2>
       <div class="pihak-tab">${Object.entries(SARINGAN).map(([k, l]) =>
         `<button type="button" data-saring="${k}">${esc(l)} (${n[k]})</button>`).join('')}</div>
       <div id="butir-isi"></div>
       <p class="kosong">Status dihitung dari bukti per unsur, sama dengan halaman Skor; butir 18, 30, dan 52 dari datanya.
-        "Lengkap" berarti semua unsur berbukti, bukan mutunya sudah dinilai. Penanggung jawab narasi diatur di Narasi LED.</p></section>`);
+        "Lengkap" berarti semua unsur berbukti, bukan mutunya sudah dinilai. Penanggung jawab butir ${aturPJ ? 'dipilih di daftar ini dan langsung tersimpan'
+          : 'dipilih admin atau GKM'}; penanggung jawab narasi diatur di Narasi LED.</p>
+      <p class="kosong" id="pj-pesan" role="status"></p></section>`);
     const gambarButir = k => {
       const xs = saringButir(butir, k);
       $('butir-isi').innerHTML = xs.map(b => `<div class="item"><span class="chip ${b.status === 'lengkap' ? 'selesai' : b.status}">${esc(b.label)}</span>
         <div><b>Butir ${esc(b.no)}. ${esc(b.judul)}</b><div class="ket">${esc(b.kriteria)}</div>
-          <div class="ket">Bukti: ${esc(b.pihak || '—')} · Narasi: ${esc(b.narasi || 'belum ditugaskan')}${b.berkas ? '' : ' · <b>tanpa bukti</b>'}</div></div>
+          <div class="ket">Bukti: ${esc(b.pihak || '—')} · Narasi: ${esc(b.narasi || 'belum ditugaskan')}${b.berkas ? '' : ' · <b>tanpa bukti</b>'}</div>
+          <div class="ket">${htmlPJ(b.no)}</div></div>
         <span class="angka">${b.n ? `${b.ada} / ${b.n}` : ''}</span>${bolehBuka(saya, b.href) !== false ? `<a href="${esc(b.href)}">Isi</a>` : '<span></span>'}</div>`).join('')
         || '<p class="kosong">Tidak ada butir pada saringan ini.</p>';
       document.querySelectorAll('[data-saring]').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.saring === k)));
     };
     document.querySelectorAll('[data-saring]').forEach(t => { t.onclick = () => gambarButir(t.dataset.saring); });
+    $('butir-isi').addEventListener('change', async ev => {
+      const s = ev.target.closest('[data-pj]');
+      if (!s) return;
+      const no = s.dataset.pj, email = s.value, lapor = t => { $('pj-pesan').textContent = t; };
+      s.disabled = true;
+      const galat = await simpanPenugasanButir(sb, no, email, saya.email).catch(x => x.message);
+      s.disabled = false;
+      if (galat) { s.value = pjButir[no] || ''; return lapor(`Butir ${no} gagal disimpan: ${galat}`); }
+      if (email) pjButir[no] = email; else delete pjButir[no];
+      lapor(`Butir ${no}: ${email ? `penanggung jawab ${namaEmail(email)}` : 'penanggung jawab dilepas'}. Tersimpan.`);
+    });
     gambarButir(n.belum ? 'belum' : 'semua');
   }
   // Tugas per pihak: unsur penilaian yang belum berbukti, per penanggung jawab.

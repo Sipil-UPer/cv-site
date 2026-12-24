@@ -1,5 +1,5 @@
 // Ringkasan kelengkapan LKPS per tabel (pemilik 2026-12-24), untuk kelengkapan.html. Fungsi murni.
-import { TAB_AKTIF } from './kelengkapan.js?v=12276163';
+import { TAB_AKTIF } from './kelengkapan.js?v=4ff91455';
 import { PEMILIK_DATA } from './pemilik-data.js?v=1775bfb4';
 
 export const LABEL_PEMILIK = { prodi: 'Prodi', universitas: 'Universitas' };

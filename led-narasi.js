@@ -298,9 +298,28 @@ export const bentrok = (dimuat, terkini, baru) =>
   (terkini || '') !== (dimuat || '') && (terkini || '') !== (baru || '');
 
 // Pembagian bagian: { kelompok: email }. Tabel belum ada (patch 35) -> null.
+// Tabel yang sama memuat penanggung jawab per butir (pemilik 2026-12-24) dengan kunci b<nomor>; dibaca terpisah supaya tidak
+// ikut "Bagian saya" dan tidak lepas saat seseorang keluar dari tim penyusun.
+const KUNCI_BUTIR = /^b\d+$/;
 export async function ambilPenugasan(sb){
   const { data, error } = await sb.from('led_penugasan').select('kelompok,email');
-  return error ? null : Object.fromEntries((data || []).map(r => [r.kelompok, r.email]));
+  return error ? null : Object.fromEntries((data || []).filter(r => !KUNCI_BUTIR.test(r.kelompok)).map(r => [r.kelompok, r.email]));
+}
+
+// Penanggung jawab per butir: { '<no>': email }. Tidak terbaca -> null.
+export async function ambilPenugasanButir(sb){
+  const { data, error } = await sb.from('led_penugasan').select('kelompok,email');
+  return error ? null : Object.fromEntries((data || []).filter(r => KUNCI_BUTIR.test(r.kelompok)).map(r => [r.kelompok.slice(1), r.email]));
+}
+
+// Simpan satu penanggung jawab butir; email kosong = lepas. Mengembalikan pesan galat atau null.
+export async function simpanPenugasanButir(sb, no, email, oleh){
+  const kelompok = `b${no}`;
+  if (!KUNCI_BUTIR.test(kelompok)) return 'nomor butir tidak sah';
+  const { error } = email
+    ? await sb.from('led_penugasan').upsert({ kelompok, email, oleh, diperbarui: new Date().toISOString() }, { onConflict: 'kelompok' })
+    : await sb.from('led_penugasan').delete().eq('kelompok', kelompok);
+  return error ? error.message : null;
 }
 
 // Semua isian tersimpan: { kunci: nilai }. Tabel belum ada -> kosong.
