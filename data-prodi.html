@@ -132,6 +132,7 @@
 <link rel="modulepreload" href="saran-bukti.js?v=37667d43">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
 <link rel="modulepreload" href="bkd.js?v=69954f76">
+<link rel="modulepreload" href="usul-luaran.js?v=476c6706">
 <link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="fitur.js?v=f77632b5">
@@ -147,7 +148,9 @@
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/butir-manual.js?v=cea33834">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <link rel="modulepreload" href="prestasi.js?v=776bd67f">
+<link rel="modulepreload" href="hibah.js?v=ff6261ad">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
+<link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -207,6 +210,7 @@ import { nomorButir, htmlTautanButir } from './tautan-butir.js?v=2d720051';
 import { htmlSaran } from './saran-bukti.js?v=37667d43';
 import { tautanBerkas, privatkanLama, adalahPrivat } from './tautan-privat.js?v=a1c94639';
 import { unggahLKD, buangLKD, bukaLKD, pendidikanTotal, pendidikanPS } from './bkd.js?v=69954f76';
+import { JENIS_USUL, simpanUsul, usulanLuaran } from './usul-luaran.js?v=476c6706';
 import { teksPelaksanaan } from './rekap-kp.js?v=6b0b7972';
 // Rentang nomor butir instrumen aktif (LAM Teknik 1-60, LAMDEPILAR 101-130; 159-patch, 2026-11-24).
 const NO_BUTIR = Object.keys(BOBOT).map(Number);
@@ -1564,6 +1568,45 @@ async function simpanImporKS(){
   await muatBaris();
   $('ks_pratinjau').innerHTML = `<p class="msg ok">${n} kerja sama tersimpan.${r.galat.length ? ` ${r.galat.length} baris bergalat belum disimpan: perbaiki di Excel lalu unggah ulang (yang sudah tersimpan akan dilewati).` : ''}</p>`;
 }
+// Luaran dosen bersama mahasiswa yang belum ada di LKPS (pemilik 2026-12-24): pratinjau lalu disetujui satu per satu.
+let USUL = [];
+async function gambarUsulLuaran(pesan = ''){
+  const { data, error } = await sb.from('karya').select('id,kategori,status,judul,tahun,bulan,sub_jenis,relevan_visi,nama_terbitan,tkt,nomor_tkt,bukti_url,karya_mahasiswa(nim,nama,sipil)')
+    .eq('kategori', 'luaran').eq('status', 'terverifikasi');
+  const box = $('usul-luaran');
+  if (!box) return;
+  USUL = error ? [] : usulanLuaran(data, BARIS);
+  box.innerHTML = `<details class="massal"${USUL.length ? ' open' : ''}><summary><b>Usulkan dari karya dosen (${USUL.length})</b>
+      luaran terverifikasi yang melibatkan mahasiswa dan belum ada di tabel ini</summary>
+    ${pesan ? `<p class="msg ok" role="status">${esc(pesan)}</p>` : ''}
+    ${error ? `<p class="msg buruk">Karya gagal dibaca: ${esc(error.message)}</p>` : USUL.length ? `<div class="gulir"><table class="t"><tbody>${USUL.map((u, i) =>
+      `<tr><td>${esc(u.baris.tahun)}</td><td>${esc(u.baris.judul)}<br><span class="ket">${esc(JENIS_USUL[u.baris.jenis])}${u.kurang.length
+        ? ` · belum ada: ${esc(u.kurang.join(', '))}` : ''}</span><div data-usul-lihat="${i}"></div></td>
+        <td><button type="button" class="btn ghost kecil" data-usul="${i}">Pratinjau</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="kosong">Tidak ada usulan. Mahasiswa dicantumkan dosen di Input karya, tab Luaran &amp; HKI.</p>'}</details>`;
+}
+function pratinjauUsul(i){
+  const b = USUL[i].baris, isi = [['Judul', b.judul], ['Jenis', JENIS_USUL[b.jenis]], ['Mahasiswa', b.nama_mahasiswa], ['NIM', b.nim], ['Tahun', b.tahun], ['Bulan', b.bulan],
+    ['Nomor', b.nomor], ['TKT', b.tkt], ['Bukti', b.bukti_url]].filter(x => x[1] || !['TKT'].includes(x[0]));
+  document.querySelector(`[data-usul-lihat="${i}"]`).innerHTML = `<p class="ket">Baris yang akan ditambahkan:<br>${isi.map(([l, v]) =>
+      `<b>${l}:</b> ${esc(v ?? 'kosong')}`).join('<br>')}</p>
+    <button type="button" class="btn kecil" data-usul-setuju="${i}">Setujui, tambahkan ke LKPS</button>
+    <button type="button" class="btn ghost kecil" data-usul-batal="${i}">Batal</button> <span class="msg" data-usul-msg="${i}"></span>`;
+}
+async function setujuiUsul(tombol){
+  const i = +tombol.dataset.usulSetuju, u = USUL[i];
+  tombol.disabled = true;
+  const r = await simpanUsul(sb, u, SAYA.email).catch(e => ({ galat: e.message || String(e) }));
+  if (r.galat) {
+    tombol.disabled = false;
+    const m = document.querySelector(`[data-usul-msg="${i}"]`); m.className = 'msg buruk'; m.textContent = 'Gagal menyimpan: ' + r.galat;
+    return;
+  }
+  await muatBaris();
+  await gambarUsulLuaran(r.ganda ? `"${u.baris.judul}" sudah ada di LKPS; tidak ditambahkan lagi.`
+    : `"${u.baris.judul}" ditambahkan.${u.kurang.length ? ` Lengkapi ${u.kurang.join(', ')} lewat Ubah.` : ''}`);
+}
+
 // Kerja sama tanpa bukti (tautan_bukti kosong dan tanpa berkas lkps_bukti): pengingat untuk dilengkapi lewat Ubah.
 function gambarTanpaBuktiKS(){
   const box = $('ks-tanpa-bukti');
@@ -2179,7 +2222,7 @@ async function bukaTab(){
   if (T.khusus) return bukaPustaka();
   $('panel').innerHTML = `<p class="ket">${nomorButir(T.butir).length
     ? `<b>${htmlTautanButir(nomorButir(T.butir), null, 'Dipakai di')}.</b>` : T.butir ? `<b>${esc(T.butir)}.</b>` : ''} ${esc(T.ket)}</p>${HAL_JADWAL ? '' : saranTab(T)}
-    ${T.id === 'kepuasan' ? '<div id="massal"></div>' : ''}${T.id === 'mk' ? '<div id="impor-mk"></div>' : ''}${T.id === 'kerjasama' ? '<div id="impor-ks"></div><div id="ks-tanpa-bukti"></div>' : ''}${JENIS_CPL[T.id] ? `${T.id === 'mk_cpl' ? '<div id="sebaran-cpl"></div>' : ''}<div id="impor-cpl"></div>` : ''}${T.id === 'target' ? '<div id="capaian-iku"></div><div id="impor-iku"></div>' : ''}${T.id === 'temuan' ? '<div id="ringkas-temuan"></div>' : ''}${T.id === 'kohort' ? '<div id="hitung-kohort"></div>' : ''}${T.id === 'standar' ? '<div id="pantau-lembar"></div><div id="impor-standar"></div>' : ''}
+    ${T.id === 'kepuasan' ? '<div id="massal"></div>' : ''}${T.id === 'mk' ? '<div id="impor-mk"></div>' : ''}${T.id === 'kerjasama' ? '<div id="impor-ks"></div><div id="ks-tanpa-bukti"></div>' : ''}${JENIS_CPL[T.id] ? `${T.id === 'mk_cpl' ? '<div id="sebaran-cpl"></div>' : ''}<div id="impor-cpl"></div>` : ''}${T.id === 'target' ? '<div id="capaian-iku"></div><div id="impor-iku"></div>' : ''}${T.id === 'temuan' ? '<div id="ringkas-temuan"></div>' : ''}${T.id === 'kohort' ? '<div id="hitung-kohort"></div>' : ''}${T.id === 'luaran' ? '<div id="usul-luaran"></div>' : ''}${T.id === 'standar' ? '<div id="pantau-lembar"></div><div id="impor-standar"></div>' : ''}
     <details class="formulir" id="formLipat"><summary id="formJudul">＋ Tambah baris</summary>
     <form id="form" novalidate><div class="grid">${kolomForm(T).map(isian).join('')}
       ${T.tanpaBukti ? '' : T.privat ? blokLKD() : blokBukti(T)}</div>
@@ -2367,6 +2410,7 @@ async function muatBaris(){
   if (T.id === 'target') gambarCapaianIKU($('ci_ts')?.value);
   if (T.id === 'target' && $('impor-iku') && !$('impor-iku').innerHTML) gambarImporIKU();
   if (T.id === 'kohort') gambarHitungKohort();
+  if (T.id === 'luaran') await gambarUsulLuaran();
   if (T.id === 'temuan' && $('ringkas-temuan')) $('ringkas-temuan').innerHTML = htmlRingkasTemuan(ringkasTemuan(BARIS));
   if (T.id === 'standar' || T.id === 'temuan') await muatDaftarSPMI();
   if (T.id === 'standar' && $('impor-standar') && !$('impor-standar').innerHTML) gambarImporStandar();
@@ -2554,6 +2598,9 @@ async function simpan(){
 async function klikPanel(e){
   const lk = e.target.closest('[data-lkd]');
   if (lk) return bukaLKD(sb, lk.dataset.lkd);
+  const us = e.target.closest('[data-usul],[data-usul-setuju],[data-usul-batal]');
+  if (us) return us.dataset.usul ? pratinjauUsul(+us.dataset.usul) : us.dataset.usulSetuju ? setujuiUsul(us)
+    : void (document.querySelector(`[data-usul-lihat="${us.dataset.usulBatal}"]`).innerHTML = '');
   const tm = e.target.closest('[data-tambah-mhs]');
   if (tm) { $('f_' + tm.dataset.tambahMhs).insertAdjacentHTML('beforeend', barisMhs()); return; }
   const hm = e.target.closest('[data-hapus-mhs]');

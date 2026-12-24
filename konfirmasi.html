@@ -479,12 +479,12 @@ async function kirimEmail(k){
       + `${k.batas ? `, paling lambat ${tgl(k.batas)}` : ''}.\n\nBuka (masuk dengan akun dosen Anda):\n${situs}konfirmasi.html#k-${k.id}\n\nTekan Sesuai, atau Perlu perubahan beserta perubahan yang diperlukan.\n\nTerima kasih.\n${PRODI || 'Program Studi'}` }; });
   pesan(`mK_${k.id}`, '', 'Mengirim…');
   try {
-    let terkirim = 0;
+    let terkirim = 0; const gagal = [];
     for (let i = 0; i < pesanEmail.length; i += 30) {
       const out = await appsScript({ token: await sesi(), kind: 'kirim_pengingat', pengirim: PRODI || 'Program Studi', pesan: pesanEmail.slice(i, i + 30) });
-      terkirim += out.terkirim || 0;
+      terkirim += out.terkirim || 0; gagal.push(...(out.gagal || []));
     }
-    pesan(`mK_${k.id}`, 'ok', `Terkirim ke ${terkirim} dosen.`);
+    pesan(`mK_${k.id}`, gagal.length ? 'buruk' : 'ok', `Terkirim ke ${terkirim} dosen.${gagal.length ? ` Gagal: ${gagal.join('; ')}` : ''}`);
   } catch (e) { pesan(`mK_${k.id}`, 'buruk', e.message); }
 }
 
