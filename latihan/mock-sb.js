@@ -1886,6 +1886,35 @@ function ttdAppsScript(q){
 const pdKelola = s => !!s && (s.peran === 'admin' || ttdKaprodi() === s.id);
 const pdBaca = r => { const s = ttdSaya(); return !!r && !!s && (pdKelola(s) || r.diajukan_oleh === s.id || (!['draf', 'dibatalkan'].includes(r.status)
   && (DB.permintaan_dosen_nama || []).some(n => n.permintaan_id === r.id && n.dosen_id === s.id))); };
+// Topik riset dosen (301), tiruan.
+function topikRpc(nama, a){
+  const T = (DB.topik_riset ||= []), s = ttdSaya(), r = T.find(x => x.id === +a.p_id), milik = !!s && r?.dosen_id === s.id, kini = new Date().toISOString();
+  const gagal = message => ({ data: null, error: { message } }), ok = data => { simpan(); return { data, error: null }; };
+  if (!s || s.peran === 'asesor') return gagal('Topik riset ditulis dosen prodi yang sudah masuk.');
+  if (nama === 'topik_riset_simpan') {
+    if (String(a.p?.judul || '').trim().length < 5) return gagal('Tulis judul (paling sedikit 5 huruf).');
+    if (a.p_id == null) { const x = { id: baru(), dosen_id: s.id, slug: null, data: a.p, status: 'draf', catatan: null, sah: null, sah_pada: null, diajukan: null, dibuat: kini, diperbarui: kini };
+      T.push(x); return ok(x.id); }
+    if (!milik || r.status === 'diajukan') return gagal('Topik tidak ditemukan atau sedang menunggu persetujuan.');
+    Object.assign(r, { data: a.p, diperbarui: kini, status: r.status === 'dikembalikan' ? r.status : 'draf' }); return ok(r.id);
+  }
+  if (nama === 'topik_riset_kirim') {
+    if (!milik) return gagal('Topik tidak ditemukan.');
+    if (a.p_kirim === false) { r.status = 'draf'; return ok('draf'); }
+    if (['deskripsi', 'dipelajari', 'cara'].some(k => !String(r.data[k] || '').trim())) return gagal('Lengkapi satu kalimat penjelasan, Apa yang dipelajari, dan Cara penelitian.');
+    Object.assign(r, { status: 'diajukan', diajukan: kini, catatan: null }); return ok('diajukan');
+  }
+  if (nama === 'topik_riset_putuskan') {
+    if (s.peran !== 'admin') return gagal('Topik riset disetujui admin prodi.');
+    if (r?.status !== 'diajukan') return gagal('Topik ini tidak sedang menunggu persetujuan.');
+    if (a.p_aksi === 'kembalikan') { Object.assign(r, { status: 'dikembalikan', catatan: a.p_catatan }); return ok('dikembalikan'); }
+    Object.assign(r, { status: 'disahkan', slug: r.slug || r.data.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sah: r.data, sah_pada: kini, catatan: null });
+    return ok('disahkan');
+  }
+  if (!r || !(milik || s.peran === 'admin')) return gagal('Topik tidak ditemukan.');
+  if (nama === 'topik_riset_turunkan') { Object.assign(r, { sah: null, sah_pada: null, status: r.status === 'disahkan' ? 'draf' : r.status }); return ok('diturunkan'); }
+  DB.topik_riset = T.filter(x => x !== r); return ok('dihapus');
+}
 const pdCari = id => (DB.permintaan_dosen ||= []).find(x => x.id === +id);
 const pdJejak = (r, catatan = null) => (DB.permintaan_dosen_jejak ||= []).push({ id: baru(), permintaan_id: r.id, status: r.status, catatan, oleh: ttdSaya().id, waktu: new Date().toISOString() });
 function permintaanRpc(nama, a){
@@ -2182,6 +2211,7 @@ function q(t){
         if (t === 'insentif_publikasi') { const s = ttdSaya(); xs = xs.filter(r => pdKelola(s) || (!!s && (r.pengklaim_id === s.id
           || (DB.karya_penulis || []).some(p => p.karya_id === r.karya_id && p.dosen_id === s.id)))); }
         if (t.startsWith('permintaan_dosen')) xs = xs.filter(r => pdBaca(t === 'permintaan_dosen' ? r : pdCari(r.permintaan_id)));   // 285
+        if (t === 'topik_riset') { const s = ttdSaya(); xs = xs.filter(r => s && (s.peran === 'admin' || r.dosen_id === s.id)); }   // 301
         if (t.startsWith('konfirmasi')) { const s = ttdSaya();   // 293
           xs = xs.filter(r => t === 'konfirmasi' ? kfBaca(r.id) : t === 'konfirmasi_jawaban' ? (pdKelola(s) || r.dosen_id === s?.id)
             : t === 'konfirmasi_tujuan' ? kfBaca(kfButir(r.butir_id)?.konfirmasi_id) : kfBaca(r.konfirmasi_id)); }
@@ -2650,6 +2680,7 @@ function klienAsli(){
       if (TA_NILAI.has(nama)) return taNilaiRpc(nama, a || {});
       if (String(nama).startsWith('ttd_')) return Promise.resolve(ttdRpc(nama, a || {}));   // 254
       if (String(nama).startsWith('permintaan_dosen_')) return Promise.resolve(permintaanRpc(nama, a || {}));   // 285
+      if (String(nama).startsWith('topik_riset_')) return Promise.resolve(topikRpc(nama, a || {}));   // 301
       if (String(nama).startsWith('ruang_')) return Promise.resolve(ruangRpc(nama, a || {}));   // 296
       if (String(nama).startsWith('konfirmasi_')) return Promise.resolve(konfirmasiRpc(nama, a || {}));   // 293
       if (nama === 'sidik_catat' || nama === 'sidik_cek') return Promise.resolve(sidikRpc(nama, a || {}));   // 273

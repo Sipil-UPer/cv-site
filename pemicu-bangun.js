@@ -14,7 +14,8 @@ export const TABEL_PUBLIK = new Set(['dosen', 'kabar_kegiatan', 'karya', 'karya_
   'kalender_akademik']);
 // RPC yang menyetujui/menerbitkan data publik.
 // silabus_putuskan (patch 129): silabus yang disahkan tampil di halaman mata kuliah (pemilik 2026-11-22).
-export const RPC_PUBLIK = new Set(['setujui_ajuan_prestasi', 'setujui_ajuan_ubah', 'silabus_putuskan']);
+export const RPC_PUBLIK = new Set(['setujui_ajuan_prestasi', 'setujui_ajuan_ubah', 'silabus_putuskan',
+  'topik_riset_putuskan', 'topik_riset_turunkan']);   // 301: topik riset dosen
 const UBAH = ['insert', 'update', 'upsert', 'delete'];
 export const JEDA = 8000;   // cukup untuk menggabungkan beberapa simpan beruntun; pindah halaman sebelum jeda = tunggu build tiap jam
 

@@ -54,7 +54,7 @@ const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinato
 import { halamanAktif } from './fitur.js?v=196961f9';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
-import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
+import { pasangPemicuBangun } from './pemicu-bangun.js?v=1b198d2e';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
 import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=96c266f7';
