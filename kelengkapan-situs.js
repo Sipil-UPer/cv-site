@@ -12,7 +12,7 @@ const H = {
   profil: { judul: 'Profil prodi', href: 'profil-prodi.html' },
   kurikulum: { judul: 'Kurikulum', href: 'kurikulum.html' },
   ekuivalensi: { judul: 'Ekuivalensi kurikulum', href: 'ekuivalensi-kurikulum.html' },
-  dosen: { judul: 'Daftar dosen', href: 'daftar.html?jenis=dosen' },
+  dosen: { judul: 'Daftar dosen', href: 'dosen.html' },
   lab: { judul: 'Laboratorium', href: 'laboratorium.html' },
   ks: { judul: 'Kerja sama', href: 'kerja-sama.html' },
   prestasi: { judul: 'Prestasi', href: 'prestasi.html' },

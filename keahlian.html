@@ -52,8 +52,8 @@
   .saring label,.saring select{max-width:100%}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -74,11 +74,77 @@
 <div class="hero" role="region" aria-label="Pembuka halaman">
   <div class="hero-in">
     <h1>Kepakaran dosen</h1>
-    <div class="prodi" id="hProdi">&nbsp;</div>
-    <div class="angka" id="angka"><div><span>Memuat…</span></div></div>
+    <div class="prodi" id="hProdi">Teknik Sipil · Universitas Pertamina</div>
+    <div class="angka" id="angka"><div><b>11</b><span>Dosen</span></div>
+        <div><b>8</b><span>Memilih topik</span></div>
+        <div><b>45 / 66</b><span>Topik berpakar</span></div>
+        <div><b>35</b><span>Topik 1 dosen</span></div></div>
   </div>
 </div>
-<main class="wrap" id="isi"></main>
+<main class="wrap" id="isi"><div class="tab"><button type="button" data-tab="dosen" aria-pressed="true">Keahlian per dosen</button><button type="button" data-tab="cari" aria-pressed="false">Cari pakar</button><button type="button" data-tab="peta" aria-pressed="false">Peta topik</button><button type="button" data-tab="ta" aria-pressed="false">Usulan pembimbing TA</button></div>
+    <h2>Keahlian per dosen</h2><p class="ket"><b>Topik pilihan</b> dipilih dosen dari daftar keahlian prodi; <b>dari karya</b> = topik yang dipadankan otomatis dari judul dan topik OpenAlex karyanya (angka = jumlah karya). 
+      Kata kunci tambahan diisi dosen di profilnya.</p>
+    <div class="kartu"><h3>Ir. Adita Utami, S.T., M.T.</h3>
+      <div><span class="chip ">Rekayasa lalu lintas</span><span class="chip ">Perencanaan transportasi</span><span class="chip ">Angkutan umum</span><span class="chip ">Perkerasan jalan</span><span class="chip ">Keselamatan jalan</span><span class="chip ">Transportasi cerdas</span><span class="chip ">Bandar udara</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Energi terbarukan untuk infrastruktur (7)</span><span class="chip oa">Material cerdas dan sensor tertanam (7)</span><span class="chip oa">Infrastruktur perdesaan dan pemberdayaan masyarakat (7)</span><span class="chip oa">Infrastruktur energi dan ketenagalistrikan (6)</span><span class="chip oa">Air bersih dan sanitasi (5)</span><span class="chip oa">Manajemen biaya dan rekayasa nilai (4)</span></div>
+      <div style="margin-top:4px"><span class="chip ">Rekayasa Transportasi</span></div>
+      
+      <div class="ket" style="margin-top:4px">37 karya terverifikasi</div></div><div class="kartu"><h3>Dr. Ir. Arianta, IPM</h3>
+      <div><span class="chip ">Struktur beton</span><span class="chip ">Struktur baja</span><span class="chip ">Rekayasa kegempaan</span><span class="chip ">Dinamika struktur dan getaran</span><span class="chip ">Pemantauan kesehatan struktur</span><span class="chip ">Analisis struktur dan metode elemen hingga</span><span class="chip ">Perkuatan dan rehabilitasi struktur</span><span class="chip ">Bangunan lepas pantai</span><span class="chip ">Sistem perpipaan</span><span class="chip ">Korosi dan proteksi</span><span class="chip ">Inspeksi dan integritas aset energi</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Pemodelan numerik dan komputasi (3)</span><span class="chip oa">Manajemen risiko konstruksi (2)</span><span class="chip oa">Teknik pantai (2)</span><span class="chip oa">Perubahan iklim dan ketahanan infrastruktur (2)</span><span class="chip oa">Kajian risiko bencana (1)</span><span class="chip oa">Infrastruktur perdesaan dan pemberdayaan masyarakat (1)</span></div>
+      
+      
+      <div class="ket" style="margin-top:4px">11 karya terverifikasi</div></div><div class="kartu"><h3>Dr. Eng. Arlyn Aristo</h3>
+      <div><span class="chip ">Mekanika tanah</span><span class="chip ">Fondasi</span><span class="chip ">Stabilitas lereng dan longsor</span><span class="chip ">Perbaikan tanah</span><span class="chip ">Geoteknik kegempaan dan likuifaksi</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Air bersih dan sanitasi (2)</span><span class="chip oa">Hidrologi (2)</span><span class="chip oa">Banjir dan pengendaliannya (2)</span><span class="chip oa">Prakiraan hidrometeorologi dan satelit hujan (2)</span><span class="chip oa">Sistem peringatan dini (2)</span><span class="chip oa">Bencana hidrometeorologi (2)</span></div>
+      
+      
+      <div class="ket" style="margin-top:4px">5 karya terverifikasi</div></div><div class="kartu"><h3>Fera Dwi Setyani, M.T.</h3>
+      <div><span class="chip ">Teknik pantai</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Perencanaan transportasi (1)</span><span class="chip oa">Pemodelan numerik dan komputasi (1)</span></div>
+      <div style="margin-top:4px"><span class="chip ">Teknik Pantai</span></div>
+      
+      <div class="ket" style="margin-top:4px">2 karya terverifikasi</div></div><div class="kartu"><h3>Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.</h3>
+      <div><span class="chip ">Struktur beton</span><span class="chip ">Struktur baja</span><span class="chip ">Teknologi beton</span><span class="chip ">Semen dan mortar</span><span class="chip ">Material komposit</span><span class="chip ">Material cerdas dan sensor tertanam</span><span class="chip ">Material dari limbah dan daur ulang</span><span class="chip ">Keramik dan material maju</span><span class="chip ">Durabilitas material</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Teknik pantai (3)</span><span class="chip oa">Sensor dan Internet of Things untuk infrastruktur (3)</span><span class="chip oa">Pemantauan kesehatan struktur (2)</span><span class="chip oa">Infrastruktur berkelanjutan dan bangunan hijau (2)</span><span class="chip oa">Pemulihan dan rekonstruksi pascabencana (1)</span><span class="chip oa">Pengelolaan persampahan dan limbah konstruksi (1)</span></div>
+      
+      
+      <div class="ket" style="margin-top:4px">16 karya terverifikasi</div></div><div class="kartu"><h3>Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng</h3>
+      <div><span class="chip ">Industri dan profesi jasa konstruksi</span><span class="chip ">Manajemen biaya dan rekayasa nilai</span><span class="chip ">Penjadwalan dan pengendalian proyek</span><span class="chip ">Manajemen risiko konstruksi</span><span class="chip ">Keselamatan dan kesehatan kerja konstruksi</span><span class="chip ">Building Information Modelling dan digitalisasi konstruksi</span><span class="chip ">Kontrak dan pengadaan konstruksi</span><span class="chip ">Pengelolaan aset infrastruktur</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Infrastruktur energi dan ketenagalistrikan (2)</span><span class="chip oa">Penginderaan jauh dan SIG (1)</span><span class="chip oa">Keselamatan jalan (1)</span><span class="chip oa">Mitigasi dan pengurangan risiko bencana (1)</span><span class="chip oa">Tsunami dan bencana geologi (1)</span><span class="chip oa">Survei dan pemetaan (1)</span></div>
+      <div style="margin-top:4px"><span class="chip ">MFA</span><span class="chip ">Manajemen Konstruksi</span></div>
+      
+      <div class="ket" style="margin-top:4px">33 karya terverifikasi</div></div><div class="kartu"><h3>Nurul Fajar Januriyadi, Ph.D</h3>
+      <div><span class="chip ">Hidrologi</span><span class="chip ">Sistem peringatan dini</span><span class="chip ">Bencana hidrometeorologi</span><span class="chip ">Penginderaan jauh dan SIG</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Banjir dan pengendaliannya (15)</span><span class="chip oa">Manajemen risiko konstruksi (11)</span><span class="chip oa">Perubahan iklim dan ketahanan infrastruktur (9)</span><span class="chip oa">Tsunami dan bencana geologi (6)</span><span class="chip oa">Kecerdasan buatan dan data untuk rekayasa sipil (5)</span><span class="chip oa">Prakiraan hidrometeorologi dan satelit hujan (4)</span></div>
+      <div style="margin-top:4px"><span class="chip ">Rekayasa Sumber Daya Air</span></div>
+      
+      <div class="ket" style="margin-top:4px">28 karya terverifikasi</div></div><div class="kartu"><h3>Ranny Adriana</h3>
+      <div><span class="ket">Topik pilihan belum diisi.</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Teknik pantai (2)</span><span class="chip oa">Perubahan iklim dan ketahanan infrastruktur (2)</span><span class="chip oa">Korosi dan proteksi (1)</span><span class="chip oa">Pemodelan numerik dan komputasi (1)</span><span class="chip oa">Infrastruktur perdesaan dan pemberdayaan masyarakat (1)</span><span class="chip oa">Teknologi beton (1)</span></div>
+      
+      
+      <div class="ket" style="margin-top:4px">6 karya terverifikasi</div></div><div class="kartu"><h3>Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM</h3>
+      <div><span class="ket">Topik pilihan belum diisi.</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Air bersih dan sanitasi (2)</span><span class="chip oa">Teknik pantai (2)</span><span class="chip oa">Neraca dan konservasi air (1)</span><span class="chip oa">Perencanaan transportasi (1)</span><span class="chip oa">Pemodelan numerik dan komputasi (1)</span><span class="chip oa">Kajian risiko bencana (1)</span></div>
+      
+      
+      <div class="ket" style="margin-top:4px">6 karya terverifikasi</div></div><div class="kartu"><h3>Dr. Ir. Vani Arliani, ST, MT</h3>
+      <div><span class="chip ">Mitigasi dan pengurangan risiko bencana</span><span class="chip ">Rekayasa lalu lintas</span><span class="chip ">Perencanaan transportasi</span><span class="chip ">Angkutan umum</span><span class="chip ">Perkerasan jalan</span><span class="chip ">Bandar udara</span><span class="chip ">Manajemen biaya dan rekayasa nilai</span><span class="chip ">Penjadwalan dan pengendalian proyek</span><span class="chip ">Keselamatan dan kesehatan kerja konstruksi</span><span class="chip ">Infrastruktur berkelanjutan dan bangunan hijau</span></div>
+        <div style="margin-top:4px"><span class="ket">Dari karya: </span><span class="chip oa">Air bersih dan sanitasi (3)</span><span class="chip oa">Keselamatan jalan (2)</span><span class="chip oa">Neraca dan konservasi air (1)</span><span class="chip oa">Industri dan profesi jasa konstruksi (1)</span><span class="chip oa">Infrastruktur perdesaan dan pemberdayaan masyarakat (1)</span><span class="chip oa">Penginderaan jauh dan SIG (1)</span></div>
+      <div style="margin-top:4px"><span class="chip ">transportasi</span><span class="chip ">manajemen konstruksi</span><span class="chip ">Rekayasa Transportasi</span></div>
+      
+      <div class="ket" style="margin-top:4px">10 karya terverifikasi</div></div><div class="kartu"><h3>Wirman Hidayat</h3>
+      <div><span class="ket">Topik pilihan belum diisi.</span></div>
+        
+      
+      
+      <div class="ket" style="margin-top:4px">0 karya terverifikasi</div></div>
+    <footer>Diperbarui 25 Desember 2026 · Daftar keahlian prodi: 10 bidang, 66 topik. Topik publikasi dari <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>.</footer></main>
+<script>
+// HTML terbit memuat isi tab awal, Keahlian per dosen (tools/cetak_halaman.mjs); tab lain lewat ?tab= atau ?q= dimulai kosong.
+(function (u) { if ((u.get('tab') || (u.get('q') ? 'cari' : 'dosen')) !== 'dosen') document.getElementById('isi').textContent = ''; })(new URLSearchParams(location.search));
+</script>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script src="pemuat.js?v=df1d17c0"></script>
@@ -97,12 +163,12 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka } from './kerangka.js?v=da8e6998';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Peta keahlian dosen (pemilik 2026-11-11; 60-patch-keahlian.sql). Publik, hanya data.json:
 // kata kunci dan bidang keahlian dari profil dosen (disetujui admin), topik OpenAlex
 // publikasi, dan judul karya terverifikasi.
-import { jagaHalaman } from './fitur.js?v=f77632b5';
+import { jagaHalaman } from './fitur.js?v=196961f9';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 import { profilKeahlian, cariPakar, petaTopik, usulanTA, normal, daftarBaku, petaBaku, matriksBaku } from './keahlian.js?v=c6d79755';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,7 +176,8 @@ const $ = id => document.getElementById(id);
 // B = daftar keahlian baku (61-patch-keahlian-baku.sql); null sebelum patch dijalankan.
 // Nama dengan gelar bila diisi (pemilik 2026-11-19), dicari lewat slug.
 const namaGelar = x => (D?.dosen || []).find(d => d.slug === x.slug)?.nama_gelar || x.nama;
-let D = null, P = [], B = null, TAB = new URLSearchParams(location.search).get('tab') || 'cari';
+let D = null, P = [], B = null, TAB = new URLSearchParams(location.search).get('tab')
+  || (new URLSearchParams(location.search).get('q') ? 'cari' : 'dosen');   // tab awal: Keahlian per dosen (pemilik 2026-12-25)
 // Contoh penerapan di sektor energi per bidang (config field_themes); dulu di beranda, dipindah ke sini 2026-12-23.
 const KAITAN = {};
 // ?bidang=KODE (kartu bidang di beranda, 2026-12-07): Peta topik langsung tersaring ke bidang itu.
@@ -122,7 +189,7 @@ const unduhCSVBaris = (baris, nama) => {
   a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF) + baris.map(r => r.map(sel).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-const TABS = { cari: 'Cari pakar', dosen: 'Keahlian per dosen', peta: 'Peta topik', ta: 'Usulan pembimbing TA' };
+const TABS = { dosen: 'Keahlian per dosen', cari: 'Cari pakar', peta: 'Peta topik', ta: 'Usulan pembimbing TA' };
 
 const chips = (xs, kls = '', cocok = []) => xs.map(x => `<span class="chip ${kls}${cocok.includes(x) ? ' cocok' : ''}">${esc(x)}</span>`).join('');
 const topTopik = p => [...p.topik.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([t]) => t);

@@ -81,10 +81,10 @@ export function indeksPublik(D, aktif = () => true){
   const umum = [
     ['index.html', 'Beranda', 'beranda program studi', ''],
     ['kinerja.html', 'Kinerja program studi', 'angka dan grafik kinerja program studi', 'dashboard rekap'],
-    ['daftar.html?jenis=dosen', 'Daftar dosen', 'semua dosen program studi', ''],
-    ['daftar.html?jenis=publikasi', 'Daftar publikasi', 'jurnal dan prosiding', 'artikel'],
-    ['daftar.html?jenis=penelitian', 'Daftar penelitian', 'penelitian dosen', 'riset'],
-    ['daftar.html?jenis=pkm', 'Daftar pengabdian', 'pengabdian kepada masyarakat', 'pkm'],
+    ['dosen.html', 'Daftar dosen', 'semua dosen program studi', ''],
+    ['publikasi.html', 'Daftar publikasi', 'jurnal dan prosiding', 'artikel'],
+    ['penelitian.html', 'Daftar penelitian', 'penelitian dosen', 'riset'],
+    ['pengabdian.html', 'Daftar pengabdian', 'pengabdian kepada masyarakat', 'pkm'],
     ['prestasi.html', 'Prestasi mahasiswa', 'lomba dan kompetisi', 'juara'],
     ['kerja-sama.html', 'Kerja sama', 'mitra karya dan kerja sama resmi', 'mou'],
     ['kerja-sama.html#tempat-kp', 'Tempat KP dan magang', 'instansi tempat kerja praktik dan magang mahasiswa', 'kerja praktik magang mbkm'],
@@ -130,7 +130,7 @@ export function indeksPublik(D, aktif = () => true){
   for (const [href, j, k, e] of umum) xs.push(entri('halaman', j, k, href, e));
 
   const slug = new Map((D?.dosen || []).map(d => [d.nama, d.slug]));
-  const keDosen = nama => slug.get(nama) ? `dosen/${encodeURIComponent(slug.get(nama))}.html` : 'daftar.html?jenis=dosen';
+  const keDosen = nama => slug.get(nama) ? `dosen/${encodeURIComponent(slug.get(nama))}.html` : 'dosen.html';
   // Bidang keahlian (halaman bidang-*.html, pemilik 2026-11-22); berkas dari bangun.py.
   const kel = [...(D?.situs?.kelompok_keahlian || []), ...(D?.situs?.peminatan_lain || [])];
   const namaKel = k => kel.find(x => x.kode === k)?.nama || '';
@@ -165,13 +165,13 @@ export function indeksPublik(D, aktif = () => true){
   for (const p of D?.publikasi || []) {
     catatMitra(p);
     xs.push(entri('karya', p.judul, ['Publikasi', p.tahun, daftarNama(p.penulis).join(', '), p.terbitan].filter(Boolean).join(' · '),
-      `daftar.html?jenis=publikasi&q=${encodeURIComponent(p.judul)}`, [p.doi, daftarNama(p.mitra).join(' ')].join(' ')));
+      `publikasi.html?q=${encodeURIComponent(p.judul)}`, [p.doi, daftarNama(p.mitra).join(' ')].join(' ')));
   }
   for (const k of D?.kegiatan || []) {
     catatMitra(k);
     const jenis = k.kategori === 'pkm' ? 'pkm' : 'penelitian';
     xs.push(entri('karya', k.judul, [jenis === 'pkm' ? 'Pengabdian' : 'Penelitian', k.tahun, daftarNama(k.penulis).join(', '), k.skema].filter(Boolean).join(' · '),
-      `daftar.html?jenis=${jenis}&q=${encodeURIComponent(k.judul)}`, daftarNama(k.mitra).join(' ')));
+      `${jenis === 'pkm' ? 'pengabdian' : 'penelitian'}.html?q=${encodeURIComponent(k.judul)}`, daftarNama(k.mitra).join(' ')));
   }
   for (const l of D?.luaran_dosen || []) {
     const ds = daftarNama(l.dosen);

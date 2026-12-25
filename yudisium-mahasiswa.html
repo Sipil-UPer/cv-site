@@ -63,10 +63,10 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
 <link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -95,7 +95,7 @@ addEventListener('error', function (e) {
 // Mahasiswa tidak masuk akun: tanpa token = buat pengajuan (tautan pribadi ke email kampus) atau minta tautan lagi;
 // #t=<token> = isi tiga form (259) dan unggah berkas satu per satu; tiap berkas diperiksa admin prodi (257).
 // Nama berkas diberi otomatis <Label>_<Nama Lengkap>_<NIM> oleh Apps Script (258).
-import { pasangKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka } from './kerangka.js?v=da8e6998';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }

@@ -82,8 +82,8 @@
   .ket{color:var(--muted);font-size:13px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="form-karya.js?v=4cf6cf19">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -106,12 +106,52 @@
 <div class="hero" role="region" aria-label="Pembuka halaman">
   <div class="hero-in">
     <h1>Kontribusi SDGs</h1>
-    <div class="prodi" id="hProdi">&nbsp;</div>
-    <div class="angka" id="angka">Memuat…</div>
+    <div class="prodi" id="hProdi">Teknik Sipil · Universitas Pertamina</div>
+    <div class="angka" id="angka">12 dari 124 karya terkait SDGs · 4 dari 17 SDG tersentuh</div>
   </div>
 </div>
 
-<main class="wrap" id="isi"></main>
+<main class="wrap" id="isi">
+    <div class="saring"><label>Jendela waktu <select id="jendela">
+      <option value="semua" selected>Semua tahun</option>
+      <option value="3ts">3 TS terakhir</option></select></label>
+      <span class="ket">Satu karya dapat mendukung beberapa SDG.</span></div>
+    <div class="sdg-kisi"><button type="button" class="sdg nol" data-sdg="1" style="--w:#E5243B"
+      aria-pressed="false"><div class="no">SDG 1</div><div class="nm">No Poverty</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="2" style="--w:#DDA63A"
+      aria-pressed="false"><div class="no">SDG 2</div><div class="nm">Zero Hunger</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="3" style="--w:#4C9F38"
+      aria-pressed="false"><div class="no">SDG 3</div><div class="nm">Good Health and Well-being</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="4" style="--w:#C5192D"
+      aria-pressed="false"><div class="no">SDG 4</div><div class="nm">Quality Education</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="5" style="--w:#FF3A21"
+      aria-pressed="false"><div class="no">SDG 5</div><div class="nm">Gender Equality</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="6" style="--w:#26BDE2"
+      aria-pressed="false"><div class="no">SDG 6</div><div class="nm">Clean Water and Sanitation</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg" data-sdg="7" style="--w:#FCC30B"
+      aria-pressed="false"><div class="no">SDG 7</div><div class="nm">Affordable and Clean Energy</div>
+      <div class="n">2</div><div class="rinci">Publikasi 1 · Penelitian 1</div></button><button type="button" class="sdg nol" data-sdg="8" style="--w:#A21942"
+      aria-pressed="false"><div class="no">SDG 8</div><div class="nm">Decent Work and Economic Growth</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg" data-sdg="9" style="--w:#FD6925"
+      aria-pressed="false"><div class="no">SDG 9</div><div class="nm">Industry, Innovation and Infrastructure</div>
+      <div class="n">3</div><div class="rinci">Publikasi 3</div></button><button type="button" class="sdg nol" data-sdg="10" style="--w:#DD1367"
+      aria-pressed="false"><div class="no">SDG 10</div><div class="nm">Reduced Inequalities</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg" data-sdg="11" style="--w:#FD9D24"
+      aria-pressed="false"><div class="no">SDG 11</div><div class="nm">Sustainable Cities and Communities</div>
+      <div class="n">10</div><div class="rinci">Publikasi 8 · Penelitian 2</div></button><button type="button" class="sdg nol" data-sdg="12" style="--w:#BF8B2E"
+      aria-pressed="false"><div class="no">SDG 12</div><div class="nm">Responsible Consumption and Production</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg" data-sdg="13" style="--w:#3F7E44"
+      aria-pressed="false"><div class="no">SDG 13</div><div class="nm">Climate Action</div>
+      <div class="n">2</div><div class="rinci">Publikasi 2</div></button><button type="button" class="sdg nol" data-sdg="14" style="--w:#0A97D9"
+      aria-pressed="false"><div class="no">SDG 14</div><div class="nm">Life Below Water</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="15" style="--w:#56C02B"
+      aria-pressed="false"><div class="no">SDG 15</div><div class="nm">Life on Land</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="16" style="--w:#00689D"
+      aria-pressed="false"><div class="no">SDG 16</div><div class="nm">Peace, Justice and Strong Institutions</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button><button type="button" class="sdg nol" data-sdg="17" style="--w:#19486A"
+      aria-pressed="false"><div class="no">SDG 17</div><div class="nm">Partnerships for the Goals</div>
+      <div class="n">0</div><div class="rinci">belum ada karya</div></button></div><p class="ket">Pilih salah satu SDG untuk melihat karyanya.</p>
+    <footer>Data terverifikasi program studi · diperbarui 25 Desember 2026.</footer></main>
 
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
@@ -132,11 +172,11 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka } from './kerangka.js?v=da8e6998';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Rekap karya per Tujuan Pembangunan Berkelanjutan (SDGs). SDG dipilih dosen
 // pada isian karya (47-patch-sdgs.sql); data dari data.json publik.
-import { jagaHalaman } from './fitur.js?v=f77632b5';
+import { jagaHalaman } from './fitur.js?v=196961f9';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 import { SDGS, WARNA_SDG as WARNA } from './form-karya.js?v=4cf6cf19';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

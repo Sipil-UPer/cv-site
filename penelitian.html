@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Penelitian — Program Studi Teknik Sipil Universitas Pertamina (UPer)</title>
+<meta name="description" content="Penelitian dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
+<style>
+  /* Daftar dosen, publikasi, penelitian, pengabdian (pemilik 2026-11-16): kerangka publik bersama, kartu
+     dosen, lencana mutu publikasi (warna sama dengan kinerja.html), dikelompokkan per tahun. */
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  .kepala-in{padding-bottom:0}
+  .kepala p{margin:0 0 18px;color:var(--biru-m4)}
+  .jenis{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:16px}
+  .jenis a{padding:6px 14px;border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+  .jenis a:hover{background:rgba(255,255,255,.12)}
+  .jenis a[aria-current="page"]{background:#fff;color:var(--biru);border-color:#fff;font-weight:600}
+  .isi{max-width:var(--lebar);margin:0 auto;padding:20px 20px 50px}
+  .saring{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+  .saring select, .saring input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .saring input{flex:1;min-width:220px}
+  .jml{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto}
+  .kosong{color:var(--muted)}
+  /* Kartu dosen */
+  .dsn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+  .dsn .k{background:#fff;border:1px solid var(--line);border-top:3px solid var(--biru);padding:16px;display:flex;gap:14px}
+  .dsn .k:hover{border-top-color:var(--aksen)}
+  .foto{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--biru-m10)}
+  .inisial{display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--biru)}
+  .dsn h3{margin:0;font-size:16.5px;line-height:1.3}
+  .dsn h3 a{color:var(--ink);text-decoration:none}
+  .dsn h3 a:hover{color:var(--biru-2);text-decoration:underline}
+  .bidang{font-size:13.5px;color:var(--biru-2);font-weight:500;margin-top:1px}
+  .topik{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0}
+  .tb{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--biru-gelap);background:var(--aksen);padding:1px 8px}
+  .topik span{font-size:12px;background:var(--biru-m10);color:var(--biru);padding:1px 7px}
+  .dsn .k > div{min-width:0}
+  /* Empat hitungan (publikasi, penelitian, pengabdian, rekognisi) dalam kisi 2 x 2 yang sejajar (pemilik 2026-11-22). */
+  .hitung{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 22px;margin-top:9px;font-size:12.5px;color:var(--muted)}
+  .hitung span{white-space:nowrap}
+  .hitung b{font-family:var(--mono);color:var(--ink);font-weight:500;margin-right:3px}
+  .profil{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .profil a{font-family:var(--mono);font-size:12px;padding:1px 7px;border:1px solid var(--line);color:var(--biru-2);text-decoration:none}
+  .profil a:hover{border-color:var(--biru-2)}
+  /* Daftar karya per tahun */
+  .tahun{font-family:var(--serif);font-size:22px;color:var(--biru);margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+  .tahun span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .karya{background:#fff;border:1px solid var(--line)}
+  .karya .e{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+  .karya .e:last-child{border-bottom:0}
+  .e-b{flex:1;min-width:0}
+  .e-j{font-weight:600;line-height:1.4}
+  .e-m{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .e-p{font-size:13.5px;margin-top:4px}
+  /* Garis bawah: nama bertautan di tengah nama lain tidak boleh dibedakan dengan warna saja (audit axe 2026-12-23). */
+  .e-p a{color:var(--biru-2);text-decoration:underline;text-underline-offset:2px}
+  .e-p a:hover{text-decoration-thickness:2px}
+  .lencana{flex:none;font-family:var(--mono);font-size:12px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--w)}
+  .lencana.terang{color:var(--biru-gelap)}
+  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD} .s2{--w:#eb6834}
+  .catatan{margin-top:26px;color:var(--muted);font-size:13px}
+  @media(max-width:600px){.karya .e{flex-direction:column;gap:6px}.jml{margin-left:0;width:100%}}
+  [hidden]{display:none!important}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="daftar-saring.js?v=120cf275">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
+<link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<!-- /muat-awal -->
+<meta property="og:title" content="Penelitian — Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<link rel="canonical" href="https://sipil-uper.github.io/cv-site/penelitian.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<meta property="og:description" content="Penelitian dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.">
+<meta property="og:url" content="https://sipil-uper.github.io/cv-site/penelitian.html">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://sipil-uper.github.io/cv-site/bagikan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main id="utama">
+  <div class="kepala" role="region" aria-label="Pembuka halaman"><div class="kepala-in">
+    <div class="eyebrow">Program Studi Teknik Sipil · Universitas Pertamina</div>
+    <h1>Penelitian</h1>
+    <p>Penelitian dosen dan mahasiswa, dengan skema pendanaan dan mitranya.</p>
+    <nav class="jenis" aria-label="Jenis daftar"><a href="dosen.html">Dosen</a><a href="publikasi.html">Publikasi</a><a href="penelitian.html" aria-current="page">Penelitian</a><a href="pengabdian.html">Pengabdian</a><a href="prestasi.html">Prestasi mahasiswa</a><a href="kerja-sama.html">Kerja sama</a></nav>
+  </div></div>
+  <div class="isi" id="isi"><div class="saring"><select data-saring="tahun" aria-label="Tahun"><option value="">Semua tahun</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select><select data-saring="dana" aria-label="Sumber dana"><option value="">Semua sumber dana</option><option value="Hibah internal perguruan tinggi">Hibah internal perguruan tinggi</option><option value="Kemendiktisaintek / DPPM">Kemendiktisaintek / DPPM</option><option value="Kementerian / lembaga lain / pemda">Kementerian / lembaga lain / pemda</option><option value="Mandiri / biaya sendiri">Mandiri / biaya sendiri</option><option value="Pendanaan luar negeri">Pendanaan luar negeri</option></select><input type="search" data-saring="q" placeholder="Cari judul, dosen, atau mitra" aria-label="Cari kegiatan"><span class="jml" id="jml" data-satuan="kegiatan" role="status">25 kegiatan</span></div><div id="lst"><h2 class="tahun">2026<span>5</span></h2><div class="karya"><div class="e" data-baris data-tahun="2026" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Evaluation of ISO 9001:2015 Quality Management System Implementation in the BSD Hospital Construction Project</div><div class="e-m">Mandiri / biaya sendiri · Nasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2026" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Identifying Sustainability Factors and TOWS Strategies for Bioethanol Blended Gasoline: The Pertamax Green 95 Case</div><div class="e-m">Mandiri / biaya sendiri · Internasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2026" data-dana="Kemendiktisaintek / DPPM"><div class="e-b"><div class="e-j" data-s>Integrasi Data Satelit, Pemodelan Hidrologi, dan Machine Learning untuk Peringatan Dini Banjir JABODETABEK</div><div class="e-m">Penelitian Fundamental · Nasional · Mitra: <span data-s>Kementerian Pekerjaan Umum, Universitas Trisakti</span> · 2 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi</a> · <a href="dosen/dr-eng-arlyn-aristo-st-mt.html">Dr. Eng. Arlyn Aristo, ST., MT.</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2026" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>Pengaruh Kualitas Layanan Dan Aksesibilitas Terhadap Kepuasan Serta Perilaku Pengguna Transportasi Publik Di Jakarta: Dengan Pendekatan Structural Equation Modeling (SEM)</div><div class="e-m">UPERESEARCH — Hibah Selektif Tahunan · Wilayah lokal · Mitra: <span data-s>Universitas Pertamina</span> · 4 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/vani-arliani.html">Vani Arliani</a> · <a href="dosen/adita-utami.html">Adita Utami</a> · <a href="dosen/fera-dwi-setyani.html">Fera Dwi Setyani</a> · <a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a> · <a href="dosen/teuku-mahlil.html">Teuku Mahlil</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2026" data-dana="Kementerian / lembaga lain / pemda"><div class="e-b"><div class="e-j" data-s>Pengembangan Behavioral Risk Indicator pada Perlintasan Sebidang sebagai Dasar Penentuan Prioritas Penanganan Keselamatan</div><div class="e-m">Nasional · Mitra: <span data-s>Institut Teknologi Sepuluh Nopember Surabaya</span></div><div class="e-p" data-s><a href="dosen/adita-utami.html">Adita Utami</a> · Prof. Ir. Hera Widyastuti, M.T., Ph.D. · Dr. Ir. Wahju Herijanto, M.T.</div></div><span class="lencana o2">Penelitian</span></div></div>
+<h2 class="tahun">2025<span>9</span></h2><div class="karya"><div class="e" data-baris data-tahun="2025" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Analysis of Construction Projects in the Oil and Gas Sector Using the ISO 21500:2021 Approach: A Case Study of PT PGAS Solution</div><div class="e-m">Mandiri / biaya sendiri · Nasional · 1 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>COMPARATIVE ANALYSIS OF COST AND TIME PLANNING BETWEEN CONVENTIONAL CALCULATION AND BUILDING INFORMATION MODELING (BIM) IN THE OFFICE BUILDING CONSTRUCTION PROJECT OF UPTP BLK PRABUMULIH</div><div class="e-m">Mandiri / biaya sendiri · Nasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Cost-Saving Strategy Using Value Engineering Analysis on Basement Construction Work</div><div class="e-m">Mandiri / biaya sendiri · Internasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>Pemodelan Pengaruh Land Subsidence dan Sea Level Rise Terhadap Kondisi Hidrodinamika Pesisir Pantai Utara Jawa Tengah</div><div class="e-m">Hibah internal universitas · Nasional · 4 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/teuku-mahlil.html">Teuku Mahlil</a> · <a href="dosen/arianta.html">Arianta</a> · <a href="dosen/fera-dwi-setyani.html">Fera Dwi Setyani</a> · <a href="dosen/nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi</a> · <a href="dosen/ranny-adriana.html">Ranny Adriana</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Kemendiktisaintek / DPPM"><div class="e-b"><div class="e-j" data-s>Pengembangan Cement- based Piezoelectric Composite Sensor untuk Pemantauan Beban Struktural pada  Balok dalam Upaya Deteksi Dini dan Mitigasi Bencana</div><div class="e-m">PDD — Penelitian Disertasi Doktor · Nasional</div><div class="e-p" data-s><a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Kementerian / lembaga lain / pemda"><div class="e-b"><div class="e-j" data-s>Pengembangan Sistem Informasi Geografis (SIG) Untuk Pemetaan Wilayah Rawan Bencana dan Pengelolaan Tata Ruang yang Berkelanjutan di Kecamatan Parung Panjang, Kabupaten Bogor</div><div class="e-m">Nasional · Mitra: <span data-s>Universitas Pembangunan Nasional Veteran Jakarta</span></div><div class="e-p" data-s><a href="dosen/adita-utami.html">Adita Utami</a> · <a href="dosen/nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Persekongkolan Tender Pelabuhan Nusa Penida: Faktor, Dampak, dan Peran KPPU</div><div class="e-m">Mandiri / biaya sendiri · Nasional · 1 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>Prediksi Panjang Antrian dan Tingkat Kecelakaan pada Perlintasan Sebidang berbasis Geographic Information System (GIS)</div><div class="e-m">Hibah internal universitas · Nasional · Mitra: <span data-s>Badan Riset dan Inovasi Nasional</span></div><div class="e-p" data-s><a href="dosen/adita-utami.html">Adita Utami</a> · <a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a> · <a href="dosen/vani-arliani.html">Vani Arliani</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2025" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>Studi Eksperimental Pengaruh Low Electric Field Polarization terhadap Sifat Cement-based Piezoelectric Ceramic Composite (CPC) dengan Penambahan Limbah Glass Powder</div><div class="e-m">Hibah internal lainnya · Wilayah lokal</div><div class="e-p" data-s><a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a></div></div><span class="lencana o2">Penelitian</span></div></div>
+<h2 class="tahun">2024<span>4</span></h2><div class="karya"><div class="e" data-baris data-tahun="2024" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Analysis of The Application of Risk Management in PT. Pertamina TBBM Tanjung Priok to Improve Non-Financial Firm (Case Study: Tank Construction X - Tanjung Priok)</div><div class="e-m">Mandiri / biaya sendiri · Nasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2024" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>COMPARISON OF COST BUDGET ANALYSIS BETWEEN THE 2016 AHSP METHOD, AHSP 2022 METHOD AND THE CONTRACTOR&#x27;S CALCULATION METHOD ON THE WARUNG JATI RESTAURANT PROJECT, BEKASI CITY</div><div class="e-m">Mandiri / biaya sendiri · Nasional · 1 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2024" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>INVESTIGASI PENGARUH TIPE SENSOR DAN KONFIGURASI ELEKTRODE TERHADAP KEMAMPUAN SELF-SENSING MORTAR UNTUK MENUNJANG INFRASTRUKTUR CERDAS DAN  BERKELANJUTAN</div><div class="e-m">Hibah internal lainnya · Wilayah lokal</div><div class="e-p" data-s><a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2024" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Penerapan Metode Earned Value Dalam Analisis Kinerja Biaya Dan Waktu Pada Proyek Konstrusksi Sports Center Smk Bhakti Kartini Kecamatan Rawalumbu, Kota Bekasi</div><div class="e-m">Mandiri / biaya sendiri · Nasional · 1 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div></div>
+<h2 class="tahun">2023<span>6</span></h2><div class="karya"><div class="e" data-baris data-tahun="2023" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>	Pengaruh Penggantian Filler menggunakan Fly Ash dan Subtitusi Karet Alam Sebagai Aditif untuk Campuran Aspal Terhadap Karakteristik Campuran Laston Lapis Aus (AC - WC)</div><div class="e-m">UPERESEARCH — Hibah Selektif Tahunan · Nasional · Mitra: <span data-s>Kementerian Pekerjaan Umum</span> · 2 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/adita-utami.html">Adita Utami</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2023" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Analisis Pengendalian Biaya dan Waktu Menggunakan Metode Nilai Hasil (Earned Value) pada Kasus Pembangunan Gedung Puskesmas Lumbang di Kabupaten Probolinggo</div><div class="e-m">Mandiri / biaya sendiri · Nasional · 1 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2023" data-dana="Pendanaan luar negeri"><div class="e-b"><div class="e-j" data-s>Analysis of Soft Clay Settlement due to Traffic Loading and Road Embankment Using PLAXIS 3D</div><div class="e-m">Kolaborasi pendanaan bersama UPER-MMU / UPER-UTP / UPER-UNITEN · Internasional · Mitra: <span data-s>Universiti Tenaga Nasional Malaysia</span> · 2 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/adita-utami.html">Adita Utami</a> · <a href="dosen/dr-eng-arlyn-aristo-st-mt.html">Dr. Eng. Arlyn Aristo, ST., MT.</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2023" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>PEMANFAATAN INDUSTRIAL WASTE MATERIALS UNTUK MENINGKATKAN KEMAMPUAN SELF-SENSING PADA MORTAR</div><div class="e-m">Hibah internal lainnya · Wilayah lokal</div><div class="e-p" data-s><a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2023" data-dana="Kemendiktisaintek / DPPM"><div class="e-b"><div class="e-j" data-s>Pengaplikasian Material Piezokomposit Berbahan Dasar Semen dan Limbah Industri sebagai Elemen Sensor Alternatif yang Terintegrasi pada Struktur Beton</div><div class="e-m">PDD — Penelitian Disertasi Doktor · Nasional</div><div class="e-p" data-s><a href="dosen/gati-annisa-hayu.html">Gati Annisa Hayu</a></div></div><span class="lencana o2">Penelitian</span></div><div class="e" data-baris data-tahun="2023" data-dana="Hibah internal perguruan tinggi"><div class="e-b"><div class="e-j" data-s>STUDI KETAHANAN BETON TERHADAP ASAM</div><div class="e-m">Hibah internal universitas · Wilayah lokal · 3 mahasiswa terlibat</div><div class="e-p" data-s><a href="dosen/arianta.html">Arianta</a> · <a href="dosen/ranny-adriana.html">Ranny Adriana</a></div></div><span class="lencana o2">Penelitian</span></div></div>
+<h2 class="tahun">2022<span>1</span></h2><div class="karya"><div class="e" data-baris data-tahun="2022" data-dana="Mandiri / biaya sendiri"><div class="e-b"><div class="e-j" data-s>Time And Cost Optimization with The Integration of Building Information Modeling (BIM) 4D and Time Cost Trade-Off Methods (Case Study: Pemali Bridge Project)</div><div class="e-m">Mandiri / biaya sendiri · Nasional</div><div class="e-p" data-s><a href="dosen/m-fanshurullah-asa.html">M Fanshurullah Asa</a> · <a href="dosen/ranny-adriana.html">Ranny Adriana</a></div></div><span class="lencana o2">Penelitian</span></div></div></div><p class="kosong" id="kosong" hidden>Belum ada kegiatan terverifikasi yang cocok.</p><p class="catatan data-per">Data terverifikasi program studi · diperbarui 25 Desember 2026.</p></div>
+</main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script src="pemuat.js?v=df1d17c0"></script>
+<script>
+// Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
+// halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
+import { pasangSaring } from './daftar-saring.js?v=120cf275';
+pasangKerangka({ aktif: 'dosen' });
+fetch('kerangka.json', {cache: 'no-cache'}).then(r => r.json()).then(isiKerangka).catch(() => {});
+pasangSaring();
+</script>
+</body>
+</html>

@@ -16,6 +16,11 @@
     penelitian: ['Penelitian', 'Penelitian dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.'],
     pkm: ['Pengabdian', 'Pengabdian kepada masyarakat oleh dosen dan mahasiswa program studi, dengan skema pendanaan dan mitranya.']
   }[new URLSearchParams(location.search).get('jenis')];
+  // Alamat lama (pemilik 2026-12-25): kanonik ke halaman daftar statis yang isinya sama.
+  var k = document.createElement('link');
+  k.rel = 'canonical';
+  k.href = new URL({ Dosen: 'dosen.html', Penelitian: 'penelitian.html', Pengabdian: 'pengabdian.html' }[j && j[0]] || 'publikasi.html', location.href).href;
+  document.head.appendChild(k);
   if (!j) return;
   document.title = document.title.replace(/^.*? — /, j[0] + ' — ');
   document.querySelector('meta[name="description"]').content = j[1];
@@ -84,9 +89,9 @@
   @media(max-width:600px){.karya .e{flex-direction:column;gap:6px}.jml{margin-left:0;width:100%}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -120,7 +125,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
 import { urlPublikasi, aTautan, htmlDoi } from './tautan-publikasi.js?v=f518b06a';   // judul dan DOI bisa diklik (pemilik 2026-11-24)
 
 const SINTA = window.PROFIL_SINTA || 'https://sinta.kemdiktisaintek.go.id/authors/profile/';

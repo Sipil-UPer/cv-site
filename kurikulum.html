@@ -73,8 +73,8 @@
   @media (max-width:600px){ td.sifat{display:none}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -94,11 +94,311 @@
 <div class="hero" role="region" aria-label="Pembuka halaman">
   <div class="hero-in">
     <h1>Kurikulum</h1>
-    <div class="prodi" id="hProdi">&nbsp;</div>
-    <div class="angka" id="angka"><div><span>Memuat…</span></div></div>
+    <div class="prodi" id="hProdi">Teknik Sipil · Universitas Pertamina</div>
+    <div class="angka" id="angka"><div><b>K26</b><span>Kurikulum 2026</span></div>
+    <div><b>5</b><span>Profil lulusan</span></div>
+    <div><b>11</b><span>Capaian pembelajaran lulusan (CPL)</span></div>
+    <div><b>81</b><span>Mata kuliah</span></div>
+    <div><b>146 sks</b><span>134 wajib, 12 pilihan</span></div></div>
   </div>
 </div>
-<main class="wrap" id="isi"></main>
+<main class="wrap" id="isi">
+    <div class="pilih" role="group" aria-label="Pilih kurikulum"><span>Kurikulum:</span>
+      <button type="button" data-k="K26" aria-pressed="true">K26 (terbaru)</button><button type="button" data-k="K21" aria-pressed="false">K21</button></div>
+      
+    <nav class="loncat"><a href="#visi">Visi</a><a href="#profil">Profil lulusan</a><a href="#cpl">CPL</a><a href="#mk">Mata kuliah</a></nav>
+    <h2 id="visi">Visi</h2>
+    <div class="kartu visi"><small>Visi keilmuan program studi</small><span class="teks">Menjadi program studi yang berdaya saing internasional dalam pengembangan ilmu dan teknologi rekayasa sipil yang inovatif untuk infrastruktur berkelanjutan, khususnya pendukung sektor energi.</span></div>
+    <details class="kartu"><summary>Misi, tujuan, dan strategi program studi</summary><dl><dt>Misi</dt><dd class="teks">1. Menyelenggarakan pendidikan, penelitian, dan pengabdian kepada masyarakat di bidang rekayasa sipil yang bermutu serta menjawab tantangan dan kebutuhan lokal, nasional, dan global, khususnya infrastruktur pendukung sektor energi.
+
+2. Menyiapkan lulusan teknik sipil yang inovatif, berjiwa kewirausahaan, dan adaptif dalam menyelesaikan permasalahan nyata infrastruktur di industri dan masyarakat.
+
+3. Menyiapkan pemimpin masa depan di bidang infrastruktur yang berkarakter unggul, berintegritas, beretika profesi, dan profesional.
+
+4. Memberikan layanan kepakaran dan keilmuan teknik sipil kepada masyarakat, pemerintah, industri, serta institusi nasional dan global dalam perencanaan, pembangunan, dan pengelolaan infrastruktur, termasuk infrastruktur energi.</dd><dt>Tujuan</dt><dd class="teks">1. Lulusan mampu berkarier dan berkontribusi secara profesional sebagai insinyur sipil dalam perencanaan, perancangan, pelaksanaan, pengoperasian, dan pemeliharaan infrastruktur dengan menerapkan prinsip-prinsip rekayasa teknik sipil, standar profesi, etika, keberlanjutan, dan ketahanan energi.
+
+2. Lulusan mampu mengidentifikasi, menganalisis, menginvestigasi, dan merumuskan solusi terhadap permasalahan teknik sipil yang kompleks melalui pendekatan saintifik, pemanfaatan data, teknologi komputasi, dan perangkat rekayasa modern.
+
+3. Lulusan mampu berkontribusi dalam pengelolaan proyek konstruksi dan infrastruktur dengan mempertimbangkan aspek mutu, biaya, waktu, keselamatan dan kesehatan kerja, manajemen risiko, efisiensi sumber daya, serta keberlanjutan lingkungan.
+
+4. Lulusan mampu berperan dalam pengembangan ilmu pengetahuan, inovasi, dan teknologi rekayasa sipil melalui kegiatan investigasi, penelitian terapan, dan pemecahan masalah yang mendukung pembangunan infrastruktur dan ketahanan energi.
+
+5. Lulusan mampu bekerja secara efektif dalam lingkungan multidisiplin dan multikultural pada tingkat nasional maupun global, menunjukkan kemampuan komunikasi, kepemimpinan, dan etika profesi yang baik, serta memiliki komitmen terhadap pembelajaran sepanjang hayat dan pengembangan profesional berkelanjutan.</dd><dt>Strategi</dt><dd class="teks">1. Implementasi Kurikulum Berbasis Outcome-Based Education (OBE): program studi menerapkan kurikulum yang dirancang berdasarkan keterkaitan antara visi, misi, profil lulusan, PEO, CPL, CPMK, proses pembelajaran, dan asesmen sehingga seluruh kegiatan akademik berorientasi pada capaian lulusan.
+
+2. Pembelajaran Berpusat pada Mahasiswa (Student-Centered Learning): proses pembelajaran dilaksanakan melalui problem-based learning, project-based learning, studi kasus, praktikum, dan tugas perancangan teknik untuk mengembangkan kemampuan analisis, investigasi, pemecahan masalah, dan perancangan rekayasa.
+
+3. Integrasi Penelitian, Inovasi, dan Permasalahan Nyata: program studi mengintegrasikan hasil penelitian, kebutuhan industri, dan permasalahan aktual di bidang infrastruktur, lingkungan, sumber daya air, transportasi, struktur, geoteknik, dan konstruksi ke dalam pembelajaran.
+
+4. Pemanfaatan Teknologi dan Perangkat Rekayasa Modern: mahasiswa dibekali kemampuan menggunakan perangkat lunak teknik sipil, teknologi digital, analisis data, pemodelan komputasi, dan perangkat rekayasa modern yang relevan dengan perkembangan profesi.
+
+5. Pelaksanaan Program Kampus Berdampak, Magang, dan Pembelajaran Berbasis Pengalaman: program studi memfasilitasi mahasiswa untuk mengikuti kegiatan Kampus Berdampak, magang industri, proyek kolaboratif, kuliah praktisi, kunjungan lapangan, dan kegiatan pembelajaran kontekstual lainnya guna meningkatkan kesiapan profesional lulusan.
+
+6. Penguatan Kerja Sama dengan Pemangku Kepentingan: program studi mengembangkan kerja sama dengan industri, pemerintah, asosiasi profesi, lembaga penelitian, dan perguruan tinggi untuk mendukung pendidikan, penelitian, pengabdian kepada masyarakat, serta pengembangan kurikulum.
+
+7. Pengembangan Kompetensi Profesional dan Karakter: program studi menanamkan etika profesi, komunikasi, kepemimpinan, kerja sama tim, keselamatan dan kesehatan kerja (K3), tanggung jawab sosial, serta prinsip keberlanjutan melalui berbagai aktivitas akademik dan kemahasiswaan.
+
+8. Pengembangan Pembelajaran Sepanjang Hayat (Lifelong Learning): program studi mendorong mahasiswa untuk terus mengembangkan kompetensi, mengikuti perkembangan ilmu pengetahuan dan teknologi, serta mempersiapkan diri untuk sertifikasi profesi dan studi lanjut.
+
+9. Evaluasi dan Perbaikan Berkelanjutan (Continuous Quality Improvement): program studi melakukan evaluasi berkala terhadap ketercapaian PEO melalui pengukuran CPL, tracer study, survei pengguna lulusan, masukan dari alumni dan pemangku kepentingan, serta peninjauan kurikulum.</dd></dl></details>
+    <details class="kartu"><summary>Visi dan misi Fakultas / UPPS</summary><dl><dt>Visi</dt><dd class="teks">Menjadi fakultas kelas dunia berbasis inovasi dan kewirausahaan bidang teknologi dan bisnis energi terkait rekayasa infrastruktur dan lingkungan yang memberdayakan masyarakat dan mempersiapkan pemimpin masa depan paling lambat tahun 2035.</dd><dt>Misi</dt><dd class="teks">1. Menyelenggarakan pendidikan, penelitian, dan pengabdian masyarakat dalam bidang rekayasa infrastruktur dan lingkungan yang bermutu, serta dapat menjawab tantangan dan kebutuhan lokal, nasional, dan global di bidang bisnis dan teknologi energi.
+
+2. Menyiapkan lulusan yang inovatif dan memiliki jiwa kewirausahaan, serta mampu menghadapi perkembangan dunia yang cepat dan dinamis dalam menangani permasalahan nyata di industri dan masyarakat.
+
+3. Menyiapkan pemimpin masa depan yang berkarakter unggul, berintegritas, berbudi luhur, inovatif, dan profesional untuk melayani semua sektor masyarakat.
+
+4. Memberikan pelayanan kepakaran dan keilmuan bagi masyarakat, pemerintah, industri serta institusi nasional dan global terkait eksplorasi, eksploitasi, konservasi, dan distribusi energi.</dd></dl></details><details class="kartu"><summary>Visi dan misi Universitas</summary><dl><dt>Visi</dt><dd class="teks">Menjadi universitas kelas dunia berbasis inovasi dan kewirausahaan di bidang teknologi dan bisnis berorientasi energi yang memberdayakan masyarakat dan mempersiapkan pemimpin masa depan.</dd><dt>Misi</dt><dd class="teks">1. Menyelenggarakan pendidikan, pengembangan keilmuan/penelitian, dan pengabdian kepada masyarakat yang bermutu serta mampu menjawab tantangan dan kebutuhan nasional maupun global di bidang bisnis dan teknologi.
+
+2. Menginspirasi dan mentransformasikan sivitas akademika menjadi pemikir dan pelaku kewirausahaan.
+
+3. Menyiapkan mahasiswa untuk menghadapi perkembangan dunia yang cepat dan dinamis serta mampu menyelesaikan permasalahan nyata di industri dan masyarakat.
+
+4. Menyiapkan calon pemimpin yang berkarakter untuk melayani berbagai sektor masyarakat.</dd></dl></details><h2 id="profil">Profil lulusan</h2>
+    <p class="ket">Peran yang disiapkan kurikulum K26 bagi lulusan, beserta CPL yang mendukungnya.</p>
+    <div class="profil"><div class="kartu">
+      <h3><span class="kode">PL-1</span>Civil Engineer Pemula</h3>
+      <div class="en">Junior Civil Engineer</div>
+      <p class="teks" style="margin:8px 0 6px">Mampu berperan sebagai insinyur sipil pemula dalam perencanaan, perancangan, pelaksanaan, pengoperasian, dan pemeliharaan infrastruktur dengan menerapkan prinsip rekayasa, standar teknis, etika profesi, keberlanjutan, dan ketahanan energi.</p>
+      <div><span class="chip">CPL A</span><span class="chip">CPL B</span><span class="chip">CPL C</span><span class="chip">CPL G</span><span class="chip">CPL I</span><span class="chip">CPL J</span><span class="chip">CPL K</span></div>
+    </div><div class="kartu">
+      <h3><span class="kode">PL-2</span>Analis dan Perencana Infrastruktur</h3>
+      <div class="en">Infrastructure Analyst and Planner</div>
+      <p class="teks" style="margin:8px 0 6px">Mampu melakukan identifikasi, analisis, pemodelan, dan perencanaan solusi terhadap permasalahan teknik sipil dengan memanfaatkan pendekatan saintifik, teknologi komputasi, data, dan perangkat rekayasa modern.</p>
+      <div><span class="chip">CPL C</span><span class="chip">CPL D</span><span class="chip">CPL G</span><span class="chip">CPL H</span><span class="chip">CPL J</span></div>
+    </div><div class="kartu">
+      <h3><span class="kode">PL-3</span>Pengelola Konstruksi dan Infrastruktur</h3>
+      <div class="en">Construction and Infrastructure Manager</div>
+      <p class="teks" style="margin:8px 0 6px">Mampu berkontribusi dalam pengelolaan proyek konstruksi dan infrastruktur dengan mempertimbangkan mutu, biaya, waktu, keselamatan dan kesehatan kerja, risiko, serta keberlanjutan.</p>
+      <div><span class="chip">CPL A</span><span class="chip">CPL B</span><span class="chip">CPL C</span><span class="chip">CPL G</span><span class="chip">CPL I</span><span class="chip">CPL J</span><span class="chip">CPL K</span></div>
+    </div><div class="kartu">
+      <h3><span class="kode">PL-4</span>Peneliti Pemula Bidang Teknik Sipil</h3>
+      <div class="en">Junior Civil Engineering Researcher</div>
+      <p class="teks" style="margin:8px 0 6px">Mampu melakukan investigasi, pengumpulan dan analisis data, serta pengembangan solusi dan inovasi teknologi untuk mendukung kemajuan ilmu pengetahuan dan praktik rekayasa teknik sipil.</p>
+      <div><span class="chip">CPL C</span><span class="chip">CPL D</span><span class="chip">CPL G</span><span class="chip">CPL H</span><span class="chip">CPL J</span></div>
+    </div><div class="kartu">
+      <h3><span class="kode">PL-5</span>Profesional Teknik Sipil Adaptif</h3>
+      <div class="en">Adaptive Civil Engineering Professional</div>
+      <p class="teks" style="margin:8px 0 6px">Mampu bekerja secara efektif dalam lingkungan multidisiplin dan multikultural pada tingkat nasional maupun global, berkomunikasi dan memimpin secara profesional, berpola pikir kewirausahaan, beradaptasi terhadap perkembangan teknologi dan kebutuhan industri, serta melaksanakan pembelajaran sepanjang hayat dan pengembangan profesi berkelanjutan.</p>
+      <div><span class="chip">CPL A</span><span class="chip">CPL B</span><span class="chip">CPL C</span><span class="chip">CPL D</span><span class="chip">CPL E</span><span class="chip">CPL F</span><span class="chip">CPL J</span></div>
+    </div></div><h2 id="cpl">Capaian pembelajaran lulusan (CPL)</h2>
+    <p class="ket">Kemampuan yang dimiliki setiap lulusan kurikulum K26.</p>
+    <ol class="cpl"><li><span class="kode">A</span><div>
+      <div class="ranah">Sikap (S)</div>
+      <div>Mampu menunjukkan sikap bertakwa, berintegritas, serta menjunjung tinggi nilai kemanusiaan, kebangsaan, dan cinta tanah air.</div><div class="en">Able to demonstrate piety and integrity, and to uphold humanitarian values, nationalism, and love for the homeland.</div></div></li><li><span class="kode">B</span><div>
+      <div class="ranah">Sikap (S)</div>
+      <div>Mampu bertindak secara etis, profesional, dan akuntabel dalam pengambilan keputusan, serta bertanggung jawab terhadap diri sendiri, masyarakat, dan organisasi atas dampaknya pada konteks sosial, ekonomi, lingkungan, dan global.</div><div class="en">Able to act ethically, professionally, and accountably in decision-making, and to take responsibility toward oneself, society, and the organization for its impact in social, economic, environmental, and global contexts.</div></div></li><li><span class="kode">C</span><div>
+      <div class="ranah">Keterampilan Umum (KU)</div>
+      <div>Mampu berpikir kritis, kreatif, efisien, dan inovatif dalam mengidentifikasi, merumuskan, menganalisis, dan memecahkan permasalahan kompleks di bidang keilmuannya, dengan menerapkan prinsip, teori, dan metodologi keilmuan yang relevan serta mengambil keputusan berbasis data dan bukti, baik pada ranah sains-rekayasa maupun sosial-humaniora.</div><div class="en">Able to think critically, creatively, efficiently, and innovatively in identifying, formulating, analyzing, and solving complex problems in the field of study, by applying relevant principles, theories, and disciplinary methodologies and making data- and evidence-based decisions, in both the science-engineering and social-humanities domains.</div></div></li><li><span class="kode">D</span><div>
+      <div class="ranah">Keterampilan Umum (KU)</div>
+      <div>Mampu memimpin dan/atau berkontribusi secara efektif dalam tim yang multikultural dan/atau multidisiplin.</div><div class="en">Able to lead and/or contribute effectively in multicultural and/or multidisciplinary teams.</div></div></li><li><span class="kode">E</span><div>
+      <div class="ranah">Keterampilan Umum (KU)</div>
+      <div>Mampu berkomunikasi secara efektif, baik secara lisan maupun tulisan, kepada beragam audiens.</div><div class="en">Able to communicate effectively, both orally and in writing, to a range of audiences.</div></div></li><li><span class="kode">F</span><div>
+      <div class="ranah">Keterampilan Umum (KU)</div>
+      <div>Mampu mengembangkan diri secara mandiri sebagai pembelajar sepanjang hayat yang mengikuti perkembangan zaman.</div><div class="en">Able to develop oneself independently as a lifelong learner who keeps pace with contemporary developments.</div></div></li><li><span class="kode">G</span><div>
+      <div class="ranah">Pengetahuan (P)</div>
+      <div>Mampu menerapkan konsep matematika, sains dasar, dan prinsip rekayasa untuk memformulasikan permasalahan teknik sipil ke dalam model yang dapat diselesaikan secara sistematis.</div><div class="en">Able to apply concepts of mathematics, basic science, and engineering principles to formulate civil engineering problems into models that can be solved systematically.</div></div></li><li><span class="kode">H</span><div>
+      <div class="ranah">Keterampilan Khusus (KK)</div>
+      <div>Mampu merancang dan melaksanakan eksperimen laboratorium dan/atau investigasi lapangan, serta menganalisis dan menafsirkan data untuk mendukung keputusan rekayasa.</div><div class="en">Able to design and conduct laboratory experiments and/or field investigations, and to analyze and interpret data to support engineering decisions.</div></div></li><li><span class="kode">I</span><div>
+      <div class="ranah">Keterampilan Khusus (KK)</div>
+      <div>Mampu merancang sistem, komponen, atau proses teknik sipil yang memenuhi kebutuhan teknis dalam batasan realistis, dengan mempertimbangkan keselamatan, keberlanjutan, lingkungan, dan ketahanan energi.</div><div class="en">Able to design civil engineering systems, components, or processes that meet technical needs within realistic constraints, considering safety, sustainability, the environment, and energy resilience.</div></div></li><li><span class="kode">J</span><div>
+      <div class="ranah">Keterampilan Khusus (KK)</div>
+      <div>Mampu memilih dan menggunakan metode, perangkat, dan teknologi rekayasa modern yang sesuai dalam analisis dan perancangan teknik sipil, dengan memahami asumsi dan keterbatasannya.</div><div class="en">Able to select and use appropriate modern engineering methods, tools, and technologies in civil engineering analysis and design, with an understanding of their assumptions and limitations.</div></div></li><li><span class="kode">K</span><div>
+      <div class="ranah">Keterampilan Khusus (KK)</div>
+      <div>Mampu menerapkan prinsip manajemen proyek, ekonomi rekayasa, dan keselamatan konstruksi dalam penyelenggaraan infrastruktur, dengan mempertimbangkan keberlanjutan dan ketahanan energi.</div><div class="en">Able to apply principles of project management, engineering economics, and construction safety in infrastructure delivery, considering sustainability and energy resilience.</div></div></li></ol>
+    <h2 id="mk">Mata kuliah per semester</h2>
+      <p class="ket">K = kuliah/responsi, S = seminar, P = praktikum/praktik lapangan. Kode di bawah nama mata kuliah = CPL yang didukung.</p>
+      <div class="saring">
+        <input id="fCari" type="search" placeholder="Cari kode atau nama mata kuliah" aria-label="Cari mata kuliah" value="">
+        <select id="fCpl" aria-label="Saring menurut CPL"><option value="">Semua CPL</option>
+          <option value="A">MK pendukung CPL A</option><option value="B">MK pendukung CPL B</option><option value="C">MK pendukung CPL C</option><option value="D">MK pendukung CPL D</option><option value="E">MK pendukung CPL E</option><option value="F">MK pendukung CPL F</option><option value="G">MK pendukung CPL G</option><option value="H">MK pendukung CPL H</option><option value="I">MK pendukung CPL I</option><option value="J">MK pendukung CPL J</option><option value="K">MK pendukung CPL K</option></select>
+      </div><div id="struktur"><div class="total lulus"><span><b>146 sks</b> untuk lulus: 134 wajib, 12 pilihan</span></div><div class="smt"><div class="smt-kepala"><b>Semester 1</b>
+      <span>8 MK · 17 sks</span></div>
+      <table><tr><td class="k">01207</td>
+    <td><a class="mk" href="mk-01207-bahasa-inggris-1.html">Bahasa Inggris 1</a> <div><span class="chip">E</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01209</td>
+    <td><a class="mk" href="mk-01209-literasi-digital.html">Literasi Digital</a> <div><span class="chip">E</span><span class="chip">F</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01211</td>
+    <td><a class="mk" href="mk-01211-berpikir-integratif.html">Berpikir Integratif</a> <div><span class="chip">C</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41301</td>
+    <td><a class="mk" href="mk-41301-kalkulus-1.html">Kalkulus 1</a> <div><span class="chip">G</span></div></td>
+    <td class="num">4 sks</td></tr><tr><td class="k">41302</td>
+    <td><a class="mk" href="mk-41302-fisika-dasar-1.html">Fisika Dasar 1</a> <div><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41303</td>
+    <td><a class="mk" href="mk-41303-praktikum-fisika-dasar-1.html">Praktikum Fisika Dasar 1</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">51502</td>
+    <td><a class="mk" href="mk-51502-kimia-dasar.html">Kimia Dasar</a> <div><span class="chip">G</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">51503</td>
+    <td><a class="mk" href="mk-51503-praktikum-kimia-dasar.html">Praktikum Kimia Dasar</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 2</b>
+      <span>9 MK · 19 sks</span></div>
+      <table><tr><td class="k">01104</td>
+    <td><a class="mk" href="mk-01104-bahasa-indonesia.html">Bahasa Indonesia</a> <div><span class="chip">E</span><span class="chip">F</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41304</td>
+    <td><a class="mk" href="mk-41304-geologi-dasar.html">Geologi Dasar</a> <div><span class="chip">B</span><span class="chip">G</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41305</td>
+    <td><a class="mk" href="mk-41305-fisika-dasar-2.html">Fisika Dasar 2</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41306</td>
+    <td><a class="mk" href="mk-41306-kalkulus-2.html">Kalkulus 2</a> <div><span class="chip">G</span></div></td>
+    <td class="num">4 sks</td></tr><tr><td class="k">41307</td>
+    <td><a class="mk" href="mk-41307-pengantar-surveying-dan-pemetaan.html">Pengantar Surveying dan Pemetaan</a> <div><span class="chip">H</span><span class="chip">J</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41308</td>
+    <td><a class="mk" href="mk-41308-gambar-teknik.html">Gambar Teknik</a> <div><span class="chip">E</span><span class="chip">J</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41309</td>
+    <td><a class="mk" href="mk-41309-praktikum-gambar-teknik.html">Praktikum Gambar Teknik</a> <div><span class="chip">J</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41310</td>
+    <td><a class="mk" href="mk-41310-praktikum-fisika-dasar-2.html">Praktikum Fisika Dasar 2</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41501</td>
+    <td><a class="mk" href="mk-41501-pengantar-infrastruktur.html">Pengantar Infrastruktur</a> <div><span class="chip">D</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 3</b>
+      <span>9 MK · 19 sks</span></div>
+      <table><tr><td class="k">01205</td>
+    <td><a class="mk" href="mk-01205-literasi-energi.html">Literasi Energi</a> <div><span class="chip">C</span><span class="chip">E</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41311</td>
+    <td><a class="mk" href="mk-41311-pemrograman-dan-aplikasi-komputer.html">Pemrograman dan Aplikasi Komputer</a> <div><span class="chip">C</span><span class="chip">J</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41312</td>
+    <td><a class="mk" href="mk-41312-statistika.html">Statistika</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41313</td>
+    <td><a class="mk" href="mk-41313-analisis-struktur-statis-tertentu.html">Analisis Struktur Statis Tertentu</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41314</td>
+    <td><a class="mk" href="mk-41314-rekayasa-bahan.html">Rekayasa Bahan</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41315</td>
+    <td><a class="mk" href="mk-41315-praktikum-teknologi-bahan.html">Praktikum Teknologi Bahan</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41316</td>
+    <td><a class="mk" href="mk-41316-mekanika-fluida-dan-hidraulika.html">Mekanika Fluida dan Hidraulika</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41317</td>
+    <td><a class="mk" href="mk-41317-praktikum-mekanika-fluida-dan-hidraulika.html">Praktikum Mekanika Fluida dan Hidraulika</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41318</td>
+    <td><a class="mk" href="mk-41318-rekayasa-lalulintas-dan-sistem-transportasi.html">Rekayasa Lalulintas dan Sistem Transportasi</a> <div><span class="chip">C</span><span class="chip">H</span></div></td>
+    <td class="num">3 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 4</b>
+      <span>9 MK · 20 sks</span></div>
+      <table><tr><td class="k">01103</td>
+    <td><a class="mk" href="mk-01103-kewarganegaraan.html">Kewarganegaraan</a> <div><span class="chip">A</span><span class="chip">B</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41319</td>
+    <td><a class="mk" href="mk-41319-persamaan-diferensial.html">Persamaan Diferensial</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41320</td>
+    <td><a class="mk" href="mk-41320-mekanika-bahan.html">Mekanika Bahan</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41321</td>
+    <td><a class="mk" href="mk-41321-mekanika-tanah-1.html">Mekanika Tanah 1</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41322</td>
+    <td><a class="mk" href="mk-41322-praktikum-mekanika-tanah-1.html">Praktikum Mekanika Tanah 1</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41323</td>
+    <td><a class="mk" href="mk-41323-hidrologi.html">Hidrologi</a> <div><span class="chip">C</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41324</td>
+    <td><a class="mk" href="mk-41324-geometri-jalan-raya.html">Geometri Jalan Raya</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41325</td>
+    <td><a class="mk" href="mk-41325-mekanika-gelombang-laut.html">Mekanika Gelombang Laut</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41502</td>
+    <td><a class="mk" href="mk-41502-manajemen-konstruksi.html">Manajemen Konstruksi</a> <div><span class="chip">B</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 5</b>
+      <span>8 MK · 19 sks</span></div>
+      <table><tr><td class="k">01208</td>
+    <td><a class="mk" href="mk-01208-bahasa-inggris-2.html">Bahasa Inggris 2</a> <div><span class="chip">E</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41337</td>
+    <td><a class="mk" href="mk-41337-metoda-numerik.html">Metoda Numerik</a> <div><span class="chip">G</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41338</td>
+    <td><a class="mk" href="mk-41338-struktur-baja.html">Struktur Baja</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41339</td>
+    <td><a class="mk" href="mk-41339-mekanika-tanah-2.html">Mekanika Tanah 2</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41340</td>
+    <td><a class="mk" href="mk-41340-praktikum-mekanika-tanah-2.html">Praktikum Mekanika Tanah 2</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41341</td>
+    <td><a class="mk" href="mk-41341-analisis-struktur-dengan-matriks.html">Analisis Struktur Dengan Matriks</a> <div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41342</td>
+    <td><a class="mk" href="mk-41342-struktur-beton.html">Struktur Beton</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41503</td>
+    <td><a class="mk" href="mk-41503-ekonomi-rekayasa.html">Ekonomi Rekayasa</a> <div><span class="chip">C</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 6</b>
+      <span>7 MK · 17 sks</span></div>
+      <table><tr><td class="k">41343</td>
+    <td><a class="mk" href="mk-41343-rekayasa-perkerasan-jalan.html">Rekayasa Perkerasan Jalan</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41344</td>
+    <td><a class="mk" href="mk-41344-praktikum-bahan-perkerasan-jalan.html">Praktikum Bahan Perkerasan Jalan</a> <div><span class="chip">H</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41345</td>
+    <td><a class="mk" href="mk-41345-desain-struktur-baja-lepas-pantai.html">Desain Struktur Baja Lepas Pantai</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41346</td>
+    <td><a class="mk" href="mk-41346-rekayasa-fondasi.html">Rekayasa Fondasi</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41347</td>
+    <td><a class="mk" href="mk-41347-desain-struktur-beton-tahan-gempa.html">Desain Struktur Beton Tahan Gempa</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41348</td>
+    <td><a class="mk" href="mk-41348-metode-pelaksanaan-konstruksi-dan-k3.html">Metode Pelaksanaan Konstruksi dan K3</a> <div><span class="chip">B</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41349</td>
+    <td><a class="mk" href="mk-41349-hidrologi-bendungan-dan-energi-air.html">Hidrologi Bendungan dan Energi Air</a> <div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 7</b>
+      <span>6 MK · 13 sks</span></div>
+      <table><tr><td class="k">01206</td>
+    <td><a class="mk" href="mk-01206-inovasi-dan-kewirausahaan.html">Inovasi dan Kewirausahaan</a> <div><span class="chip">C</span><span class="chip">D</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01210</td>
+    <td><a class="mk" href="mk-01210-pembangunan-berkelanjutan.html">Pembangunan Berkelanjutan</a> <div><span class="chip">E</span><span class="chip">F</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01212</td>
+    <td><a class="mk" href="mk-01212-studium-generale.html">Studium Generale</a> <div><span class="chip">C</span></div></td>
+    <td class="num">1 sks</td></tr><tr><td class="k">41350</td>
+    <td><a class="mk" href="mk-41350-kerja-praktik.html">Kerja Praktik</a> <div><span class="chip">B</span><span class="chip">C</span><span class="chip">D</span><span class="chip">E</span><span class="chip">F</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41351</td>
+    <td><a class="mk" href="mk-41351-perancangan-bangunan-dan-inovasi-teknik-sipil.html">Perancangan Bangunan dan Inovasi Teknik Sipil</a> <span class="chip cap">Capstone</span><div><span class="chip">C</span><span class="chip">D</span><span class="chip">E</span><span class="chip">I</span><span class="chip">J</span><span class="chip">K</span></div></td>
+    <td class="num">4 sks</td></tr><tr><td class="k">41352</td>
+    <td><a class="mk" href="mk-41352-metodologi-penelitian.html">Metodologi Penelitian</a> <div><span class="chip">F</span><span class="chip">H</span></div></td>
+    <td class="num">2 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Semester 8</b>
+      <span>4 MK · 10 sks</span></div>
+      <table><tr><td class="k">01101</td>
+    <td><a class="mk" href="mk-01101-agama-dan-etika.html">Agama dan Etika</a> <div><span class="chip">A</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01102</td>
+    <td><a class="mk" href="mk-01102-pancasila.html">Pancasila</a> <div><span class="chip">A</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">01214</td>
+    <td><a class="mk" href="mk-01214-etika-profesi-keinsinyuran.html">Etika Profesi Keinsinyuran</a> <div><span class="chip">B</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41353</td>
+    <td><a class="mk" href="mk-41353-tugas-akhir.html">Tugas Akhir</a> <div><span class="chip">C</span><span class="chip">E</span><span class="chip">F</span><span class="chip">H</span><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">4 sks</td></tr></table></div><div class="smt"><div class="smt-kepala"><b>Mata kuliah pilihan</b>
+      <span>21 MK · 57 sks</span></div>
+      <p class="ket">Mahasiswa mengambil 12 sks mata kuliah pilihan mulai semester VI, termasuk 2 mata kuliah sesuai bidang peminatan topik tugas akhirnya.</p><div class="pem-kepala">Rekayasa Struktur dan Material
+      <span>5 MK · 15 sks</span></div><table><tr><td class="k">41401</td>
+    <td><a class="mk" href="mk-41401-dinamika-struktur.html">Dinamika Struktur</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">G</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41404</td>
+    <td><a class="mk" href="mk-41404-analisis-konstruksi-anjungan-lepas-pantai.html">Analisis Konstruksi Anjungan Lepas Pantai</a> <span class="chip pil">Pilihan</span><div><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41405</td>
+    <td><a class="mk" href="mk-41405-desain-bangunan-terapung.html">Desain Bangunan Terapung</a> <span class="chip pil">Pilihan</span><div><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41504</td>
+    <td><a class="mk" href="mk-41504-metoda-elemen-hingga.html">Metoda Elemen Hingga</a> <span class="chip pil">Pilihan</span><div><span class="chip">G</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41505</td>
+    <td><a class="mk" href="mk-41505-desain-pipa-bawah-laut.html">Desain Pipa Bawah Laut</a> <span class="chip pil">Pilihan</span><div><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr></table><div class="pem-kepala">Rekayasa Sumber Daya Air
+      <span>6 MK · 18 sks</span></div><table><tr><td class="k">41415</td>
+    <td><a class="mk" href="mk-41415-hidrologi-lanjut.html">Hidrologi Lanjut</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41416</td>
+    <td><a class="mk" href="mk-41416-rekayasa-pelabuhan.html">Rekayasa Pelabuhan</a> <span class="chip pil">Pilihan</span><div><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41417</td>
+    <td><a class="mk" href="mk-41417-perencanaan-drainase.html">Perencanaan Drainase</a> <span class="chip pil">Pilihan</span><div><span class="chip">I</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41418</td>
+    <td><a class="mk" href="mk-41418-model-sumberdaya-air.html">Model Sumberdaya Air</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">J</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41419</td>
+    <td><a class="mk" href="mk-41419-proses-dan-bangunan-pantai.html">Proses dan Bangunan Pantai</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41420</td>
+    <td><a class="mk" href="mk-41420-manajemen-perencanaan-pesisir.html">Manajemen Perencanaan Pesisir</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">K</span></div></td>
+    <td class="num">3 sks</td></tr></table><div class="pem-kepala">Rekayasa Transportasi
+      <span>3 MK · 7 sks</span></div><table><tr><td class="k">41412</td>
+    <td><a class="mk" href="mk-41412-analisis-kebutuhan-pergerakan.html">Analisis Kebutuhan Pergerakan</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41413</td>
+    <td><a class="mk" href="mk-41413-rekayasa-bandara.html">Rekayasa Bandara</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41414</td>
+    <td><a class="mk" href="mk-41414-transportasi-berkelanjutan.html">Transportasi Berkelanjutan</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr></table><div class="pem-kepala">Rekayasa Geoteknik
+      <span>4 MK · 10 sks</span></div><table><tr><td class="k">41408</td>
+    <td><a class="mk" href="mk-41408-rekayasa-fondasi-lanjut.html">Rekayasa Fondasi Lanjut</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41409</td>
+    <td><a class="mk" href="mk-41409-mekanika-tanah-lanjut.html">Mekanika Tanah Lanjut</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">3 sks</td></tr><tr><td class="k">41410</td>
+    <td><a class="mk" href="mk-41410-rekayasa-gempa-dalam-geoteknik.html">Rekayasa Gempa dalam Geoteknik</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41411</td>
+    <td><a class="mk" href="mk-41411-perbaikan-tanah.html">Perbaikan Tanah</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span><span class="chip">I</span></div></td>
+    <td class="num">2 sks</td></tr></table><div class="pem-kepala">Manajemen dan Rekayasa Konstruksi
+      <span>2 MK · 4 sks</span></div><table><tr><td class="k">41406</td>
+    <td><a class="mk" href="mk-41406-manajemen-konstruksi-dan-aspek-hukum-proyek.html">Manajemen Konstruksi dan Aspek Hukum Proyek</a> <span class="chip pil">Pilihan</span><div><span class="chip">B</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr><tr><td class="k">41407</td>
+    <td><a class="mk" href="mk-41407-standar-internasional-dalam-manajemen-konstruksi.html">Standar Internasional dalam Manajemen Konstruksi</a> <span class="chip pil">Pilihan</span><div><span class="chip">B</span><span class="chip">K</span></div></td>
+    <td class="num">2 sks</td></tr></table><div class="pem-kepala">Sipil umum
+      <span>1 MK · 3 sks</span></div><table><tr><td class="k">41421</td>
+    <td><a class="mk" href="mk-41421-aspek-kebencanaan-dan-kegagalan-infrastruktur.html">Aspek Kebencanaan dan Kegagalan Infrastruktur</a> <span class="chip pil">Pilihan</span><div><span class="chip">C</span></div></td>
+    <td class="num">3 sks</td></tr></table></div><div class="total"><span>Wajib: 60 MK, <b>134 sks</b></span><span>· Pilihan yang tersedia: 21 MK, 57 sks</span></div></div>
+    <footer>Diperbarui 25 Desember 2026.
+      <div style="margin-top:8px"><a href="layanan-mahasiswa.html">Layanan mahasiswa</a><a href="privasi.html">Kebijakan privasi</a><a href="index.html">Beranda</a></div></footer></main>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script src="pemuat.js?v=df1d17c0"></script>
@@ -117,7 +417,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka } from './kerangka.js?v=da8e6998';
 pasangKerangka({ aktif: 'akademik', muat: true });
 // Kurikulum publik (pemilik 2026-11-16): visi, profil lulusan (79-patch-profil-lulusan.sql),
 // CPL (71) dan mata kuliah per semester, dari data.json (bangun.py kurikulum_publik). Kurikulum

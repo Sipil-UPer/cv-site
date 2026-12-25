@@ -79,9 +79,9 @@
 .cpl-pub .cn{text-align:right;font-family:var(--mono)} .cpl-pub .cs{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
 <link rel="modulepreload" href="mitra-publik.js?v=e3be4d4b">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -129,7 +129,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
 import { mitraPublik } from './mitra-publik.js?v=e3be4d4b';
 pasangKerangka({ aktif: 'kinerja' });
 
@@ -254,7 +254,7 @@ function gambar(){
   const barisJab = JABATAN.flatMap(([k, l]) => k === 'guru_besar' ? [[l, nGB], ['Guru Besar Kehormatan', nHC]] : [[l, jab[k] || 0]]).filter(b => b[1]);
   const daftarRek = [...rek].sort((a, b) => (b.tahun || 0) - (a.tahun || 0)).slice(0, 6).map(r =>
     `<li>${esc((r.nama_kegiatan || '').trim())}<small>${esc(r.dosen || '')} · ${esc(BENTUK[r.bentuk] || rapi(r.bentuk))} · ${esc(rapi(r.tingkat))} · ${esc(r.tahun || '')}</small></li>`).join('');
-  const sDosen = bagian('dosen', 'Dosen', ['daftar.html?jenis=dosen', 'Daftar dosen'], `<div class="grid2">
+  const sDosen = bagian('dosen', 'Dosen', ['dosen.html', 'Daftar dosen'], `<div class="grid2">
     ${kartu('Kualifikasi dan jabatan akademik', `DTPS (dosen tetap program studi) yang mengajar pada tahun akademik berjalan${nTB > 0 ? `; ${nTB} dosen tetap lain sedang tugas belajar` : ''}`, `<div class="angka-k">
       <div><b>${N(nDosen)}</b><span>DTPS</span></div>
       ${dt.doktor != null ? `<div><b>${N(dt.doktor)}</b><span>bergelar doktor (${Math.round(100 * dt.doktor / (nDosen || 1))}% DTPS)</span></div>` : ''}
@@ -264,7 +264,7 @@ function gambar(){
 
   // 2. Publikasi per tahun menurut mutu
   const tPub = sumbu(pub);
-  const sPub = bagian('publikasi', 'Publikasi', ['daftar.html?jenis=publikasi', 'Semua publikasi'], `<div class="grid2">
+  const sPub = bagian('publikasi', 'Publikasi', ['publikasi.html', 'Semua publikasi'], `<div class="grid2">
     ${kartu('Publikasi per tahun menurut mutu', 'Scopus menurut kuartil, SINTA menurut peringkat',
       tPub.length ? batang(tPub, MUTU.map(([k, l]) => ({ kelas: k, nama: l, nilai: tPub.map(t => pub.filter(p => +p.tahun === t && mutu(p) === k).length) })), 'tumpuk') : '')}
     ${kartu('Sebaran mutu', 'Seluruh publikasi pada periode ini', pub.length ? `<div class="angka-k">
@@ -278,7 +278,7 @@ function gambar(){
   const kel = {};
   keg.forEach(k => { if (k.kelompok) kel[k.kelompok] = (kel[k.kelompok] || 0) + 1; });
   const sumMhs = kat => mhs.filter(m => m.kategori === kat).reduce((a, b) => a + (b.keterlibatan || 0), 0);
-  const sRiset = bagian('riset', 'Penelitian dan pengabdian', ['daftar.html?jenis=penelitian', 'Daftar penelitian'], `<div class="grid2">
+  const sRiset = bagian('riset', 'Penelitian dan pengabdian', ['penelitian.html', 'Daftar penelitian'], `<div class="grid2">
     ${kartu('Kegiatan per tahun', 'Penelitian dan pengabdian kepada masyarakat yang terverifikasi',
       tKeg.length ? batang(tKeg, [{ kelas: 's1', nama: 'Penelitian', nilai: tKeg.map(t => pen.filter(k => +k.tahun === t).length) },
                                   { kelas: 's2', nama: 'Pengabdian', nilai: tKeg.map(t => pkm.filter(k => +k.tahun === t).length) }], 'kelompok') : '')}

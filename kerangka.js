@@ -1,13 +1,13 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
 //   isiKerangka(D);                           // setelah data.json: nama prodi, kontak, media sosial
 // Logo: window.LOGO_KEPALA di config.js; tanpa itu logo.png. Menu hanya memuat halaman yang ada
 // dan modul yang menyala (fitur.js). Tautan relatif (situs akan pindah ke subdomain kampus).
-import { halamanAktif, alihkanBilaMati } from './fitur.js?v=f77632b5';
+import { halamanAktif, alihkanBilaMati } from './fitur.js?v=196961f9';
 import { catatKunjunganPublik } from './kunjungan-publik.js?v=4da4a3e2';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
@@ -44,11 +44,11 @@ export const MENU = [
     { judul: 'Arsip tugas akhir', href: 'tugas-akhir.html', kr: 'ta' },
   ] },
   { id: 'dosen', judul: 'Dosen dan Riset', isi: [
-    { judul: 'Daftar dosen', href: 'daftar.html?jenis=dosen' },
+    { judul: 'Daftar dosen', href: 'dosen.html' },
     { judul: 'Kepakaran dosen', href: 'keahlian.html' },
-    { judul: 'Publikasi', href: 'daftar.html?jenis=publikasi' },
-    { judul: 'Penelitian', href: 'daftar.html?jenis=penelitian' },
-    { judul: 'Pengabdian kepada masyarakat', href: 'daftar.html?jenis=pkm' },
+    { judul: 'Publikasi', href: 'publikasi.html' },
+    { judul: 'Penelitian', href: 'penelitian.html' },
+    { judul: 'Pengabdian kepada masyarakat', href: 'pengabdian.html' },
     { judul: 'Kontribusi SDGs', href: 'sdgs.html' },
   ] },
   // Mahasiswa dikelompokkan per subjudul (pemilik 2026-11-27).
@@ -105,8 +105,8 @@ export const MENU_EN = [
   { id: 'dosen', judul: 'Lecturers and research', isi: [
     { judul: 'Lecturers', href: 'english.html#lecturers' },
     { judul: 'Recent international publications', href: 'english.html#publications' },
-    { judul: 'All publications', href: 'daftar.html?jenis=publikasi', id: true },
-    { judul: 'Research projects', href: 'daftar.html?jenis=penelitian', id: true },
+    { judul: 'All publications', href: 'publikasi.html', id: true },
+    { judul: 'Research projects', href: 'penelitian.html', id: true },
   ] },
   { id: 'admission', judul: 'Admission', isi: [
     { judul: 'Admission information', href: 'english.html#admission' },
@@ -450,7 +450,7 @@ function pasangCariKepala(kp, burger){
         hasil = document.getElementById('krCariHasil'), tombol = [...kp.querySelectorAll('.kr-cari-buka')];
   let siap = null, aktif = -1;
   const muat = () => siap ??= Promise.all([
-    import('./cari.js?v=4071a847'),
+    import('./cari.js?v=0c4cc7ef'),
     DATA_KERANGKA ? Promise.resolve(DATA_KERANGKA) : fetch(rute('data.json'), {cache: 'no-cache'}).then(r => r.json()),
   ]).then(([m, D]) => ({ m, idx: m.indeksPublik(D, k => !(window.FITUR_MATI || []).includes(k)) }));
   const tampil = async () => {

@@ -49,11 +49,11 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=f30a8a6d">
+<link rel="modulepreload" href="menu.js?v=94e17f9d">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
@@ -61,6 +61,7 @@
 <link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Beranda","item":"https://sipil-uper.github.io/cv-site/"},{"@type":"ListItem","position":2,"name":"Inventaris dan K3 laboratorium","item":"https://sipil-uper.github.io/cv-site/lab-inventaris.html"}]}</script>
 </head>
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
@@ -90,7 +91,7 @@ addEventListener('error', function (e) {
 // admin dan Kaprodi semua lab; dosen lain membaca inventaris. Induksi dan peminjaman (berisi NIM) hanya pengelola, GKM, pimpinan.
 // Logika murni: lab.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=f30a8a6d';
+import { gerbang } from './menu.js?v=94e17f9d';
 import { punya } from './koordinator.js?v=462902c1';
 import { KONDISI_ALAT, JENIS_RAWAT, kalibrasiBerikut, statusKalibrasi, sudahInduksi, rekapLab, csvAlat, STATUS_PINJAM, sisaUnit } from './lab.js?v=2784c341';
 const $ = id => document.getElementById(id);

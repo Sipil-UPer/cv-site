@@ -55,6 +55,7 @@ const HALAMAN = {
   'permintaan-uji.html': 'profil_prodi', 'kelola-permintaan-uji.html': 'profil_prodi',   // 244: permintaan pengujian lab
   // Situs publik. Tetap hidup walau situs publik mati: survei.html (kuesioner akreditasi), lkd.html (bukti privat untuk
   // asesor), verifikasi-rps.html (QR RPS), hasil-survei.html (ruang kerja), privasi.html, ruang-kerja.html.
+  'publikasi.html': 'publik', 'penelitian.html': 'publik', 'pengabdian.html': 'publik',   // daftar statis (2026-12-25)
   'index.html': 'publik', 'daftar.html': 'publik', 'dosen.html': 'publik', 'kinerja.html': 'publik', 'kurikulum.html': 'publik',
   'mitra.html': 'publik', 'kerja-sama.html': 'publik', 'profil-prodi.html': 'publik', 'laboratorium.html': 'publik',
   'prestasi.html': 'publik', 'kabar.html': 'publik', 'galeri.html': 'publik', 'peta-situs.html': 'publik',

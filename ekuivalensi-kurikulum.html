@@ -42,9 +42,9 @@
   footer a{margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
 <link rel="modulepreload" href="ekuivalensi.js?v=ce89ea78">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -63,9 +63,10 @@
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <h1>Ekuivalensi kurikulum</h1>
-  <div class="prodi" id="hProdi"></div>
+  <div class="prodi" id="hProdi">Teknik Sipil · Universitas Pertamina</div>
 </div></div>
-<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<main class="wrap" id="isi"><p class="kosong">Tabel ekuivalensi resmi sedang dalam proses pengesahan. Sementara itu, tanyakan
+      kepada Dosen Wali Anda atau lihat <a href="kurikulum.html">Kurikulum</a>.</p></main>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script src="pemuat.js?v=df1d17c0"></script>
@@ -86,7 +87,7 @@ addEventListener('error', function (e) {
 // Ekuivalensi kurikulum publik (134-patch-ekuivalensi-sah.sql, pemilik 2026-11-21): hanya versi yang disahkan Kaprodi dan
 // ditetapkan Dekan (data.json ekuivalensi, bangun.py ekuivalensi_publik). Langkah peralihan meringkas memo WRA
 // 0085/UPER-WRA/MEMO/PP.04/VIII/2026; ketentuan per model meringkas Pedoman Penyusunan Kurikulum 2026 Bab 4.1.
-import { pasangKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka } from './kerangka.js?v=da8e6998';
 import { susunEkuivalensi, htmlEkuivalensi } from './ekuivalensi.js?v=ce89ea78';
 pasangKerangka({ aktif: 'akademik', muat: true });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -40,9 +40,9 @@
   footer a{margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=e7fbfe4a">
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
 <link rel="modulepreload" href="peminatan.js?v=538ea060">
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -61,9 +61,75 @@
 <body>
 <div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
   <h1>Peminatan dan mata kuliah pilihan</h1>
-  <div class="prodi" id="hProdi"></div>
+  <div class="prodi" id="hProdi">Program Studi Teknik Sipil · Universitas Pertamina</div>
 </div></div>
-<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<main class="wrap" id="isi">
+    <div class="kartu aturan"><h3>Aturan Kurikulum 2026</h3><ul>
+      <li>Mata kuliah pilihan berjumlah <b>12 sks</b>, diambil menurut kelompok keahlian mulai semester VI
+        (semester VI 3 sks, semester VII 6 sks, semester VIII 3 sks). Jumlah mata kuliahnya bergantung pada sks yang dipilih.</li>
+      <li><b>Syarat Tugas Akhir:</b> setiap mahasiswa wajib mengambil <b>2 mata kuliah pilihan sesuai bidang peminatan topik TA</b>.
+        Kedua mata kuliah itu boleh yang <b>telah, sedang, atau akan</b> diambil. Pilih keduanya saat mengisi
+        <a href="pengajuan.html?jenis=ta">Pengajuan pembimbing TA</a>; koordinator TA memeriksanya dengan transkrip, KRS, atau rencana studi Anda.</li>
+      <li>Mata kuliah pilihan <b>Sipil Umum</b> boleh diambil mahasiswa semua bidang, tetapi tidak dihitung untuk syarat dua mata kuliah sebidang.</li>
+      <li>Berlaku untuk mahasiswa Kurikulum 2026 (K26). Mahasiswa K21 mengikuti ketentuan kurikulumnya; lihat juga
+        <a href="ekuivalensi-kurikulum.html">Ekuivalensi kurikulum</a>.</li></ul>
+      <p class="ket">Sumber: Dokumen Kurikulum Program Studi Teknik Sipil 2026, Bab 4 (Mata Kuliah Pilihan dan sebaran sks per semester).</p></div>
+
+    <h2>Lima bidang peminatan</h2>
+    <p class="ket">Bidang mengikuti kelompok keahlian dosen dan rekomendasi asosiasi program studi teknik sipil. Pembimbing 1 TA berasal dari
+      bidang yang sama atau berdekatan.</p>
+    <div class="bidang"><div class="kartu" id="bidang-STR">
+      <h3>Rekayasa Struktur dan Material</h3><div class="ket">Struktur beton dan baja, bangunan tahan gempa, struktur lepas pantai dan bangunan terapung, material konstruksi</div>
+      <ul class="mk"><li><span><a href="mk-41404-analisis-konstruksi-anjungan-lepas-pantai.html">Analisis Konstruksi Anjungan Lepas Pantai</a> <span class="kode">41404</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41405-desain-bangunan-terapung.html">Desain Bangunan Terapung</a> <span class="kode">41405</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41505-desain-pipa-bawah-laut.html">Desain Pipa Bawah Laut</a> <span class="kode">41505</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41401-dinamika-struktur.html">Dinamika Struktur</a> <span class="kode">41401</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41504-metoda-elemen-hingga.html">Metoda Elemen Hingga</a> <span class="kode">41504</span></span>
+  <span class="sks">3 sks</span></li></ul><div class="ket">5 mata kuliah, 15 sks.</div>
+      <div class="ket"><a href="bidang-rekayasa-struktur-dan-material.html">Profil bidang dan 3 dosen</a></div></div><div class="kartu" id="bidang-AIR">
+      <h3>Rekayasa Sumber Daya Air</h3><div class="ket">Hidrologi dan hidraulika, bendungan dan tenaga air (hydropower), drainase, pantai, pelabuhan, dan pesisir</div>
+      <ul class="mk"><li><span><a href="mk-41415-hidrologi-lanjut.html">Hidrologi Lanjut</a> <span class="kode">41415</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41420-manajemen-perencanaan-pesisir.html">Manajemen Perencanaan Pesisir</a> <span class="kode">41420</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41418-model-sumberdaya-air.html">Model Sumberdaya Air</a> <span class="kode">41418</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41417-perencanaan-drainase.html">Perencanaan Drainase</a> <span class="kode">41417</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41419-proses-dan-bangunan-pantai.html">Proses dan Bangunan Pantai</a> <span class="kode">41419</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41416-rekayasa-pelabuhan.html">Rekayasa Pelabuhan</a> <span class="kode">41416</span></span>
+  <span class="sks">3 sks</span></li></ul><div class="ket">6 mata kuliah, 18 sks.</div>
+      <div class="ket"><a href="bidang-rekayasa-sumber-daya-air.html">Profil bidang dan 3 dosen</a></div></div><div class="kartu" id="bidang-TRN">
+      <h3>Rekayasa Transportasi</h3><div class="ket">Lalu lintas dan sistem transportasi, geometri dan perkerasan jalan, bandara, transportasi berkelanjutan</div>
+      <ul class="mk"><li><span><a href="mk-41412-analisis-kebutuhan-pergerakan.html">Analisis Kebutuhan Pergerakan</a> <span class="kode">41412</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41413-rekayasa-bandara.html">Rekayasa Bandara</a> <span class="kode">41413</span></span>
+  <span class="sks">2 sks</span></li><li><span><a href="mk-41414-transportasi-berkelanjutan.html">Transportasi Berkelanjutan</a> <span class="kode">41414</span></span>
+  <span class="sks">2 sks</span></li></ul><div class="ket">3 mata kuliah, 7 sks.</div>
+      <div class="ket"><a href="bidang-rekayasa-transportasi.html">Profil bidang dan 2 dosen</a></div></div><div class="kartu" id="bidang-GEO">
+      <h3>Rekayasa Geoteknik</h3><div class="ket">Geologi dan mekanika tanah, fondasi, gempa dalam geoteknik, perbaikan tanah</div>
+      <ul class="mk"><li><span><a href="mk-41409-mekanika-tanah-lanjut.html">Mekanika Tanah Lanjut</a> <span class="kode">41409</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41411-perbaikan-tanah.html">Perbaikan Tanah</a> <span class="kode">41411</span></span>
+  <span class="sks">2 sks</span></li><li><span><a href="mk-41408-rekayasa-fondasi-lanjut.html">Rekayasa Fondasi Lanjut</a> <span class="kode">41408</span></span>
+  <span class="sks">3 sks</span></li><li><span><a href="mk-41410-rekayasa-gempa-dalam-geoteknik.html">Rekayasa Gempa dalam Geoteknik</a> <span class="kode">41410</span></span>
+  <span class="sks">2 sks</span></li></ul><div class="ket">4 mata kuliah, 10 sks.</div>
+      <div class="ket"><a href="bidang-rekayasa-geoteknik.html">Profil bidang dan 2 dosen</a></div></div><div class="kartu" id="bidang-MRK">
+      <h3>Manajemen dan Rekayasa Konstruksi</h3><div class="ket">Manajemen dan ekonomi proyek, metode pelaksanaan dan K3, aspek hukum dan standar internasional konstruksi</div>
+      <ul class="mk"><li><span><a href="mk-41406-manajemen-konstruksi-dan-aspek-hukum-proyek.html">Manajemen Konstruksi dan Aspek Hukum Proyek</a> <span class="kode">41406</span></span>
+  <span class="sks">2 sks</span></li><li><span><a href="mk-41407-standar-internasional-dalam-manajemen-konstruksi.html">Standar Internasional dalam Manajemen Konstruksi</a> <span class="kode">41407</span></span>
+  <span class="sks">2 sks</span></li></ul><div class="ket">2 mata kuliah, 4 sks.</div>
+      <div class="ket"><a href="bidang-manajemen-dan-rekayasa-konstruksi.html">Profil bidang dan 1 dosen</a></div></div></div>
+    <div class="kartu"><h3>Sipil Umum</h3><ul class="mk"><li><span><a href="mk-41421-aspek-kebencanaan-dan-kegagalan-infrastruktur.html">Aspek Kebencanaan dan Kegagalan Infrastruktur</a> <span class="kode">41421</span></span>
+  <span class="sks">3 sks</span></li></ul>
+      <div class="ket">Boleh untuk semua bidang; tidak dihitung untuk syarat TA.</div></div>
+
+    <h2>Rencanakan mata kuliah pilihan</h2>
+    <div class="kartu rencana">
+      <p class="ket">Pilih bidang topik TA yang Anda minati, lalu centang mata kuliah pilihan yang telah, sedang, atau akan Anda ambil.
+        Perencana ini tidak menyimpan apa pun; untuk pengajuan resmi gunakan Pengajuan pembimbing TA.</p>
+      <label style="display:block">Bidang topik TA <select id="rBidang"><option value="">(pilih bidang)</option>
+        <option value="STR">Rekayasa Struktur dan Material</option><option value="AIR">Rekayasa Sumber Daya Air</option><option value="TRN">Rekayasa Transportasi</option><option value="GEO">Rekayasa Geoteknik</option><option value="MRK">Manajemen dan Rekayasa Konstruksi</option></select></label>
+      <div class="kolom"><label><input type="checkbox" data-mk="41404"> <span>Analisis Konstruksi Anjungan Lepas Pantai <span class="kode">Rekayasa Struktur dan Material · 3 sks</span></span></label><label><input type="checkbox" data-mk="41405"> <span>Desain Bangunan Terapung <span class="kode">Rekayasa Struktur dan Material · 3 sks</span></span></label><label><input type="checkbox" data-mk="41505"> <span>Desain Pipa Bawah Laut <span class="kode">Rekayasa Struktur dan Material · 3 sks</span></span></label><label><input type="checkbox" data-mk="41401"> <span>Dinamika Struktur <span class="kode">Rekayasa Struktur dan Material · 3 sks</span></span></label><label><input type="checkbox" data-mk="41504"> <span>Metoda Elemen Hingga <span class="kode">Rekayasa Struktur dan Material · 3 sks</span></span></label><label><input type="checkbox" data-mk="41415"> <span>Hidrologi Lanjut <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41420"> <span>Manajemen Perencanaan Pesisir <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41418"> <span>Model Sumberdaya Air <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41417"> <span>Perencanaan Drainase <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41419"> <span>Proses dan Bangunan Pantai <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41416"> <span>Rekayasa Pelabuhan <span class="kode">Rekayasa Sumber Daya Air · 3 sks</span></span></label><label><input type="checkbox" data-mk="41412"> <span>Analisis Kebutuhan Pergerakan <span class="kode">Rekayasa Transportasi · 3 sks</span></span></label><label><input type="checkbox" data-mk="41413"> <span>Rekayasa Bandara <span class="kode">Rekayasa Transportasi · 2 sks</span></span></label><label><input type="checkbox" data-mk="41414"> <span>Transportasi Berkelanjutan <span class="kode">Rekayasa Transportasi · 2 sks</span></span></label><label><input type="checkbox" data-mk="41409"> <span>Mekanika Tanah Lanjut <span class="kode">Rekayasa Geoteknik · 3 sks</span></span></label><label><input type="checkbox" data-mk="41411"> <span>Perbaikan Tanah <span class="kode">Rekayasa Geoteknik · 2 sks</span></span></label><label><input type="checkbox" data-mk="41408"> <span>Rekayasa Fondasi Lanjut <span class="kode">Rekayasa Geoteknik · 3 sks</span></span></label><label><input type="checkbox" data-mk="41410"> <span>Rekayasa Gempa dalam Geoteknik <span class="kode">Rekayasa Geoteknik · 2 sks</span></span></label><label><input type="checkbox" data-mk="41406"> <span>Manajemen Konstruksi dan Aspek Hukum Proyek <span class="kode">Manajemen dan Rekayasa Konstruksi · 2 sks</span></span></label><label><input type="checkbox" data-mk="41407"> <span>Standar Internasional dalam Manajemen Konstruksi <span class="kode">Manajemen dan Rekayasa Konstruksi · 2 sks</span></span></label><label><input type="checkbox" data-mk="41421"> <span>Aspek Kebencanaan dan Kegagalan Infrastruktur <span class="kode">Sipil Umum · 3 sks</span></span></label></div>
+      <div class="hasil kurang" id="rHasil" role="status">Terpilih <b>0 sks</b> dari 12 sks (kurang 12 sks).
+      Pilih bidang topik TA untuk memeriksa syarat dua mata kuliah sebidang.</div>
+    </div>
+    <footer>Pertanyaan tentang peminatan: <a href="layanan-mahasiswa.html#kirim">Tanya prodi</a>
+      · <a href="kurikulum.html">Kurikulum</a> · <a href="layanan-mahasiswa.html#pembimbing">Calon pembimbing TA</a></footer></main>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script src="pemuat.js?v=df1d17c0"></script>
@@ -83,7 +149,7 @@ addEventListener('error', function (e) {
 <script type="module">
 // Peminatan dan MK pilihan K26 (pemilik 2026-11-27). Data dari data.json (kurikulum K26, kelompok keahlian, dosen);
 // aturan dari Dokumen Kurikulum K26 Bab 4 (peminatan.js). Perencana tidak menyimpan apa pun.
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=e7fbfe4a';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
 import { susunPeminatan, cekRencana, SKS_PILIHAN, SEBARAN_PILIHAN, MK_BIDANG_TA } from './peminatan.js?v=538ea060';
 pasangKerangka({ aktif: 'akademik' });
 const $ = id => document.getElementById(id);

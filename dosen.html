@@ -3,12 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Profil dosen</title>
+<title>Dosen — Program Studi Teknik Sipil Universitas Pertamina (UPer)</title>
+<meta name="description" content="Daftar dosen tetap program studi menurut kelompok keahlian, dengan bidang, topik, dan karyanya.">
+<script>
+// Tautan lama dosen.html?d=<slug> diteruskan ke halaman dosen itu (pemilik 2026-12-09).
+(function () { var d = new URLSearchParams(location.search).get('d') || '';
+  if (/^[a-z0-9-]+$/.test(d)) location.replace('dosen/' + d + '.html' + location.hash); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="publik.css?v=4c77b34c">
+<style>
+  /* Daftar dosen, publikasi, penelitian, pengabdian (pemilik 2026-11-16): kerangka publik bersama, kartu
+     dosen, lencana mutu publikasi (warna sama dengan kinerja.html), dikelompokkan per tahun. */
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  .kepala-in{padding-bottom:0}
+  .kepala p{margin:0 0 18px;color:var(--biru-m4)}
+  .jenis{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:16px}
+  .jenis a{padding:6px 14px;border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+  .jenis a:hover{background:rgba(255,255,255,.12)}
+  .jenis a[aria-current="page"]{background:#fff;color:var(--biru);border-color:#fff;font-weight:600}
+  .isi{max-width:var(--lebar);margin:0 auto;padding:20px 20px 50px}
+  .saring{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+  .saring select, .saring input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .saring input{flex:1;min-width:220px}
+  .jml{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto}
+  .kosong{color:var(--muted)}
+  /* Kartu dosen */
+  .dsn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+  .dsn .k{background:#fff;border:1px solid var(--line);border-top:3px solid var(--biru);padding:16px;display:flex;gap:14px}
+  .dsn .k:hover{border-top-color:var(--aksen)}
+  .foto{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--biru-m10)}
+  .inisial{display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--biru)}
+  .dsn h3{margin:0;font-size:16.5px;line-height:1.3}
+  .dsn h3 a{color:var(--ink);text-decoration:none}
+  .dsn h3 a:hover{color:var(--biru-2);text-decoration:underline}
+  .bidang{font-size:13.5px;color:var(--biru-2);font-weight:500;margin-top:1px}
+  .topik{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0}
+  .tb{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--biru-gelap);background:var(--aksen);padding:1px 8px}
+  .topik span{font-size:12px;background:var(--biru-m10);color:var(--biru);padding:1px 7px}
+  .dsn .k > div{min-width:0}
+  /* Empat hitungan (publikasi, penelitian, pengabdian, rekognisi) dalam kisi 2 x 2 yang sejajar (pemilik 2026-11-22). */
+  .hitung{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 22px;margin-top:9px;font-size:12.5px;color:var(--muted)}
+  .hitung span{white-space:nowrap}
+  .hitung b{font-family:var(--mono);color:var(--ink);font-weight:500;margin-right:3px}
+  .profil{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .profil a{font-family:var(--mono);font-size:12px;padding:1px 7px;border:1px solid var(--line);color:var(--biru-2);text-decoration:none}
+  .profil a:hover{border-color:var(--biru-2)}
+  /* Daftar karya per tahun */
+  .tahun{font-family:var(--serif);font-size:22px;color:var(--biru);margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+  .tahun span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .karya{background:#fff;border:1px solid var(--line)}
+  .karya .e{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+  .karya .e:last-child{border-bottom:0}
+  .e-b{flex:1;min-width:0}
+  .e-j{font-weight:600;line-height:1.4}
+  .e-m{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .e-p{font-size:13.5px;margin-top:4px}
+  /* Garis bawah: nama bertautan di tengah nama lain tidak boleh dibedakan dengan warna saja (audit axe 2026-12-23). */
+  .e-p a{color:var(--biru-2);text-decoration:underline;text-underline-offset:2px}
+  .e-p a:hover{text-decoration-thickness:2px}
+  .lencana{flex:none;font-family:var(--mono);font-size:12px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--w)}
+  .lencana.terang{color:var(--biru-gelap)}
+  .o1{--w:var(--biru-gelap)} .o2{--w:var(--biru-3)} .o3{--w:#3B72B0} .o4{--w:#8FB2DD} .s2{--w:#eb6834}
+  .catatan{margin-top:26px;color:var(--muted);font-size:13px}
+  @media(max-width:600px){.karya .e{flex-direction:column;gap:6px}.jml{margin-left:0;width:100%}}
+  [hidden]{display:none!important}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="daftar-saring.js?v=120cf275">
+<link rel="modulepreload" href="fitur.js?v=196961f9">
+<link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<!-- /muat-awal -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Dosen — Program Studi Teknik Sipil · Universitas Pertamina","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"Dr. Ir. Arianta, IPM","url":"https://sipil-uper.github.io/cv-site/dosen/arianta.html"},{"@type":"ListItem","position":2,"name":"Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.","url":"https://sipil-uper.github.io/cv-site/dosen/gati-annisa-hayu.html"},{"@type":"ListItem","position":3,"name":"Ranny Adriana","url":"https://sipil-uper.github.io/cv-site/dosen/ranny-adriana.html"},{"@type":"ListItem","position":4,"name":"Fera Dwi Setyani, M.T.","url":"https://sipil-uper.github.io/cv-site/dosen/fera-dwi-setyani.html"},{"@type":"ListItem","position":5,"name":"Nurul Fajar Januriyadi, Ph.D","url":"https://sipil-uper.github.io/cv-site/dosen/nurul-fajar-januriyadi.html"},{"@type":"ListItem","position":6,"name":"Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM","url":"https://sipil-uper.github.io/cv-site/dosen/teuku-mahlil.html"},{"@type":"ListItem","position":7,"name":"Ir. Adita Utami, S.T., M.T.","url":"https://sipil-uper.github.io/cv-site/dosen/adita-utami.html"},{"@type":"ListItem","position":8,"name":"Dr. Ir. Vani Arliani, ST, MT","url":"https://sipil-uper.github.io/cv-site/dosen/vani-arliani.html"},{"@type":"ListItem","position":9,"name":"Dr. Eng. Arlyn Aristo","url":"https://sipil-uper.github.io/cv-site/dosen/dr-eng-arlyn-aristo-st-mt.html"},{"@type":"ListItem","position":10,"name":"Wirman Hidayat","url":"https://sipil-uper.github.io/cv-site/dosen/wirman-hidayat.html"},{"@type":"ListItem","position":11,"name":"Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng","url":"https://sipil-uper.github.io/cv-site/dosen/m-fanshurullah-asa.html"}]}</script>
+<meta property="og:title" content="Dosen — Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<link rel="canonical" href="https://sipil-uper.github.io/cv-site/dosen.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Program Studi Teknik Sipil Universitas Pertamina (UPer)">
+<meta property="og:description" content="Daftar dosen tetap program studi menurut kelompok keahlian, dengan bidang, topik, dan karyanya.">
+<meta property="og:url" content="https://sipil-uper.github.io/cv-site/dosen.html">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://sipil-uper.github.io/cv-site/bagikan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main id="utama">
+  <div class="kepala" role="region" aria-label="Pembuka halaman"><div class="kepala-in">
+    <div class="eyebrow">Program Studi Teknik Sipil · Universitas Pertamina</div>
+    <h1>Dosen</h1>
+    <p>11 dosen tetap menurut kelompok keahlian, dengan bidang keahlian dan karya yang tercatat di program studi.</p>
+    <nav class="jenis" aria-label="Jenis daftar"><a href="dosen.html" aria-current="page">Dosen</a><a href="publikasi.html">Publikasi</a><a href="penelitian.html">Penelitian</a><a href="pengabdian.html">Pengabdian</a><a href="prestasi.html">Prestasi mahasiswa</a><a href="kerja-sama.html">Kerja sama</a></nav>
+  </div></div>
+  <div class="isi" id="isi"><div class="saring"><input type="search" data-saring="q" placeholder="Cari nama, bidang, atau topik keahlian" aria-label="Cari dosen"><span class="jml" id="jml" data-satuan="dosen" role="status">11 dosen</span></div><div id="lst"><h2 class="tahun">Rekayasa Struktur dan Material<span data-satuan="dosen">3 dosen</span></h2><div class="dsn"><article class="k" data-baris data-cari="Arianta
+Dr. Ir. Arianta, IPM
+Struktur beton
+Struktur baja
+Rekayasa kegempaan
+Dinamika struktur dan getaran
+Pemantauan kesehatan struktur
+Analisis struktur dan metode elemen hingga
+Perkuatan dan rehabilitasi struktur
+Bangunan lepas pantai
+Sistem perpipaan
+Korosi dan proteksi
+Inspeksi dan integritas aset energi"><img class="foto" src="foto-profil/1SEsrPiUxVC45Jp-sE1VfVee3Vm2nXBB4.jpg" alt="" loading="lazy"><div><h3><a href="dosen/arianta.html">Dr. Ir. Arianta, IPM</a></h3><div class="topik"><span>Struktur beton</span><span>Struktur baja</span><span>Rekayasa kegempaan</span><span>+8</span></div><div class="hitung"><span><b>7</b>publikasi</span><span><b>2</b>penelitian</span><span><b>2</b>pengabdian</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6733873" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/58317389400" rel="noopener">Scopus</a><a href="https://orcid.org/0000-0002-2892-3494" rel="noopener">ORCID</a></div></div></article><article class="k" data-baris data-cari="Gati Annisa Hayu
+Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.
+Struktur beton
+Struktur baja
+Teknologi beton
+Semen dan mortar
+Material komposit
+Material cerdas dan sensor tertanam
+Material dari limbah dan daur ulang
+Keramik dan material maju
+Durabilitas material"><img class="foto" src="foto-profil/1OFLzKgyGTM__gfbVWEc66eCghfWo3mxZ.jpg" alt="" loading="lazy"><div><h3><a href="dosen/gati-annisa-hayu.html">Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.</a></h3><div class="topik"><span>Struktur beton</span><span>Struktur baja</span><span>Teknologi beton</span><span>+6</span></div><div class="hitung"><span><b>9</b>publikasi</span><span><b>6</b>penelitian</span><span><b>1</b>pengabdian</span><span><b>9</b>rekognisi</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6650203" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/58600645500" rel="noopener">Scopus</a><a href="https://orcid.org/0009-0005-2410-4837" rel="noopener">ORCID</a></div></div></article><article class="k" data-baris data-cari="Ranny Adriana"><span class="foto inisial" aria-hidden="true">RA</span><div><h3><a href="dosen/ranny-adriana.html">Ranny Adriana</a></h3><div class="hitung"><span><b>1</b>publikasi</span><span><b>3</b>penelitian</span><span><b>2</b>pengabdian</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6907851" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/60009507700" rel="noopener">Scopus</a></div></div></article></div>
+<h2 class="tahun">Rekayasa Sumber Daya Air<span data-satuan="dosen">3 dosen</span></h2><div class="dsn"><article class="k" data-baris data-cari="Fera Dwi Setyani
+Fera Dwi Setyani, M.T.
+Teknik Pantai
+Teknik pantai"><img class="foto" src="foto-profil/1a1YVJ_JaRE7H2KKsUVsiFYMFm3CdqgEe.jpg" alt="" loading="lazy"><div><h3><a href="dosen/fera-dwi-setyani.html">Fera Dwi Setyani, M.T.</a></h3><div class="bidang">Teknik Pantai</div><div class="topik"><span>Teknik pantai</span></div><div class="hitung"><span><b>2</b>penelitian</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6733296" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/57221132574" rel="noopener">Scopus</a><a href="https://orcid.org/0009-0004-4490-0235" rel="noopener">ORCID</a></div></div></article><article class="k" data-baris data-cari="Nurul Fajar Januriyadi
+Nurul Fajar Januriyadi, Ph.D
+Rekayasa Sumber Daya Air
+Hidrologi
+Sistem peringatan dini
+Bencana hidrometeorologi
+Penginderaan jauh dan SIG"><img class="foto" src="foto-profil/1YHCAL3j3yQ48gXIdvj48ScdGSX28qj6I.jpg" alt="" loading="lazy"><div><h3><a href="dosen/nurul-fajar-januriyadi.html">Nurul Fajar Januriyadi, Ph.D</a></h3><div class="bidang">Rekayasa Sumber Daya Air</div><div class="topik"><span>Hidrologi</span><span>Sistem peringatan dini</span><span>Bencana hidrometeorologi</span><span>+1</span></div><div class="hitung"><span><b>24</b>publikasi</span><span><b>3</b>penelitian</span><span><b>1</b>pengabdian</span><span><b>1</b>rekognisi</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6688736" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/57194656600" rel="noopener">Scopus</a><a href="https://orcid.org/0000-0003-1396-9876" rel="noopener">ORCID</a><a href="https://heslab-uper.com" rel="noopener" title="HESLab (Hydro-Environmental System Lab)">HESLab</a></div></div></article><article class="k" data-baris data-cari="Teuku Mahlil
+Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM"><span class="foto inisial" aria-hidden="true">TM</span><div><h3><a href="dosen/teuku-mahlil.html">Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM</a></h3><div class="hitung"><span><b>1</b>publikasi</span><span><b>2</b>penelitian</span><span><b>3</b>pengabdian</span></div></div></article></div>
+<h2 class="tahun">Rekayasa Transportasi<span data-satuan="dosen">2 dosen</span></h2><div class="dsn"><article class="k" data-baris data-cari="Adita Utami
+Ir. Adita Utami, S.T., M.T.
+Rekayasa Transportasi
+Rekayasa lalu lintas
+Perencanaan transportasi
+Angkutan umum
+Perkerasan jalan
+Keselamatan jalan
+Transportasi cerdas
+Bandar udara"><img class="foto" src="foto-profil/1ywaCtjC_Z7RQxeu4L3OHXKMFnAZw5AMp.jpg" alt="" loading="lazy"><div><h3><a href="dosen/adita-utami.html">Ir. Adita Utami, S.T., M.T.</a></h3><div class="bidang">Rekayasa Transportasi</div><div class="topik"><span>Rekayasa lalu lintas</span><span>Perencanaan transportasi</span><span>Angkutan umum</span><span>+4</span></div><div class="hitung"><span><b>22</b>publikasi</span><span><b>6</b>penelitian</span><span><b>8</b>pengabdian</span><span><b>2</b>rekognisi</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6727789" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/57211787129" rel="noopener">Scopus</a><a href="https://orcid.org/0000-0002-9110-8417" rel="noopener">ORCID</a></div></div></article><article class="k" data-baris data-cari="Vani Arliani
+Dr. Ir. Vani Arliani, ST, MT
+Rekayasa Transportasi
+Mitigasi dan pengurangan risiko bencana
+Rekayasa lalu lintas
+Perencanaan transportasi
+Angkutan umum
+Perkerasan jalan
+Bandar udara
+Manajemen biaya dan rekayasa nilai
+Penjadwalan dan pengendalian proyek
+Keselamatan dan kesehatan kerja konstruksi
+Infrastruktur berkelanjutan dan bangunan hijau"><img class="foto" src="foto-profil/1ehPvswX9P8KA6chANwk40tvaKdQflJFL.jpg" alt="" loading="lazy"><div><h3><a href="dosen/vani-arliani.html">Dr. Ir. Vani Arliani, ST, MT</a></h3><div class="bidang">Rekayasa Transportasi</div><div class="topik"><span>Mitigasi dan pengurangan risiko bencana</span><span>Rekayasa lalu lintas</span><span>Perencanaan transportasi</span><span>+7</span></div><div class="hitung"><span><b>6</b>publikasi</span><span><b>2</b>penelitian</span><span><b>2</b>pengabdian</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6926173" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/58902592000" rel="noopener">Scopus</a><a href="https://orcid.org/0009-0009-7680-2556" rel="noopener">ORCID</a></div></div></article></div>
+<h2 class="tahun">Rekayasa Geoteknik<span data-satuan="dosen">2 dosen</span></h2><div class="dsn"><article class="k" data-baris data-cari="Dr. Eng. Arlyn Aristo, ST., MT.
+Dr. Eng. Arlyn Aristo
+Mekanika tanah
+Fondasi
+Stabilitas lereng dan longsor
+Perbaikan tanah
+Geoteknik kegempaan dan likuifaksi"><img class="foto" src="foto-profil/1qse-ZjnEcOFIA2_-ljmBXNQzqTvOoJ4S.jpg" alt="" loading="lazy"><div><h3><a href="dosen/dr-eng-arlyn-aristo-st-mt.html">Dr. Eng. Arlyn Aristo</a></h3><div class="topik"><span>Mekanika tanah</span><span>Fondasi</span><span>Stabilitas lereng dan longsor</span><span>+2</span></div><div class="hitung"><span><b>2</b>publikasi</span><span><b>2</b>penelitian</span><span><b>1</b>pengabdian</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6749907" rel="noopener">SINTA</a><a href="https://scholar.google.com/citations?user=PnDrTjkAAAAJ&amp;hl=en" rel="noopener" title="Google scholar">Google scholar</a><a href="https://www.researchgate.net/profile/Arlyn-Cikmit" rel="noopener" title="Researchgate">Researchgate</a></div></div></article><article class="k" data-baris data-cari="Wirman Hidayat"><span class="foto inisial" aria-hidden="true">WH</span><div><h3><a href="dosen/wirman-hidayat.html">Wirman Hidayat</a></h3><div class="tb">Sedang tugas belajar · S3, The University of Western Australia</div></div></article></div>
+<h2 class="tahun">Manajemen dan Rekayasa Konstruksi<span data-satuan="dosen">1 dosen</span></h2><div class="dsn"><article class="k" data-baris data-cari="M Fanshurullah Asa
+Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng
+Manajemen Konstruksi
+Industri dan profesi jasa konstruksi
+Manajemen biaya dan rekayasa nilai
+Penjadwalan dan pengendalian proyek
+Manajemen risiko konstruksi
+Keselamatan dan kesehatan kerja konstruksi
+Building Information Modelling dan digitalisasi konstruksi
+Kontrak dan pengadaan konstruksi
+Pengelolaan aset infrastruktur"><img class="foto" src="foto-profil/14AUypR1oemSOOvgKtZiiefgZo36Ubpq1.jpg" alt="" loading="lazy"><div><h3><a href="dosen/m-fanshurullah-asa.html">Prof (HC). Dr. Ir. M Fanshurullah Asa., S.T., M.T., IPU., ASEAN Eng</a></h3><div class="bidang">Manajemen Konstruksi</div><div class="topik"><span>Industri dan profesi jasa konstruksi</span><span>Manajemen biaya dan rekayasa nilai</span><span>Penjadwalan dan pengendalian proyek</span><span>+5</span></div><div class="hitung"><span><b>4</b>publikasi</span><span><b>12</b>penelitian</span><span><b>17</b>pengabdian</span><span><b>1</b>rekognisi</span></div><div class="profil"><a href="https://sinta.kemdiktisaintek.go.id/authors/profile/6798506" rel="noopener">SINTA</a><a href="https://www.scopus.com/pages/authors/60216450500" rel="noopener">Scopus</a><a href="https://orcid.org/0009-0009-2518-951X" rel="noopener">ORCID</a></div></div></article></div></div><p class="kosong" id="kosong" hidden>Tidak ada dosen yang cocok.</p><p class="catatan data-per">Data terverifikasi program studi · diperbarui 25 Desember 2026.</p></div>
+</main>
 <script src="config.js?v=09f30331"></script>
 <script src="galat.js?v=53ae101f"></script>
 <script src="pemuat.js?v=df1d17c0"></script>
@@ -27,20 +197,11 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-// Profil dosen kini satu halaman saja: dosen/<slug>.html (halaman_publik.py, pemilik 2026-12-09).
-// Halaman ini hanya meneruskan tautan lama dosen.html?d=<slug> supaya tidak putus; situs publik
-// dimatikan (templat akreditasi) -> alihkanBilaMati yang mengalihkan.
-import { alihkanBilaMati } from './fitur.js?v=f77632b5';
-if (!alihkanBilaMati()) {
-  const d = new URLSearchParams(location.search).get('d') || '';
-  location.replace(/^[a-z0-9-]+$/.test(d) ? 'dosen/' + d + '.html' + location.hash : 'daftar.html?jenis=dosen');
-}
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
+import { pasangSaring } from './daftar-saring.js?v=120cf275';
+pasangKerangka({ aktif: 'dosen' });
+fetch('kerangka.json', {cache: 'no-cache'}).then(r => r.json()).then(isiKerangka).catch(() => {});
+pasangSaring();
 </script>
-<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="fitur.js?v=f77632b5">
-<!-- /muat-awal -->
-</head>
-<body style="margin:40px 20px;font-family:var(--sans);color:var(--ink)">
-<p>Profil dosen sudah pindah. <a href="daftar.html?jenis=dosen">Buka daftar dosen</a>.</p>
 </body>
 </html>
