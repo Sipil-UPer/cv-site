@@ -1,7 +1,7 @@
 {
  "prodi": "Teknik Sipil",
  "institusi": "Universitas Pertamina",
- "diperbarui": "28 Desember 2026",
+ "diperbarui": "29 Desember 2026",
  "dosen": [
   {
    "nama": "Adita Utami",
@@ -10656,104 +10656,6 @@
   }
  ],
  "jadwal_ta": [
-  {
-   "id": 154,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-14",
-   "jam": "11.00-12.00",
-   "ruang": "Ruang Rapat Dosen 8204",
-   "daring": false,
-   "judul": "ANALISIS BIAYA KEMACETAN PADA RUAS JALAN CENDRAWASIH RAYA DAN JALAN TEGAL ROTAN RAYA KOTA TANGERANG SELATAN",
-   "mahasiswa": [
-    "Arvi Ramadhan Roesli"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Nurul Fajar Januriyadi, Ph.D",
-     "slug": "nurul-fajar-januriyadi"
-    },
-    {
-     "nama": "Dr. Ir. Vani Arliani, ST, MT",
-     "slug": "vani-arliani"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Ir. Adita Utami, S.T., M.T.",
-     "slug": "adita-utami"
-    },
-    {
-     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
-     "slug": "teuku-mahlil"
-    }
-   ],
-   "status": "selesai"
-  },
-  {
-   "id": 158,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-14",
-   "jam": "12.00-13.00",
-   "ruang": "Ruang Rapat Dosen",
-   "daring": false,
-   "judul": "Analisis Tingkat Kerusakan Dan Prioritas Penanganan Ruas Jalan Berdasarkan Nilai Indeks Kondisi Perkerasan Jalan (IKP) 2016.(Studi kasus: Jalan Poros Bontang-Samarinda, Kalimantan Timur)",
-   "mahasiswa": [
-    "Nor Widyasari"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Nurul Fajar Januriyadi, Ph.D",
-     "slug": "nurul-fajar-januriyadi"
-    },
-    {
-     "nama": "Dr. Ir. Vani Arliani, ST, MT",
-     "slug": "vani-arliani"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Ir. Adita Utami, S.T., M.T.",
-     "slug": "adita-utami"
-    },
-    {
-     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
-     "slug": "teuku-mahlil"
-    }
-   ],
-   "status": "selesai"
-  },
-  {
-   "id": 155,
-   "tahap": "seminar_proposal",
-   "tahap_label": "Seminar proposal",
-   "tanggal": "2026-12-14",
-   "jam": "13.00-14.00",
-   "ruang": "Ruang Rapat Dosen 8204",
-   "daring": false,
-   "judul": "Pemetaan dan analisis daerah rawan banjir menggunakan sistem informasi geografis",
-   "mahasiswa": [
-    "Zulfahmi Ramadhandy Ollong"
-   ],
-   "pembimbing": [
-    {
-     "nama": "Nurul Fajar Januriyadi, Ph.D",
-     "slug": "nurul-fajar-januriyadi"
-    }
-   ],
-   "penguji": [
-    {
-     "nama": "Ir. Teuku Mahlil, S.T., M.Eng., Ph.D., IPM",
-     "slug": "teuku-mahlil"
-    },
-    {
-     "nama": "Dr. Gati Annisa Hayu., S.T., M.T., M.Sc.",
-     "slug": "gati-annisa-hayu"
-    }
-   ],
-   "status": "selesai"
-  },
   {
    "id": 160,
    "tahap": "seminar_proposal",
