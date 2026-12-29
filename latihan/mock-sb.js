@@ -394,11 +394,22 @@ function pmRpc(nama, a){
     const i = a.p_ts * 2 + (a.p_sm === 'Genap' ? 1 : 0), jalan = p => penetapan(p) && !['draf', 'ditolak'].includes(p.status);
     return { data: pmRpc('pembimbing_pilihan').data.map(d => { const sendiri = k.find(x => x.dosen_id === d.id);
       return { dosen_id: d.id, nama: d.nama, kk: kkDosen(d.id), kuota: sendiri ? sendiri.kuota : bawaan, kuota_sendiri: !!sendiri,
-        beban: PM().filter(p => jalan(p) && (p.data?.pembimbing_awal || p.pembimbing_id) === d.id && smtIdx(p.dibuat) === i).length,
-        dibimbing: new Set(PM().filter(p => jalan(p) && p.pembimbing_id === d.id && smtIdx(p.dibuat) < i && !lulusTA(p.nim)).map(p => p.nim)).size, dtps: d.dtps }; })
+        beban: PM().filter(p => jalan(p) && (p.data?.pembimbing_awal || p.pembimbing_id) === d.id && smtIdx(p.dibuat) + (p.metopen_ta ? 1 : 0) === i).length,   // 302
+        dibimbing: new Set(PM().filter(p => jalan(p) && p.pembimbing_id === d.id && smtIdx(p.dibuat) + (p.metopen_ta ? 1 : 0) < i && !lulusTA(p.nim)).map(p => p.nim)).size,
+        metopen: new Set(PM().filter(p => jalan(p) && p.pembimbing_id === d.id && p.metopen_ta && smtIdx(p.dibuat) === i).map(p => p.nim)).size, dtps: d.dtps }; })
       // 222: DTPS saja; bukan DTPS hanya bila masih punya beban atau mahasiswa bimbingan lama.
-      .filter(r => r.dtps || r.beban > 0 || r.dibimbing > 0).map(({ dtps, ...r }) => r),
+      .filter(r => r.dtps || r.beban > 0 || r.dibimbing > 0 || r.metopen > 0).map(({ dtps, ...r }) => r),
       error: null };
+  }
+  if (nama === 'ta_tandai_metopen') {   // 302
+    const saya = sayaAdmin(), p = PM().find(x => x.id === a.p_id);
+    if (!saya) return pmGagal('Tanda Metopen diatur koordinator TA atau admin.');
+    if (!p || !penetapan(p)) return pmGagal('Pengajuan pembimbing TA tidak ditemukan.');
+    if (!!p.metopen_ta === a.p_metopen) return { data: 'tetap', error: null };
+    p.metopen_ta = a.p_metopen;
+    pmRiwayat(p, p.status, saya.nama + ' (koordinator TA/admin)', a.p_metopen ? 'Ditandai mahasiswa Metopen: kuota pembimbing TA dihitung mulai semester berikutnya.'
+      : 'Tanda Metopen dihapus: kuota pembimbing TA dihitung pada semester pengajuan.'); simpan();
+    return { data: a.p_metopen ? 'metopen' : 'bukan', error: null };
   }
   if (nama === 'ta_atur_kuota') {
     if (!sayaAdmin()) return pmGagal('Kuota TA diatur koordinator TA atau admin.');

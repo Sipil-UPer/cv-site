@@ -114,8 +114,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=da8e6998">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
-<link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=7966a2a4">
+<link rel="modulepreload" href="rekap-kp.js?v=d239b7e7">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -174,7 +174,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=e70a00cf')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=afde20ce')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -203,8 +203,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
          PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil,
-         urutPengajuanMhs } from './pengajuan-mhs.js?v=c7d12020';
-import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=6b0b7972';
+         urutPengajuanMhs } from './pengajuan-mhs.js?v=7966a2a4';
+import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=d239b7e7';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=19b55c55';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';

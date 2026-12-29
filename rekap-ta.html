@@ -45,8 +45,8 @@
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="rekap-ta.js?v=a613691c">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
-<link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
+<link rel="modulepreload" href="rekap-kp.js?v=d239b7e7">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=7966a2a4">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -96,8 +96,8 @@ import { pasangTab } from './tab-seksi.js?v=d07b7105';   // susunan bertab (pemi
 import { punya } from './koordinator.js?v=462902c1';
 import { TAHAP, STATUS, waktuJadwal, rekapTA, lembarTA, revisiBerjalan, pembimbingLuar } from './rekap-ta.js?v=a613691c';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya, tsBerjalan } from './sdgs-unduh.js?v=c577e082';
-import { barisKuota } from './rekap-kp.js?v=6b0b7972';
-import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=c7d12020';
+import { barisKuota } from './rekap-kp.js?v=d239b7e7';
+import { semesterTA, kunciSemester, teksSemester, geserSemester, TAHAP_PERINGATAN, teksPeringatanTA, BATAS_KEMIRIPAN, HASIL_TA } from './pengajuan-mhs.js?v=7966a2a4';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -190,14 +190,15 @@ function gambarKuota(){
       placeholder="—"></label><button type="button" class="b" id="kSimpanBawaan">Simpan</button>` : ''}<span class="msg" id="mKuota"></span></div>
     <p class="ket">Kuota per semester. Beban = pengajuan pembimbing TA (sebagai pembimbing 1) yang diajukan pada semester ${teksSemester(SMT_KUOTA)};
       draf dan pengajuan yang ditolak tidak dihitung. Mahasiswa yang masih dibimbing dari semester sebelumnya (belum lulus) tidak mengurangi kuota.
+      Mahasiswa yang ditandai Metopen tidak memakai kuota semester pengajuannya; ia dihitung pada semester berikutnya.
       Bila pembimbing diganti (bimbingan dibatalkan), beban tetap pada pembimbing pertama, jadi kuota dosen pengganti tidak berkurang.
       Kuota tidak memblokir: koordinator TA diberi peringatan saat menetapkan pembimbing yang kuotanya penuh.
       ${ADMIN ? 'Kosongkan kuota seorang dosen untuk kembali ke kuota bawaan.' : ''}</p>
-    <div class="lebar-tabel"><table><thead><tr><th>Dosen</th><th>KK</th><th class="n">Kuota</th><th class="n">Beban semester ini</th><th class="n">Sisa</th><th class="n">Masih dibimbing</th></tr></thead>
+    <div class="lebar-tabel"><table><thead><tr><th>Dosen</th><th>KK</th><th class="n">Kuota</th><th class="n">Beban semester ini</th><th class="n">Sisa</th><th class="n">Metopen</th><th class="n">Masih dibimbing</th></tr></thead>
     <tbody>${KUOTA.map(r => `<tr><td>${esc(r.nama)}${r.lebih ? ' <span class="tag tinggi">penuh</span>' : ''}</td><td>${esc(r.kk || '—')}</td>
       <td class="n">${ADMIN ? `<input type="number" min="0" max="100" style="width:5em" data-kuota="${r.dosen_id}" value="${r.kuota_sendiri ? r.kuota : ''}"
           placeholder="${r.kuota ?? '—'}" aria-label="Kuota ${esc(r.nama)}">` : (r.kuota ?? '—')}${r.kuota_sendiri && !ADMIN ? '*' : ''}</td>
-      <td class="n">${r.beban}</td><td class="n">${r.sisa ?? '—'}</td><td class="n">${r.dibimbing ?? 0}</td></tr>`).join('')}</tbody></table></div>
+      <td class="n">${r.beban}</td><td class="n">${r.sisa ?? '—'}</td><td class="n">${r.metopen ?? '—'}</td><td class="n">${r.dibimbing ?? 0}</td></tr>`).join('')}</tbody></table></div>
     ${ADMIN ? '<p class="ket">Kuota per dosen tersimpan saat kolomnya ditinggalkan (Tab/klik di luar).</p>' : '<p class="ket">* kuota khusus dosen itu.</p>'}`;
   $('kTS').onchange = async e => { SMT_KUOTA = pilih.get(e.target.value) || SMT_KINI; await muatKuota(); gambarKuota(); };
   if (!ADMIN) return;

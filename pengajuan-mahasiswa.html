@@ -82,13 +82,13 @@
 <link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=c7d12020">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=7966a2a4">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
-<link rel="modulepreload" href="rekap-kp.js?v=6b0b7972">
+<link rel="modulepreload" href="rekap-kp.js?v=d239b7e7">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=9266d4b7">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=d98518b5">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
@@ -148,16 +148,16 @@ import { bolehPengajuan, punya, labelJabatan } from './koordinator.js?v=462902c1
 import { cariDariAlamat } from './mahasiswa-bimbingan.js?v=8f15a58e';   // #cari=NIM (pemilik 2026-12-15)
 import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksAnggota, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, JENIS_SURAT, TAHAP_TA, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN, waktuPengajuan, acuanSemesterKP, geserLiburKP, teksSemesterKP, rekapPengajuan, lembarPengajuan, labelProgram, penetapanTA, mkPilihanK26, teksCekMK, pilihanPembimbingTA, kkCocok,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, bolehBatalProdi, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS,
-         semesterTA, kunciSemester, teksSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
+         semesterTA, kunciSemester, teksSemester, geserSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
          labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
-         idTAGanda, SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=c7d12020';
+         idTAGanda, SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=7966a2a4';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=6b0b7972';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=d239b7e7';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=9266d4b7';
+import { isiTA } from './ta-jadwal-isi.js?v=d98518b5';
 import { bubuhkanQR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
 import { calonTA } from './dosen-hitung.js?v=c9911183';
@@ -279,7 +279,8 @@ async function muat(){
     .order('diperbarui', { ascending: false }).limit(1000);
   // Percepat muat (pemilik 2026-12-01): gelombang 1 = daftar pengajuan + semua data pendukung sekaligus; gelombang 2 = beban
   // KP/TA per TS/semester yang butuh daftar itu, juga sekaligus (sebelumnya ±14 permintaan berurutan).
-  const utama = baca('tahap,data_selesai,ta_penguji,ta_penguji_luar,', ',tahap')   // 249: penguji dari Koordinator TA
+  const utama = baca('metopen_ta,tahap,data_selesai,ta_penguji,ta_penguji_luar,', ',tahap')   // 302: tanda Metopen
+    .then(r => (r.error && /metopen_ta/.test(r.error.message)) ? baca('tahap,data_selesai,ta_penguji,ta_penguji_luar,', ',tahap') : r)   // 249: penguji dari Koordinator TA
     .then(r => (r.error && /ta_penguji/.test(r.error.message)) ? baca('tahap,data_selesai,', ',tahap') : r)
     .then(r => (r.error && /tahap|data_selesai/.test(r.error.message)) ? baca('', '') : r);
   const [{ data, error }, yd, tb, bk, dq, jq, dk, model] = await Promise.all([utama,
@@ -443,6 +444,7 @@ function kartu(p){
           di Surat dan SK (nomor otomatis dan tanda tangan elektronik Kaprodi); unduh Word bertanda tangan, simpan sebagai PDF, lalu unggah di sini.</p>` : ''}
         ${bolehTetapkan(p) ? htmlTetapkan(p) : ''}
         ${bolehTetapkanTA(p) ? htmlTetapkanTA(p) : ''}
+        ${bolehMetopenTA(p) ? htmlMetopenTA(p) : ''}
         ${bolehTetapkanTA(p) && p.data?.kurikulum_ta === 'K26' ? htmlVerifMK(p) : ''}
         ${bolehGantiTA(p) ? htmlGantiTA(p) : ''}
         ${bolehGantiTA(p) && p.data?.ganti_pada ? htmlBatalUlangTA(p) : ''}
@@ -779,9 +781,30 @@ function htmlTetapkanTA(p){
       ? ' selected' : ''}>${esc(r.teks)}</option>`).join('')}${kini ? '' : `<option value="" selected>${esc(p.dosen?.nama || '(belum ada)')}</option>`}</select></label>
       <label>Pembimbing 2 <select id="pt2_${p.id}"><option value="">(tidak ada)</option>${opsiLuar(p)}${opsiDua}</select></label></div>
     <div class="baris"><button class="b" data-tetapkan-ta="${p.id}">Tetapkan pembimbing</button></div>
-    <p class="ket">Angka = beban/kuota pembimbing 1 TA pada semester ${teksSemester(smt)} (mahasiswa lama yang masih dibimbing tidak dihitung).
+    <p class="ket">Angka = beban/kuota pembimbing 1 TA pada semester ${teksSemester(smt)} (mahasiswa lama yang masih dibimbing dan mahasiswa Metopen tidak dihitung).
       Kuota diatur di <a href="rekap-ta.html#kuota">Rekap TA</a>.
       Penetapan tercatat di jalur proses.</p>`;
+}
+
+// 302 (pemilik 2026-12-29): mahasiswa Metopen tidak memakai kuota pembimbing semester pengajuannya; dihitung semester berikutnya.
+// metopen_ta undefined = patch 302 belum dijalankan: bagian ini tidak tampil.
+const bolehMetopenTA = p => penetapanTA(p) && boleh(p) && typeof p.metopen_ta === 'boolean'
+  && ['pembimbing', 'admin', 'dikembalikan', 'disetujui'].includes(p.status);
+function htmlMetopenTA(p){
+  const smt = smtTA(p), nanti = teksSemester(geserSemester(smt, 1));
+  return `<h3>Kuota mahasiswa Metopen</h3>
+    <label class="cek"><input type="checkbox" data-metopen-ta="${p.id}"${p.metopen_ta ? ' checked' : ''}> Mahasiswa ini masih mengambil Metodologi
+      Penelitian (Metopen) pada semester ${teksSemester(smt)}</label>
+    <p class="ket">${p.metopen_ta ? `Tidak memakai kuota semester ${teksSemester(smt)}; dihitung ke kuota pembimbing pada semester <b>${nanti}</b>.`
+      : `Bila dicentang, pengajuan ini tidak memakai kuota semester ${teksSemester(smt)} dan baru dihitung pada semester ${nanti}.`} Tercatat di jalur proses.</p>`;
+}
+async function tandaiMetopen(id, b){
+  const mau = b.checked;
+  b.disabled = true;
+  const { error } = await sb.rpc('ta_tandai_metopen', { p_id: id, p_metopen: mau });
+  if (error) { b.checked = !mau; b.disabled = false; return pesan(id, 'buruk', error.message); }
+  BUKA.add(id); await muat(); gambar(); gambarRekap();
+  pesan(id, 'ok', mau ? 'Ditandai Metopen: tidak memakai kuota semester ini.' : 'Tanda Metopen dihapus: memakai kuota semester ini.');
 }
 
 // 219: pembimbing 2 yang diketik mahasiswa (di luar daftar) tampil sebagai pilihan dan terpilih; "(tidak ada)" menghapusnya.
@@ -874,7 +897,7 @@ async function tetapkanTA(id, b){
   if (!satu) return pesan(id, 'buruk', 'Pilih pembimbing 1.');
   if (dua && dua === satu) return pesan(id, 'buruk', 'Pembimbing 2 harus berbeda dari pembimbing 1.');
   const r = (BEBAN_TA.get(kunciSemester(smtTA(p))) || []).find(x => x.dosen_id === satu);
-  if (r && r.kuota != null && r.beban >= r.kuota && !confirm(`Kuota TA ${r.nama} pada semester ini sudah penuh (${r.beban}/${r.kuota}). Tetap tetapkan?`)) return;
+  if (!p.metopen_ta && r && r.kuota != null && r.beban >= r.kuota && !confirm(`Kuota TA ${r.nama} pada semester ini sudah penuh (${r.beban}/${r.kuota}). Tetap tetapkan?`)) return;
   b.disabled = true;
   try {
     const { error } = await sb.rpc('ta_tetapkan_pembimbing', { p_id: id, p_dosen: satu, p_dosen2: dua, p_alasan: alasan || null,
@@ -999,6 +1022,7 @@ function gambar(){
   ISI.pasang($('daftar'));   // 249: penguji dan jadwal seminar/sidang
   document.querySelectorAll('[data-tetapkan]').forEach(b => { b.onclick = () => tetapkan(+b.dataset.tetapkan, b); });
   document.querySelectorAll('[data-tetapkan-ta]').forEach(b => { b.onclick = () => tetapkanTA(+b.dataset.tetapkanTa, b); });
+  document.querySelectorAll('[data-metopen-ta]').forEach(b => { b.onchange = () => tandaiMetopen(+b.dataset.metopenTa, b); });   // 302
   document.querySelectorAll('[data-verif-mk]').forEach(b => { b.onclick = () => verifMK(+b.dataset.verifMk, b.dataset.sesuai === '1', b); });
   document.querySelectorAll('[data-ganti-ta]').forEach(b => { b.onclick = () => gantiTA(+b.dataset.gantiTa, b); });
   document.querySelectorAll('[data-luar-ta]').forEach(b => { b.onclick = () => perbaikiLuarTA(+b.dataset.luarTa, b); });   // 221

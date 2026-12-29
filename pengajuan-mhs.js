@@ -182,12 +182,13 @@ export function geserSemester(s, n){
 }
 
 // Pilihan pembimbing 1 untuk koordinator TA: baris ta_beban(ts, sm) -> cocok KK dulu, lalu abjad; teks "Nama - KK - 2/5".
-// dibimbing (180) = mahasiswa semester sebelumnya yang belum lulus; hanya informasi, tidak dihitung kuota.
+// dibimbing (180) = mahasiswa semester sebelumnya yang belum lulus; metopen (302) = mahasiswa Metopen semester ini, dihitung
+// kuota mulai semester berikutnya. Keduanya hanya informasi.
 export function pilihanPembimbingTA(rows = [], kkTa = '', dekat = []){
   return rows.map(r => {
     const cocok = kkCocok(kkTa, r.kk, dekat), lebih = r.kuota != null && r.beban >= r.kuota;
     return { ...r, cocok, lebih, teks: `${r.nama} — ${r.kk || 'KK belum diisi'} — ${r.beban}${r.kuota == null ? '' : '/' + r.kuota}`
-      + `${lebih ? ' (kuota penuh)' : ''}${cocok ? '' : ' (di luar KK)'}${r.dibimbing ? ` · ${r.dibimbing} masih dibimbing` : ''}` };
+      + `${lebih ? ' (kuota penuh)' : ''}${cocok ? '' : ' (di luar KK)'}${r.dibimbing ? ` · ${r.dibimbing} masih dibimbing` : ''}${r.metopen ? ` · ${r.metopen} Metopen` : ''}` };
   }).sort((a, b) => (b.cocok - a.cocok) || String(a.nama).localeCompare(String(b.nama), 'id'));
 }
 
