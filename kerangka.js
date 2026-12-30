@@ -1,6 +1,6 @@
 // Kerangka halaman publik (pemilik 2026-11-16): kepala bergaya situs universitas (deret logo di bilah
 // biru, nama prodi, menu turun) dan kaki halaman yang sama di halaman publik. Pemakaian:
-//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
+//   import { pasangKerangka, isiKerangka } from './kerangka.js?v=48ce6578';
 //   pasangKerangka({ aktif: 'profil' });     // segera, sebelum data.json
 //   pasangKerangka({ aktif: 'profil', muat: true });   // atau: kerangka memuat data.json sendiri
 //   pasangKerangka({ aktif: 'dosen', akar: '../', bahasa: 'en', pasangan: 'dosen/x.html' });   // subfolder, bahasa Inggris
@@ -450,7 +450,7 @@ function pasangCariKepala(kp, burger){
         hasil = document.getElementById('krCariHasil'), tombol = [...kp.querySelectorAll('.kr-cari-buka')];
   let siap = null, aktif = -1;
   const muat = () => siap ??= Promise.all([
-    import('./cari.js?v=0c4cc7ef'),
+    import('./cari.js?v=92815bac'),
     DATA_KERANGKA ? Promise.resolve(DATA_KERANGKA) : fetch(rute('data.json'), {cache: 'no-cache'}).then(r => r.json()),
   ]).then(([m, D]) => ({ m, idx: m.indeksPublik(D, k => !(window.FITUR_MATI || []).includes(k)) }));
   const tampil = async () => {

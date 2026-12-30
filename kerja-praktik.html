@@ -59,7 +59,7 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="kerangka.js?v=48ce6578">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -111,6 +111,35 @@
     <li><b>Diperiksa koordinator KP</b>atau admin prodi</li>
     <li><b>KP selesai</b>tercatat sebagai pelaksanaan KP prodi</li>
   </ol>
+
+  <!-- Magang Berdampak (program kementerian): SPTJM dan platform dulu, lalu pengajuan di sini memakai jalur "sudah diterima".
+       Sumber: sosialisasi Ditdik 2025, PER 0007/UP-R/PER/HK.00/IV/2022; batas sks keputusan pemilik 2026-12-30. -->
+  <h2 id="magang-berdampak">Magang Berdampak (Kampus Berdampak)</h2>
+  <p>Program magang satu semester dari kementerian. Pendaftarannya lewat platform kementerian, bukan surat pengantar prodi.
+    Jadwal dan tautan tiap angkatan mengikuti pengumuman Direktorat Pendidikan.</p>
+  <h3>Sebelum magang</h3>
+  <ol class="jalur">
+    <li><b>Konsultasi dosen wali</b>hitung sisa mata kuliah pilihan dan status KP; sepakati mata kuliah yang dikonversi</li>
+    <li><b>Daftar dan isi SPTJM</b>daftar di platform kementerian; SPTJM ditandatangani mahasiswa, dosen wali, Ketua Program Studi, lalu Dekan</li>
+    <li><b>Kirim SPTJM</b>ke Direktorat Pendidikan untuk rekomendasi, lalu finalkan pendaftaran dan ikuti seleksi mitra</li>
+    <li><b>Diterima mitra</b>konfirmasi tawaran, lalu daftarkan lewat menu MBKM di SIUP saat KRS</li>
+  </ol>
+  <h3>Selama dan setelah magang</h3>
+  <ol class="jalur">
+    <li><b>Catat di situs ini</b><a href="pengajuan.html?jenis=kp">ajukan KP atau magang</a>, pilih program Magang (MBKM), unggah surat penerimaan mitra sebagai surat balasan</li>
+    <li><b>Logbook dan bimbingan</b>isi logbook dan laporan bulanan; bimbingan dengan dosen minimal 4 kali</li>
+    <li><b>Laporan dan seminar</b>siapkan laporan akhir dan surat keterangan selesai dari mitra</li>
+    <li><b>Lapor selesai</b>lewat SIUP dan <a href="#lapor-selesai">tautan pengajuan Anda di situs ini</a></li>
+  </ol>
+  <div class="kotak">
+    <b>Pengakuan sks dan ketentuan</b>
+    <ul class="syarat">
+      <li>sks yang diakui prodi: mata kuliah pilihan yang belum diambil, di luar mata kuliah pilihan untuk Tugas Akhir, ditambah KP (2 sks)
+        bila belum diambil. Tugas Akhir tidak dikonversi.</li>
+      <li>Selama magang mahasiswa <b>tidak boleh mengambil mata kuliah lain</b>. Hitung dampaknya pada masa studi sebelum menandatangani SPTJM.</li>
+      <li>Mundur atau dikeluarkan dari program: sks tidak diakui dan dana yang sudah diterima wajib dikembalikan.</li>
+    </ul>
+  </div>
 
   <h2 id="lapor-selesai">Lapor selesai KP</h2>
   <div class="kotak">
@@ -178,7 +207,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=da8e6998';
+import { pasangKerangka } from './kerangka.js?v=48ce6578';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Ruang KP (pemilik 2026-11-18): info publik. Dokumen = dokumen untuk mahasiswa (Data prodi › Dokumen, centang Mahasiswa;
 // dokumen_mahasiswa(), patch 76) yang judulnya memuat KP, Kerja Praktik, atau Magang. Tempat KP = data.json tempat_kp.

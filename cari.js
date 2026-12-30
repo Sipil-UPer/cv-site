@@ -88,6 +88,7 @@ export function indeksPublik(D, aktif = () => true){
     ['prestasi.html', 'Prestasi mahasiswa', 'lomba dan kompetisi', 'juara'],
     ['kerja-sama.html', 'Kerja sama', 'mitra karya dan kerja sama resmi', 'mou'],
     ['kerja-sama.html#tempat-kp', 'Tempat KP dan magang', 'instansi tempat kerja praktik dan magang mahasiswa', 'kerja praktik magang mbkm'],
+    ['kerja-praktik.html#magang-berdampak', 'Magang Berdampak', 'alur, SPTJM, dan pengakuan sks magang kementerian', 'kampus berdampak mbkm sptjm konversi sks magang'],
     ['kerja-praktik.html', 'Kerja praktik dan magang', 'alur, syarat, dokumen, tempat KP, pengajuan surat pengantar dan selesai KP',
      'kp kerja praktik magang surat pengantar laporan selesai'],
     ['alumni.html', 'Alumni dan tracer study', 'waktu tunggu, kesesuaian bidang, tempat kerja lulusan', 'tracer lulusan alumni'],

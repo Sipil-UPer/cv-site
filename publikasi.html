@@ -72,7 +72,7 @@
   [hidden]{display:none!important}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=da8e6998">
+<link rel="modulepreload" href="kerangka.js?v=48ce6578">
 <link rel="modulepreload" href="daftar-saring.js?v=120cf275">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
@@ -129,7 +129,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { pasangKerangka, isiKerangka } from './kerangka.js?v=da8e6998';
+import { pasangKerangka, isiKerangka } from './kerangka.js?v=48ce6578';
 import { pasangSaring } from './daftar-saring.js?v=120cf275';
 pasangKerangka({ aktif: 'dosen' });
 fetch('kerangka.json', {cache: 'no-cache'}).then(r => r.json()).then(isiKerangka).catch(() => {});
