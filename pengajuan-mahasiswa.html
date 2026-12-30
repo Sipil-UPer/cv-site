@@ -82,13 +82,13 @@
 <link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="koordinator.js?v=462902c1">
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=7966a2a4">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=54afe418">
 <link rel="modulepreload" href="sdgs-unduh.js?v=c577e082">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
-<link rel="modulepreload" href="rekap-kp.js?v=d239b7e7">
+<link rel="modulepreload" href="rekap-kp.js?v=883df2d9">
 <link rel="modulepreload" href="pembimbing.js?v=4c38598d">
 <link rel="modulepreload" href="usulan-penguji.js?v=f21d0ce0">
-<link rel="modulepreload" href="ta-jadwal-isi.js?v=d98518b5">
+<link rel="modulepreload" href="ta-jadwal-isi.js?v=84cd5fd8">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
@@ -151,13 +151,13 @@ import { teksKabarMhs, JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, teksA
          semesterTA, kunciSemester, teksSemester, geserSemester, BATAS_KEMIRIPAN, persenKemiripan, perluCekKemiripan, teksKemiripan,
          teksPbLain, teksPb2Luar, pembimbingBukanDTPS, PB_LAIN,
          labelJenisKartu, kelompokJenis, LAYANAN_AKADEMIK, formulirTtd, pengujiLengkap, daftarPenguji,
-         idTAGanda, SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil } from './pengajuan-mhs.js?v=7966a2a4';
+         idTAGanda, SIPIL_DICEK, nimBaku, orangPengajuan, catatanSipil, tanpaPembimbing } from './pengajuan-mhs.js?v=54afe418';
 import { opsiPeriode, cocokPeriode, labelPeriode, taTeks, tsKarya } from './sdgs-unduh.js?v=c577e082';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
-import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=d239b7e7';
+import { barisKuota, teksPilihanPembimbing } from './rekap-kp.js?v=883df2d9';
 import { siapkan } from './pembimbing.js?v=4c38598d';
 import { tsDari, saranPengujiLuar } from './usulan-penguji.js?v=f21d0ce0';
-import { isiTA } from './ta-jadwal-isi.js?v=d98518b5';
+import { isiTA } from './ta-jadwal-isi.js?v=84cd5fd8';
 import { bubuhkanQR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik, b64KeBytes } from './sidik-pdf.js?v=18055785';
 import { calonTA } from './dosen-hitung.js?v=c9911183';
@@ -208,10 +208,11 @@ const bolehSetujuiLayanan = p => p.status === 'pembimbing' ? p.pembimbing_id ===
 const pindai = p => layanan(p) && !!formulirTtd(p)?.url;
 const qrSaya = p => (p.status === 'pembimbing' ? 'stempel_wali' : 'stempel_kaprodi') in (p.data || {});
 // 238 (pemilik 2026-12-02): tahap pembimbing TA/KP hanya dosen pembimbing; Koordinator TA/KP menggantikan setelah 7 hari; peran admin tidak.
-const tahapPb = p => p.status === 'pembimbing' && ['ta', 'kp'].includes(p.jenis);
-const jabPb = jenis => jenis === 'ta' ? 'Koordinator TA' : 'Koordinator KP';
+// 303: juga izin penelitian (surat); penggantinya Kaprodi.
+const tahapPb = p => p.status === 'pembimbing' && ['ta', 'kp', 'surat'].includes(p.jenis);
+const jabPb = jenis => ({ ta: 'Koordinator TA', surat: 'Kaprodi' })[jenis] || 'Koordinator KP';
 const tglHak = d => String(d || '').slice(0, 10).split('-').reverse().join('-');
-const hakPb = p => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p.pembimbing_id], koordinator: punya(SAYA, p.jenis === 'ta' ? 'koordinator_ta' : 'koordinator_kp'),
+const hakPb = p => hakPembimbing({ sayaId: SAYA.id, pembimbing: [p.pembimbing_id], koordinator: p.jenis === 'surat' ? punya(SAYA, 'kaprodi') && boleh(p) : punya(SAYA, p.jenis === 'ta' ? 'koordinator_ta' : 'koordinator_kp'),
   sejak: sejakTahapPembimbing(p.pengajuan_riwayat || [], p.dibuat) });
 const menungguSaya = p => layanan(p) ? ['pembimbing', 'admin'].includes(p.status) && bolehSetujuiLayanan(p)
   : (p.status === 'pembimbing' && (tahapPb(p) ? hakPb(p).boleh : (p.pembimbing_id === SAYA.id || boleh(p))))
@@ -391,7 +392,7 @@ function ringkas(p){
     ['Pembimbing lapangan', [s.pembimbing_lapangan, s.jabatan_lapangan].filter(Boolean).join(', ')], ['Kontak lapangan', s.kontak_lapangan],
     ['Bagian/proyek', s.divisi], ['Ringkasan kegiatan', s.ringkasan]] : [];
   return [['Mahasiswa', `${p.nama} (${p.nim})`], ['Email', p.email], p.jenis === 'kabar' ? ['Dosen pendamping', p.dosen?.nama || 'tidak ada']
-    : ['Pembimbing', JENIS[p.jenis]?.tanpaPembimbing ? '' : p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—'],   // 270
+    : ['Pembimbing', tanpaPembimbing(p) ? '' : p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—'],   // 270
     ...xs, ['Mahasiswa Sipil', catatanSipil(p, SIPIL?.ids.has(p.id) ? SIPIL.kenal : null)], ...selesai].filter(([, v]) => v);
 }
 
@@ -411,7 +412,7 @@ function kartu(p){
   return `<details class="kartu ${kelas}" data-id="${p.id}"${BUKA.has(p.id) ? ' open' : ''}>
     <summary><span class="lencana jenis j-${esc(p.jenis)}">${esc(labelJenisKartu(p))}</span>
       <span class="judul">${esc(judulPengajuan(p))}</span><span class="meta">${esc(p.nama)} · ${esc(p.nim)} · ${layanan(p) ? (p.dosen?.nama ? 'dosen wali ' + esc(p.dosen.nama) : p.jenis === 'cuti' ? 'dosen wali belum ditentukan' : 'ke Kaprodi')
-        : JENIS[p.jenis]?.tanpaPembimbing ? 'tanpa pembimbing'
+        : tanpaPembimbing(p) ? 'tanpa pembimbing'
         : p.jenis === 'kabar' && !p.dosen?.nama ? 'tanpa dosen pendamping' : esc(p.dosen?.nama || teksPbLain(p.data?.pembimbing_lain) || '—')}</span>
       <span class="lencana${saya ? ' saya' : ''}">${esc(labelStatus(p))}${saya ? ' · menunggu Anda' : ''}</span>${GANDA.has(p.id) ? `<span class="lencana saya">ganda${(j => j ? ` · jadwal ${esc(tglHak(j.tanggal))}${j.status !== 'terjadwal' ? ` (${esc(j.status)})` : ''}` : '')(JADWAL.get(p.id))}</span>` : ''}
       <span class="meta">${esc(tgl(p.diperbarui))}</span></summary>
@@ -494,6 +495,7 @@ function kartu(p){
         ${p.status === 'admin' && p.jenis === 'luaran' ? `<p class="ket">${p.data?.bersama_dosen
           ? 'Ditulis bersama dosen: Sahkan TIDAK menambah tabel mahasiswa; pastikan dosennya memasukkan karya ini dengan mahasiswa sebagai penulis.'
           : `Sahkan = tercatat di Data prodi › ${p.data?.kategori === 'luaran' ? 'Luaran mahasiswa (6.e.3)' : 'Publikasi mahasiswa (6.e.1)'} beserta buktinya.`}</p>` : ''}
+        ${p.status === 'pembimbing' && p.jenis === 'surat' ? '<p class="ket">Periksa judul, lokasi, waktu, dan tujuan surat. Setujui = permohonan diteruskan ke admin prodi untuk dibuatkan surat; surat ditandatangani Kaprodi.</p>' : ''}
         ${p.status === 'admin' && p.jenis === 'surat' ? '<p class="ket">Unggah surat yang sudah ditandatangani Kaprodi dulu, lalu Sahkan; mahasiswa mengunduhnya lewat tautannya.</p>' : ''}
         ${p.status === 'admin' && p.tahap === 'selesai' ? '<p class="ket">Sahkan = KP mahasiswa ini dinyatakan selesai.</p>' : ''}
         ${p.jenis === 'yudisium' ? `<p class="ket">Berkas yudisium diperiksa satu per satu di <a href="yudisium.html">Berkas yudisium</a>
@@ -1211,10 +1213,10 @@ async function mulai(){
     <p class="ket">Pengajuan Kerja Praktik, seminar/sidang TA, laporan lomba, kabar kegiatan, dan permohonan surat yang dikirim mahasiswa lewat <a href="pengajuan.html">halaman pengajuan</a>
       (tanpa masuk akun; tautan pribadi ke email kampus). Urutan pemeriksaan: dosen pembimbing, lalu admin prodi; <b>pengajuan KP</b> langsung ke
       koordinator KP/admin, yang menetapkan dosen pembimbing sesuai kuota (pelaporan selesai KP tetap: dosen pembimbing, lalu koordinator KP/admin);
-      permohonan surat langsung ke admin (ditandatangani Kaprodi); berkas yudisium diperiksa di <a href="yudisium.html">Berkas yudisium</a>
+      permohonan surat <b>izin penelitian</b> disetujui dosen pembimbing dulu, lalu admin; surat rekomendasi langsung ke admin (keduanya ditandatangani Kaprodi); berkas yudisium diperiksa di <a href="yudisium.html">Berkas yudisium</a>
       (form ber-QR di <a href="persetujuan-yudisium.html">Persetujuan form yudisium</a>); laporan lomba dan
       kabar kegiatan cukup satu persetujuan (dosen pembimbing/pendamping, pembina kemahasiswaan, atau admin).
-      ${ADMIN ? 'Admin melihat semua pengajuan dan memegang tahap admin (verifikasi, jadwal). Tahap pembimbing TA dan KP serta catatan bimbingan disetujui dosen pembimbing; Koordinator TA/KP menggantikan setelah 7 hari tanpa tanggapan.'
+      ${ADMIN ? 'Admin melihat semua pengajuan dan memegang tahap admin (verifikasi, jadwal). Tahap pembimbing TA dan KP serta catatan bimbingan disetujui dosen pembimbing; Koordinator TA/KP (izin penelitian: Kaprodi) menggantikan setelah 7 hari tanpa tanggapan.'
         : jab.length ? `Anda ${jab.map(labelJabatan).join(', ')}: memegang tahap admin pengajuan bidang Anda; tahap pembimbing TA/KP dan catatan bimbingan boleh Anda gantikan bila pembimbing 7 hari belum menanggapi.` : 'Anda melihat pengajuan yang memilih Anda sebagai pembimbing.'}
       ${ADMIN ? 'Draf yang belum dikirim mahasiswa tampil di "Semua".' : 'Draf yang belum dikirim mahasiswa tidak tampil.'}</p>
     <p class="ket">Sosialisasi: <a class="b" href="pengajuan.html?latihan=1" target="_blank" rel="noopener">Buka mode latihan</a>

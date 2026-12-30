@@ -114,8 +114,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="kerangka.js?v=da8e6998">
-<link rel="modulepreload" href="pengajuan-mhs.js?v=7966a2a4">
-<link rel="modulepreload" href="rekap-kp.js?v=d239b7e7">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=54afe418">
+<link rel="modulepreload" href="rekap-kp.js?v=883df2d9">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
@@ -174,7 +174,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=afde20ce')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=6b010d04')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -203,8 +203,8 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
          PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil,
-         urutPengajuanMhs } from './pengajuan-mhs.js?v=7966a2a4';
-import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=d239b7e7';
+         urutPengajuanMhs, tanpaPembimbing } from './pengajuan-mhs.js?v=54afe418';
+import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=883df2d9';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=19b55c55';
 import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
@@ -407,8 +407,14 @@ function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
       bersama persetujuan orang tua/wali, lalu serahkan ke Direktorat Akademik.`}</p>`; }
   if (jenis === 'surat') return `${nm}
     <div class="fld"><label for="f_js">Jenis surat</label><select id="f_js"><option value="">(pilih)</option>${opsi(JENIS_SURAT, d.jenis_surat)}</select>
-      <small>Ditandatangani Kaprodi. Diproses admin prodi; surat yang sudah ditandatangani diunduh lewat tautan pribadi Anda.
+      <small>Ditandatangani Kaprodi. Izin penelitian/survei disetujui dosen pembimbing dulu, lalu diproses admin prodi; surat yang sudah ditandatangani diunduh lewat tautan pribadi Anda.
         Surat keterangan aktif kuliah tidak diterbitkan prodi.</small></div>
+    <div class="fld" data-surat="izin_penelitian">${d._pbTA ? `<b>Dosen pembimbing</b><div id="f_pbTetap">${esc(d._pbTA)}</div>
+      <small>Pembimbing TA Anda yang sudah disahkan; dosen ini menyetujui permohonan Anda lebih dulu.</small>`
+      : `<label for="f_pb">Dosen pembimbing yang menyetujui</label><select id="f_pb"><option value="">(pilih)</option>${DOSEN.map(x =>
+        `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
+      <small>Pembimbing TA Anda; bila belum punya, pilih dosen Metopen atau dosen mata kuliah yang menugaskan penelitian ini.
+        Bila pembimbing TA Anda sudah disahkan di situs, sistem memakai pembimbing itu.</small>`}</div>
     <div class="fld"><label for="f_kep">Keperluan</label><textarea id="f_kep" maxlength="600" placeholder="mis. syarat beasiswa, pengambilan data Tugas Akhir">${esc(d.keperluan)}</textarea></div>
     <div class="fld" data-surat="izin_penelitian rekomendasi"><label for="f_tuj">Tujuan surat (kepada)</label><input id="f_tuj" maxlength="300" value="${esc(d.tujuan_surat)}" placeholder="mis. Kepala Dinas PUPR Kota …"></div>
     <div class="fld" data-surat="izin_penelitian rekomendasi"><label for="f_alt">Alamat tujuan <span>(opsional)</span></label><input id="f_alt" maxlength="300" value="${esc(d.alamat_tujuan)}"></div>
@@ -524,7 +530,7 @@ function bacaIsian(jenis){
     jenis_kegiatan: v('f_jk'), tempat: v('f_tempat'), ringkasan: v('f_ring'), tautan: v('f_taut') } };
   if (jenis === 'cuti') return { nama: v('f_nama'), pembimbing: '', data: { semester_cuti: v('f_sm'), ta_cuti: v('f_ta'), angkatan: v('f_ang'), alasan: v('f_alasan') } };
   if (jenis === 'undur_diri') return { nama: v('f_nama'), pembimbing: '', data: { semester_mulai: v('f_sm'), ta_mulai: v('f_ta'), alasan: v('f_alasan') } };
-  if (jenis === 'surat') return { nama: v('f_nama'), pembimbing: '', data: { jenis_surat: v('f_js'), keperluan: v('f_kep'),
+  if (jenis === 'surat') return { nama: v('f_nama'), pembimbing: v('f_js') === 'izin_penelitian' ? v('f_pb') : '', pbTetap: !!$('f_pbTetap'), data: { jenis_surat: v('f_js'), keperluan: v('f_kep'),
     tujuan_surat: v('f_tuj'), alamat_tujuan: v('f_alt'), judul_penelitian: v('f_jdl'), lokasi: v('f_lok'), waktu_pelaksanaan: v('f_wkt') } };
   const data = jenis === 'kp'
     ? { program: v('f_program'), instansi: v('f_instansi'), alamat_instansi: v('f_alamat'), bidang_kerja: v('f_bidang'), kontak_instansi: v('f_kontak'),
@@ -599,7 +605,7 @@ function halamanBaru(){
     lomba: 'Disahkan dosen pembimbing atau pembina kemahasiswaan (siapa pun lebih dulu), lalu tercatat sebagai prestasi mahasiswa.',
     luaran: 'Karya Anda (juga yang mandiri) tercatat untuk akreditasi program studi.',
     kabar: 'Diverifikasi dosen pendamping, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu), lalu tampil di halaman Kabar kegiatan dan beranda situs prodi. Lewat tautan pribadi Anda mengunggah 1–6 foto kegiatan.',
-    surat: 'Surat ditandatangani Kaprodi dan diunduh lewat tautan pribadi Anda.',
+    surat: 'Surat izin penelitian/survei disetujui dosen pembimbing dulu; surat rekomendasi langsung ke admin prodi. Surat ditandatangani Kaprodi dan diunduh lewat tautan pribadi Anda.',
     cuti: 'Lewat tautan pribadi Anda: unduh formulir (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF bersama dokumen pendukung. Dosen wali lalu Kaprodi membubuhkan QR tanda tangan elektronik pada PDF itu.',
     undur_diri: 'Lewat tautan pribadi Anda: unduh surat pernyataan (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF. Kaprodi membubuhkan QR tanda tangan elektronik (mengetahui) pada PDF itu.',
     yudisium: `Diperiksa admin prodi per berkas (benar atau ditolak dengan alasan). Lewat tautan pribadi Anda mengunggah ${YUD.filter(x => x.wajib).length} berkas wajib (formulir pendaftaran, laporan TA, transkrip, surat bebas pinjam, foto, dan lainnya); berkas yang terlalu besar boleh berupa tautan Google Drive.` };
@@ -1174,7 +1180,7 @@ function halamanSaya(){
     ${htmlSemua}
     <h2>${esc(J.label)}${p.jenis === 'yudisium' ? (d.judul ? ': ' + esc(d.judul) : '') : ': ' + esc(judulPengajuan(p))}</h2>
     <div>Status: <span class="status">${esc(labelStatus(p))}</span> · ${esc(p.nama)} (${esc(p.nim)})
-      ${J.tanpaPembimbing ? '' : (p.jenis === 'kabar' ? '· dosen pendamping ' : '· pembimbing ') + esc(namaPembimbing(p) || '—')}</div>
+      ${tanpaPembimbing(p) ? '' : (p.jenis === 'kabar' ? '· dosen pendamping ' : '· pembimbing ') + esc(namaPembimbing(p) || '—')}</div>
     ${TOKEN ? '<div id="nilaiLayanan"></div>' : ''}
     ${p.jenis === 'ta' && KEM ? htmlKemajuan() : ''}
     ${p.jenis === 'ta' && KEM && TOKEN ? '<div id="taUbah"></div>' : ''}
@@ -1249,7 +1255,7 @@ function halamanSaya(){
     ${SEMKP?.berlaku && p.jenis === 'kp' ? htmlSeminarMhs() : ''}
     ${DISP && p.jenis === 'kp' ? htmlDispensasi() : ''}
     <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
-    ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
+    ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p), _pbTA: p.jenis === 'surat' ? p.penetapan_ta?.pembimbing : '' }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
       ${sus === 'selesai' ? '<p class="ket">Isian ini ikut tersimpan saat Anda menekan <b>Kirim laporan selesai</b> di atas.</p>'
         : p.jenis === 'yudisium' && PERIODE_YUD ? '<p class="ket">Berkas yudisium <b>tidak perlu dikirim</b>: begitu berkas diunggah, admin prodi langsung memeriksanya satu per satu. Isian terkunci setelah berkas pertama diunggah.</p>'

@@ -17,6 +17,10 @@ const simpan = () => { try { localStorage[KDB] = JSON.stringify(DB); } catch (e)
 // 238: Koordinator (jabatan, bukan peran admin) aktif dan sudah menunggu > 7 hari = boleh menggantikan pembimbing.
 const penggantiBoleh = (saya, jabatan, sejak) => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === jabatan && !k.selesai)
   && Date.parse(sejak || '') <= Date.now() - 7 * 864e5;
+// 303 (sama dengan izin_pembimbing): pembimbing 1 TA yang sudah disahkan, atau pilihan mahasiswa; surat lain tanpa pembimbing.
+const izinPembimbing = (nim, d, pilihan) => d?.jenis_surat !== 'izin_penelitian' ? null
+  : (DB.pengajuan_mahasiswa || []).filter(o => o.nim === nim && o.jenis === 'ta' && o.data?.tahap_ta === 'penetapan_pembimbing' && o.status === 'disetujui' && o.pembimbing_id)
+    .sort((x, y) => String(y.diperbarui).localeCompare(String(x.diperbarui)))[0]?.pembimbing_id || pilihan || null;
 const email = () => (LATIHAN ? 'tamu' : localStorage.mockSaya || 'tamu');
 window.__DB = () => DB;
 // 110: pasangan KK berdekatan untuk pembimbing TA (sama dengan isi awal ta_kk_dekat di patch 110).
@@ -764,6 +768,12 @@ function pmRpc(nama, a){
       if (!penggantiBoleh(saya, p.jenis === 'ta' ? 'koordinator_ta' : 'koordinator_kp', rw.at(-1) || p.dibuat))
         return pmGagal(`Tahap pembimbing diputuskan dosen pembimbing. Koordinator ${p.jenis.toUpperCase()} dapat menggantikan setelah 7 hari menunggu.`);
     }
+    // 303: izin penelitian (surat) disetujui dosen pembimbing; Kaprodi menggantikan setelah 7 hari.
+    if (p.status === 'pembimbing' && p.jenis === 'surat' && p.pembimbing_id !== saya.id) {
+      const rw = (DB.pengajuan_riwayat || []).filter(r => r.pengajuan_id === p.id && r.status === 'pembimbing').map(r => r.waktu).sort();
+      if (!penggantiBoleh(saya, 'kaprodi', rw.at(-1) || p.dibuat))
+        return pmGagal('Izin penelitian disetujui dosen pembimbing dulu. Kaprodi dapat menggantikan setelah 7 hari menunggu.');
+    }
     // 231: cuti/undur diri (aturan layanan_akademik_jaga): setujui hanya dosen wali itu lalu Kaprodi aktif; tidak atas nama.
     if (['cuti', 'undur_diri'].includes(p.jenis)) {
       const kap = (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
@@ -1448,7 +1458,7 @@ function pmRpc(nama, a){
         return pmGagal('Isian sudah tercetak di formulir bertanda tangan yang Anda unggah. Buang formulir itu dulu, ubah isian, lalu unduh, cetak, dan unggah ulang.');
       for (const k of ['stempel_wali', 'stempel_kaprodi', 'kode_verifikasi']) if (p.data?.[k]) d[k] = p.data[k];
     }
-    Object.assign(p, { nama: a.p_nama, pembimbing_id: a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); pmTandaiSipil(p); simpan(); return { data: 'ok', error: null };
+    Object.assign(p, { nama: a.p_nama, pembimbing_id: p.jenis === 'surat' ? izinPembimbing(p.nim, d, a.p_pembimbing) : a.p_pembimbing, data: d, diperbarui: new Date().toISOString() }); pmTandaiSipil(p); simpan(); return { data: 'ok', error: null };
   }
   // 122: tautan Google Drive untuk berkas yudisium yang terlalu besar.
   if (nama === 'mhs_tautan_berkas') {
@@ -1515,6 +1525,13 @@ function pmRpc(nama, a){
         'yud_bebas_alat_lab', 'yud_foto_warna', 'yud_foto_bw', 'yud_bebas_fasilitas', 'yud_bebas_plagiasi', 'yud_form_fpi', 'yud_artikel'].filter(k => !ada.has(k));
       if (kurang.length) return pmGagal('Berkas wajib belum lengkap: ' + kurang.join(', ') + '.');
     }
+    // 303: izin penelitian ke dosen pembimbing dulu (pembimbing TA yang sudah disahkan, atau pilihan mahasiswa).
+    if (p.jenis === 'surat' && p.data?.jenis_surat === 'izin_penelitian') {
+      p.pembimbing_id = izinPembimbing(p.nim, p.data, p.pembimbing_id);
+      if (!p.pembimbing_id) return pmGagal('Pilih dosen pembimbing yang menyetujui penelitian ini, lalu simpan (muat ulang halaman bila pilihannya belum tampil).');
+      p.status = 'pembimbing'; p.diperbarui = new Date().toISOString(); pmRiwayat(p, 'pembimbing', 'mahasiswa'); simpan();
+      return { data: 'pembimbing', error: null };
+    }
     const ke = ['surat', 'kp', 'yudisium'].includes(p.jenis) || aju ? 'admin' : 'pembimbing';
     p.status = ke; p.diperbarui = new Date().toISOString(); pmRiwayat(p, ke, 'mahasiswa'); simpan();
     return { data: ke, error: null };
@@ -1554,7 +1571,7 @@ function pmAppsScript(q){
       return { ok: false, error: 'NIM ini masih punya KP yang dalam proses; satu mahasiswa hanya satu KP aktif. Bila surat pengantar ditolak instansi, buka tautan pengajuan itu dan laporkan di "Jawaban instansi" (ditolak); sesudah itu pengajuan baru bisa dibuat. Tautan hilang? Minta tautan baru.' };
     if (q.jenis === 'ta') { const tolak = taKembarCoba(q.nim, q.data?.tahap_ta); if (tolak) return { ok: false, error: tolak }; }   // 286
     const t = 'tokencoba' + baru() + 'x'.repeat(30), p = { id: baru(), jenis: q.jenis, nim: q.nim, nama: q.nama, email: q.nim + '@student.contoh.ac.id',
-      pembimbing_id: q.pembimbing_id, data: q.data, status: 'draf', token: t, dibuat: new Date().toISOString(), diperbarui: new Date().toISOString() };
+      pembimbing_id: q.jenis === 'surat' ? izinPembimbing(q.nim, q.data, q.pembimbing_id) : q.pembimbing_id, data: q.data, status: 'draf', token: t, dibuat: new Date().toISOString(), diperbarui: new Date().toISOString() };
     pmTandaiSipil(p); PM().push(p); pmRiwayat(p, 'draf', 'mahasiswa'); simpan();
     console.log('[coba] tautan pengajuan: ' + new URL('pengajuan.html#t=' + t, location.href).href);
     emailCoba(p.email, [[`${p.jenis.toUpperCase()}: ${p.data?.instansi || p.data?.nama_kegiatan || p.data?.judul || 'pengajuan baru'}`, t]]);

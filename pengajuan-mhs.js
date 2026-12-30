@@ -7,7 +7,8 @@ export const JENIS = {
         berkas: ['surat_permohonan', 'surat_balasan', 'laporan_kp', 'surat_selesai', 'logbook', 'foto', 'lainnya'] },
   lomba: { label: 'Laporan lomba', singkat: 'Lomba', wajib: 'laporan_lomba',
            berkas: ['laporan_lomba', 'sertifikat', 'surat_tugas', 'foto', 'lainnya'] },
-  // Surat ditandatangani Kaprodi (93-patch-pengajuan-surat.sql): tanpa pembimbing, tanpa berkas wajib.
+  // Surat ditandatangani Kaprodi (93-patch-pengajuan-surat.sql): tanpa pembimbing, tanpa berkas wajib. Kecuali izin
+  // penelitian (303, pemilik 2026-12-30): dosen pembimbing menyetujui dulu (lihat izinPenelitian, tanpaPembimbing).
   surat: { label: 'Permohonan surat', singkat: 'Surat', wajib: null, tanpaPembimbing: true, berkas: ['lainnya'] },
   // Seminar/sidang TA (94-patch-jadwal-ta.sql): pembimbing 1 memeriksa kesiapan, admin menjadwalkan.
   ta: { label: 'Seminar/sidang TA', singkat: 'TA', wajib: 'naskah_ta', berkas: ['naskah_ta', 'lainnya'] },
@@ -27,6 +28,10 @@ export const JENIS = {
   undur_diri: { label: 'Pengunduran diri', singkat: 'Undur diri', wajib: null, tanpaPembimbing: true, berkas: ['formulir_ttd', 'lainnya'] },
 };
 export const LAYANAN_AKADEMIK = ['cuti', 'undur_diri'];
+/** 303: permohonan surat izin penelitian/survei: dosen pembimbing menyetujui dulu, lalu admin prodi. */
+export const izinPenelitian = p => p?.jenis === 'surat' && p?.data?.jenis_surat === 'izin_penelitian';
+/** Pengajuan yang memang tanpa pembimbing; izin penelitian dari sebelum patch 303 (tanpa dosen) juga. */
+export const tanpaPembimbing = p => !!JENIS[p?.jenis]?.tanpaPembimbing && !(izinPenelitian(p) && p?.pembimbing_id);
 /** 253: berkas formulir bertanda tangan (PDF pindaian) sebuah pengajuan cuti/undur diri, atau null. */
 export const formulirTtd = p => (p?.berkas || p?.pengajuan_berkas || []).find(b => b.jenis === 'formulir_ttd') || null;
 export const SEMESTER_GG = [['Ganjil', 'Ganjil'], ['Genap', 'Genap']];
@@ -197,6 +202,7 @@ export const JENIS_SURAT_LAMA = [['aktif_kuliah', 'Surat keterangan aktif kuliah
 export const JENIS_SURAT = [['izin_penelitian', 'Surat izin penelitian/survei'],
                             ['rekomendasi', 'Surat rekomendasi']];
 export const NAMA_TAHAP_SURAT = ['Isi permohonan', 'Dikirim ke prodi', 'Diproses admin prodi', 'Surat terbit'];
+export const NAMA_TAHAP_IZIN = ['Isi permohonan', 'Disetujui dosen pembimbing', 'Diproses admin prodi', 'Surat terbit'];   // 303
 
 export const LABEL_BERKAS = {
   surat_permohonan: 'Surat permohonan KP', surat_balasan: 'Surat balasan instansi', laporan_kp: 'Laporan KP',
@@ -281,7 +287,7 @@ export function labelStatus(p){
     disetujui: 'Disetujui; formulir ber-QR siap' }[p.status] || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'undur_diri') return { admin: 'Menunggu Kaprodi', disetujui: 'Diketahui Kaprodi; surat ber-QR siap' }[p.status]
     || LABEL_STATUS[p.status] || p.status;
-  if (p.jenis === 'surat') return { admin: 'Diproses admin prodi', disetujui: 'Surat terbit' }[p.status] || LABEL_STATUS[p.status] || p.status;
+  if (p.jenis === 'surat') return { pembimbing: 'Menunggu persetujuan dosen pembimbing', admin: 'Diproses admin prodi', disetujui: 'Surat terbit' }[p.status] || LABEL_STATUS[p.status] || p.status;
   if (p.jenis === 'yudisium') return { admin: 'Diperiksa admin prodi', disetujui: 'Berkas lengkap; disahkan admin prodi' }[p.status]
     || LABEL_STATUS[p.status] || p.status;
   if (penetapanTA(p)) return { pembimbing: 'Diperiksa koordinator TA', admin: 'Diperiksa koordinator TA',
@@ -308,7 +314,7 @@ export function labelStatus(p){
 // Jalur satu tahap KP (atau lomba): status dan riwayat tahap itu saja. Riwayat tanpa tahap = pengajuan (patch 90).
 export function jalurTahap(p, tahap = 'pengajuan'){
   const r = (p.riwayat || p.pengajuan_riwayat || []).filter(x => (x.tahap || 'pengajuan') === tahap);
-  if (tahap === 'pengajuan') return jalur(p.tahap === 'selesai' ? 'disetujui' : p.status, r, p.jenis === 'surat' ? NAMA_TAHAP_SURAT : p.jenis === 'ta' ? (penetapanTA(p) ? NAMA_TAHAP_PEMBIMBING_TA : NAMA_TAHAP_TA) : p.jenis === 'kp' ? NAMA_TAHAP_KP : p.jenis === 'lomba' ? NAMA_TAHAP_LOMBA : p.jenis === 'yudisium' ? NAMA_TAHAP_YUDISIUM : p.jenis === 'kabar' ? NAMA_TAHAP_KABAR
+  if (tahap === 'pengajuan') return jalur(p.tahap === 'selesai' ? 'disetujui' : p.status, r, p.jenis === 'surat' ? (tanpaPembimbing(p) ? NAMA_TAHAP_SURAT : NAMA_TAHAP_IZIN) : p.jenis === 'ta' ? (penetapanTA(p) ? NAMA_TAHAP_PEMBIMBING_TA : NAMA_TAHAP_TA) : p.jenis === 'kp' ? NAMA_TAHAP_KP : p.jenis === 'lomba' ? NAMA_TAHAP_LOMBA : p.jenis === 'yudisium' ? NAMA_TAHAP_YUDISIUM : p.jenis === 'kabar' ? NAMA_TAHAP_KABAR
     : p.jenis === 'cuti' ? NAMA_TAHAP_CUTI : p.jenis === 'undur_diri' ? NAMA_TAHAP_UNDUR : null);
   return jalur(p.tahap === 'selesai' ? p.status : 'draf', r, NAMA_TAHAP_SELESAI);
 }
@@ -403,7 +409,7 @@ export const namaPembimbing = p => [p?.pembimbing || teksPbLain(p?.data?.pembimb
   p?.pembimbing_2 || teksPb2Luar(p?.data)].filter(Boolean).join(', ');
 
 // Pemeriksaan isian di peramban (basis data memeriksa lagi). Hasil: daftar pesan; kosong = lengkap.
-export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
+export function periksaIsian(jenis, { nim, nama, pembimbing, pbTetap = false, data = {} }){
   const g = [];
   if (nim !== undefined && !/^\d{6,15}$/.test(String(nim).trim())) g.push('NIM harus angka 6–15 digit.');
   if (String(nama || '').trim().length < 2) g.push('Isi nama lengkap.');
@@ -463,6 +469,8 @@ export function periksaIsian(jenis, { nim, nama, pembimbing, data = {} }){
     if (String(data.keperluan || '').trim().length < 5) g.push('Tulis keperluan surat.');
     if (['izin_penelitian', 'rekomendasi'].includes(data.jenis_surat) && !String(data.tujuan_surat || '').trim()) g.push('Tulis tujuan surat (kepada siapa).');
     if (data.jenis_surat === 'izin_penelitian' && !String(data.judul_penelitian || '').trim()) g.push('Tulis judul penelitian.');
+    // 303: pbTetap = pembimbing TA sudah disahkan, terisi dari basis data.
+    if (data.jenis_surat === 'izin_penelitian' && !pembimbing && !pbTetap) g.push('Pilih dosen pembimbing yang menyetujui penelitian ini.');
   }
   return g;
 }
