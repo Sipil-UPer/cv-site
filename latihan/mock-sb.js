@@ -1930,6 +1930,7 @@ const sekprodiCoba = s => !!s && (DB.koordinator || []).some(k => k.dosen_id ===
 const pdKelola = s => pdPenuh(s) || sekprodiCoba(s);
 // 305 (kelas_terkunci): sebab kelas tidak boleh dihapus; null = boleh.
 const kelasTerkunci = k => (DB.kelas_pertemuan || []).some(p => p.kelas_id === k.id) ? 'jurnal perkuliahannya sudah terisi'
+  : (DB.kelas_batal || []).some(b => b.kelas_id === k.id) ? 'ada catatan pertemuan batal di jurnal perkuliahannya'   // 306
   : (DB.jadwal_kuliah || []).some(j => j.kelas_id === k.id) && (DB.jadwal_kuliah_sah || []).some(s => s.tahun_akademik === k.tahun_akademik && s.semester === k.semester)
     ? 'jadwalnya sudah disahkan; Kaprodi perlu membuka kembali pengesahan jadwal dulu' : null;
 const pdBaca = r => { const s = ttdSaya(); return !!r && !!s && (pdKelola(s) || r.diajukan_oleh === s.id || (!['draf', 'dibatalkan'].includes(r.status)
@@ -2098,7 +2099,8 @@ function konfirmasiRpc(nama, a){
   }
   if (nama === 'konfirmasi_butir_perlu') {
     const b = kfButir(a.p_butir); if (!b) return gagal('Baris tidak ditemukan.');
-    b.perlu = a.p_perlu !== false; if (!b.perlu) DB.konfirmasi_jawaban = DB.konfirmasi_jawaban.filter(j => j.butir_id !== b.id); return ok(null);
+    if (a.p_perlu === false && DB.konfirmasi_jawaban.some(j => j.butir_id === b.id)) return gagal('Baris ini sudah dijawab dosen, jadi tidak bisa dijadikan informasi.');   // 306
+    b.perlu = a.p_perlu !== false; return ok(null);
   }
   if (nama === 'konfirmasi_pengawas_atur') {   // 295
     const b = kfButir(a.p_butir), v = String(a.p_pengawas || '').replace(/\s+/g, ' ').trim(); if (!b) return gagal('Baris tidak ditemukan.');
@@ -2113,7 +2115,7 @@ function konfirmasiRpc(nama, a){
   if (nama === 'konfirmasi_tujuan_atur') {
     const b = kfButir(a.p_butir); if (!b) return gagal('Baris tidak ditemukan.');
     const ids = (a.p_dosen || []).map(d => d.id);
-    DB.konfirmasi_jawaban = DB.konfirmasi_jawaban.filter(j => j.butir_id !== b.id || ids.includes(j.dosen_id));
+    if (DB.konfirmasi_jawaban.some(j => j.butir_id === b.id && !ids.includes(j.dosen_id))) return gagal('Dosen yang sudah menjawab tidak bisa dilepas dari baris ini.');   // 306
     DB.konfirmasi_tujuan = DB.konfirmasi_tujuan.filter(t => t.butir_id !== b.id || ids.includes(t.dosen_id));
     for (const d of a.p_dosen || []) if (aktif(d.id) && !DB.konfirmasi_tujuan.some(t => t.butir_id === b.id && t.dosen_id === d.id)) DB.konfirmasi_tujuan.push({ butir_id: b.id, dosen_id: d.id, alasan: d.alasan || 'pilihan' });
     return ok(null);

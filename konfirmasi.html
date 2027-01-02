@@ -378,7 +378,7 @@ function barisButir(k, b, mode, saya){
   const st = statusButir(b, TUJUAN, JAWAB), ts = TUJUAN.filter(t => t.butir_id === b.id);
   const label = { informasi: 'Informasi', tanpa: 'Tanpa dosen', belum: 'Menunggu', sesuai: 'Sesuai', ubah: 'Perlu perubahan' }[st];
   const sel = `<td><span class="tanda ${st === 'belum' ? 'perlu' : st}">${label}</span>${KELOLA && mode === 'kelola'
-    ? `<br><label class="ket"><input type="checkbox" data-ubahperlu="${b.id}"${b.perlu !== false ? ' checked' : ''}> perlu</label>` : ''}</td>`;
+    ? `<br><label class="ket"><input type="checkbox" data-ubahperlu="${b.id}"${b.perlu !== false ? ' checked' : ''}${b.perlu !== false && JAWAB.some(j => j.butir_id === b.id) ? ' disabled title="Sudah dijawab dosen, jadi tidak bisa dijadikan informasi"' : ''}> perlu</label>` : ''}</td>`;
   const iPw = (k.kolom || []).findIndex(c => /pengawas/i.test(c));
   const sel2 = isiAkhir(k, b).map((v, i) => (i === iPw ? `<td data-selpw="${b.id}">${selPengawas(k, b)}</td>` : `<td>${esc(v)}</td>`)).join('');
   let akhir = '';
@@ -392,7 +392,7 @@ function barisButir(k, b, mode, saya){
   } else {
     akhir = `<td>${ts.map(t => { const j = JAWAB.find(x => x.butir_id === b.id && x.dosen_id === t.dosen_id);
       const kls = b.perlu === false ? '' : j ? j.status : 'belum';
-      return `<span class="chip ${kls}" title="${esc(ALASAN[t.alasan])}">${esc(nama(t.dosen_id))}${mode === 'kelola' && b.perlu !== false ? `: ${j ? esc(JAWABAN[j.status]) : 'belum'}` : ''}${mode === 'kelola'
+      return `<span class="chip ${kls}" title="${esc(ALASAN[t.alasan])}">${esc(nama(t.dosen_id))}${mode === 'kelola' && b.perlu !== false ? `: ${j ? esc(JAWABAN[j.status]) : 'belum'}` : ''}${mode === 'kelola' && !j   /* 306: dosen yang sudah menjawab tidak dilepas */
         ? `<button type="button" data-lepastujuan="${b.id}:${esc(t.dosen_id)}" aria-label="Lepas ${esc(nama(t.dosen_id))}">×</button>` : ''}</span>${j?.catatan && mode === 'kelola' ? `<div class="catatan">${esc(j.catatan)}</div>` : ''}`; }).join('')}
       ${mode === 'kelola' ? `<select data-tambahtujuan="${b.id}" aria-label="Tambah dosen"><option value="">+ dosen</option>${pilihanDosen(DOSEN, []).filter(d => !ts.some(t => t.dosen_id === d.id)).map(d => `<option value="${esc(d.id)}">${esc(d.nama_gelar || d.nama)}</option>`).join('')}</select>` : ''}</td>`;
   }
@@ -539,11 +539,12 @@ function pasang(){
     if (!confirm(`Hapus permintaan "${k.judul}" beserta lampirannya? Tidak bisa dibatalkan.`)) return;
     await ulang(async () => { await appsScript({ kind: 'konfirmasi_hapus', token: await sesi(), id: k.id }); }, `mK_${k.id}`); }; });
   q('[data-ubahperlu]').forEach(c => { c.onchange = () => { const k = kOf(c);
-    if (!c.checked && !confirm('Jadikan baris ini informasi saja? Jawaban dosen untuk baris ini dihapus.')) { c.checked = true; return; }
-    ulang(() => rpc('konfirmasi_butir_perlu', { p_butir: +c.dataset.ubahperlu, p_perlu: c.checked }), `mK_${k.id}`); }; });
+    if (!c.checked && !confirm('Jadikan baris ini informasi saja? Dosen tidak perlu menjawabnya.')) { c.checked = true; return; }
+    const perlu = c.checked;   // 306: ditolak (baru saja dijawab) = centang kembali seperti semula
+    ulang(() => rpc('konfirmasi_butir_perlu', { p_butir: +c.dataset.ubahperlu, p_perlu: perlu }).catch(x => { c.checked = !perlu; throw x; }), `mK_${k.id}`); }; });
   const aturTujuan = (butir, ids) => TUJUAN.filter(t => t.butir_id === butir && ids.includes(t.dosen_id)).map(t => ({ id: t.dosen_id, alasan: t.alasan }));
   q('[data-lepastujuan]').forEach(b => { b.onclick = () => { const [bid, id] = b.dataset.lepastujuan.split(':'), k = kOf(b);
-    if (!confirm(`Lepas ${nama(id)} dari baris ini? Jawabannya untuk baris ini ikut terhapus.`)) return;
+    if (!confirm(`Lepas ${nama(id)} dari baris ini?`)) return;
     const sisa = TUJUAN.filter(t => t.butir_id === +bid && t.dosen_id !== id).map(t => t.dosen_id);
     ulang(() => rpc('konfirmasi_tujuan_atur', { p_butir: +bid, p_dosen: aturTujuan(+bid, sisa) }), `mK_${k.id}`); }; });
   q('[data-tambahtujuan]').forEach(s => { s.onchange = () => { if (!s.value) return; const bid = +s.dataset.tambahtujuan, k = kOf(s);

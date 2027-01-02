@@ -458,7 +458,7 @@ async function impor(){
   const ganti = $('iGanti').checked && !galat.length;   // 305: ada baris gagal = tidak menghapus apa pun
   if ($('iGanti').checked && galat.length) galat.push('Tidak ada kelas yang dihapus karena ada baris yang gagal; perbaiki berkasnya lalu impor ulang.');
   if (!baris.length) { $('iGalat').innerHTML = galat.length ? `<ul class="galat">${galat.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''; return tulis('mKelas', 'galat', 'Tidak ada baris yang bisa diimpor.'); }
-  if (ganti && !confirm(`Kelas ${PERIODE.sm} ${PERIODE.ta} yang tidak ada di berkas akan dihapus, kecuali yang jadwalnya sudah disahkan atau jurnalnya sudah terisi. Lanjutkan?`)) return;
+  if (ganti && !confirm(`Kelas ${PERIODE.sm} ${PERIODE.ta} yang tidak ada di berkas akan dihapus, kecuali yang jadwalnya sudah disahkan atau jurnalnya sudah terisi (termasuk catatan pertemuan batal). Lanjutkan?`)) return;
   $('iImpor').disabled = true;
   const { data, error } = await sb.rpc('kelas_impor', { p_ta: PERIODE.ta, p_semester: PERIODE.sm, p_baris: baris, p_ganti: ganti });
   if (error) { $('iImpor').disabled = false; return tulis('mKelas', 'galat', error.message); }
