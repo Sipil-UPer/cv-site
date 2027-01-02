@@ -51,11 +51,11 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="hapus-berkas.js?v=1276c38c">
 <link rel="modulepreload" href="pustaka-dokumen.js?v=63580dd8">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="surat.js?v=1b732445">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="karier.js?v=2e811355">
@@ -67,7 +67,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="sidik-berkas.js?v=df37d0b5">
 <link rel="modulepreload" href="rencana-bukti.js?v=6ca842ca">
 <link rel="modulepreload" href="tautan-privat.js?v=a1c94639">
@@ -110,11 +110,11 @@ addEventListener('error', function (e) {
 // sendiri (tanpa a.n.); nomor dari pola per jenis diberikan saat disahkan; Word ber-QR ke verifikasi-surat.html.
 // Dosen melihat surat yang menyebut dirinya. Logika murni: surat.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { lepasBerkasSk } from './hapus-berkas.js?v=1276c38c';
 import { unggahKePustaka } from './pustaka-dokumen.js?v=63580dd8';
-import { punya } from './koordinator.js?v=462902c1';
+import { punya, pengelolaSemester } from './koordinator.js?v=2bbd386b';
 import { STATUS_SURAT, PENANDATANGAN, PENANDA_POLA, galatPola, nomorBerikut, hariIniWIB, buatSurat, namaBerkasSurat, urlVerifikasi, rekapSurat, tglPanjang,
   skDosen, saringSk, tautanSister, tahunAkademikSurat, KATEGORI_SK, ringkasRincian, cariSkSemua,
   namaDosenDariTeks, bacaTeksPdf, templatLampiran, bacaLampiranExcel, teksRingkas, nomorSkDariTeks,
@@ -135,7 +135,8 @@ let MODE = 'unggah';   // formulir: 'unggah' surat/SK yang sudah jadi (bawaan, p
 let TIM = null;       // pemilih peran ketua/sekretaris/anggota di formulir (pemilik 2026-12-17)
 let SARING = { tahun: String(TH), jenis: '', status: '', cari: '' }, SARING_SAYA = { ta: '', jenis: '', cari: '', kategori: '', semester: '' }, SARING_CARI = { ta: '', semester: '', kategori: '', cari: '' };
 const ADMIN = () => SAYA?.peran === 'admin';
-const KELOLA = () => ADMIN() || punya(SAYA, 'kaprodi');
+const KELOLA = () => pengelolaSemester(SAYA);   // 304: Sekretaris Prodi menyusun dan mengajukan
+const PENUH = () => ADMIN() || punya(SAYA, 'kaprodi');   // 304: membatalkan surat yang disahkan, menghapus arsip (surat_kelola_penuh)
 const TANDA = () => ({ kaprodi: punya(SAYA, 'kaprodi'), dekan: punya(SAYA, 'dekan') });
 const BACA_SEMUA = () => KELOLA() || punya(SAYA, 'dekan') || SAYA?.peran === 'pimpinan';
 const jenisDari = k => JENIS.find(j => j.kode === k) || { kode: k, nama: k, penandatangan: 'kaprodi' };
@@ -214,7 +215,7 @@ function htmlTanda(){
   const t = TANDA(), xs = SURAT.filter(s => s.status === 'diajukan' && t[s.penandatangan || jenisDari(s.jenis).penandatangan]);
   if (!t.kaprodi && !t.dekan) return '';
   return `<section class="kartu" id="tanda"><h2>Menunggu tanda tangan Anda</h2>
-    <p class="ket">${t.dekan ? 'SK prodi' : ''}${t.dekan && t.kaprodi ? ' dan ' : ''}${t.kaprodi ? 'surat prodi' : ''} yang diajukan admin atau Kaprodi.
+    <p class="ket">${t.dekan ? 'SK prodi' : ''}${t.dekan && t.kaprodi ? ' dan ' : ''}${t.kaprodi ? 'surat prodi' : ''} yang diajukan admin, Kaprodi, atau Sekretaris Prodi.
       <b>Sahkan</b> memberi nomor otomatis, tanggal hari ini, dan kode QR verifikasi; isi tidak bisa diubah lagi (bila keliru: batalkan, lalu buat surat baru).
       Pengesahan tidak bisa diwakilkan.</p>
     ${xs.length ? xs.map(s => `<div class="tanda">
@@ -242,7 +243,7 @@ function htmlForm(){
   const adaBerkas = UBAH && arsip && x.arsip_url;
   const htmlBukti = adaBerkas ? `<div class="lebar" id="fBukti"><b>Berkas sekarang</b>
         <div class="alat" style="margin:4px 0"><a class="b kecil" href="${esc(x.arsip_url)}" target="_blank" rel="noopener">Buka</a>
-          <button type="button" class="b kecil bahaya" id="bHapusBukti">Hapus berkas</button><span class="pesan" id="mBukti" role="status"></span></div></div>` : '';
+          ${PENUH() ? '<button type="button" class="b kecil bahaya" id="bHapusBukti">Hapus berkas</button>' : ''}<span class="pesan" id="mBukti" role="status"></span></div></div>` : '';
   const htmlArsip = `<div class="lebar form" id="fArsipIsi" style="${arsip || UNGGAH_JADI ? '' : 'display:none'}">
         ${htmlBukti}
         ${BOLEH_UNGGAH() ? `<label class="lebar">${adaBerkas ? '<b>Ganti dengan PDF baru</b> (isian dan peran yang sudah ada tidak ditimpa)' : UNGGAH_JADI ? '<b>Berkas PDF</b> (nomor, tanggal, nama dosen, dan perannya dibaca dari sini)' : 'Unggah PDF bertanda tangan'}
@@ -387,9 +388,10 @@ function aksiAgenda(s){
     b.push(`<a class="b kecil" href="verifikasi-surat.html?k=${esc(s.kode_verifikasi)}" target="_blank" rel="noopener">Verifikasi</a>`);
     if (k) b.push(`<button type="button" class="b kecil" data-berkas="${s.id}">Berkas akhir</button>`);
     if (k) b.push(`<button type="button" class="b kecil" data-meta="${s.id}">Kategori</button>`);
-    if (k || TANDA()[s.penandatangan]) b.push(`<button type="button" class="b kecil bahaya" data-batal="${s.id}">Batalkan</button>`);
+    if (PENUH() || TANDA()[s.penandatangan]) b.push(`<button type="button" class="b kecil bahaya" data-batal="${s.id}">Batalkan</button>`);
   }
-  if (s.status === 'arsip' && k) b.push(`<button type="button" class="b kecil" data-ubah="${s.id}">Ubah</button>`, `<button type="button" class="b kecil bahaya" data-hapus="${s.id}">Hapus</button>`);
+  if (s.status === 'arsip' && k) b.push(`<button type="button" class="b kecil" data-ubah="${s.id}">Ubah</button>`);
+  if (s.status === 'arsip' && PENUH()) b.push(`<button type="button" class="b kecil bahaya" data-hapus="${s.id}">Hapus</button>`);
   b.push(`<button type="button" class="b kecil" data-jejak="${s.id}">Riwayat</button>`);
   return b.join(' ');
 }

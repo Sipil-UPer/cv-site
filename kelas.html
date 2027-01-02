@@ -52,8 +52,8 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="menu.js?v=815a6427">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="kelas.js?v=213aa5a3">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -62,7 +62,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -95,8 +95,8 @@ addEventListener('error', function (e) {
 // beberapa kelas, team teaching = satu koordinator + anggota), manual atau impor CSV; ekspor CSV untuk optimasi jadwal di luar
 // situs; salin ke daftar kelas nilai CPL. Admin dan Kaprodi aktif menyusun; dosen lain membaca. Logika: kelas.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
-import { punya } from './koordinator.js?v=462902c1';
+import { gerbang } from './menu.js?v=815a6427';
+import { pengelolaSemester } from './koordinator.js?v=2bbd386b';
 import { semesterKini, tsDariTA } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { mkDitawarkan, usulanKelasAwal, tanpaDosenBoleh, csvKelas, bacaCsvKelas, rekapBeban, csvBeban, KELOMPOK_LUAR, golonganDosen, tandaGolongan,
   kelompokPilihan, cekDosenLuar, rekapGolonganTA, csvGolongan, usulNamaKelas, rapikanNamaKelas } from './kelas.js?v=213aa5a3';
@@ -107,7 +107,7 @@ const baca = q => q.then(r => r.error ? [] : (r.data || []), () => []);
 let BIMBINGAN = [], ADA_BIMBINGAN = true;   // beban_bimbingan(TS), 109
 let KELAS_TA = [], KD_TA = [], MANUAL_TA = [], DOSEN_SEMUA = [];   // rekap DTPS/DT/DTT setahun (Ganjil + Genap)
 let SAYA = null, MK = [], DOSEN = [], KELAS = [], KD = [], ADA = true, PERIODE = null, KUR = '', CARI = '', F_SAYA = false, DRAF = null;
-const PENGATUR = () => SAYA?.peran === 'admin' || punya(SAYA, 'kaprodi');
+const PENGATUR = () => pengelolaSemester(SAYA);   // 304: juga Sekretaris Prodi
 // Kode nama kelas (config.js, pemilik 2026-11-28): CV1, CV1A, CV1B; kosong = A, B.
 const KODE = () => String(window.KODE_KELAS || '');
 const namaD = id => { const d = DOSEN.find(x => x.id === id); return d ? (d.nama_gelar || d.nama) : '?'; };
@@ -181,7 +181,7 @@ function gambar(){
       <label class="ket"><input type="checkbox" id="fSaya"${F_SAYA ? ' checked' : ''}> Hanya kelas saya</label></div>
     <p class="ket">Satu mata kuliah boleh dibagi beberapa kelas. Tiap kelas punya dosen pengampu; untuk team teaching tetapkan satu
       <b>koordinator kelas</b> (ditandai K) dan anggota. MK yang tampil: MK ${esc(KUR)} semester ${PERIODE.sm === 'Ganjil' ? 'ganjil' : 'genap'} ditambah MK pilihan.
-      Jam, hari, dan ruang diisi kemudian (penyusunan jadwal). ${PENGATUR() ? '' : 'Kelas disusun admin dan Kaprodi; Anda hanya melihat.'}</p>
+      Jam, hari, dan ruang diisi kemudian (penyusunan jadwal). ${PENGATUR() ? '' : 'Kelas disusun admin, Kaprodi, dan Sekretaris Prodi; Anda hanya melihat.'}</p>
     <div class="ringkas"><div><b>${tawar.length}</b><span>MK ditawarkan</span></div><div><b>${kelasKur.length}</b><span>kelas</span></div>
       <div><b>${belum}</b><span>MK belum ada kelas</span></div><div><b>${tim}</b><span>kelas team teaching</span></div></div>
     ${tanpaKoor ? `<p class="periksa">${tanpaKoor} kelas belum punya koordinator.</p>` : ''}

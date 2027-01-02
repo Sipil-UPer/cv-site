@@ -53,7 +53,7 @@
   .qr code{word-break:break-all;font-size:12px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="rapat.js?v=c983b1ba">
@@ -62,13 +62,13 @@
 <link rel="modulepreload" href="cari-waktu.js?v=364e326c">
 <link rel="modulepreload" href="hari-libur.js?v=471c2bba">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="masa-berlaku.js?v=f752e66d">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
@@ -109,7 +109,7 @@ addEventListener('error', function (e) {
 // masuk Pengingat dan Monitoring. Notulen Word disusun di peramban; admin mengunggah notulen
 // bertanda tangan ke pustaka dan menautkannya sebagai bukti butir/unsur.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { jam24, aturJam } from './pilih-jadwal.js?v=29ce1845';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
 import { JENIS_RAPAT, jenisRapat, STATUS_TINDAK, tanggalPanjang, waktuRapat, tokenBaru, tindakTerbuka, saranBukti, buatNotulen,
@@ -478,7 +478,7 @@ async function cariWaktu(){
       <td>${x.n ? `<span class="lewat">${x.n} dari ${peserta.length} tidak bisa</span>${data.nama && x.dosen?.length ? `<br><small class="ket">${esc(nama(x.dosen))}</small>` : ''}`
         : `<b>Semua ${peserta.length} bisa</b>`}</td>
       <td><button type="button" class="b" data-cw="${i}">Pakai</button></td></tr>`).join('')}</tbody></table></div>
-    ${data.nama ? '' : '<p class="ket">Nama yang tidak bisa hanya terlihat admin, Kaprodi, serta koordinator TA dan KP.</p>'}`
+    ${data.nama ? '' : '<p class="ket">Nama yang tidak bisa hanya terlihat admin, Kaprodi, Sekretaris Prodi, serta koordinator TA dan KP.</p>'}`
     : '<p class="kosong">Tidak ada jam yang cukup untuk durasi itu pada rentang tanggal ini.</p>';
   if (lewatLibur.length) $('cw_hasil').insertAdjacentHTML('beforeend', `<p class="ket">Hari libur tidak diusulkan: ${lewatLibur
     .map(t => `${tglID(t)} (${esc(libur.get(t).nama)})`).join(', ')}.</p>`);

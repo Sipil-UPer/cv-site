@@ -78,10 +78,10 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jadwal-berhalangan.js?v=a8c87ced">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
@@ -92,7 +92,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -125,10 +125,10 @@ addEventListener('error', function (e) {
 // bisa (mingguan per semester dan tanggal tertentu, termasuk jadwal di luar prodi); pengatur jadwal (admin, Kaprodi,
 // koordinator TA/KP) melihat semua dan mencari slot kosong; dosen lain hanya jumlah per slot. Logika: jadwal-berhalangan.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { jam24 } from './pilih-jadwal.js?v=29ce1845';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
-import { punya } from './koordinator.js?v=462902c1';
+import { punya } from './koordinator.js?v=2bbd386b';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { HARI, namaHari, JENIS_HALANGAN, namaJenis, labelSlot, cekSlot, perSel, cariSlotKosong, hariISO,
   cekRentang, labelRentang, rentangPadaTanggal, buatSlot, tambahHari, mingguDari, slotAntara, blokBaru, isiKalender, barisEkspor, EKSPOR_MAKS_HARI, ringkasBlok,
@@ -156,7 +156,7 @@ let LIBUR = new Map();   // hari libur (139): 'YYYY-MM-DD' -> { nama, jenis }; t
 // Konfirmasi isian lengkap per semester (140); ADA_KONF = false sebelum patch 140 dijalankan.
 let KONF_SAYA = [], SEMUA_KONF = [], ADA_KONF = true;
 const ADMIN = () => SAYA?.peran === 'admin';
-const PENGATUR = () => ADMIN() || ['kaprodi', 'koordinator_ta', 'koordinator_kp'].some(j => punya(SAYA, j));
+const PENGATUR = () => ADMIN() || ['kaprodi', 'sekprodi', 'koordinator_ta', 'koordinator_kp'].some(j => punya(SAYA, j));
 const namaDosen = id => { const d = DOSEN.find(x => x.id === id); return d ? (d.nama_gelar || d.nama) : '?'; };
 // Admin mengisi untuk dosen lain (245, pemilik 2026-12-03): TARGET = dosen yang isiannya tampil dan disimpan (bawaan SAYA).
 // Aturan tulis 132/135/140 sudah mengizinkan admin; tanda isian lengkap tetap oleh dosen sendiri (tidak ditawarkan di sini).
@@ -271,7 +271,7 @@ const htmlPetunjuk = () => `<details class="kartu"${ADA_KONF && konfSaya(PERIODE
     <p><b>Contoh.</b> Mengajar di Teknik Lingkungan tiap Senin 08.00–10.00: tab Mingguan semester, jenis <i>Mengajar/tugas di prodi lain</i>,
       klik sel Senin pada slot-slot 08.00–10.00. Konferensi 10–12 Desember: tab Kalender saya, centang Sepanjang hari, Dari 10 Desember, Sampai
       12 Desember, judul "Konferensi …".</p>
-    <p>Judul dan alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah dosen yang berhalangan.
+    <p>Judul dan alasan Anda hanya terlihat admin, Kaprodi, Sekretaris Prodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah dosen yang berhalangan.
       Isian dipakai untuk menyusun jadwal kuliah, mencari waktu sidang, dan mencari waktu rapat.</p></details>`;
 // Tanda "isian lengkap" (140) untuk semester terpilih, termasuk bila memang tidak ada halangan.
 const konfSaya = ({ ta, sm }) => KONF_SAYA.find(k => k.tahun_akademik === ta && k.semester === sm);
@@ -301,7 +301,7 @@ function gambarSaya(){
   return `${htmlKonfirmasi()}<div class="kartu"><h2>Jadwal mingguan yang tidak bisa</h2>
     <p class="ket">Klik sel untuk menandai atau membatalkan slot yang tidak bisa Anda pakai selama semester ini, termasuk jadwal di luar prodi
       (mengajar prodi lain, tugas fakultas/universitas, kegiatan luar). Jenis dan alasan di bawah dipakai untuk sel yang Anda tandai berikutnya.
-      ${PENGATUR() ? '' : 'Nama dan alasan Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP.'}</p>
+      ${PENGATUR() ? '' : 'Nama dan alasan Anda hanya terlihat admin, Kaprodi, Sekretaris Prodi, serta koordinator TA dan KP.'}</p>
     <div class="alat"><label>Jenis <select id="fJenis">${JENIS_HALANGAN.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
       <label>Alasan (opsional) <input type="text" id="fAlasan" maxlength="200" placeholder="mis. Mengajar Teknik Lingkungan" style="min-width:260px"></label></div>
     ${kisi((h, s) => { const r = (sel.get(`${h}|${s.id}`) || [])[0];
@@ -379,7 +379,7 @@ function gambarRekap(){
   if (!PENGATUR()) {
     const m = new Map((REKAP?.mingguan || []).map(r => [`${r.hari}|${r.slot_id}`, r.n]));
     return `<div class="kartu"><h2>Jumlah dosen berhalangan per slot</h2>
-      <p class="ket">Tanpa nama. Rincian nama hanya untuk admin, Kaprodi, serta koordinator TA dan KP.</p>
+      <p class="ket">Tanpa nama. Rincian nama hanya untuk admin, Kaprodi, Sekretaris Prodi, serta koordinator TA dan KP.</p>
       ${kisi((h, s) => { const n = m.get(`${h}|${s.id}`) || 0; return `<td class="sel${n ? ' sebagian' : ''}">${n ? `${n} dosen` : ''}</td>`; })}</div>`;
   }
   const cari = PILIH_DOSEN.size ? cariSlotKosong({ slot: slotAktif(), hari: HARI_AKTIF, mingguan: SEMUA,
@@ -487,7 +487,7 @@ function gambarKalender(){
   return `<div class="kartu"><h2>Kalender saya</h2>${bannerKonfirmasi()}
     <p class="ket">Seret dari jam mulai sampai jam selesai yang tidak bisa Anda pakai, lalu isi judulnya (mis. "Mengajar Teknik Lingkungan"). Seret melintasi
       beberapa hari untuk jam yang sama di hari-hari itu; ubah <b>Sampai</b> dan centang <b>Hari</b> untuk rentang tanggal atau jadwal rutin. Klik blok yang sudah ada untuk melihat atau menghapusnya.
-      ${PENGATUR() ? '' : 'Judul Anda hanya terlihat admin, Kaprodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah.'}</p>
+      ${PENGATUR() ? '' : 'Judul Anda hanya terlihat admin, Kaprodi, Sekretaris Prodi, serta koordinator TA dan KP; dosen lain hanya melihat jumlah.'}</p>
     <div class="alat"><button class="b" id="kSebelum">‹ Minggu sebelumnya</button><b>${esc(label)}</b>
       <button class="b" id="kSesudah">Minggu berikutnya ›</button><button class="b" id="kIni">Minggu ini</button></div>
     <div class="legenda"><span class="l-blok">Blok kalender</span><span class="l-tgl">Isian tanggal</span><span class="l-mg">Mingguan semester</span><span class="l-pilih">Dipilih</span></div>

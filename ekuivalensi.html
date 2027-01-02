@@ -48,17 +48,17 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="ekuivalensi.js?v=ce89ea78">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -90,7 +90,7 @@ addEventListener('error', function (e) {
 // admin dari CSV). Kaprodi aktif mengesahkan, Dekan aktif menetapkan (Pedoman Penyusunan K26 4.1.1 butir 4); versi yang
 // ditetapkan tampil di ekuivalensi-kurikulum.html. Logika: ekuivalensi.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { susunEkuivalensi, htmlEkuivalensi, csvEkuivalensi } from './ekuivalensi.js?v=ce89ea78';
 import { bacaCsvPadanan } from './tinjauan-rps.js?v=cd1785ab';
 const $ = id => document.getElementById(id);
@@ -102,7 +102,7 @@ const AKSI = { sahkan: 'disahkan', tetapkan: 'ditetapkan', kembalikan: 'dikembal
 let SAYA = null, MK = [], PAD = [], SAH = [], LOG = [], PATCH = true, LAMA = '', BARU = '', CARI = '', BERUBAH = false;
 
 const jab = j => (SAYA.koordinator || []).includes(j);
-const isAdmin = () => SAYA.peran === 'admin';
+const BOLEH_ISI = () => SAYA.peran === 'admin' || jab('sekprodi');   // 304
 
 async function muat(){
   const [mk, pad, sah, log] = await Promise.all([
@@ -137,7 +137,7 @@ function htmlStatus(r){
     <p class="ket">${r?.terbit ? `Versi terbit revisi ${esc(r.revisi)} (${esc(waktu(r.terbit_pada))}) tampil di halaman publik
       <a href="ekuivalensi-kurikulum.html" target="_blank" rel="noopener">Ekuivalensi kurikulum</a> setelah pembangunan situs berikutnya (paling lama sejam).`
       : 'Belum ada versi yang ditetapkan; halaman publik Ekuivalensi kurikulum menampilkan "sedang disahkan".'}
-      Alur: admin mengisi padanan → Kaprodi aktif mengesahkan → Dekan aktif menetapkan (Pedoman Penyusunan K26 Bab 4.1.1 butir 4).
+      Alur: admin atau Sekretaris Prodi mengisi padanan → Kaprodi aktif mengesahkan → Dekan aktif menetapkan (Pedoman Penyusunan K26 Bab 4.1.1 butir 4).
       Padanan yang disunting sesudahnya mengembalikan status ke draf.</p>
     ${tombol.length || kembali ? `<div class="alat">${tombol.join('')}<span class="msg" id="mSah"></span></div>
       <label class="ket" for="catSah">Catatan (wajib bila dikembalikan)</label><textarea id="catSah" maxlength="2000"></textarea>
@@ -165,7 +165,7 @@ function gambar(){
         <label class="ket"><input type="checkbox" id="fBerubah"${BERUBAH ? ' checked' : ''}> 1:1 hanya yang berubah nama/sks</label>
         <button class="b garis" id="bUnduh">Unduh CSV</button></div>
       <div id="tabel"></div></div>
-    ${isAdmin() ? `<div class="kartu"><h2>Impor padanan (admin)</h2>
+    ${BOLEH_ISI() ? `<div class="kartu"><h2>Impor padanan (admin, Sekretaris Prodi)</h2>
       <p class="ket">CSV pemisah ; dengan kolom <code>kode_${esc(LAMA.toLowerCase())}</code>, <code>kode_${esc(BARU.toLowerCase())}</code> (isi
         <code>TIDAK_BERLANJUT</code> bila tanpa padanan), opsional <code>cara</code> (1:1, 1:2, 2:1, nama sama) dan <code>catatan</code> (sumber, maks. 500 huruf).
         Impor mengganti baris MK ${esc(LAMA)} yang ada di berkas. Unduh CSV di atas, sunting, lalu impor ulang untuk perbaikan.

@@ -42,8 +42,8 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="menu.js?v=815a6427">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jurnal.js?v=43894bba">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -52,7 +52,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="surat.js?v=1b732445">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
@@ -86,8 +86,8 @@ addEventListener('error', function (e) {
 // Jurnal perkuliahan (206, pemilik 2026-11-28): pengajar kelas mengisi materi yang diajarkan tiap pertemuan; rencana dari materi
 // pekan RPS (versi disahkan bila ada); admin membantu kelas dosen luar DTPS; BAP Word. Logika: jurnal.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
-import { punya } from './koordinator.js?v=462902c1';
+import { gerbang } from './menu.js?v=815a6427';
+import { punya } from './koordinator.js?v=2bbd386b';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { rencanaRps, susunJurnal, rekapJurnal, sesuaiRps, buatBap, namaBerkasBap, galatTanggalJurnal, galatBatal } from './jurnal.js?v=43894bba';
 const $ = id => document.getElementById(id);
@@ -101,6 +101,7 @@ let SAYA = null, SEM = null, SEMUA_SEM = [], KELAS = [], MK = [], DOSEN = [], IS
 // Pertemuan batal (213, pemilik 2026-11-29): BATAL = baris kelas_batal kelas yang terbaca; tanpa patch 213 kartunya tidak tampil.
 let BATAL = [], BATAL_ADA = true;
 const KELOLA = () => SAYA?.peran === 'admin' || punya(SAYA, 'kaprodi');
+const LIHAT = () => KELOLA() || punya(SAYA, 'sekprodi');   // 304: Sekretaris Prodi membuka semua kelas, tanpa mengisi
 const kunciMK = (kur, kode) => `${kur}|${kode}`;
 const mkDari = k => MK.find(m => m.kurikulum === k.kurikulum && m.kode === k.kode_mk) || { kode: k.kode_mk, nama: '' };
 const namaDosen = id => { const d = DOSEN.find(x => x.id === id); return d ? (d.nama_gelar || d.nama) : '?'; };
@@ -114,7 +115,7 @@ async function muatSemester(){
   const [ta, sm] = SEM.split('|');
   const kq = sb.from('kelas_kuliah').select('id,tahun_akademik,semester,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id,peran,pertemuan)')
     .eq('tahun_akademik', ta).eq('semester', sm).order('kode_mk').order('kelas');
-  KELAS = (await baca(kq)).filter(k => KELOLA() || mengajar(k));
+  KELAS = (await baca(kq)).filter(k => LIHAT() || mengajar(k));
   const ids = KELAS.map(k => k.id);
   const r = ids.length ? await sb.from('kelas_pertemuan').select('*').in('kelas_id', ids).order('pertemuan_ke') : { data: [] };
   TABEL_ADA = !r.error; ISI = r.data || [];
@@ -124,7 +125,7 @@ async function muatSemester(){
 
 function htmlDaftar(){
   const opsiSem = SEMUA_SEM.map(s => `<option value="${esc(s)}"${s === SEM ? ' selected' : ''}>${esc(s.replace('|', ' '))}</option>`).join('');
-  return `<section class="kartu"><h2>Kelas ${KELOLA() ? 'semester ini' : 'yang saya ajar'}</h2>
+  return `<section class="kartu"><h2>Kelas ${LIHAT() ? 'semester ini' : 'yang saya ajar'}</h2>
     <p class="ket">Pengajar kelas mencatat <b>materi yang benar-benar diajarkan</b> tiap pertemuan; materi pekan RPS tampil sebagai acuan dan isian awal.
       Koordinator MK menyusun RPS; pengajar mengisi jurnal kelasnya. ${KELOLA() ? 'Admin membantu mengisi kelas yang diampu dosen di luar DTPS.' : ''}
       Jurnal <b>tidak wajib</b>: pengajar boleh cukup mengunggah BAP di Portofolio, atau mengisi jurnal di sini; jurnal yang lengkap (semua
@@ -139,7 +140,7 @@ function htmlDaftar(){
             ${(n => n ? `<div class="ket">${n} pertemuan batal</div>` : '')(BATAL.filter(b => b.kelas_id === k.id).length)}
             ${!r.rencana ? '<div class="ket">RPS belum punya rencana pekan</div>' : ''}</td>
           <td><a class="b kecil ${bolehTulis(k) ? 'utama' : ''}" href="?kelas=${k.id}">${bolehTulis(k) ? 'Isi' : 'Lihat'}</a></td></tr>`; }).join('')}
-      </tbody></table></div>` : `<p class="kosong">Tidak ada kelas ${KELOLA() ? '' : 'atas nama Anda '}pada semester ini di <a href="kelas.html">Penyusunan kelas</a>.</p>`}</section>`;
+      </tbody></table></div>` : `<p class="kosong">Tidak ada kelas ${LIHAT() ? '' : 'atas nama Anda '}pada semester ini di <a href="kelas.html">Penyusunan kelas</a>.</p>`}</section>`;
 }
 
 function htmlKelas(k){

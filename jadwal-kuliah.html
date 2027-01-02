@@ -53,9 +53,9 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="pilih-jadwal.js?v=29ce1845">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jadwal-kuliah.js?v=52dee613">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
@@ -64,7 +64,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="jadwal-sidang.js?v=9df2969a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -97,9 +97,9 @@ addEventListener('error', function (e) {
 // di luar situs (unduh masukan di sini, impor hasilnya kembali) atau diisi manual; ruang dari universitas diisi prodi di sini.
 // Admin dan Kaprodi aktif menyusun; hanya Kaprodi mengesahkan; sebelum sah hanya penyusun yang melihat. Logika: jadwal-kuliah.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { jam24 } from './pilih-jadwal.js?v=29ce1845';
-import { punya } from './koordinator.js?v=462902c1';
+import { punya, pengelolaSemester } from './koordinator.js?v=2bbd386b';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { HARI, LUAR, luarProdi, menit, durasiMenit, masaDariKalender, masukanPenjadwalan, bacaCsvHasil, periksaJadwal, csvJadwal } from './jadwal-kuliah.js?v=52dee613';
 const $ = id => document.getElementById(id);
@@ -110,7 +110,7 @@ const jp = j => String(j || '').slice(0, 5);
 let SAYA = null, MK = [], DOSEN = [], ATURAN = {}, PERIODE = null;
 let KELAS = [], KD = [], JADWAL = [], SAH = null, ADA = true, SLOT = [], HARI_KULIAH = [], BERH = [], KALENDER = [];
 let CARI = '', F_SAYA = false, UBAH = null;
-const PENGATUR = () => SAYA?.peran === 'admin' || punya(SAYA, 'kaprodi');
+const PENGATUR = () => pengelolaSemester(SAYA);   // 304: juga Sekretaris Prodi
 const KAPRODI = () => punya(SAYA, 'kaprodi');
 const namaD = id => { const d = DOSEN.find(x => x.id === id); return d ? (d.nama_gelar || d.nama) : '?'; };
 const mkDari = k => MK.find(m => m.kurikulum === k.kurikulum && m.kode === k.kode_mk) || {};
@@ -183,7 +183,7 @@ function gambar(){
       <label class="ket"><input type="checkbox" id="fSaya"${F_SAYA ? ' checked' : ''}> Hanya kelas saya</label>
       ${SAH ? `<span class="status sah">Disahkan Kaprodi ${esc(String(SAH.sah_pada).slice(0, 10))}</span>` : '<span class="status draf">Draf</span>'}</div>
     <p class="ket">Hari dan jam disusun penjalan <code>run_jadwal.py</code> di komputer prodi (unduh masukan di bawah, impor hasilnya), atau diisi manual.
-      Ruang dari universitas diisi di sini, juga setelah jadwal disahkan. ${PENGATUR() ? '' : 'Jadwal disusun admin dan Kaprodi.'}</p>
+      Ruang dari universitas diisi di sini, juga setelah jadwal disahkan. ${PENGATUR() ? '' : 'Jadwal disusun admin, Kaprodi, dan Sekretaris Prodi.'}</p>
     ${lihat ? `<div class="ringkas"><div><b>${KELAS.length}</b><span>kelas ${esc(nPer)}</span></div><div><b>${berjadwal}</b><span>berjadwal</span></div>
       <div><b>${KELAS.filter(k => J.get(k.id)?.ruang).length}</b><span>sudah ada ruang</span></div>
       ${PENGATUR() ? `<div><b>${cek.wajib.length}</b><span>pelanggaran wajib</span></div><div><b>${cek.anjuran.length}</b><span>catatan anjuran</span></div>` : ''}</div>` : ''}

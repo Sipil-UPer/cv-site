@@ -1,7 +1,7 @@
 // Dasbor operasional koordinator prodi (pemilik 2026-11-17, tahap 3 koordinator): per bidang, siapa penanggung jawabnya
 // (koordinator aktif) dan antrean/keterlambatan, dengan tautan ke halaman kerjanya. Dipakai dasbor.html.
 import { statusTindak, petaRps } from './tinjauan-rps.js?v=cd1785ab';
-import { aktifPada, labelJabatan } from './koordinator.js?v=462902c1';
+import { aktifPada, labelJabatan } from './koordinator.js?v=2bbd386b';
 import { normal } from './keahlian.js?v=c6d79755';
 
 export const HARI_ANTRE = 7;     // pengajuan yang menunggu lebih dari ini = terlambat

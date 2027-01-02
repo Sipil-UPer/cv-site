@@ -119,7 +119,7 @@ export function isiLaporanSemester(o){
     }
     out.push(h('waktu' in o ? '6. Nilai dan waktu layanan mahasiswa' : '6. Nilai layanan mahasiswa'));
     const ly = o.layanan;
-    out.push(!ly ? teks('Nilai layanan tidak terbaca (hanya admin, Kaprodi, dan GKM yang membaca layanan_nilai).')
+    out.push(!ly ? teks('Nilai layanan tidak terbaca (hanya admin, Kaprodi, Sekretaris Prodi, dan GKM yang membacanya).')
       : ly.length ? tabel([['Layanan', 'Jumlah penilaian', 'Rerata (1-5)'], ...ly.map(x => [x.label, String(x.n), angka(x.rerata)])], [50, 25, 25])
       : teks('Belum ada penilaian layanan dari mahasiswa pada semester ini.'));
     // Waktu layanan (pemilik 2026-12-01, waktu-layanan.js): hari kerja dari masuk antrean prodi sampai diputuskan, episode yang

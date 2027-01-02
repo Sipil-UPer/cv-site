@@ -3,7 +3,7 @@
 // Bahan butir 57 (instrumen sahih, cakupan responden) dan analisis Juli (Agenda tugas). Fungsi murni; halaman: kelola-survei.html.
 import { sedangTB } from './dosen-hitung.js?v=c9911183';
 import { susunDaftar } from './daftar-mahasiswa.js?v=87fca494';
-import { punya } from './koordinator.js?v=462902c1';
+import { punya } from './koordinator.js?v=2bbd386b';
 
 const t = s => String(s ?? '').trim();
 const ya = v => v === true || ['ya', 'y', 'true', '1'].includes(String(v ?? '').toLowerCase());

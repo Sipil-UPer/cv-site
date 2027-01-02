@@ -43,7 +43,8 @@ if (!DB.ta_kk_dekat) DB.ta_kk_dekat = [{ kk_a: 'GEO', kk_b: 'STR' }, { kk_a: 'MR
 
 // Bilah MODE COBA: berganti peran dan mengembalikan data contoh.
 const PERAN_COBA = [['admin@contoh.ac.id', 'Admin'], ['pimpinan@contoh.ac.id', 'Pimpinan'], ['adi@contoh.ac.id', 'Dosen (Adi)'],
-  ['budi@contoh.ac.id', 'Koordinator TA (Budi)'],   // 249: penguji seminar/sidang
+  ['budi@contoh.ac.id', 'Koordinator TA (Budi)'], ['cici@contoh.ac.id', 'Sekretaris Prodi (Cici)'],   // 304
+    // 249: penguji seminar/sidang
   ['asesor@contoh.ac.id', 'Asesor'], ['tamu', 'Tamu']];
 function pasangBilah(){
   if (document.getElementById('bilah-coba')) return;
@@ -259,7 +260,7 @@ function pmRpc(nama, a){
     const nCat = s => CT.filter(c => c.nim === s.nim && c.ts === s.ts && c.semester === s.semester);
     if (nama === 'perwalian_semester') {
       const g = new Map();
-      for (const s of MS.filter(lihat)) { const k = `${s.ts}|${s.semester}`; const x = g.get(k) || { ts: s.ts, semester: s.semester, jumlah: 0, tanpa_wali: 0 };
+      for (const s of MS.filter(s => lihat(s) || sekprodiCoba(saya))) { const k = `${s.ts}|${s.semester}`; const x = g.get(k) || { ts: s.ts, semester: s.semester, jumlah: 0, tanpa_wali: 0 };
         x.jumlah++; if (!s.wali_id) x.tanpa_wali++; g.set(k, x); }
       return { data: [...g.values()].sort((x, y) => ke(y.ts, y.semester) - ke(x.ts, x.semester)), error: null };
     }
@@ -454,6 +455,18 @@ function pmRpc(nama, a){
         tahap: lanjut[lulus.at(-1)?.tahap] || 'seminar_proposal', sinyal, hari_bimbingan: hb, hari_tahap: ht, batas_revisi: lewat, ambang_bimbingan: ab, ambang_tahap: at });
     }
     return { data: out.sort((x, y) => y.hari_tahap - x.hari_tahap), error: null };
+  }
+  // 304: status layanan dan bahan waktu layanan (admin, Kaprodi, Sekretaris Prodi), tanpa NIM.
+  if (['layanan_status_pantau', 'layanan_waktu_bahan'].includes(nama)) {
+    if (!pdKelola(ttdSaya())) return { data: null, error: { message: 'Status layanan untuk admin, Kaprodi, atau Sekretaris Prodi.' } };
+    const P = DB.pengajuan_mahasiswa || [], R = DB.pengajuan_riwayat || [];
+    if (nama === 'layanan_waktu_bahan') return { error: null, data: { pengajuan: P.map(p => ({ id: p.id, jenis: p.jenis })),
+      riwayat: R.map(r => ({ pengajuan_id: r.pengajuan_id, status: r.status, tahap: r.tahap ?? null, waktu: r.waktu })),
+      nilai: (DB.layanan_nilai || []).map(n => ({ jenis: n.jenis, skor: n.skor, dinilai: n.dinilai })) } };
+    return { error: null, data: P.filter(p => ['cuti', 'undur_diri', 'yudisium'].includes(p.jenis) && !['draf', 'dibatalkan'].includes(p.status)
+      && (!['disetujui', 'ditolak'].includes(p.status) || new Date(p.diperbarui || p.dibuat) > Date.now() - 180 * 864e5))
+      .map(p => ({ jenis: p.jenis, nama: p.nama, status: p.status, diperbarui: p.diperbarui || p.dibuat || null,
+        dikirim: R.filter(r => r.pengajuan_id === p.id && r.status !== 'draf').map(r => r.waktu).sort()[0] || null })) };
   }
   // 220: rekap bimbingan TA/KP per semester (tiruan ringkas laporan_bimbingan_semester; situs coba: semua yang masuk boleh).
   if (nama === 'laporan_bimbingan_semester') {
@@ -1911,7 +1924,10 @@ function ttdAppsScript(q){
 }
 
 // 285: permintaan surat dosen (tiruan supabase/285 + Code.gs permintaan*_); isi berkas disimpan di peramban (maks. 2 MB).
-const pdKelola = s => !!s && (s.peran === 'admin' || ttdKaprodi() === s.id);
+const pdPenuh = s => !!s && (s.peran === 'admin' || ttdKaprodi() === s.id);
+// 304: Sekretaris Prodi ikut mengelola (surat_kelola, pengatur_kelas, ...); pdPenuh = surat_kelola_penuh, insentif.
+const sekprodiCoba = s => !!s && (DB.koordinator || []).some(k => k.dosen_id === s.id && k.jabatan === 'sekprodi' && !k.selesai);
+const pdKelola = s => pdPenuh(s) || sekprodiCoba(s);
 const pdBaca = r => { const s = ttdSaya(); return !!r && !!s && (pdKelola(s) || r.diajukan_oleh === s.id || (!['draf', 'dibatalkan'].includes(r.status)
   && (DB.permintaan_dosen_nama || []).some(n => n.permintaan_id === r.id && n.dosen_id === s.id))); };
 // Topik riset dosen (301), tiruan.
@@ -2030,7 +2046,7 @@ function ruangRpc(nama, a){
   if (nama === 'ruang_pakai') return { data: ruangPakai(a.p_dari, a.p_sampai), error: null };
   if (nama === 'ruang_pinjam_batal') {
     const r = DB.ruang_pinjam.find(x => x.id === +a.p_id);
-    if (!r || (r.dosen_id !== s.id && !pdKelola(s))) return gagal('Peminjaman tidak ditemukan atau bukan milik Anda.');
+    if (!r || (r.dosen_id !== s.id && !pdPenuh(s))) return gagal('Peminjaman tidak ditemukan atau bukan milik Anda.');
     DB.ruang_pinjam = DB.ruang_pinjam.filter(x => x !== r); simpan(); return { data: null, error: null };
   }
   if (s.peran === 'asesor') return gagal('Akun Anda tidak bisa meminjam ruang.');
@@ -2236,7 +2252,7 @@ function q(t){
         let xs = DB[t].filter(cocok).map(r => lengkapi(t, r, rel));
         if (t === 'ttd_dokumen') xs = xs.filter(ttdBolehBaca);   // 268
         // 163: klaim insentif terbaca pengklaim, penulis karyanya, dan admin/Kaprodi.
-        if (t === 'insentif_publikasi') { const s = ttdSaya(); xs = xs.filter(r => pdKelola(s) || (!!s && (r.pengklaim_id === s.id
+        if (t === 'insentif_publikasi') { const s = ttdSaya(); xs = xs.filter(r => pdPenuh(s) || (!!s && (r.pengklaim_id === s.id
           || (DB.karya_penulis || []).some(p => p.karya_id === r.karya_id && p.dosen_id === s.id)))); }
         if (t.startsWith('permintaan_dosen')) xs = xs.filter(r => pdBaca(t === 'permintaan_dosen' ? r : pdCari(r.permintaan_id)));   // 285
         if (t === 'topik_riset') { const s = ttdSaya(); xs = xs.filter(r => s && (s.peran === 'admin' || r.dosen_id === s.id)); }   // 301
@@ -3078,7 +3094,7 @@ function klienAsli(){
           if (i < 0) S.push({ tahun_akademik: a.p_ta, semester: a.p_semester, sah_oleh: email(), sah_pada: new Date().toISOString() });
           return ok({ sah: true, kelas: ks.length });
         }
-        if (!(saya?.peran === 'admin' || kaprodi)) return gagal('Jadwal kuliah disusun admin atau Kaprodi aktif.');
+        if (!(saya?.peran === 'admin' || kaprodi || sekprodiCoba(saya))) return gagal('Jadwal kuliah disusun admin atau Kaprodi aktif.');
         if (nama === 'jadwal_simpan') {
           const p = a.p || {}, k = K.find(x => x.id === +p.kelas_id);
           if (!k) return gagal('Kelas tidak ditemukan.');
@@ -3125,8 +3141,9 @@ function klienAsli(){
           return Promise.resolve({ data: L.filter(l => l.status === 'disahkan' && amiCakup(a.p_token, l.tahun_akademik))
             .map(l => ({ id: l.id, tahun_akademik: l.tahun_akademik, semester: l.semester, isi: l.isi, sah: l.sah, sah_pada: l.sah_pada, kode_verifikasi: l.kode_verifikasi })), error: null });
         if (nama === 'laporan_simpan') {
-          if (!(saya?.peran === 'admin' || jab)) return gagal('Hanya admin atau Kaprodi yang menyimpan laporan akhir semester.');
+          if (!(saya?.peran === 'admin' || jab || sekprodiCoba(saya))) return gagal('Hanya admin, Kaprodi, atau Sekretaris Prodi yang menyimpan laporan akhir semester.');
           let l = L.find(x => x.tahun_akademik === a.p_ta && x.semester === a.p_sm);
+          if (l?.status === 'disahkan' && !(saya?.peran === 'admin' || jab)) return gagal('Laporan ini sudah disahkan Kaprodi; hanya Kaprodi atau admin yang dapat menyimpannya ulang.');
           if (!l) L.push(l = { id: baru(), tahun_akademik: a.p_ta, semester: a.p_sm });
           Object.assign(l, { isi: a.p_isi, status: 'diajukan', diajukan_oleh: email(), diajukan_pada: new Date().toISOString(), sah: null, sah_oleh: null, sah_pada: null, kode_verifikasi: null });
           return ok(l.id);
@@ -3143,7 +3160,7 @@ function klienAsli(){
         const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
         const gagal = message => Promise.resolve({ data: null, error: { message } }), ok = data => { simpan(); return Promise.resolve({ data, error: null }); };
         const kaprodi = !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
-        if (!(saya?.peran === 'admin' || kaprodi)) return gagal('Kelas disusun admin atau Kaprodi aktif.');
+        if (!(saya?.peran === 'admin' || kaprodi || sekprodiCoba(saya))) return gagal('Kelas disusun admin atau Kaprodi aktif.');
         const K = (DB.kelas_kuliah ||= []), KD = (DB.kelas_dosen ||= []);
         const simpanSatu = p => {
           const ds = p.dosen || [];
@@ -3269,7 +3286,7 @@ function klienAsli(){
       if (nama === 'mk_atur_tim') { const e = String(email()).toLowerCase(), d = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
         const kap = !!d && (DB.koordinator || []).some(k => k.dosen_id === d.id && k.jabatan === 'kaprodi' && !k.selesai);
         const gagal = message => Promise.resolve({ data: null, error: { message } });
-        if (!(d?.peran === 'admin' || kap)) return gagal('Koordinator dan tim MK ditetapkan Kaprodi aktif atau admin prodi.');
+        if (!(d?.peran === 'admin' || kap || sekprodiCoba(d))) return gagal('Koordinator dan tim MK ditetapkan Kaprodi, Sekretaris Prodi, atau admin prodi.');
         const m = (DB.ref_mata_kuliah || []).find(x => x.kurikulum === a.p_kurikulum && x.kode === a.p_kode);
         if (!m) return gagal('Mata kuliah tidak ditemukan.');
         const koor = a.p_koordinator || null, tim = [...new Set((a.p_tim || []).filter(n => n && n !== koor))];
@@ -3375,7 +3392,7 @@ function klienAsli(){
         const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => [x.email, x.email_alternatif].some(v => String(v || '').toLowerCase() === e));
         const gagal = message => Promise.resolve({ data: null, error: { message } }), ok = data => { simpan(); return Promise.resolve({ data, error: null }); };
         const jabat = j => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === j && !k.selesai);
-        const admin = saya?.peran === 'admin' && saya?.aktif !== false, kelola = admin || jabat('kaprodi');
+        const admin = saya?.peran === 'admin' && saya?.aktif !== false, penuh = admin || jabat('kaprodi'), kelola = penuh || jabat('sekprodi');
         const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
         const jejak = (id, aksi, catatan = null) => (DB.surat_jejak ||= []).push({ id: baru(), surat_id: id, aksi, oleh_id: saya?.id, oleh_nama: saya?.nama_gelar || saya?.nama, catatan, waktu: new Date().toISOString() });
         // 208: dosen luar DTPS ditulis manual dari Penyusunan kelas.
@@ -3432,7 +3449,7 @@ function klienAsli(){
         }
         if (nama === 'surat_batalkan') {
           const s = S(a.p_id); if (!s) return gagal('Surat tidak ditemukan.');
-          if (!(kelola || bolehTanda(s))) return gagal('Tidak berwenang membatalkan surat ini.');
+          if (!(penuh || bolehTanda(s))) return gagal('Tidak berwenang membatalkan surat ini.');
           if (s.status !== 'disahkan') return gagal('Hanya surat yang sudah disahkan yang dibatalkan.');
           const al = String(a.p_alasan || '').trim(); if (al.length < 5) return gagal('Tulis alasan pembatalan.');
           Object.assign(s, { status: 'dibatalkan', alasan_batal: al.slice(0, 1000), batal_pada: new Date().toISOString() }); jejak(s.id, 'batalkan', al); return ok('dibatalkan');

@@ -65,7 +65,7 @@ export function periksaKelengkapan(D = {}){
     ada(P.sejarah) ? `${P.sejarah.length} huruf` : '', ISI.profil));
   const kelola = n(P.pengelola);
   out.push(baris('pengelola', H.profil, 'Pengelola program studi', kelola === 0 ? 'kosong' : kelola < 2 ? 'sebagian' : 'terisi',
-    `${kelola} orang`, ISI.profil, kelola < 2 ? 'Ketua Program Studi otomatis dari Penugasan koordinator; tambahkan sekretaris dan koordinator.' : ''));
+    `${kelola} orang`, ISI.profil, kelola < 2 ? 'Ketua Program Studi dan Sekretaris Program Studi otomatis dari Penugasan koordinator; tambahkan koordinator lain.' : ''));
   const vm = (D.vmts || {}).ps || {};
   const vmIsi = ['visi', 'misi', 'tujuan', 'strategi'].filter(k => ada(vm[k]));
   out.push(baris('vmts', H.profil, 'Visi, misi, tujuan, strategi program studi',

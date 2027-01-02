@@ -127,7 +127,7 @@ const IKON = [
   [/^tinjauan-rps\.html$/, 'filesearch', 'kurikulum'], [/^rps-kurikulum\.html$/, 'layers', 'kurikulum'], [/^ekuivalensi\.html$/, 'swap', 'kurikulum'],
   [/^nilai-cpl\.html$/, 'upload', 'kurikulum'], [/^(ujian|evaluasi-pembelajaran)\.html$/, 'edit', 'kurikulum'],
   [/^(pengajuan-mahasiswa|kelola-layanan-mahasiswa)\.html$/, 'clipboard', 'layanan'], [/^verifikasi\.html$/, 'check', 'layanan'],
-  [/^tanda-tangan-dokumen\.html$/, 'pen', 'layanan'], [/^pengingat\.html$/, 'bell', 'layanan'], [/^data-prodi\.html$/, 'db', 'layanan'],
+  [/^surat\.html$/, 'file', 'layanan'], [/^tanda-tangan-dokumen\.html$/, 'pen', 'layanan'], [/^pengingat\.html$/, 'bell', 'layanan'], [/^data-prodi\.html$/, 'db', 'layanan'],
   [/^(kelola-permintaan-uji|permintaan-dosen|konfirmasi)\.html$/, 'inbox', 'layanan'], [/^(rapat|kabar-kegiatan)\.html$/, 'message', 'layanan'], [/^kelola-survei\.html$/, 'chat', 'layanan'],
   [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^(persetujuan-)?yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
   [/^rekap-kp\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],

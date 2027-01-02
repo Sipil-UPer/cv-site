@@ -38,8 +38,8 @@
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
 <link rel="modulepreload" href="mahasiswa-bimbingan.js?v=8f15a58e">
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="menu.js?v=815a6427">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="nilai-cpl.js?v=a3b1026f">
 <link rel="modulepreload" href="daftar-mahasiswa.js?v=87fca494">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
@@ -49,7 +49,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="perwalian.js?v=72556840">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -84,8 +84,8 @@ addEventListener('error', function (e) {
 // melihat semua; dosen wali melihat mahasiswa walinya. Excel juga dipakai sebagai daftar sasaran tracer study.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { tautanMahasiswa } from './mahasiswa-bimbingan.js?v=8f15a58e';   // nama membuka halaman satu mahasiswa (pemilik 2026-12-15)
-import { gerbang } from './menu.js?v=2a8217d2';
-import { punya } from './koordinator.js?v=462902c1';
+import { gerbang } from './menu.js?v=815a6427';
+import { punya } from './koordinator.js?v=2bbd386b';
 import { SHEETJS } from './nilai-cpl.js?v=a3b1026f';
 import { susunDaftar, saringDaftar, ringkasDaftar, lembarDaftar, STATUS_MHS, teksPeriode } from './daftar-mahasiswa.js?v=87fca494';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

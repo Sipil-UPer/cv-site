@@ -45,11 +45,11 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="rps-word.js?v=80e0e916">
 <link rel="modulepreload" href="waktu-layanan.js?v=8c4ec86a">
-<link rel="modulepreload" href="laporan-semester.js?v=0176a4ba">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="laporan-semester.js?v=0a7b49a8">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
 <link rel="modulepreload" href="jurnal.js?v=43894bba">
 <link rel="modulepreload" href="pantauan-semester.js?v=601f2570">
@@ -59,7 +59,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="rps-peta.js?v=ee0d0f80">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="cpmk.js?v=af8c24d6">
@@ -99,11 +99,11 @@ addEventListener('error', function (e) {
 // baca masing-masing (tanpa patch SQL); jadwal yang belum disahkan hanya terbaca oleh admin/Kaprodi (pengatur_kelas, 150), sehingga
 // GKM melihat kelas itu dengan batas hari. Logika: pantauan-semester.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { pngQr } from './rps-word.js?v=80e0e916';
 import { episodeLayanan, rekapWaktuLayanan, TARGET_BAWAAN } from './waktu-layanan.js?v=8c4ec86a';
-import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=0176a4ba';
-import { punya, aktifPada } from './koordinator.js?v=462902c1';
+import { buatLaporanSemester, namaBerkasLaporan, isiSimpan, opsiDariIsi, urlVerifikasiLaporan, tanggalWib, rekapLayanan, semesterDari } from './laporan-semester.js?v=0a7b49a8';
+import { punya, aktifPada, pengelolaSemester } from './koordinator.js?v=2bbd386b';
 import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
 import { rencanaRps } from './jurnal.js?v=43894bba';
 import { pantauanSemester, ringkasPantauan, csvPantauan, teksJurnal, LABEL_JURNAL, LABEL_NILAI, TOLERANSI_PERTEMUAN, BATAS_HARI_TANPA_JADWAL }
@@ -119,9 +119,13 @@ const tglPendek = t => t ? new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID'
 let SAYA = null, SEM = null, SEMUA_SEM = [], MK = [], RPS = [], DOSEN = new Map(), HASIL = null;
 // Arsip laporan akhir semester (214): baris laporan_semester tanpa isi; null = tabel belum ada (patch 214 belum dijalankan).
 let LAPORAN = null;
-const KAPRODI = () => punya(SAYA, 'kaprodi'), PENYUSUN = () => SAYA?.peran === 'admin' || KAPRODI();
+// 304: Sekretaris Prodi mendapat bahan layanan (waktu dan skor) lewat fungsi, tanpa identitas dan komentar mahasiswa.
+const LEWAT_FUNGSI = () => punya(SAYA, 'sekprodi') && SAYA.peran !== 'admin' && !KAPRODI() && !punya(SAYA, 'gkm');
+const KAPRODI = () => punya(SAYA, 'kaprodi'), PENYUSUN = () => pengelolaSemester(SAYA);   // 304
 const F = { tampil: PARAM.get('tampil') === 'perhatian' ? 'perhatian' : 'semua', dosen: '', cari: '' };
-const bolehLihat = s => s?.peran === 'admin' || punya(s, 'kaprodi') || punya(s, 'gkm');
+const bolehLihat = s => pengelolaSemester(s) || punya(s, 'gkm');
+// 304: status cuti, pengunduran diri, dan yudisium (baca saja, tanpa NIM, alasan, dan berkas); null = tidak terbaca.
+let LAYANAN = null;
 
 async function muatSemester(){
   const [ta, sm] = SEM.split('|');
@@ -218,7 +222,7 @@ function gambar(){
         <td>${b.perhatian.length ? `<ul class="perhatian">${b.perhatian.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<span class="ket">—</span>'}</td></tr>`).join('')
       || '<tr><td colspan="9" class="kosong">Tidak ada kelas yang cocok dengan saringan.</td></tr>'}
       </tbody></table></div>` : `<p class="kosong">Belum ada kelas pada semester ini di <a href="kelas.html">Penyusunan kelas</a>.</p>`}
-  </section>${htmlArsip(ta, sm)}`;
+  </section>${htmlArsip(ta, sm)}${htmlLayanan()}`;
   $('sSem').onchange = async e => { SEM = e.target.value; F.dosen = ''; $('isi').innerHTML = '<p class="kosong">Memuat…</p>'; await muatSemester(); gambar(); };
   $('sTampil').onchange = e => { F.tampil = e.target.value; gambar(); };
   $('sDosen').onchange = e => { F.dosen = e.target.value; gambar(); };
@@ -241,9 +245,12 @@ async function waktuLayanan(ta, sm){
   try {
     const semua = async q => { const out = []; for (let i = 0; ; i += 1000) { const { data, error } = await q().range(i, i + 999);
       if (error) throw error; out.push(...data); if (data.length < 1000) return out; } };
+    // 304: Sekretaris Prodi tidak membaca pengajuan mahasiswa; bahannya lewat fungsi (tanpa identitas). Galat = null, bukan nol.
+    const bahan = punya(SAYA, 'sekprodi') && SAYA.peran !== 'admin' && !KAPRODI() ? await sb.rpc('layanan_waktu_bahan') : null;
+    if (bahan?.error) throw bahan.error;
     const [pj, rw, lb, tg] = await Promise.all([
-      semua(() => sb.from('pengajuan_mahasiswa').select('id,jenis').order('id')),
-      semua(() => sb.from('pengajuan_riwayat').select('pengajuan_id,status,tahap,waktu').order('id')),
+      bahan ? bahan.data.pengajuan : semua(() => sb.from('pengajuan_mahasiswa').select('id,jenis').order('id')),
+      bahan ? bahan.data.riwayat : semua(() => sb.from('pengajuan_riwayat').select('pengajuan_id,status,tahap,waktu').order('id')),
       sb.from('hari_libur').select('tanggal').then(r => r.data || [], () => []),
       sb.from('pengaturan').select('nilai').eq('kunci', 'layanan_target_hari').maybeSingle().then(r => r.data?.nilai ?? null, () => null)]);
     let target = tg;
@@ -262,7 +269,7 @@ async function bahanKini(ta, sm){
     fetch('data.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
     // Bimbingan TA/KP (patch 220) dan nilai layanan (194), pemilik 2026-11-29: null = tidak terbaca (laporan menyebutnya).
     sb.rpc('laporan_bimbingan_semester', { p_ta: ta, p_sm: sm }).then(r => (r.error ? null : r.data), () => null),
-    sb.from('layanan_nilai').select('jenis,skor,dinilai').then(r => (r.error ? null : r.data || []), () => null),
+    (LEWAT_FUNGSI() ? sb.rpc('layanan_waktu_bahan').then(r => ({ error: r.error, data: r.data?.nilai })) : sb.from('layanan_nilai').select('jenis,skor,dinilai')).then(r => (r.error ? null : r.data || []), () => null),
     waktuLayanan(ta, sm)]);
   return { ta, sm, tanggal: hariIni(), pantauan: HASIL, evaluasi, tindak, ringkasanCpl: ringkas[0]?.data || null,
     bimbingan: bimb, layanan: nilai === null ? null : rekapLayanan(nilai, ta, sm), waktu,
@@ -297,12 +304,12 @@ function htmlArsip(ta, sm){
   const status = !ini ? 'belum disimpan' : ini.status === 'disahkan'
     ? `disahkan ${esc(ini.sah?.penandatangan?.nama || '')}, ${esc(waktu(ini.sah_pada))}` : `menunggu pengesahan Kaprodi (disimpan ${esc(waktu(ini.diajukan_pada))})`;
   return `<section class="kartu" id="arsip"><h2>Pengesahan dan arsip laporan</h2>
-    <p class="ket">Setelah masa kuliah berakhir, admin atau Kaprodi menekan <b>Simpan untuk disahkan</b>: isi laporan saat itu dibekukan. Kaprodi yang
+    <p class="ket">Setelah masa kuliah berakhir, admin, Kaprodi, atau Sekretaris Prodi menekan <b>Simpan untuk disahkan</b>: isi laporan saat itu dibekukan. Kaprodi yang
       menjabat menekan <b>Sahkan</b>; Word yang diunduh sesudahnya memuat kode QR verifikasi. Menyimpan ulang mencabut pengesahan sebelumnya.
       Laporan yang disahkan dapat dibuka auditor lewat tautan AMI (Portofolio mata kuliah).</p>
     <p>${esc(sm)} ${esc(ta)}: <b>${status}</b></p>
     <div class="alat">
-      ${PENYUSUN() && HASIL.baris.length ? `<button class="b" id="bSimpanLap">${ini ? 'Simpan ulang untuk disahkan' : 'Simpan untuk disahkan'}</button>` : ''}
+      ${PENYUSUN() && HASIL.baris.length && (ini?.status !== 'disahkan' || SAYA.peran === 'admin' || KAPRODI()) ? `<button class="b" id="bSimpanLap">${ini ? 'Simpan ulang untuk disahkan' : 'Simpan untuk disahkan'}</button>` : ''}
       ${ini?.status === 'diajukan' && KAPRODI() ? '<button class="b utama" id="bSahkanLap">Sahkan</button>' : ''}
       ${ini ? `<button class="b" data-unduh-lap="${ini.id}">Unduh Word ${ini.status === 'disahkan' ? 'disahkan (ber-QR)' : 'yang disimpan'}</button>` : ''}
       <span class="ket" id="mArsip" role="status"></span></div>
@@ -312,6 +319,26 @@ function htmlArsip(ta, sm){
           : '<span class="st kurang">menunggu pengesahan</span>'}</td>
         <td><button class="b kecil" data-unduh-lap="${l.id}">Word</button></td></tr>`).join('')}
       </tbody></table></div>` : ''}
+  </section>`;
+}
+// ---------- Status layanan (304) ----------
+const JENIS_LAYANAN = { cuti: 'Cuti akademik', undur_diri: 'Pengunduran diri', yudisium: 'Yudisium' };
+const STATUS_LAYANAN = { pembimbing: 'diperiksa dosen', admin: 'diperiksa prodi', dikembalikan: 'dikembalikan ke mahasiswa', disetujui: 'disetujui', ditolak: 'ditolak' };
+async function muatLayanan(){
+  if (!PENYUSUN()) return;
+  const r = await sb.rpc('layanan_status_pantau').then(x => x, () => ({ error: true }));
+  LAYANAN = r.error ? null : r.data || [];
+}
+function htmlLayanan(){
+  if (LAYANAN == null) return '';
+  return `<section class="kartu" id="layanan"><h2>Status cuti, pengunduran diri, dan yudisium</h2>
+    <p class="ket">Yang masih berjalan dan yang selesai dalam 180 hari terakhir. Bagian ini hanya untuk melihat status; keputusan tetap oleh Kaprodi atau admin.</p>
+    ${LAYANAN.length ? `<div class="gulir" tabindex="0" role="region" aria-label="Status layanan mahasiswa"><table class="ds" style="min-width:0">
+      <thead><tr><th>Mahasiswa</th><th>Layanan</th><th>Status</th><th>Dikirim</th><th>Diperbarui</th></tr></thead><tbody>
+      ${LAYANAN.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(JENIS_LAYANAN[x.jenis] || x.jenis)}</td>
+        <td><span class="st ${x.status === 'disetujui' ? 'ok' : x.status === 'ditolak' ? 'netral' : 'kurang'}">${esc(STATUS_LAYANAN[x.status] || x.status)}</span></td>
+        <td>${esc(waktu(x.dikirim))}</td><td>${esc(waktu(x.diperbarui))}</td></tr>`).join('')}
+      </tbody></table></div>` : '<p class="kosong">Tidak ada pengajuan yang berjalan.</p>'}
   </section>`;
 }
 async function simpanLaporan(ta, sm){
@@ -361,7 +388,7 @@ async function mulai(){
   const { ta, sm } = semesterKini(), kini = `${ta}|${sm}`;
   SEMUA_SEM = [...new Set([kini, ...sems.map(s => `${s.tahun_akademik}|${s.semester}`)])].sort().reverse();
   SEM = SEMUA_SEM.includes(PARAM.get('sem')) ? PARAM.get('sem') : kini;
-  await Promise.all([muatSemester(), muatLaporan()]);
+  await Promise.all([muatSemester(), muatLaporan(), muatLayanan()]);
   gambar();
 }
 mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });

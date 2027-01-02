@@ -41,9 +41,9 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
@@ -51,7 +51,7 @@
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -82,9 +82,9 @@ addEventListener('error', function (e) {
 // Rencana pengembangan dosen dan tendik (198, pemilik 2026-11-27): dosen mengisi rencananya sendiri; admin dan Kaprodi
 // mengelola semua (termasuk tendik); GKM dan pimpinan membaca. Rekap per tahun x jenis untuk butir 5-I, 27-29. Logika: sdm.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { pilihanDosen } from './dosen-hitung.js?v=c9911183';
-import { punya } from './koordinator.js?v=462902c1';
+import { punya } from './koordinator.js?v=2bbd386b';
 import { JENIS_SDM, STATUS_SDM, DANA_SDM, rekapSdm, rekapTahun, csvSdm } from './sdm.js?v=db513edb';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

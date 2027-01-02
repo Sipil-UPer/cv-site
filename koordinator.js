@@ -8,7 +8,9 @@ export const JABATAN = [['koordinator_ta', 'Koordinator TA'], ['koordinator_kp',
   // 111-patch-rps-k26.sql (pemilik 2026-11-18): memeriksa dan mengesahkan RPS (tahap 2), nama di lembar pengesahan.
   ['kaprodi', 'Ketua Program Studi (Kaprodi)'],
   // 116-patch-rps-esign.sql (pemilik 2026-11-19): menetapkan RPS setelah disahkan Kaprodi; nama di kolom Dekan lembar pengesahan.
-  ['dekan', 'Dekan']];
+  ['dekan', 'Dekan'],
+  // 304-patch-sekretaris-prodi.sql (pemilik 2027-01-02): mengelola semester dan menyiapkan surat; semua pengesahan tetap Kaprodi.
+  ['sekprodi', 'Sekretaris Program Studi']];
 export const labelJabatan = j => (JABATAN.find(x => x[0] === j) || [, j])[1];
 
 // Jenis pengajuan mahasiswa -> jabatan yang menggantikan admin (surat: admin saja).
@@ -20,7 +22,7 @@ export const TAB_KOORDINATOR = { koordinator_ta: ['jadwal_ta'], pembina_kemahasi
   // GKM (98-patch-koordinator-mutu-lab.sql): tab mutu Data prodi.
   gkm: ['dokumen', 'spmi', 'standar', 'revisi', 'temuan', 'target', 'kepuasan', 'agenda'],
   // Agenda tugas berjadwal (191, pemilik 2026-11-27).
-  kaprodi: ['agenda'] };
+  kaprodi: ['agenda'], sekprodi: ['agenda'] };
 
 const hariIni = (kini = new Date()) => kini.toISOString().slice(0, 10);
 // Penugasan yang berlaku pada tanggal itu (mulai <= hari ini <= selesai, selesai kosong = tanpa batas).
@@ -28,6 +30,9 @@ export const aktifPada = (rows, kini = new Date()) =>
   (rows || []).filter(k => k.mulai && k.mulai <= hariIni(kini) && (!k.selesai || k.selesai >= hariIni(kini)));
 
 export const punya = (s, j) => (s?.koordinator || []).includes(j);
+// 304: yang mengelola pekerjaan semester dan surat prodi: admin, Kaprodi, Sekretaris Prodi (pengatur_kelas, surat_kelola, ...).
+// Yang mengesahkan, menandatangani, atau membatalkan tetap memeriksa 'kaprodi' langsung.
+export const pengelolaSemester = s => s?.peran === 'admin' || punya(s, 'kaprodi') || punya(s, 'sekprodi');
 // Modul mutu dan akreditasi (98): admin atau GKM aktif.
 export const bolehMutu = s => s?.peran === 'admin' || punya(s, 'gkm');
 // Sebutan peran (pemilik 2026-11-17, 2026-12-03): admin dosen = Pengelola prodi (tidak disebut bila ia Kaprodi: jabatannya

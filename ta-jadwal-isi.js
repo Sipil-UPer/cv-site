@@ -170,7 +170,7 @@ export function isiTA(ctx){
           + (x.n ? `<span class="buruk">${x.dosen ? 'tidak bisa: ' + esc(x.dosen.map(namaD).join(', ')) : x.n + ' dosen tidak bisa'}</span>` : '<b>semua bisa</b>')
           + ` <button class="b" type="button" data-pakai="${id}" data-t="${x.tanggal}" data-j="${jm(x.mulai)}–${jm(x.selesai)}">Pakai</button></li>`).join('') + '</ul>'
         : '<p class="ket">Tidak ada jam kuliah yang cukup panjang dalam 14 hari itu.</p>';
-      if (!data.nama) html += '<p class="ket">Nama dosen yang tidak bisa dan sidang TA lain hanya terlihat oleh pengatur jadwal (admin, Kaprodi, koordinator TA/KP).</p>';
+      if (!data.nama) html += '<p class="ket">Nama dosen yang tidak bisa dan sidang TA lain hanya terlihat oleh pengatur jadwal (admin, Kaprodi, Sekretaris Prodi, koordinator TA/KP).</p>';
       el.innerHTML = html;
       el.querySelectorAll('[data-pakai]').forEach(x => { x.onclick = () => { pakaiWaktu(id, x.dataset.t, bacaJam(x.dataset.j, durasi)); periksaJadwalDosen(id, b); }; });
     } catch (e) { el.innerHTML = `<p class="pesan buruk">${esc(/cari_waktu_rapat/.test(e.message || '') ? 'Fungsi Cari waktu belum ada (patch 138).' : (e.message || String(e)))}</p>`; }

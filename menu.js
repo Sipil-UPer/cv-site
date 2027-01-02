@@ -1,5 +1,5 @@
 import { dosenLogin, sayaMasuk } from './dosen-login.js?v=1dc5a934';
-import { aktifPada } from './koordinator.js?v=462902c1';
+import { aktifPada } from './koordinator.js?v=2bbd386b';
 // Menu bersama ruang kerja (pemilik 2026-11-04).
 //
 // Situs dibagi dua:
@@ -21,7 +21,7 @@ export const adminNonDosen = s => admin(s) && !(s.dtps || s.kategori);
 // Halaman pekerjaan dosen sendiri yang tidak ditawarkan di menu admin non-dosen (pemilik 2026-12-02, b); tautan langsung tetap bisa.
 const HANYA_DOSEN = new Set(['mk-saya.html', 'bimbingan-saya.html', 'tinjauan-rps.html']);
 // Koordinator prodi (97-patch-koordinator.sql): Data prodi untuk tab bidangnya.
-const dataProdi = s => admin(s) || (s.koordinator || []).some(j => ['pembina_kemahasiswaan', 'gkm'].includes(j));   // Koordinator TA: halaman jadwal TA sendiri (2026-12-16)
+const dataProdi = s => admin(s) || (s.koordinator || []).some(j => ['pembina_kemahasiswaan', 'gkm', 'sekprodi'].includes(j));   // Koordinator TA: halaman jadwal TA sendiri (2026-12-16)
 // GKM (98): modul mutu dan akreditasi; kepala lab: halaman Laboratorium (lab miliknya).
 const mutu = s => admin(s) || (s.koordinator || []).includes('gkm');
 const kalab = s => admin(s) || (s.koordinator || []).includes('kepala_lab');
@@ -42,6 +42,8 @@ const isiKarya = s => s.peran !== 'asesor' && !hanyaBaca(s);
 // tautan bila `boleh` mengizinkan (mis. Rekap TA dari Tugas saya untuk revisi, peringatan dini, dan Metopen).
 const punyaJ = (s, ...js) => (s.koordinator || []).some(j => js.includes(j));
 const kaprodi = s => punyaJ(s, 'kaprodi');
+// 304: Sekretaris Prodi mengelola semester dan surat; sengaja tidak masuk `pengelola` (insentif, SDM, pemakaian, tanda tangan).
+const sekprodi = s => punyaJ(s, 'sekprodi');
 const pengelola = s => admin(s) || kaprodi(s) || s.peran === 'pimpinan';
 // Tanda tangan Kaprodi (268): satu aturan untuk kedua entri; bolehBuka memakai entri pertama dengan nama berkas yang sama.
 const bolehTtd = s => admin(s) || kaprodi(s) || s.peran === 'dosen';
@@ -57,7 +59,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=1b198d2e';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=96c266f7';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=8ee1db1b';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -80,20 +82,20 @@ export const MODUL = [
     { href: 'rencana-pengembangan.html', judul: 'Rencana pengembangan', boleh: s => s.peran !== 'asesor',
       ket: 'Rencana dan realisasi studi lanjut, sertifikasi, pelatihan, dan kenaikan jabatan per tahun; admin/Kaprodi juga untuk tendik, dengan rekap.' },
     // Surat dan SK yang menyebut dosen (201, pemilik 2026-11-28); pengelola membuka halaman yang sama dari Pengelolaan.
-    { href: 'surat.html#saya', judul: 'Surat dan SK saya', boleh: s => s.peran !== 'asesor', tampil: s => !(pengelola(s) || punyaJ(s, 'dekan')),
+    { href: 'surat.html#saya', judul: 'Surat dan SK saya', boleh: s => s.peran !== 'asesor', tampil: s => !(pengelola(s) || sekprodi(s) || punyaJ(s, 'dekan')),
       ket: 'SK prodi dan surat tugas yang menyebut nama Anda, dengan Word bertanda tangan elektronik (QR) untuk BKD/SISTER.' },
     // Tanda tangan Kaprodi (268, pemilik 2026-12-05): dosen mengajukan PDF dan mengunduh hasilnya; admin/Kaprodi lewat Pengelolaan.
     { href: 'tanda-tangan-dokumen.html#menunggu', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
       ket: 'Unggah PDF yang perlu ditandatangani Kaprodi; unduh hasilnya setelah ditandatangani.' },
     // Permintaan surat ke admin (285, pemilik 2026-12-15): dosen mengajukan dan melacak; admin/Kaprodi lewat Pengelolaan.
-    { href: 'permintaan-dosen.html#saya', judul: 'Permintaan surat', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
+    { href: 'permintaan-dosen.html#saya', judul: 'Permintaan surat', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s) || sekprodi(s)),
       ket: 'Minta surat tugas atau surat lain ke admin prodi dengan undangannya, lalu lacak statusnya sampai suratnya jadi. Klaim insentif publikasi juga dilacak di sini.' },
     // Konfirmasi dosen (293, pemilik 2026-12-21): data dari direktorat (mis. rancangan jadwal UAS) yang perlu dikonfirmasi dosen.
-    { href: 'konfirmasi.html#saya', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s)),
+    { href: 'konfirmasi.html#saya', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => !(admin(s) || kaprodi(s) || sekprodi(s)),
       ket: 'Data dari direktorat yang perlu Anda konfirmasi, mis. rancangan jadwal UAS untuk MK yang Anda ampu atau awasi, beserta lampirannya.' },
     // Jadwal berhalangan (132-patch-jadwal-berhalangan.sql, pemilik 2026-11-20): dosen mengisi slot yang tidak bisa; pengatur jadwal mencari slot kosong.
     { href: 'jadwal-berhalangan.html', judul: 'Jadwal berhalangan', boleh: isiKarya,
-      ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
+      ket: 'Slot jam kuliah yang tidak bisa Anda pakai (termasuk jadwal di luar prodi); admin, Kaprodi, Sekretaris Prodi, dan koordinator TA/KP mencari slot kosong untuk sidang dan rapat.' },
     // Kalender saya (162, pemilik 2026-11-24): kalender.html dalam mode pribadi.
     { href: 'kalender.html?saya=1', judul: 'Kalender saya', boleh: s => s.peran !== 'asesor',
       ket: 'Hanya yang menyangkut Anda: jadwal mengajar, rapat yang mengundang Anda, agenda dari admin, tenggat Anda, berhalangan, hari libur; unduh .ics.' },
@@ -124,13 +126,13 @@ export const MODUL = [
     { sub: 'Mata kuliah', href: 'tinjauan-rps.html', judul: 'Tinjauan RPS', boleh: isiKarya,
       ket: 'Tinjau RPS tiap MK setelah nilai akhir keluar: analisis CPL, materi dan metode, penilaian, pembaruan materi; disetujui Kaprodi, revisi jadi tindak lanjut.' },
     // Koordinator dan tim MK (158, pemilik 2026-11-23): langkah pertama; Kaprodi aktif atau admin menetapkan, lainnya melihat.
-    { sub: 'Penyusunan', href: 'koordinator-mk.html', judul: 'Koordinator dan tim MK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || mutu(s),
+    { sub: 'Penyusunan', href: 'koordinator-mk.html', judul: 'Koordinator dan tim MK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || sekprodi(s) || mutu(s),
       ket: 'Satu koordinator dan tim dosen per mata kuliah per kurikulum, status silabus/CPMK/RPS, beban per dosen, usulan dari kurikulum lama.' },
     // Penyusunan kelas (136, pemilik 2026-11-21): admin/Kaprodi menyusun, dosen melihat kelasnya.
     // Persiapan semester (pemilik 2026-12-11): daftar periksa berurutan sebelum perkuliahan; hanya membaca.
-    { sub: 'Penyusunan', href: 'persiapan-semester.html', judul: 'Persiapan semester', boleh: s => admin(s) || kaprodi(s),
+    { sub: 'Penyusunan', href: 'persiapan-semester.html', judul: 'Persiapan semester', boleh: s => admin(s) || kaprodi(s) || sekprodi(s),
       ket: 'Urutan kerja sebelum semester dimulai: mahasiswa aktif dan wali, kelas dan pengampu, jadwal berhalangan, jadwal kuliah, SK pengajaran, RPS.' },
-    { sub: 'Penyusunan', href: 'kelas.html', judul: 'Penyusunan kelas', boleh: s => s.peran !== 'asesor', tampil: pengelola,
+    { sub: 'Penyusunan', href: 'kelas.html', judul: 'Penyusunan kelas', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || sekprodi(s),
       ket: 'Kelas per semester: satu MK beberapa kelas, dosen pengampu dan team teaching; isi manual atau impor CSV, unduh CSV untuk penyusunan jadwal.' },
     // Jadwal kuliah (150, pemilik 2026-11-22): admin/Kaprodi menyusun (run_jadwal.py), Kaprodi mengesahkan, lalu dosen melihat.
     { sub: 'Penyusunan', href: 'jadwal-kuliah.html', judul: 'Jadwal kuliah', boleh: s => s.peran !== 'asesor',
@@ -139,12 +141,12 @@ export const MODUL = [
     { sub: 'Penyusunan', href: 'ujian.html', judul: 'Ujian dan validasi soal', boleh: s => s.peran !== 'asesor',
       ket: 'Jadwal UTS/UAS per kelas, ruang, dan pengawas (saran dari Jadwal berhalangan); validasi soal oleh GKM/Kaprodi yang bukan pengampu.' },
     // Pantauan semester (pemilik 2026-11-29): kemajuan tiap kelas (RPS, jurnal vs jadwal, soal, nilai CPL, refleksi) untuk Kaprodi/admin/GKM.
-    { sub: 'Penyusunan', href: 'pantauan-semester.html', judul: 'Pantauan semester', boleh: s => admin(s) || kaprodi(s) || mutu(s),
+    { sub: 'Penyusunan', href: 'pantauan-semester.html', judul: 'Pantauan semester', boleh: s => admin(s) || kaprodi(s) || sekprodi(s) || mutu(s),
       ket: 'Satu baris per kelas: RPS disahkan, jurnal dibandingkan jadwal kuliah (tertinggal atau tidak), validasi soal, berkas nilai CPL, refleksi evaluasi; unduh CSV.' },
     { sub: 'Kurikulum dan CPL', href: 'data-prodi.html?tab=mk', judul: 'Mata kuliah dan CPL', boleh: admin,
       ket: 'Data prodi › Kurikulum & CPL: mata kuliah, CPL per kurikulum, peta MK–CPL, korelasi CPL antar kurikulum.' },
     // Rekap RPS kurikulum (pemilik 2026-11-19): kalender asesmen lintas MK dan peta CPL dari bagian B.
-    { sub: 'Kurikulum dan CPL', href: 'rps-kurikulum.html', judul: 'Rekap RPS kurikulum', boleh: isiKarya, tampil: s => pengelola(s) || mutu(s),
+    { sub: 'Kurikulum dan CPL', href: 'rps-kurikulum.html', judul: 'Rekap RPS kurikulum', boleh: isiKarya, tampil: s => pengelola(s) || sekprodi(s) || mutu(s),
       ket: 'Kalender asesmen semua MK per semester (penumpukan tugas per pekan), peta CPL dari CPMK berbobot, dan HOTS per tahun.' },
     { sub: 'Kurikulum dan CPL', href: 'monitoring.html#cpl', judul: 'Capaian CPL', tampil: pemantau,
       ket: 'Ketercapaian CPL: grafik per angkatan, progres per semester, peta MK × CPL, kelas yang belum tercapai.' },
@@ -301,7 +303,7 @@ export const MODUL = [
     { sub: 'Laboratorium', href: 'lab-inventaris.html', judul: 'Inventaris dan K3 laboratorium', boleh: s => s.peran !== 'asesor', tampil: s => kalab(s) || pengelola(s) || mutu(s),
       ket: 'Alat per laboratorium (kondisi, kalibrasi), riwayat perawatan, peminjaman, dan induksi K3 mahasiswa; rekap butir 38–39.' },
     // Surat dan SK prodi (201, pemilik 2026-11-28): admin/Kaprodi menyusun; SK disahkan Dekan, lainnya Kaprodi; nomor otomatis, QR.
-    { sub: 'Surat dan dokumen', href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || punyaJ(s, 'dekan'),
+    { sub: 'Surat dan dokumen', href: 'surat.html', judul: 'Surat dan SK', boleh: s => s.peran !== 'asesor', tampil: s => pengelola(s) || sekprodi(s) || punyaJ(s, 'dekan'),
       ket: 'Agenda surat prodi: susun, ajukan, tanda tangan elektronik ber-QR (SK oleh Dekan, surat lain oleh Kaprodi), nomor otomatis, arsip.' },
     // Tanda tangan dokumen PDF (254, pemilik 2026-12-03): Kaprodi aktif menandatangani; 272 (2026-12-08): tanda tangan QR.
     // 268 (pemilik 2026-12-05): dosen juga mengajukan, bukan hanya admin.
@@ -309,9 +311,9 @@ export const MODUL = [
     { sub: 'Surat dan dokumen', href: 'tanda-tangan-dokumen.html', judul: 'Tanda tangan Kaprodi', boleh: bolehTtd,
       tampil: s => admin(s) || kaprodi(s),
       ket: 'Dosen atau admin mengunggah PDF; Kaprodi membubuhkan tanda tangan QR (kode verifikasi di kaki tiap halaman); pengaju mengunduh hasilnya; berkas dihapus otomatis.' },
-    { sub: 'Surat dan dokumen', href: 'permintaan-dosen.html', judul: 'Permintaan surat dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
+    { sub: 'Surat dan dokumen', href: 'permintaan-dosen.html', judul: 'Permintaan surat dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s) || sekprodi(s),
       ket: 'Permintaan surat tugas dan surat lain dari dosen: undangan digabung jadi satu PDF lampiran memo, status, dan unggah surat yang sudah jadi. Klaim insentif publikasi juga tampil di sini.' },
-    { sub: 'Surat dan dokumen', href: 'konfirmasi.html', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s),
+    { sub: 'Surat dan dokumen', href: 'konfirmasi.html', judul: 'Konfirmasi dosen', boleh: bolehTtd, tampil: s => admin(s) || kaprodi(s) || sekprodi(s),
       ket: 'Unggah data dari direktorat (mis. rancangan jadwal UAS): baris dicocokkan ke dosen pengampu/pengawas lewat kode MK, dosen menjawab Sesuai atau Perlu perubahan, rekap dan lampiran di satu tempat.' },
     { sub: 'Surat dan dokumen', href: 'pengingat.html', judul: 'Pengingat', boleh: admin,
       ket: 'Kirim pengingat email (templat bisa disimpan): pembaruan karya dan profil, BKD, karya perlu diperbaiki, bukti, hibah, tindak lanjut.' },
@@ -379,6 +381,8 @@ export const PINTASAN = [
     'mahasiswa-ta.html', 'yudisium.html', 'persiapan-semester.html', 'jadwal-kuliah.html', 'jadwal-berhalangan.html', 'kalender.html', 'kelola-dosen.html', 'koordinator.html', 'dasbor.html'] },
   { label: 'Kaprodi', cocok: s => jab('kaprodi')(s) || s.peran === 'pimpinan', href: ['tanda-tangan-dokumen.html', 'pengajuan-mahasiswa.html', 'persetujuan-yudisium.html', 'persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html',
     'rps-kurikulum.html', 'tinjauan-rps.html', 'silabus.html', 'ekuivalensi.html', 'ujian.html', 'pantauan-semester.html', 'monitoring.html', 'pjp.html', 'pemakaian.html', 'dasbor.html'] },
+  { label: 'Sekretaris Prodi', cocok: jab('sekprodi'), href: ['persiapan-semester.html', 'koordinator-mk.html', 'kelas.html', 'jadwal-kuliah.html', 'ujian.html', 'pantauan-semester.html',
+    'rps-kurikulum.html', 'silabus.html', 'ekuivalensi.html', 'surat.html', 'permintaan-dosen.html', 'konfirmasi.html', 'rapat.html'] },
   { label: 'Dekan', cocok: jab('dekan'), href: ['rps.html', 'ekuivalensi.html', 'monitoring.html'] },
   { label: 'Gugus kendali mutu (GKM)', cocok: jab('gkm'), href: ['dasbor.html', 'skor.html', 'mutu-data.html', 'siklus-ppepp.html', 'kelola-survei.html', 'monitoring.html#cpl', 'evaluasi-pembelajaran.html', 'ujian.html', 'pantauan-semester.html'] },
   { label: 'Koordinator KP/Magang', cocok: jab('koordinator_kp'), href: ['pengajuan-mahasiswa.html', 'bimbingan-saya.html', 'rekap-kp.html', 'jadwal-berhalangan.html',

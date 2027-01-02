@@ -180,18 +180,18 @@
     .modul{grid-template-columns:1fr} .p-isi{grid-template-columns:1fr 1fr}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="mk-saya.js?v=25a45cd8">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=58e41a5a">
 <link rel="modulepreload" href="rps.js?v=2b15ca22">
 <link rel="modulepreload" href="jurnal.js?v=43894bba">
 <link rel="modulepreload" href="tinjauan-rps.js?v=cd1785ab">
 <link rel="modulepreload" href="pengingat-rps.js?v=22e5d0ee">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="kalender-saya.js?v=e8ba5d40">
 <link rel="modulepreload" href="kalender.js?v=7e427fc8">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="tugas-saya.js?v=ce68d317">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
+<link rel="modulepreload" href="tugas-saya.js?v=82b24642">
 <link rel="modulepreload" href="tugas-langsung.js?v=8269ea14">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="target-kinerja.js?v=55c85b90">
@@ -221,7 +221,7 @@
 <link rel="modulepreload" href="pemangku.js?v=8d7239fc">
 <link rel="modulepreload" href="lab.js?v=2784c341">
 <link rel="modulepreload" href="sdm.js?v=db513edb">
-<link rel="modulepreload" href="laporan-semester.js?v=0176a4ba">
+<link rel="modulepreload" href="laporan-semester.js?v=0a7b49a8">
 <link rel="modulepreload" href="pantauan-semester.js?v=601f2570">
 <link rel="modulepreload" href="survei-kepuasan.js?v=a9538eb4">
 <link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
@@ -290,18 +290,18 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=2a8217d2';
+import { pengguna, pasangMenu, halamanBoleh, bolehBuka, identitas, pasangJudul, pintasanUntuk, denganSub, hanyaBaca, adminNonDosen } from './menu.js?v=815a6427';
 import { kelasMengajarSaya } from './mk-saya.js?v=25a45cd8';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=58e41a5a';
 import { rubrikRps } from './rps.js?v=2b15ca22';
 import { rencanaRps, rekapJurnal } from './jurnal.js?v=43894bba';
 import { bacaTinjauan } from './tinjauan-rps.js?v=cd1785ab';
 import { isoDari } from './pengingat-rps.js?v=22e5d0ee';
-import { sapaan, ringkasTugas, lencanaHalaman, ikonMuncul, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=96c266f7';
+import { sapaan, ringkasTugas, lencanaHalaman, ikonMuncul, langkahPertama, saringTugas, ikonHalaman, warnaHalaman, pekanIni, KUNCI_TERAKHIR, susunPintasanSaya, drafPintasan, geserPintasan, MAKS_PINTASAN, hariIniWib, bacaSimpanan, tulisSimpanan, rentangPekan } from './beranda-kerja.js?v=8ee1db1b';
 import { muatPekanSaya } from './kalender-saya.js?v=e8ba5d40';
 import { JENIS_ACARA } from './kalender.js?v=7e427fc8';
-import { labelJabatan, labelAdmin } from './koordinator.js?v=462902c1';
-import { tugasSaya } from './tugas-saya.js?v=ce68d317';
+import { labelJabatan, labelAdmin } from './koordinator.js?v=2bbd386b';
+import { tugasSaya } from './tugas-saya.js?v=82b24642';
 import { JENIS_LANGSUNG, muatCatatan, putuskan, kurangiTugas } from './tugas-langsung.js?v=8269ea14';
 import { fiturAktif, halamanAktif } from './fitur.js?v=196961f9';
 // Situs publik mati (templat akreditasi, pemilik 2026-11-23): tanpa tautan ke beranda umum.
@@ -457,7 +457,7 @@ async function muatTugas(saya){
   // bawah tinggal menunggu hasilnya (sebelumnya ±30 permintaan berurutan, ±0,25 detik per permintaan = 7-10 detik).
   const th = new Date().getFullYear();
   const peran = j => (saya.koordinator || []).includes(j);
-  const pengelolaAgenda = saya.peran === 'admin' || peran('kaprodi') || peran('gkm');
+  const pengelolaAgenda = saya.peran === 'admin' || peran('kaprodi') || peran('gkm'), bacaAgenda = pengelolaAgenda || peran('sekprodi');   // 304
   const hariWIB = d => new Date(Date.now() + 7 * 3600e3 + d * 864e5).toISOString().slice(0, 10);
   const smtKini = semesterKini();
   const P = {
@@ -516,7 +516,7 @@ async function muatTugas(saya){
     // 264: '*' supaya kolom formulir ikut bila patch 264 sudah dijalankan (formulir belum lengkap = tugas pengklaim).
     klaimIns: sb.from('insentif_publikasi').select('*').in('status', ['diklaim', 'dikembalikan', 'siap'])
       .then(r => r.data || [], () => []),
-    agenda: pengelolaAgenda ? baca(sb.from('agenda_tugas').select('id,judul,keterangan,mulai,tenggat,tautan,status')
+    agenda: bacaAgenda ? baca(sb.from('agenda_tugas').select('id,judul,keterangan,mulai,tenggat,tautan,status')
       .eq('status', 'terbuka').lte('mulai', hariWIB(14)).order('mulai')) : [],
     kotakMasuk: pengelolaAgenda ? baca(sb.from('masukan_mahasiswa').select('jenis,status,dikirim').eq('status', 'baru').limit(500)) : [],
     ujian: baca(sb.from('ujian_jadwal').select('id,jenis,tanggal,mulai,selesai,ruang,kelas_kuliah(tahun_akademik,semester,kurikulum,kode_mk,kelas),ujian_pengawas(dosen_id)')
@@ -628,7 +628,7 @@ async function muatTugas(saya){
           .lte('mulai', hariIni).gte('selesai', hariIni).eq('dicabut', false))]);
       if (!semuaSurvei.error) cakupanSurvei = { survei: semuaSurvei.data || [], hariIni };
       if (buka.length) {
-        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=dd72e381');
+        const { muatPopulasi, targetSurvei } = await import('./survei-mutu.js?v=da3080db');
         const [pop, ns] = await Promise.all([muatPopulasi(sb, saya), Promise.all(buka.map(s =>
           sb.from('survei_jawaban').select('id', { count: 'exact', head: true }).eq('survei_id', s.id).then(r => r.count || 0, () => 0)))]);
         surveiBerjalan = buka.map((s, i) => ({ judul: s.judul, selesai: s.selesai, n: ns[i], target: targetSurvei(s, pop, hariIni).target }));
@@ -685,11 +685,12 @@ async function muatTugas(saya){
   const bLaporan = (async () => {
     let dataLaporan = null;
     const kaprodiAktif = (saya.koordinator || []).includes('kaprodi');
-    if (saya.peran === 'admin' || kaprodiAktif) {
+    const sekprodi = (saya.koordinator || []).includes('sekprodi');   // 304: menyiapkan laporan, tidak mengesahkan
+    if (saya.peran === 'admin' || kaprodiAktif || sekprodi) {
       const [lap, smt, kal] = await Promise.all([sb.from('laporan_semester').select('tahun_akademik,semester,status'),
         baca(sb.from('kelas_kuliah').select('tahun_akademik,semester')), baca(sb.from('kalender_akademik').select('semester,kategori,mulai,selesai'))]);
       if (!lap.error) {
-        dataLaporan = { admin: saya.peran === 'admin', kaprodi: kaprodiAktif, laporan: lap.data || [], kalender: kal,
+        dataLaporan = { admin: saya.peran === 'admin' || sekprodi, kaprodi: kaprodiAktif, laporan: lap.data || [], kalender: kal,
           semester: smt.map(x => ({ ta: x.tahun_akademik, sm: x.semester })), hariIni: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) };
       }
     }

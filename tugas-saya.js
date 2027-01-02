@@ -6,7 +6,7 @@ import { tindakTerbuka, tglID } from './rapat.js?v=c983b1ba';
 import { tenggatBerikut, teksHari, HARI_LEWAT } from './hibah.js?v=ff6261ad';
 import { hariKeTenggat, labelStatus, HARI_DEKAT } from './temuan-ami.js?v=3736677c';
 import { tugasEvaluasi } from './evaluasi-pembelajaran.js?v=b3423f81';
-import { bolehPengajuan } from './koordinator.js?v=462902c1';
+import { bolehPengajuan, pengelolaSemester } from './koordinator.js?v=2bbd386b';
 import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTetapDekan, tugasPeriksaKaprodi, tanggalPanjang as tglRv } from './pengingat-rps.js?v=22e5d0ee';
 import { tugasInsentif } from './insentif.js?v=f1ed4bd3';
 import { tugasMK } from './tugas-mk.js?v=ed865533';
@@ -19,7 +19,7 @@ import { tugasSurat } from './surat.js?v=1b732445';
 import { tugasPemangku } from './pemangku.js?v=8d7239fc';
 import { tugasLab } from './lab.js?v=2784c341';
 import { tugasSdm } from './sdm.js?v=db513edb';
-import { tugasLaporan } from './laporan-semester.js?v=0176a4ba';
+import { tugasLaporan } from './laporan-semester.js?v=0a7b49a8';
 import { tugasJurnal } from './pantauan-semester.js?v=601f2570';
 import { KELOMPOK_SURVEI } from './survei-kepuasan.js?v=a9538eb4';
 import { tugasUjian } from './ujian.js?v=f1b4b201';
@@ -341,12 +341,12 @@ export function tugasSaya(d, kini = new Date()){
     tambah('pemangku', a.judul, a.rinci, 'forum-pemangku.html#masukan', a.hari);
   // Surat dan SK (201): penanda tangan aktif (Kaprodi/Dekan) untuk yang diajukan; penyusun (admin/Kaprodi) untuk yang dikembalikan.
   for (const a of tugasSurat(d.surat || [], { tanda: { kaprodi: (s.koordinator || []).includes('kaprodi'), dekan: (s.koordinator || []).includes('dekan') },
-    kelola: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi') })) tambah('surat', a.judul, a.rinci, a.href);
+    kelola: pengelolaSemester(s) })) tambah('surat', a.judul, a.rinci, a.href);
   // Tanda tangan dokumen (254): Kaprodi aktif menandatangani; pengaju (255; 268 dosen juga) mengunduh hasil dan menindaklanjuti yang dikembalikan.
   for (const a of tugasTtd(d.ttdDokumen || [], { penanda: (s.koordinator || []).includes('kaprodi'), pengaju: s.id }, kini))
     tambah('ttd', a.judul, a.rinci, a.href);
   // Permintaan surat dosen (285): admin/Kaprodi memproses; pengaju melengkapi, memperbaiki, dan membuka hasilnya.
-  for (const a of tugasPermintaan(d.permintaanDosen || [], { pengelola: s.peran === 'admin' || (s.koordinator || []).includes('kaprodi'), saya: s.id }, kini))
+  for (const a of tugasPermintaan(d.permintaanDosen || [], { pengelola: pengelolaSemester(s), saya: s.id }, kini))
     tambah('permintaan', a.judul, a.rinci, a.href, a.hari);
   // Konfirmasi dosen (293): baris MK prodi yang ditujukan kepada saya dan belum dijawab.
   if (d.konfirmasi) for (const a of tugasKonfirmasi(d.konfirmasi, kini)) tambah('konfirmasi', a.judul, a.rinci, a.href, a.hari);

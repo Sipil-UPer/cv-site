@@ -46,16 +46,16 @@
   .kosong{color:var(--muted);font-size:13.5px;padding:10px 0}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=2a8217d2">
+<link rel="modulepreload" href="menu.js?v=815a6427">
 <link rel="modulepreload" href="koordinator-mk.js?v=db96eb26">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
 <link rel="modulepreload" href="fitur.js?v=196961f9">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=96c266f7">
+<link rel="modulepreload" href="beranda-kerja.js?v=8ee1db1b">
 <link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -88,7 +88,7 @@ addEventListener('error', function (e) {
 // Satu koordinator + tim per MK per kurikulum; Kaprodi aktif atau admin menetapkan, yang lain (juga GKM) melihat.
 // Status silabus, CPMK, RPS per MK supaya Kaprodi melihat MK yang belum punya koordinator atau dokumen.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=2a8217d2';
+import { gerbang } from './menu.js?v=815a6427';
 import { dosenPilihan, dosenKoordinator, petaStatus, statusMK, bebanDosen, usulanPadanan, luarProdi, ringkasKoordinasi, LABEL_STATUS } from './koordinator-mk.js?v=db96eb26';
 
 const $ = id => document.getElementById(id);
@@ -185,7 +185,7 @@ function gambar(){
       yang sudah ada tetap tersimpan dan dilanjutkan koordinator yang baru.
       <b>Koordinator prodi MK universitas/fakultas tidak wajib mengajar</b>: ia hanya mengkoordinasi RPS dan silabus, dan tidak dihitung
       mengampu MK itu (LKPS 4.a, profil, CV). Siapa yang mengajar dan berapa pertemuannya ditetapkan di <a href="kelas.html">Penyusunan kelas</a>.
-      ${BOLEH ? 'Anda dapat mengubah (Kaprodi aktif atau admin).' : 'Hanya Kaprodi aktif atau admin yang dapat mengubah; Anda melihat.'}
+      ${BOLEH ? 'Anda dapat mengubah (Kaprodi, Sekretaris Prodi, atau admin).' : 'Hanya Kaprodi, Sekretaris Prodi, atau admin yang dapat mengubah; Anda melihat.'}
       ${ADA158 ? '' : '<b>Patch 158 belum dijalankan:</b> koordinator dibaca sebagai dosen pertama di daftar pengampu.'}</p>
     <p class="msg" id="pesanAtas" role="status">${PESAN ? esc(PESAN.teks) : ''}</p>
     <div class="alat"><label>Kurikulum <select id="fKur">${kurs.map(k => `<option${k === F.kur ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
@@ -251,7 +251,7 @@ async function terapkan(usul){
 async function mulai(){
   SAYA = await gerbang(sb);
   if (!SAYA) return;
-  BOLEH = SAYA.peran === 'admin' || (SAYA.koordinator || []).includes('kaprodi');
+  BOLEH = SAYA.peran === 'admin' || ['kaprodi', 'sekprodi'].some(j => (SAYA.koordinator || []).includes(j));   // 304
   $('hSub').textContent = `Masuk sebagai ${SAYA.nama}${BOLEH ? '' : ' · melihat'}`;
   await muat();
   gambar();
