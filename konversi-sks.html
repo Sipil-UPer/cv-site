@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Konversi sks magang — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 20px 80px}
+  .kosong, .ket{color:var(--muted)}
+  .ket{font-size:13px}
+  .b{font:12.5px/1.4 var(--sans);padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 4px 4px 0}
+  .b:hover{border-color:var(--biru);color:var(--biru)}
+  .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .b.tolak{border-color:var(--merah);color:var(--merah)}
+  .b:disabled{opacity:.55;cursor:default}
+  .form{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--biru);padding:12px 16px;margin:0 0 14px}
+  .form.pdf{border-left-color:var(--hijau)}
+  .form h2{font-size:16px;margin:0 0 2px}
+  .lencana{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;margin-left:6px}
+  table.mk{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+  table.mk th, table.mk td{border-bottom:1px solid var(--line-soft);padding:4px 6px;text-align:left;vertical-align:top}
+  table.mk th{color:var(--muted);font-weight:500;font-size:12.5px}
+  dl.isi{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;font-size:14px;margin:8px 0}
+  dl.isi dt{color:var(--muted)} dl.isi dd{margin:0}
+  .aksi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .aksi input{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 260px}
+  .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  .wrap > h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:24px 0 8px}
+  .tetap{border:1px solid var(--line);margin:8px 0 0;padding:8px 12px} .tetap label{display:block;font-size:14px}
+  @media(max-width:640px){dl.isi{grid-template-columns:1fr}}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=185087fe">
+<link rel="modulepreload" href="yudisium.js?v=4781fbb1">
+<link rel="modulepreload" href="konversi-sks.js?v=98613f25">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
+<link rel="modulepreload" href="fitur.js?v=47af4f7b">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=2d5ea450">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=54afe418">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Konversi sks magang</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script src="pemuat.js?v=df1d17c0"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Konversi sks magang (307, pemilik 2027-01-02): rencana diperiksa dosen wali lalu Kaprodi; setelah magang selesai disahkan,
+// Kaprodi menetapkan sks yang benar-benar diakui. Hak diperiksa server (kp_konversi_*); halaman hanya memakai kolom tugas.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=185087fe';
+import { csvDari } from './yudisium.js?v=4781fbb1';
+import { LABEL_KONVERSI, jumlahSks, teksMk, tidakDiakui, rekapKonversi, barisKonversi } from './konversi-sks.js?v=98613f25';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const tgl = t => t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '';
+const tulis = (id, k, t) => { const m = $(id); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
+const SEBAGAI = { wali: 'Menunggu Anda sebagai dosen wali', kaprodi: 'Menunggu Anda sebagai Kaprodi', tetapkan: 'Tetapkan sks yang diakui' };
+const TELAT = { mulai: 'diajukan setelah tanggal mulai magang', selesai: 'diajukan setelah laporan selesai dikirim' };
+let ROWS = [], BUKA = null;   // BUKA = pengajuan yang formulir penetapannya dibuka dari daftar
+
+const sah = (n, s) => s ? `<dt>${n}</dt><dd>${esc(s.nama)}, ${esc(tgl(s.waktu))}</dd>` : '';
+function htmlAksi(x){
+  const i = x.pengajuan_id;
+  const catatan = (id, teks) => `<input type="text" id="${id}${i}" maxlength="1000" placeholder="${teks}" aria-label="${teks}">`;
+  if (['wali', 'kaprodi'].includes(x.tugas)) return `<div class="aksi"><button class="b utama" data-setuju="${i}">Setujui</button>
+      ${catatan('c', 'Catatan untuk mahasiswa, wajib bila dikembalikan')}<button class="b tolak" data-balik="${i}">Kembalikan</button></div>`;
+  if (!x.kaprodi || !['disetujui', 'ditetapkan'].includes(x.status)) return '';
+  if (x.tugas !== 'tetapkan' && BUKA !== i) return `<div class="aksi"><button class="b" data-buka="${i}">${x.status === 'ditetapkan' ? 'Koreksi penetapan' : 'Ubah: kembalikan atau mahasiswa mundur'}</button></div>`;
+  const dipilih = m => x.status === 'ditetapkan' ? (x.diakui || []).some(d => d.kode === m.kode) : x.magang_selesai;
+  return `<fieldset class="tetap"><legend>Mata kuliah yang diakui</legend>
+      ${x.magang_selesai ? '' : `<p class="ket">${x.batal ? 'Pengajuan magangnya dibatalkan atau ditolak' : 'Laporan selesai magang belum disahkan'}, jadi yang bisa ditetapkan hanya 0 sks (mahasiswa mundur atau dikeluarkan).</p>`}
+      ${x.matkul.map(m => `<label><input type="checkbox" data-akui="${i}" value="${esc(m.kode)}"${dipilih(m) ? ' checked' : ''}${x.magang_selesai ? '' : ' disabled'}>
+        ${esc(m.kode)} ${esc(m.nama)} (${esc(m.sks)} sks)</label>`).join('')}
+      <div class="aksi">${catatan('c', 'Alasan untuk mahasiswa, wajib bila ada yang tidak diakui atau dikoreksi')}
+        <button class="b utama" data-tetap="${i}">${x.magang_selesai ? 'Tetapkan' : 'Tetapkan 0 sks'}</button>
+        ${x.status === 'disetujui' && !x.batal ? `<button class="b tolak" data-balik="${i}">Kembalikan rencana</button>` : ''}</div></fieldset>`;
+}
+function htmlBaris(x){
+  const lepas = tidakDiakui(x);
+  return `<section class="form" data-k="${x.pengajuan_id}">
+    <h2>${esc(x.nama)} <span class="ket">${esc(x.nim)}</span><span class="lencana">${esc(LABEL_KONVERSI[x.status] || x.status)}</span></h2>
+    <div class="ket">${x.tugas ? `<b>${SEBAGAI[x.tugas]}</b> · ` : ''}diajukan ${esc(tgl(x.diajukan))}${TELAT[x.terlambat] ? ` · <b>${TELAT[x.terlambat]}</b>` : ''}${x.batal ? ' · <b>pengajuan magang dibatalkan atau ditolak</b>' : ''}</div>
+    ${x.larangan ? `<p class="msg buruk">${x.status === 'ditetapkan' ? 'Sudah diakui, tetapi perlu diperiksa lagi:' : 'Tidak bisa dikonversi:'} ${esc(x.larangan)}.</p>` : ''}
+    <dl class="isi"><dt>Mitra</dt><dd>${esc(x.instansi || '')}</dd><dt>Semester magang</dt><dd>${esc(x.semester)} ${esc(x.tahun_akademik)}</dd>
+      <dt>Rencana (${esc(x.kurikulum)})</dt><dd>${esc(teksMk(x.matkul))}; <b>${jumlahSks(x.matkul)} sks</b></dd>
+      ${x.status === 'ditetapkan' ? `<dt>Diakui</dt><dd><b>${jumlahSks(x.diakui)} sks</b>${x.diakui.length ? ': ' + esc(teksMk(x.diakui)) : ''}</dd>` : ''}
+      ${lepas.length ? `<dt>Tidak diakui</dt><dd>${esc(teksMk(lepas))}</dd>` : ''}
+      <dt>Dosen wali</dt><dd>${esc(x.wali || 'belum tercatat di data perwalian')}</dd>
+      ${sah('Diperiksa wali', x.sah_wali)}${sah('Disetujui Kaprodi', x.sah_kaprodi)}${sah('Ditetapkan', x.sah_tetap)}
+      ${x.catatan ? `<dt>Catatan</dt><dd>${esc(x.catatan)}</dd>` : ''}${x.catatan_tetap ? `<dt>Catatan penetapan</dt><dd>${esc(x.catatan_tetap)}</dd>` : ''}</dl>
+    ${htmlAksi(x)}<span class="msg" id="m${x.pengajuan_id}" role="status"></span></section>`;
+}
+function gambar(){
+  const saya = ROWS.filter(x => x.tugas), lain = ROWS.filter(x => !x.tugas), rk = rekapKonversi(ROWS);
+  $('isi').innerHTML = `<p class="ket">Mahasiswa memilih mata kuliah dari tautan pengajuan magangnya. Yang bisa dikonversi: mata kuliah pilihan yang belum diambil, di luar
+      mata kuliah pilihan untuk Tugas Akhir, ditambah Kerja Praktik bila belum diambil. Situs ini tidak punya data KRS, jadi <b>dosen wali memeriksa di SIUP</b>
+      bahwa mata kuliahnya belum diambil dan bukan mata kuliah pilihan untuk Tugas Akhir. Nilai tetap diisi di SIUP. Catatan yang Anda tulis dibaca mahasiswa.</p>
+    <h2>Menunggu saya (${saya.length})</h2>${saya.map(htmlBaris).join('') || '<p class="kosong">Tidak ada yang menunggu Anda.</p>'}
+    <h2>Lainnya (${lain.length})</h2>${lain.map(htmlBaris).join('') || '<p class="kosong">Belum ada.</p>'}
+    ${rk.length ? `<h2>Rekap per semester</h2><div style="overflow-x:auto"><table class="mk"><thead><tr><th>Semester</th><th>Mahasiswa</th><th>sks disetujui</th><th>Sudah ditetapkan</th><th>sks diakui</th></tr></thead>
+      <tbody>${rk.map(r => `<tr><td>${esc(r.periode)}</td><td>${r.mahasiswa}</td><td>${r.disetujui}</td><td>${r.ditetapkan}</td><td>${r.diakui}</td></tr>`).join('')}</tbody></table></div>
+      <p><button class="b" id="bCsv">Unduh CSV</button> <span class="ket">Hanya memuat mahasiswa yang boleh Anda lihat.</span></p>` : ''}`;
+}
+async function muat(){
+  const { data, error } = await sb.rpc('kp_konversi_daftar');
+  if (error) throw new Error(/kp_konversi_daftar/.test(error.message) ? 'Fungsi belum ada: jalankan supabase/307-patch-konversi-sks-magang.sql.' : error.message);
+  ROWS = data || []; gambar();
+}
+async function jalankan(i, rpc, isi, pesan){
+  const tombol = [...document.querySelectorAll(`[data-k="${i}"] button`)];
+  tombol.forEach(b => { b.disabled = true; });
+  const { error } = await sb.rpc(rpc, { p_pengajuan: i, ...isi });
+  if (error) { tombol.forEach(b => { b.disabled = false; }); return tulis('m' + i, 'buruk', error.message); }
+  BUKA = null; await muat(); tulis('m' + i, 'ok', pesan);
+}
+$('isi').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.id === 'bCsv') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csvDari(barisKonversi(ROWS))], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'konversi-sks-magang.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+  }
+  const i = +(b.dataset.setuju || b.dataset.balik || b.dataset.tetap || b.dataset.buka), x = ROWS.find(r => r.pengajuan_id === i);
+  if (!x) return;
+  if (b.dataset.buka) { BUKA = i; gambar(); $('c' + i)?.focus(); return; }
+  const catatan = ($('c' + i)?.value || '').trim();
+  if (b.dataset.tetap) {
+    const kode = [...document.querySelectorAll(`[data-akui="${i}"]:checked`)].map(c => c.value);
+    if ((kode.length < x.matkul.length || x.status === 'ditetapkan') && catatan.length < 5) return tulis('m' + i, 'buruk', 'Tulis alasan (minimal 5 huruf) karena ada mata kuliah yang tidak diakui atau penetapan dikoreksi.');
+    return jalankan(i, 'kp_konversi_tetapkan', { p_kode: kode, p_catatan: catatan || null }, 'sks yang diakui sudah ditetapkan.');
+  }
+  const setuju = !!b.dataset.setuju;
+  if (!setuju && catatan.length < 5) return tulis('m' + i, 'buruk', 'Tulis alasan mengembalikan (minimal 5 huruf).');
+  await jalankan(i, 'kp_konversi_putuskan', { p_status: x.status, p_diajukan: x.diajukan, p_setuju: setuju, p_catatan: catatan || null }, setuju ? 'Rencana disetujui.' : 'Rencana dikembalikan ke mahasiswa.');
+});
+async function mulai(){
+  const saya = await gerbang(sb); if (!saya) return;
+  $('hSub').textContent = `Masuk sebagai ${saya.nama}`;
+  await muat();
+}
+mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

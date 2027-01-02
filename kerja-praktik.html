@@ -59,8 +59,8 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=48ce6578">
-<link rel="modulepreload" href="fitur.js?v=196961f9">
+<link rel="modulepreload" href="kerangka.js?v=2f08c5c7">
+<link rel="modulepreload" href="fitur.js?v=47af4f7b">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <!-- /muat-awal -->
@@ -123,13 +123,15 @@
     <li><b>Daftar dan isi SPTJM</b>daftar di platform kementerian; SPTJM ditandatangani mahasiswa, dosen wali, Ketua Program Studi, lalu Dekan</li>
     <li><b>Kirim SPTJM</b>ke Direktorat Pendidikan untuk rekomendasi, lalu finalkan pendaftaran dan ikuti seleksi mitra</li>
     <li><b>Diterima mitra</b>konfirmasi tawaran, lalu daftarkan lewat menu MBKM di SIUP saat KRS</li>
+    <li><b>Catat di situs ini</b><a href="pengajuan.html?jenis=kp">ajukan KP atau magang</a>, pilih program Magang (MBKM), unggah surat penerimaan mitra sebagai surat balasan</li>
+    <li><b>Ajukan konversi sks</b>sebelum magang mulai, dari tautan pengajuan yang sama, pilih mata kuliah yang akan diakui; diperiksa dosen wali, lalu disetujui Kaprodi</li>
   </ol>
   <h3>Selama dan setelah magang</h3>
   <ol class="jalur">
-    <li><b>Catat di situs ini</b><a href="pengajuan.html?jenis=kp">ajukan KP atau magang</a>, pilih program Magang (MBKM), unggah surat penerimaan mitra sebagai surat balasan</li>
     <li><b>Logbook dan bimbingan</b>isi logbook dan laporan bulanan; bimbingan dengan dosen minimal 4 kali</li>
     <li><b>Laporan dan seminar</b>siapkan laporan akhir dan surat keterangan selesai dari mitra</li>
     <li><b>Lapor selesai</b>lewat SIUP dan <a href="#lapor-selesai">tautan pengajuan Anda di situs ini</a></li>
+    <li><b>Penetapan sks</b>Kaprodi menetapkan sks yang diakui setelah laporan selesai disahkan; nilainya tetap di SIUP</li>
   </ol>
   <div class="kotak">
     <b>Pengakuan sks dan ketentuan</b>
@@ -207,7 +209,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=48ce6578';
+import { pasangKerangka } from './kerangka.js?v=2f08c5c7';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Ruang KP (pemilik 2026-11-18): info publik. Dokumen = dokumen untuk mahasiswa (Data prodi › Dokumen, centang Mahasiswa;
 // dokumen_mahasiswa(), patch 76) yang judulnya memuat KP, Kerja Praktik, atau Magang. Tempat KP = data.json tempat_kp.

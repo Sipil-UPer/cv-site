@@ -113,14 +113,15 @@
   footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=48ce6578">
+<link rel="modulepreload" href="kerangka.js?v=2f08c5c7">
 <link rel="modulepreload" href="pengajuan-mhs.js?v=54afe418">
+<link rel="modulepreload" href="konversi-sks.js?v=98613f25">
 <link rel="modulepreload" href="rekap-kp.js?v=883df2d9">
 <link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
 <link rel="modulepreload" href="bimbingan-ta.js?v=19b55c55">
 <link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
 <link rel="modulepreload" href="ta-ubah.js?v=0187c74f">
-<link rel="modulepreload" href="fitur.js?v=196961f9">
+<link rel="modulepreload" href="fitur.js?v=47af4f7b">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
@@ -164,7 +165,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=48ce6578';
+import { pasangKerangka } from './kerangka.js?v=2f08c5c7';
 pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
 // membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
@@ -174,7 +175,7 @@ pasangKerangka({ aktif: 'mahasiswa', muat: true });
 // tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
 const LATIHAN = new URLSearchParams(location.search).has('latihan');
 if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
-const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=783ed3b4')
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=5d2c729a')
   : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
 if (LATIHAN) pasangLatihan();
 // Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
@@ -204,6 +205,7 @@ import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, b
          BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
          PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil,
          urutPengajuanMhs, tanpaPembimbing } from './pengajuan-mhs.js?v=54afe418';
+import { LABEL_KONVERSI, jumlahSks, teksMk, tidakDiakui } from './konversi-sks.js?v=98613f25';
 import { kunciInstansi, saranInstansi } from './rekap-kp.js?v=883df2d9';
 import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
 import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=19b55c55';
@@ -719,6 +721,7 @@ async function muat(){
   await muatBimbinganKP(); // 226
   await muatSeminarKP();   // 227
   await muatDispensasi();  // 228
+  await muatKonversi();    // 307
   await muatKemajuan();    // 182
 }
 
@@ -1038,6 +1041,69 @@ function pasangDispensasi(){
   }; });
 }
 
+// Konversi sks magang (307, pemilik 2027-01-02): mahasiswa memilih mata kuliah yang akan diakui; dosen wali lalu Kaprodi memeriksa;
+// setelah magang selesai Kaprodi menetapkan sks yang diakui. KONV = mhs_kp_konversi(token) {berlaku, boleh, wali, isi, pilihan};
+// null = bukan KP/magang, contoh, atau patch 307 belum ada.
+let KONV = null, UBAH_KONV = false;
+async function muatKonversi(){
+  KONV = null;
+  if (!TOKEN || P?.jenis !== 'kp') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_konversi', { p_token: TOKEN }); if (!error && data) KONV = data; } catch (e) { /* tanpa 307 */ }
+}
+const kurikulumKonv = () => $('kv_kur')?.value || KONV.isi?.kurikulum || KONV.pilihan[0]?.kurikulum || '';
+function htmlPilihanKonv(kur, dipilih){
+  return KONV.pilihan.filter(m => m.kurikulum === kur).map(m => `<label style="display:block"><input type="checkbox" data-konv="${esc(m.kode)}" data-sks="${esc(m.sks)}"
+      ${m.tolak ? 'disabled' : dipilih.has(m.kode) ? 'checked' : ''}> ${esc(m.kode)} ${esc(m.nama)} (${esc(m.sks)} sks)${m.tolak ? ` <span class="ket">tidak bisa: ${esc(m.tolak)}</span>` : ''}</label>`).join('')
+    || '<span class="ket">Belum ada mata kuliah pilihan untuk kurikulum ini.</span>';
+}
+function htmlKonversi(){
+  const k = KONV, x = k.isi, lepas = x ? tidakDiakui(x) : [], kurs = [...new Set(k.pilihan.map(m => m.kurikulum))];
+  const ringkas = x ? `<dl class="kotak ringkas"><dt>Status</dt><dd><b>${esc(LABEL_KONVERSI[x.status] || x.status)}</b></dd>
+      <dt>Semester magang</dt><dd>${esc(x.semester)} ${esc(x.tahun_akademik)}</dd>
+      <dt>Rencana</dt><dd>${esc(teksMk(x.matkul))}; <b>${jumlahSks(x.matkul)} sks</b></dd>
+      ${x.status === 'ditetapkan' ? `<dt>Diakui</dt><dd><b>${jumlahSks(x.diakui)} sks</b>${x.diakui.length ? ': ' + esc(teksMk(x.diakui)) : ''}</dd>` : ''}
+      ${lepas.length ? `<dt>Tidak diakui</dt><dd>${esc(teksMk(lepas))}</dd>` : ''}
+      ${x.catatan ? `<dt>Catatan</dt><dd>${esc(x.catatan)}</dd>` : ''}${x.catatan_tetap ? `<dt>Catatan penetapan</dt><dd>${esc(x.catatan_tetap)}</dd>` : ''}</dl>` : '';
+  const kur = x?.kurikulum || kurs[0] || '', buka = !x || x.status === 'dikembalikan' || UBAH_KONV;
+  const form = !k.boleh ? (x ? '' : '<p class="kosong">Rencana konversi bisa diajukan setelah pengajuan magang dikirim.</p>')
+    : !k.wali ? '<p class="kosong">Dosen wali Anda belum tercatat di situs ini. Hubungi admin prodi, lalu buka lagi halaman ini.</p>'
+    : !buka ? '<p><button type="button" class="b" id="b_konv_ubah">Ubah rencana</button></p>'
+    : `<form class="kotak" id="frmKonv" novalidate><div class="dua">
+        <div class="fld"><label for="kv_ta">Tahun akademik magang</label><select id="kv_ta"><option value="">(pilih)</option>${opsi(opsiTahunAkademik(), x?.tahun_akademik)}</select></div>
+        <div class="fld"><label for="kv_sm">Semester magang</label><select id="kv_sm"><option value="">(pilih)</option>${opsi(SEMESTER_GG, x?.semester)}</select></div></div>
+      <div class="fld"><label for="kv_kur">Kurikulum Anda</label><select id="kv_kur">${opsi(kurs.map(c => [c, c]), kur)}</select></div>
+      <div class="fld" role="group" aria-labelledby="kv_lbl"><span id="kv_lbl">Mata kuliah yang akan diakui</span>
+        <div id="kv_mk">${htmlPilihanKonv(kur, new Set((x?.matkul || []).map(m => m.kode)))}</div><div class="ket">Jumlah: <b id="kv_n">0</b> sks</div></div>
+      <label style="display:block"><input type="checkbox" id="kv_belum"> Semua mata kuliah di atas belum pernah saya ambil.</label>
+      <p><button type="submit" class="b utama" id="b_konv">Kirim ke dosen wali</button><span class="msg" id="m_konv" role="status"></span></p></form>`;
+  return `<h2 id="konversi-sks">Konversi sks magang</h2>
+    <p class="ket">Pilih mata kuliah yang akan diakui dari magang ini. Diperiksa dosen wali${k.wali ? ` (${esc(k.wali)})` : ''}, lalu disetujui Kaprodi. Setelah magang selesai, Kaprodi
+      menetapkan sks yang diakui. Nilainya tetap lewat SIUP. <a href="kerja-praktik.html#magang-berdampak">Ketentuan pengakuan sks</a></p>
+    <p><span class="msg" id="m_konv_hasil" role="status"></span></p>${ringkas}${form}`;
+}
+function pasangKonversi(){
+  if (!KONV?.berlaku) return;
+  if ($('b_konv_ubah')) $('b_konv_ubah').onclick = () => { UBAH_KONV = true; halamanSaya(); $('konversi-sks').scrollIntoView({ block: 'start' }); };
+  const f = $('frmKonv');
+  if (!f) return;
+  const dipilih = () => [...f.querySelectorAll('[data-konv]:checked')];
+  const hitung = () => { $('kv_n').textContent = jumlahSks(dipilih().map(c => ({ sks: c.dataset.sks }))); };
+  $('kv_kur').onchange = () => { $('kv_mk').innerHTML = htmlPilihanKonv(kurikulumKonv(), new Set()); hitung(); };
+  $('kv_mk').onchange = hitung; hitung();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (!$('kv_ta').value || !$('kv_sm').value) return tulis('m_konv', 'buruk', 'Pilih tahun akademik dan semester magang.');
+    if (!dipilih().length) return tulis('m_konv', 'buruk', 'Pilih minimal satu mata kuliah.');
+    if (!$('kv_belum').checked) return tulis('m_konv', 'buruk', 'Centang pernyataan bahwa mata kuliahnya belum pernah Anda ambil.');
+    $('b_konv').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_konversi_ajukan', { p_token: TOKEN, p_ta: $('kv_ta').value, p_semester: $('kv_sm').value,
+      p_kurikulum: kurikulumKonv(), p_kode: dipilih().map(c => c.dataset.konv) });
+    if (error) { $('b_konv').disabled = false; return tulis('m_konv', 'buruk', error.message); }
+    UBAH_KONV = false; await muatKonversi(); halamanSaya();
+    tulis('m_konv_hasil', 'ok', 'Rencana konversi terkirim; menunggu dosen wali.'); $('konversi-sks').scrollIntoView({ block: 'start' });
+  };
+}
+
 // Pratinjau admin: pita di atas, hasil pemeriksaan tombol Kirim (bunyi pesan sama dengan yang dilihat mahasiswa), lalu
 // semua tombol, isian, dan unggahan dikunci supaya admin tidak mengubah apa pun atas nama mahasiswa.
 function kunciPratinjau(){
@@ -1254,6 +1320,7 @@ function halamanSaya(){
     ${BIMB_KP && p.jenis === 'kp' ? htmlBimbinganKP() : ''}
     ${SEMKP?.berlaku && p.jenis === 'kp' ? htmlSeminarMhs() : ''}
     ${DISP && p.jenis === 'kp' ? htmlDispensasi() : ''}
+    ${KONV?.berlaku ? htmlKonversi() : ''}
     <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
     ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p), _pbTA: p.jenis === 'surat' ? p.penetapan_ta?.pembimbing : '' }, p.nama, p.pembimbing_id || '')}
       <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
@@ -1299,6 +1366,7 @@ function halamanSaya(){
   pasangBimbinganKP(); // 226
   pasangSeminarMhs();  // 227
   pasangDispensasi();  // 228
+  pasangKonversi();    // 307
   gambarNilai();       // 194
 }
 

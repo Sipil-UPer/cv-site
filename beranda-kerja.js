@@ -130,7 +130,7 @@ const IKON = [
   [/^surat\.html$/, 'file', 'layanan'], [/^tanda-tangan-dokumen\.html$/, 'pen', 'layanan'], [/^pengingat\.html$/, 'bell', 'layanan'], [/^data-prodi\.html$/, 'db', 'layanan'],
   [/^(kelola-permintaan-uji|permintaan-dosen|konfirmasi)\.html$/, 'inbox', 'layanan'], [/^(rapat|kabar-kegiatan)\.html$/, 'message', 'layanan'], [/^kelola-survei\.html$/, 'chat', 'layanan'],
   [/^(ruang-ta|penilaian-ta|rekap-ta|mahasiswa-ta)\.html$/, 'cap', 'mhs'], [/^(persetujuan-)?yudisium\.html$/, 'diploma', 'mhs'], [/^daftar-mahasiswa\.html$/, 'users', 'mhs'],
-  [/^rekap-kp\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],
+  [/^(rekap-kp|konversi-sks)\.html$/, 'list', 'mhs'], [/^kelola-laboratorium\.html$/, 'flask', 'mhs'], [/^lab-inventaris\.html$/, 'tool', 'mhs'], [/^kelola-karier\.html$/, 'briefcase', 'mhs'],
   [/^kalender\.html$/, 'calendar', 'jadwal'], [/^jadwal-berhalangan\.html$/, 'calx', 'jadwal'], [/^jadwal-kuliah\.html$/, 'table', 'jadwal'], [/^(kelas|ruang-rapat)\.html$/, 'door', 'jadwal'], [/^persiapan-semester\.html$/, 'check', 'jadwal'],
   [/^dasbor\.html$/, 'gauge', 'pantau'], [/^monitoring\.html$/, 'trend', 'pantau'], [/^pantauan-semester\.html$/, 'eye', 'pantau'], [/^pjp\.html$/, 'target', 'pantau'],
   [/^pemakaian\.html$/, 'pulse', 'pantau'], [/^skor\.html$/, 'star', 'pantau'], [/^mutu-data\.html$/, 'shield', 'pantau'], [/^siklus-ppepp\.html$/, 'cycle', 'pantau'],

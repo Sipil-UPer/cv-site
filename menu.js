@@ -53,13 +53,13 @@ const koorTA = s => pengelola(s) || mutu(s) || punyaJ(s, 'koordinator_ta');
 const koorKP = s => pemantau(s) || punyaJ(s, 'koordinator_kp');
 const koorLayanan = s => pengelola(s) || punyaJ(s, 'koordinator_ta', 'koordinator_kp', 'pembina_kemahasiswaan');
 
-import { halamanAktif } from './fitur.js?v=196961f9';
+import { halamanAktif } from './fitur.js?v=47af4f7b';
 import { BUTIR_LAM_TEKNIK } from './bobot.js?v=5a460c17';
 import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=1b198d2e';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=8ee1db1b';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=2d5ea450';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -180,6 +180,9 @@ export const MODUL = [
     // Form yudisium ber-QR (259, pemilik 2026-12-04): dosen wali lalu Kaprodi (penghapusan MK), pembimbing I/II (draft publikasi).
     { sub: 'Pembimbing dan penguji', href: 'persetujuan-yudisium.html', judul: 'Persetujuan form yudisium', boleh: s => s.peran !== 'asesor',
       ket: 'Form penghapusan mata kuliah (dosen wali, Kaprodi) dan form pengumpulan draft publikasi (pembimbing) yang menunggu persetujuan ber-QR.' },
+    // Konversi sks magang (307, pemilik 2027-01-02): dosen wali lalu Kaprodi; penetapan sks setelah magang oleh Kaprodi.
+    { sub: 'Pembimbing dan penguji', href: 'konversi-sks.html', judul: 'Konversi sks magang', boleh: s => s.peran !== 'asesor',
+      ket: 'Mata kuliah yang diakui dari magang (MBKM): diperiksa dosen wali, disetujui Kaprodi, lalu ditetapkan setelah magang selesai.' },
     // Rekap SDGs dengan bukti (pemilik 2026-11-16); halaman publik sdgs.html tanpa bukti.
     // Tugas Akhir (pemilik 2026-11-25: susunan dirapikan): satu pintu ke halaman TA menurut alur, lalu halaman TA urut alur.
     { sub: 'Pembimbing dan penguji', href: 'ruang-ta.html', judul: 'Alur Tugas Akhir', boleh: s => s.peran !== 'asesor',
@@ -613,7 +616,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=18704bd4').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=be359ed5').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

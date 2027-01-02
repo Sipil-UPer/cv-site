@@ -194,6 +194,21 @@ const taKembarCoba = (nim, tahap) => PM().some(o => o.jenis === 'ta' && o.nim ==
   ? 'NIM ini sudah punya pengajuan TA pada tahap ini. Satu mahasiswa hanya satu pengajuan untuk tiap tahap TA: buka pengajuan itu dari tautan di email kampus Anda. Tautan hilang? Minta tautan baru. Bila pengajuan itu keliru, hubungi admin prodi.' : null;
 const pmRiwayat = (p, status, oleh, catatan = null) => (DB.pengajuan_riwayat ||= []).push({ id: baru(), pengajuan_id: p.id, status, oleh, catatan,
   tahap: p.tahap || 'pengajuan', waktu: new Date().toISOString() });
+// 231/307: dosen wali terakhir di data perwalian.
+const pmWaliNim = nim => { const s = (DB.mahasiswa_semester || []).filter(m => m.nim === nim && m.wali_id)
+  .sort((x, y) => y.ts - x.ts || (y.semester === 'Genap') - (x.semester === 'Genap'))[0]; return s ? (DB.dosen || []).find(d => d.id === s.wali_id) : null; };
+// 307: mata kuliah yang bisa dikonversi + sebab bila tidak boleh (kp_konversi_pilihan).
+const pmPilihanKonversi = p => {
+  const lain = PM().filter(o => o.id !== p.id && o.nim === p.nim), R = DB.ref_mata_kuliah || [], n = s => String(s || '').trim().toLowerCase();
+  const ta = lain.filter(o => o.jenis === 'ta' && !['ditolak', 'dibatalkan'].includes(o.status)).flatMap(o => o.data?.mk_pilihan_ta || []);
+  const namaTa = ta.map(k => n(R.find(m => m.kurikulum === 'K26' && m.kode === k)?.nama));
+  const akui = (DB.kp_konversi || []).filter(c => lain.some(o => o.id === c.pengajuan_id)).flatMap(c => (c.diakui || []).map(m => n(m.nama)));
+  const kpSudah = lain.some(o => o.jenis === 'kp' && o.status === 'disetujui' && o.tahap === 'selesai' && o.data?.program !== 'magang');
+  return R.filter(m => m.sifat === 'pilihan' || n(m.nama) === 'kerja praktik').map(m => { const kp = n(m.nama) === 'kerja praktik';
+    return { kurikulum: m.kurikulum, kode: m.kode, nama: m.nama, sks: m.sks, kp, tolak: akui.includes(n(m.nama)) ? 'sudah diakui dari magang lain'
+      : kp && kpSudah ? 'KP sudah selesai di situs ini' : !kp && (namaTa.includes(n(m.nama)) || (m.kurikulum === 'K26' && ta.includes(m.kode))) ? 'mata kuliah pilihan untuk Tugas Akhir' : null }; })
+    .sort((a, b) => b.kurikulum.localeCompare(a.kurikulum) || a.kp - b.kp || a.nama.localeCompare(b.nama));
+};
 const pmGagal = message => ({ data: null, error: { message } });
 // 253: formulir bertanda tangan (PDF pindaian) cuti/undur diri; isinya disimpan di peramban (DB.berkas_isi) supaya bisa
 // ditampilkan dan dibubuhi QR di situs coba. Peran pembubuh QR sama dengan formulir_peran (SQL).
@@ -894,6 +909,43 @@ function pmRpc(nama, a){
     pmRiwayat(o, o.status, saya.nama, `Tanda "pembimbing/judul diganti" (${lama.split('-').reverse().join('-')}) dibatalkan: perbaikan data, bimbingan dan seminar tidak diulang. Alasan: ${al}`);
     simpan(); return { data: 'dibatalkan', error: null };
   }
+  // 307: konversi sks magang, sisi dosen (tiruan). Wali memeriksa, Kaprodi aktif menyetujui dan menetapkan (tidak atas nama).
+  if (['kp_konversi_daftar', 'kp_konversi_putuskan', 'kp_konversi_tetapkan'].includes(nama)) {
+    const saya = (DB.dosen || []).find(d => d.email === email()), X = (DB.kp_konversi ||= []), kini = new Date().toISOString();
+    const jab = j => !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === j && !k.selesai), kap = jab('kaprodi');
+    const larang = (x, o, mk) => pmPilihanKonversi(o).filter(m => m.tolak && m.kurikulum === x.kurikulum && mk.some(y => y.kode === m.kode)).map(m => `${m.nama} (${m.tolak})`).join(', ');
+    const batal = o => ['ditolak', 'dibatalkan'].includes(o.status);
+    const mag = o => o.tahap === 'selesai' && o.status === 'disetujui', wali = o => pmWaliNim(o.nim);
+    if (nama === 'kp_konversi_daftar') return { data: X.flatMap(x => {
+      const o = PM().find(p => p.id === x.pengajuan_id); if (!o || !saya || (batal(o) && !['disetujui', 'ditetapkan'].includes(x.status))) return [];
+      const w = wali(o); if (!(saya.peran === 'admin' || kap || jab('sekprodi') || jab('koordinator_kp') || w?.id === saya.id || o.pembimbing_id === saya.id)) return [];
+      return [{ ...x, nim: o.nim, nama: o.nama, instansi: o.data?.instansi || null, wali: w ? w.nama_gelar || w.nama : null, magang_selesai: mag(o), kaprodi: kap, batal: batal(o), larangan: larang(x, o, x.diakui || x.matkul) || null,
+        tugas: x.status === 'menunggu_wali' && w?.id === saya.id ? 'wali' : x.status === 'menunggu_kaprodi' && kap ? 'kaprodi' : x.status === 'disetujui' && kap && (mag(o) || batal(o)) ? 'tetapkan' : null }];
+    }).sort((a, b) => a.diajukan.localeCompare(b.diajukan)), error: null };
+    const x = X.find(y => y.pengajuan_id === a.p_pengajuan), o = x && PM().find(p => p.id === x.pengajuan_id), cat = String(a.p_catatan || '').trim();
+    if (!x || !o || !saya) return pmGagal('Rencana konversi tidak ditemukan.');
+    const sah = { nama: saya.nama_gelar || saya.nama, nip: saya.nip || null, waktu: kini };
+    if (nama === 'kp_konversi_tetapkan') {
+      if (!kap) return pmGagal('sks yang diakui ditetapkan Kaprodi yang sedang menjabat (tidak bisa atas nama).');
+      if (!['disetujui', 'ditetapkan'].includes(x.status)) return pmGagal('Rencana konversi belum disetujui.');
+      const ada = x.matkul.filter(m => (a.p_kode || []).includes(m.kode));
+      if (ada.length && !mag(o)) return pmGagal('Laporan selesai magang belum disahkan, jadi sks belum bisa diakui.');
+      if (larang(x, o, ada)) return pmGagal(`Tidak bisa diakui: ${larang(x, o, ada)}.`);
+      if ((x.status === 'ditetapkan' || ada.length < x.matkul.length) && cat.length < 5) return pmGagal('Tulis alasan (minimal 5 huruf) karena ada mata kuliah yang tidak diakui atau penetapan dikoreksi.');
+      Object.assign(x, { status: 'ditetapkan', diakui: ada, catatan_tetap: cat || null, sah_tetap: sah });
+      simpan(); return { data: 'ditetapkan', error: null };
+    }
+    if (a.p_status !== x.status || a.p_diajukan !== x.diajukan) return pmGagal('Rencana ini sudah berubah sejak halaman dibuka; muat ulang halaman lalu periksa lagi.');
+    const w = x.status === 'menunggu_wali';
+    if (w && wali(o)?.id !== saya.id) return pmGagal('Rencana ini menunggu dosen wali mahasiswa sendiri (tidak bisa atas nama).');
+    if (!w && !(x.status === 'menunggu_kaprodi' || (x.status === 'disetujui' && !a.p_setuju))) return pmGagal('Rencana ini tidak sedang menunggu keputusan.');
+    if (!w && !kap) return pmGagal('Rencana ini diputuskan Kaprodi yang sedang menjabat (tidak bisa atas nama).');
+    if (a.p_setuju && larang(x, o, x.matkul)) return pmGagal(`Tidak bisa dikonversi: ${larang(x, o, x.matkul)}. Kembalikan rencana ini ke mahasiswa.`);
+    if (!a.p_setuju && cat.length < 5) return pmGagal('Tulis alasan mengembalikan (minimal 5 huruf).');
+    Object.assign(x, a.p_setuju ? { status: w ? 'menunggu_kaprodi' : 'disetujui', catatan: cat || null, [w ? 'sah_wali' : 'sah_kaprodi']: sah }
+      : { status: 'dikembalikan', catatan: cat, sah_wali: null, sah_kaprodi: null });
+    simpan(); return { data: x.status, error: null };
+  }
   // 228: dispensasi KP, sisi dosen (tiruan). Hanya Koordinator KP aktif yang menyetujui (admin tidak atas nama).
   if (nama === 'kp_dispensasi_putuskan' || nama === 'kp_dispensasi_tembusan') {
     const saya = (DB.dosen || []).find(d => d.email === email()), X = (DB.kp_dispensasi ||= []);
@@ -1328,6 +1380,25 @@ function pmRpc(nama, a){
     PM().push(o);
     pmRiwayat(o, 'draf', 'mahasiswa', 'Dibuat dari tautan pengajuan TA (pembimbing dan judul dari penetapan pembimbing).'); simpan();
     return { data: o.token, error: null };
+  }
+  // 307: konversi sks magang, sisi mahasiswa (tiruan).
+  if (nama === 'mhs_kp_konversi' || nama === 'mhs_kp_konversi_ajukan') {
+    if (p.jenis !== 'kp') return pmGagal('Catatan bimbingan KP ada di pengajuan KP.');
+    const X = (DB.kp_konversi ||= []), x = X.find(y => y.pengajuan_id === p.id), magang = p.data?.program === 'magang', w = pmWaliNim(p.nim);
+    const pilihan = pmPilihanKonversi(p);
+    const bolehUbah = !x || ['menunggu_wali', 'dikembalikan'].includes(x.status), terkirim = !['draf', 'ditolak', 'dibatalkan'].includes(p.status);
+    if (nama === 'mhs_kp_konversi') return { data: magang ? { berlaku: true, boleh: terkirim && bolehUbah, wali: w ? w.nama_gelar || w.nama : null, isi: x ? (({ sah_wali, sah_kaprodi, sah_tetap, ...y }) => y)(x) : null, pilihan } : { berlaku: false }, error: null };
+    if (!magang) return pmGagal('Konversi sks hanya untuk program magang.');
+    if (!terkirim) return pmGagal('Kirim pengajuan magang Anda dulu, lalu ajukan rencana konversi sks.');
+    if (!w) return pmGagal('Dosen wali Anda belum tercatat di data perwalian. Hubungi admin prodi, lalu ajukan lagi.');
+    if (!bolehUbah) return pmGagal('Rencana konversi sudah disetujui dosen wali atau Kaprodi. Untuk mengubahnya, minta Kaprodi mengembalikan rencana ini.');
+    const mk = pilihan.filter(m => m.kurikulum === a.p_kurikulum && (a.p_kode || []).includes(m.kode)), tolak = mk.filter(m => m.tolak);
+    if (!mk.length) return pmGagal('Pilih minimal satu mata kuliah.');
+    if (tolak.length) return pmGagal(`Tidak bisa dikonversi: ${tolak.map(m => `${m.nama} (${m.tolak})`).join(', ')}.`);
+    const isi = { pengajuan_id: p.id, tahun_akademik: a.p_ta, semester: a.p_semester, kurikulum: a.p_kurikulum, matkul: mk.map(({ kode, nama, sks }) => ({ kode, nama, sks })),
+      status: 'menunggu_wali', catatan: x?.catatan || null, sah_wali: null, sah_kaprodi: null, diakui: null, catatan_tetap: null, sah_tetap: null, terlambat: p.tahap === 'selesai' ? 'selesai' : (p.data?.tanggal_mulai || p.data?.rencana_mulai || '9') < new Date().toISOString().slice(0, 10) ? 'mulai' : null, diajukan: new Date().toISOString() };
+    if (x) Object.assign(x, isi); else X.push(isi);
+    simpan(); return { data: 'menunggu_wali', error: null };
   }
   // 228: dispensasi KP mahasiswa, tiruan.
   if (['mhs_kp_kelas', 'mhs_kp_dispensasi', 'mhs_kp_dispensasi_ajukan', 'mhs_kp_dispensasi_batal'].includes(nama)) {
