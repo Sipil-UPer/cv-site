@@ -52,8 +52,8 @@
   .saring label,.saring select{max-width:100%}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="kerangka.js?v=2f08c5c7">
-<link rel="modulepreload" href="fitur.js?v=47af4f7b">
+<link rel="modulepreload" href="kerangka.js?v=74436d68">
+<link rel="modulepreload" href="fitur.js?v=5f84a83f">
 <link rel="modulepreload" href="keahlian.js?v=c6d79755">
 <link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
@@ -163,12 +163,12 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 // Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
-import { pasangKerangka } from './kerangka.js?v=2f08c5c7';
+import { pasangKerangka } from './kerangka.js?v=74436d68';
 pasangKerangka({ aktif: 'dosen', muat: true });
 // Peta keahlian dosen (pemilik 2026-11-11; 60-patch-keahlian.sql). Publik, hanya data.json:
 // kata kunci dan bidang keahlian dari profil dosen (disetujui admin), topik OpenAlex
 // publikasi, dan judul karya terverifikasi.
-import { jagaHalaman } from './fitur.js?v=47af4f7b';
+import { jagaHalaman } from './fitur.js?v=5f84a83f';
 if (!jagaHalaman()) await new Promise(() => {});   // modul dimatikan (config.js FITUR_MATI)
 import { profilKeahlian, cariPakar, petaTopik, usulanTA, normal, daftarBaku, petaBaku, matriksBaku } from './keahlian.js?v=c6d79755';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

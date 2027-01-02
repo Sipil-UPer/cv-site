@@ -33,12 +33,18 @@ export function langkahSemester(d = {}){
   if (d.mhs?.jumlah > 0) tambah('wali', 'Dosen wali ditetapkan', 'perwalian.html', status(d.mhs.jumlah - d.mhs.tanpa_wali, d.mhs.jumlah),
     d.mhs.tanpa_wali ? `${d.mhs.tanpa_wali} mahasiswa belum punya wali` : 'Semua mahasiswa punya wali');
 
+  // Peminatan mengajar (308): hanya bila pernah diumumkan untuk semester ini.
+  if (d.minat) tambah('minat', 'Minat mengajar dosen terkumpul', 'peminatan-mengajar.html', status(d.minat.isi, d.minat.dosen), `${d.minat.isi} dari ${d.minat.dosen} dosen sudah mengisi`);
+
   tambah('kelas', 'Kelas disusun', 'kelas.html', kelas == null ? null : adaKelas ? 'sudah' : 'belum',
     kelas == null ? 'Tidak terbaca.' : adaKelas ? `${kelas.length} kelas` : 'Belum ada kelas untuk semester ini.');
   if (adaKelas) {
     const tanpa = kelas.filter(k => !(k.kelas_dosen || []).length).length;
     tambah('pengampu', 'Dosen pengampu tiap kelas', 'kelas.html', status(kelas.length - tanpa, kelas.length),
       tanpa ? `${tanpa} kelas belum ada dosennya` : 'Semua kelas ada dosennya');
+    // Penugasan (308): selesai bila semua dikirim dan tidak ada yang menunggu atau menolak; tidak menjawab sampai batas = menerima.
+    if (d.penugasan?.total) tambah('penugasan', 'Penugasan mengajar dikirim dan dijawab', 'peminatan-mengajar.html', status(d.penugasan.beres, d.penugasan.total),
+      `${d.penugasan.beres} dari ${d.penugasan.total} penugasan beres${d.penugasan.tolak ? `; ${d.penugasan.tolak} ditolak` : ''}`);
     const dosen = [...new Set(kelas.flatMap(k => (k.kelas_dosen || []).map(x => x.dosen_id)).filter(Boolean))];
     if (d.konfirmasi != null && dosen.length) {
       const ok = new Set(d.konfirmasi), n = dosen.filter(x => ok.has(x)).length;

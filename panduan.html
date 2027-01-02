@@ -45,15 +45,15 @@
 </style>
 <link rel="stylesheet" href="kepala.css?v=de9de50e">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=185087fe">
+<link rel="modulepreload" href="menu.js?v=817853c6">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=2bbd386b">
-<link rel="modulepreload" href="fitur.js?v=47af4f7b">
+<link rel="modulepreload" href="fitur.js?v=5f84a83f">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=2d5ea450">
+<link rel="modulepreload" href="beranda-kerja.js?v=05428ec8">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -250,7 +250,7 @@
       <tr><td>1. Tetapkan koordinator dan tim MK</td><td>Kaprodi, Sekretaris Prodi, atau admin</td><td>Pengajaran ▾ › Koordinator dan tim MK</td>
         <td>Setiap MK punya satu koordinator (penyusun RPS, silabus, CPMK, portofolio) dan tim.</td></tr>
       <tr><td>2. Susun kelas</td><td>Kaprodi, Sekretaris Prodi, atau admin</td><td>Pengajaran ▾ › Penyusunan kelas</td>
-        <td>Kelas bernama kode prodi + semester MK (mis. <i>CV1</i>; dua kelas: <i>CV1A</i>, <i>CV1B</i>), tiap kelas dengan koordinator kelas dan
+        <td>Minat dosen dikumpulkan dulu di <a href="peminatan-mengajar.html">Peminatan mengajar</a>. Kelas bernama kode prodi + semester MK (mis. <i>CV1</i>; dua kelas: <i>CV1A</i>, <i>CV1B</i>), tiap kelas dengan koordinator kelas dan
           anggota team teaching. Dosen di luar DTPS ditulis lewat <b>+ Tulis dosen luar DTPS</b>.</td></tr>
       <tr><td>3. Susun jadwal kuliah</td><td>Kaprodi, Sekretaris Prodi, atau admin</td><td>Pengajaran ▾ › Jadwal kuliah</td>
         <td>Hari, jam, dan ruang tiap kelas; bentrok dan jadwal berhalangan dosen ditandai.</td></tr>
@@ -457,6 +457,10 @@
   <section id="kelas">
     <h2>10. Kelas, beban mengajar, dan ekuivalensi</h2>
     <ul>
+      <li><b>Pengajaran ▾ › Peminatan mengajar</b>: Kaprodi, Sekretaris Prodi, atau admin mengumumkan mata kuliah semester depan dengan batas waktu. Dosen
+        menyatakan <b>bersedia</b> atau <b>tidak</b> per mata kuliah dan jumlah sks yang disanggupi; dosen lain hanya melihat jumlah peminat. Prodi menyusun
+        kelas dengan melihat peminatnya, lalu menekan <b>Kirim penugasan</b>. Dosen menerima, atau menolak dengan alasan; yang tidak menjawab sampai batas
+        dianggap menerima. Bila peran atau pertemuan berubah sesudah dikirim, penugasannya dikirim ulang. Pembagian akhir ditetapkan prodi.</li>
       <li><b>Pengajaran ▾ › Penyusunan kelas</b>: pilih semester. Dosen melihat kelasnya; Kaprodi, Sekretaris Prodi, dan admin menyusun kelas.
         Kelas yang jadwalnya sudah disahkan atau jurnalnya sudah terisi (termasuk catatan pertemuan batal) tidak bisa dihapus; untuk jadwal, Kaprodi perlu membuka kembali pengesahannya dulu.
         Impor dengan centang <b>hapus kelas yang tidak ada di berkas</b> tidak menghapus apa pun bila ada baris yang gagal.
@@ -978,7 +982,7 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=185087fe';
+import { gerbang } from './menu.js?v=817853c6';
 import { BUTIR_LAM_TEKNIK, NAMA_INSTRUMEN } from './bobot.js?v=5a460c17';
 // Panduan ini memakai contoh LAM Teknik (2026-11-25): instrumen lain mendapat catatan perbedaan di atas.
 if (!BUTIR_LAM_TEKNIK) { const c = document.getElementById('catatanInstrumen'); c.hidden = false;

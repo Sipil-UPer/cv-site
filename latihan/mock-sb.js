@@ -909,6 +909,81 @@ function pmRpc(nama, a){
     pmRiwayat(o, o.status, saya.nama, `Tanda "pembimbing/judul diganti" (${lama.split('-').reverse().join('-')}) dibatalkan: perbaikan data, bimbingan dan seminar tidak diulang. Alasan: ${al}`);
     simpan(); return { data: 'dibatalkan', error: null };
   }
+  // 308: peminatan dan penugasan mengajar (tiruan).
+  if (nama.startsWith('mengajar_')) {
+    const saya = (DB.dosen || []).find(d => d.email === email()), T = (DB.mengajar_peminatan ||= []), M = (DB.mengajar_minat ||= []), G = (DB.mengajar_penugasan ||= []);
+    const K = DB.kelas_kuliah || [], KD = DB.kelas_dosen || [], RM = DB.ref_mata_kuliah || [], kini = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), waktu = new Date().toISOString();
+    const kelola = !!saya && (saya.peran === 'admin' || (DB.koordinator || []).some(k => k.dosen_id === saya.id && ['kaprodi', 'sekprodi'].includes(k.jabatan) && !k.selesai));
+    const tb = d => !!String(d.tugas_belajar || '').trim() && (!d.tugas_belajar_mulai || (d.tugas_belajar_mulai <= kini && (!d.tugas_belajar_selesai || d.tugas_belajar_selesai >= kini)));
+    const undang = d => !!d && d.aktif !== false && d.boleh_masuk !== false && d.peran !== 'asesor' && !!(d.dtps || (d.peran === 'dosen' && d.kategori)) && !tb(d);
+    for (let i = G.length - 1; i >= 0; i--) if (!KD.some(x => x.kelas_id === G[i].kelas_id && x.dosen_id === G[i].dosen_id)) G.splice(i, 1);   // mengajar_lepas
+    const nm = d => d.nama_gelar || d.nama, D = id => (DB.dosen || []).find(d => d.id === id), kunci = m => `${m.kurikulum}|${m.kode}`;
+    const beda = (g, kd) => g.peran !== kd.peran || (g.pertemuan ?? null) !== (kd.pertemuan ?? null);
+    const isiUmum = m => m && { sks: m.sks, catatan: m.catatan, pilihan: m.pilihan, diisi: m.diisi };
+    if (nama === 'mengajar_daftar') return { error: null, data: !saya ? null : { kelola, diundang: undang(saya),
+      peminatan: [...T].sort((x, y) => (y.tahun_akademik + y.semester).localeCompare(x.tahun_akademik + x.semester)).slice(0, 4).map(p => { const isi = M.filter(m => m.peminatan_id === p.id);
+        return { ...p, buka: p.batas >= kini, saya: isiUmum(isi.find(m => m.dosen_id === saya.id)) || null,
+          isian: kelola ? (DB.dosen || []).filter(undang).map(d => ({ dosen_id: d.id, nama: nm(d), sks: null, catatan: null, pilihan: null, diisi: null, ...isiUmum(isi.find(m => m.dosen_id === d.id)) })) : null,
+          mk: p.mk.flatMap(x => { const r = RM.find(m => kunci(m) === kunci(x)); return r ? [{ kurikulum: r.kurikulum, kode: r.kode, nama: r.nama, sks: r.sks, semester: r.semester, sifat: r.sifat || null,
+            peminat: isi.filter(m => m.pilihan[kunci(r)] === 'bersedia' && undang(D(m.dosen_id))).length, sebelumnya: null,
+            tim: (r.pengampu || []).map(n => (DB.dosen || []).find(d => d.nidn === n)).filter(Boolean).map(nm).join('; ') || null }] : []; }) }; }),
+      penugasan: K.flatMap(k => KD.filter(x => x.kelas_id === k.id).flatMap(x => { const d = D(x.dosen_id), r = RM.find(m => m.kurikulum === k.kurikulum && m.kode === k.kode_mk), g = G.find(y => y.kelas_id === k.id && y.dosen_id === x.dosen_id);
+        if (!d || !r || !(kelola || (x.dosen_id === saya.id && g))) return [];
+        return [{ kelas_id: k.id, tahun_akademik: k.tahun_akademik, semester: k.semester, kurikulum: k.kurikulum, kode_mk: k.kode_mk, kelas: k.kelas, nama_mk: r.nama, sks: r.sks, dosen_id: d.id, peran: x.peran, pertemuan: x.pertemuan ?? null,
+          urutan: x.urutan, dosen: nm(d), milik_saya: d.id === saya.id, batas: g?.batas || null, dikirim: g?.dikirim || null, jawaban: g?.jawaban || null, alasan: g?.alasan || null, dijawab: g?.dijawab || null,
+          status: !undang(d) ? 'langsung' : !g ? 'belum_dikirim' : beda(g, x) ? 'berubah' : g.jawaban || (g.batas < kini ? 'diam' : 'menunggu') }]; })) } };
+    if (nama === 'mengajar_isi') {
+      const p = T.find(x => x.id === a.p_id), pil = Object.fromEntries(Object.entries(a.p_pilihan || {}).filter(([k, v]) => ['bersedia', 'tidak', 'belum'].includes(v) && p?.mk.some(m => kunci(m) === k)));
+      if (!undang(saya)) return pmGagal('Peminatan mengajar diisi dosen aktif yang tidak sedang tugas belajar.');
+      if (!p) return pmGagal('Peminatan tidak ditemukan.');
+      if (p.batas < kini) return pmGagal('Batas waktu pengisian sudah lewat. Hubungi Kaprodi bila ada perubahan.');
+      if (a.p_sks != null && !(a.p_sks >= 0 && a.p_sks <= 40)) return pmGagal('Jumlah sks antara 0 dan 40.');
+      if (!Object.values(pil).some(v => v !== 'belum')) return pmGagal('Nyatakan bersedia atau tidak untuk minimal satu mata kuliah.');
+      if (a.p_sks == null && Object.values(pil).includes('bersedia')) return pmGagal('Isi jumlah sks yang Anda sanggupi.');
+      const lama = M.find(m => m.peminatan_id === p.id && m.dosen_id === saya.id);
+      const isi = { peminatan_id: p.id, dosen_id: saya.id, sks: a.p_sks, catatan: a.p_catatan || null, pilihan: { ...lama?.pilihan, ...pil }, diisi: waktu };
+      if (lama) Object.assign(lama, isi); else M.push(isi);
+      simpan(); return { data: null, error: null };
+    }
+    if (nama === 'mengajar_jawab') {
+      const g = saya && G.find(x => x.kelas_id === a.p_kelas && x.dosen_id === saya.id), kd = g && KD.find(x => x.kelas_id === g.kelas_id && x.dosen_id === g.dosen_id), al = String(a.p_alasan || '').trim();
+      if (!kd) return pmGagal('Penugasan ini tidak ada lagi; muat ulang halaman.');
+      if (g.dikirim !== a.p_dikirim || beda(g, kd)) return pmGagal('Penugasan ini sudah berubah sejak halaman dibuka; muat ulang halaman lalu periksa lagi.');
+      if (a.p_jawaban === 'tolak' && g.batas < kini) return pmGagal('Batas jawaban sudah lewat, jadi penugasan dianggap diterima. Hubungi Kaprodi bila berhalangan.');
+      if (a.p_jawaban === 'tolak' && al.length < 5) return pmGagal('Tulis alasan menolak (minimal 5 huruf).');
+      Object.assign(g, { jawaban: a.p_jawaban, alasan: a.p_jawaban === 'tolak' ? al : null, dijawab: waktu });
+      simpan(); return { data: null, error: null };
+    }
+    if (!kelola) return pmGagal('Peminatan dan penugasan mengajar dikelola Kaprodi, Sekretaris Prodi, atau admin prodi.');
+    if (nama === 'mengajar_buka') {
+      if (!a.p_mk?.length) return pmGagal('Pilih minimal satu mata kuliah.');
+      if (!a.p_batas) return pmGagal('Isi batas waktu pengisian.');
+      const lama = a.p_id && T.find(x => x.id === a.p_id), isi = { batas: a.p_batas, keterangan: a.p_keterangan || null, mk: a.p_mk, diperbarui: waktu };
+      if (a.p_id && !lama) return pmGagal('Peminatan tidak ditemukan.');
+      if (lama && lama.diperbarui !== a.p_diperbarui) return pmGagal('Peminatan ini sudah diubah pengelola lain sejak halaman dibuka; muat ulang halaman lalu ulangi perubahan Anda.');
+      if (lama) Object.assign(lama, isi);
+      else {
+        if (a.p_batas < kini) return pmGagal('Batas waktu sudah lewat.');
+        if (T.some(x => x.tahun_akademik === a.p_ta && x.semester === a.p_semester)) return pmGagal(`Peminatan ${a.p_semester} ${a.p_ta} sudah dibuka; muat ulang halaman lalu ubah yang sudah ada.`);
+        T.push({ id: Math.max(0, ...T.map(x => x.id)) + 1, tahun_akademik: a.p_ta, semester: a.p_semester, ...isi });
+      }
+      simpan(); return { data: a.p_id || T[T.length - 1].id, error: null };
+    }
+    if (nama === 'mengajar_batalkan') {
+      if (M.some(m => m.peminatan_id === a.p_id)) return pmGagal('Sudah ada dosen yang mengisi, jadi tidak bisa dibatalkan. Untuk menutupnya, ubah batas waktu menjadi tanggal yang sudah lewat.');
+      DB.mengajar_peminatan = T.filter(x => x.id !== a.p_id); simpan(); return { data: null, error: null };
+    }
+    if (nama === 'mengajar_kirim') {
+      if (!a.p_batas || a.p_batas < kini) return pmGagal('Isi batas jawaban, paling cepat hari ini.');
+      let n = 0;
+      for (const k of K.filter(x => x.tahun_akademik === a.p_ta && x.semester === a.p_semester)) for (const x of KD.filter(y => y.kelas_id === k.id && undang(D(y.dosen_id)))) {
+        const g = G.find(y => y.kelas_id === k.id && y.dosen_id === x.dosen_id), baru = { peran: x.peran, pertemuan: x.pertemuan ?? null, batas: a.p_batas, dikirim: waktu, jawaban: null, alasan: null, dijawab: null };
+        if (!g) { G.push({ kelas_id: k.id, dosen_id: x.dosen_id, ...baru }); n++; } else if (beda(g, x)) { Object.assign(g, baru); n++; }
+        else if (!g.jawaban && g.batas >= kini && g.batas < a.p_batas) g.batas = a.p_batas;
+      }
+      simpan(); return { data: n, error: null };
+    }
+  }
   // 307: konversi sks magang, sisi dosen (tiruan). Wali memeriksa, Kaprodi aktif menyetujui dan menetapkan (tidak atas nama).
   if (['kp_konversi_daftar', 'kp_konversi_putuskan', 'kp_konversi_tetapkan'].includes(nama)) {
     const saya = (DB.dosen || []).find(d => d.email === email()), X = (DB.kp_konversi ||= []), kini = new Date().toISOString();

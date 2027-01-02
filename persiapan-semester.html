@@ -39,17 +39,20 @@
   @media(max-width:560px){ol.langkah li{grid-template-columns:32px 1fr}ol.langkah a.buka{grid-column:2}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=185087fe">
-<link rel="modulepreload" href="persiapan-semester.js?v=422f5c39">
+<link rel="modulepreload" href="menu.js?v=817853c6">
+<link rel="modulepreload" href="persiapan-semester.js?v=4be43867">
+<link rel="modulepreload" href="peminatan-mengajar.js?v=96b16627">
 <link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
 <link rel="modulepreload" href="koordinator.js?v=2bbd386b">
-<link rel="modulepreload" href="fitur.js?v=47af4f7b">
+<link rel="modulepreload" href="fitur.js?v=5f84a83f">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=2d5ea450">
+<link rel="modulepreload" href="beranda-kerja.js?v=05428ec8">
+<link rel="modulepreload" href="kelas.js?v=213aa5a3">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -79,8 +82,9 @@ addEventListener('error', function (e) {
 // Persiapan semester (pemilik 2026-12-11): urutan kerja sebelum semester dimulai, status dibaca dari tabel yang sudah ada.
 // Logika: persiapan-semester.js. Tabel yang belum ada / tidak terbaca = langkah ditandai "tidak terbaca", bukan "belum".
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=185087fe';
-import { pilihanSemester, langkahSemester, ringkasLangkah } from './persiapan-semester.js?v=422f5c39';
+import { gerbang } from './menu.js?v=817853c6';
+import { pilihanSemester, langkahSemester, ringkasLangkah } from './persiapan-semester.js?v=4be43867';
+import { ringkasMengajar } from './peminatan-mengajar.js?v=96b16627';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
@@ -91,19 +95,20 @@ let SEM = SEMS[bawaan];
 
 async function muat(){
   const { ta, sm, ts } = SEM;
-  const [ps, kelas, konf, sah, sk, rps] = await Promise.all([
+  const [ps, kelas, konf, sah, sk, rps, ajar] = await Promise.all([
     sb.rpc('perwalian_semester').then(r => (r.error ? null : r.data || []), () => null),
     bacaN(sb.from('kelas_kuliah').select('id,kurikulum,kode_mk,kelas,kelas_dosen(dosen_id)').eq('tahun_akademik', ta).eq('semester', sm)),
     bacaN(sb.from('berhalangan_konfirmasi').select('dosen_id').eq('tahun_akademik', ta).eq('semester', sm)),
     bacaN(sb.from('jadwal_kuliah_sah').select('tahun_akademik').eq('tahun_akademik', ta).eq('semester', sm)),
     bacaN(sb.from('surat').select('id,status').eq('kategori', 'pengajaran').eq('tahun_akademik', ta).eq('semester', sm)),
-    bacaN(sb.from('mk_rps').select('kurikulum,kode_mk,status'))]);
+    bacaN(sb.from('mk_rps').select('kurikulum,kode_mk,status')),
+    sb.rpc('mengajar_daftar').then(r => (r.error ? null : r.data), () => null)]);   // 308
   const ids = (kelas || []).map(k => k.id);
   const jadwal = ids.length ? await bacaN(sb.from('jadwal_kuliah').select('kelas_id').in('kelas_id', ids)) : [];
   return langkahSemester({
     mhs: ps === null ? null : ps.find(r => Number(r.ts) === ts && r.semester === sm),
     kelas, konfirmasi: konf && konf.map(x => x.dosen_id), jadwal: jadwal && jadwal.map(x => x.kelas_id),
-    sah: sah === null ? null : sah.length > 0, sk, rps });
+    sah: sah === null ? null : sah.length > 0, sk, rps, ...ringkasMengajar(ajar, ta, sm) });
 }
 
 function gambar(L){

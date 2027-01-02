@@ -29,7 +29,7 @@ export const SELALU_AKTIF = [
   'cpmk.html', 'dasbor.html', 'data-prodi.html', 'ekuivalensi.html', 'evaluasi-pembelajaran.html', 'grafik.html',
   'hasil-survei.html', 'input-butir.html', 'input.html', 'jejak.html', 'karya.html', 'kegiatan-akreditasi.html', 'kelas.html',
   'kelengkapan.html', 'kelola-dosen.html', 'kelola-survei.html', 'koordinator-mk.html', 'koordinator.html', 'lkd.html',
-  'mk-saya.html', 'monitoring.html', 'mutu-data.html', 'narasi-led.html', 'nilai-cpl.html', 'panduan.html', 'pemakaian.html',
+  'mk-saya.html', 'monitoring.html', 'mutu-data.html', 'narasi-led.html', 'nilai-cpl.html', 'panduan.html', 'pemakaian.html', 'peminatan-mengajar.html',
   'pjp.html', 'portofolio.html', 'privasi.html', 'profil.html', 'rincian.html', 'rps-kurikulum.html', 'rps.html',
   'siklus-ppepp.html', 'silabus.html', 'skor.html', 'survei.html', 'target.html', 'tinjauan-rps.html', 'verifikasi-rps.html',
   'verifikasi.html', 'ruang-kerja.html',

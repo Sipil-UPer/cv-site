@@ -11,9 +11,10 @@ import { tenggatReview, hariKe, teksHari as teksHariRv, tugasTenggatRps, tugasTe
 import { tugasInsentif } from './insentif.js?v=f1ed4bd3';
 import { tugasMK } from './tugas-mk.js?v=ed865533';
 import { tugasPerwalian } from './perwalian.js?v=72556840';
-import { halamanAktif } from './fitur.js?v=47af4f7b';
+import { halamanAktif } from './fitur.js?v=5f84a83f';
 import { tugasSeminarKP } from './seminar-kp.js?v=8482948d';
 import { tugasKonversi } from './konversi-sks.js?v=98613f25';
+import { tugasMengajar } from './peminatan-mengajar.js?v=96b16627';
 import { tugasDispensasi } from './dispensasi-kp.js?v=a6baabec';
 import { tugasKarier } from './karier.js?v=2e811355';
 import { tugasSurat } from './surat.js?v=1b732445';
@@ -320,6 +321,8 @@ export function tugasSaya(d, kini = new Date()){
     tembusan: d.dispTembusan, kini })) tambah(x.jenis, x.judul, x.rinci, x.href, x.hari);
   // Konversi sks magang (307): rencana menunggu wali/Kaprodi, dan penetapan setelah magang selesai (Kaprodi).
   for (const x of tugasKonversi(d.konversiSks, kini)) tambahN(x.n, x.jenis, x.judul, x.rinci, x.href, x.hari);
+  // Peminatan dan penugasan mengajar (308): minat yang belum diisi, penugasan yang belum dijawab, dan yang ditolak (pengelola).
+  for (const x of tugasMengajar(d.mengajar, kini)) tambahN(x.n, x.jenis, x.judul, x.rinci, x.href, x.hari);
   // Peringatan dini TA (183): bimbingan berhenti, terlalu lama di satu tahap, atau revisi lewat batas. Tanpa tenggat.
   const pd = d.peringatanTa || [];
   if (pd.length) tambahN(pd.length, 'peringatan_ta', `Peringatan dini TA: ${pd.length} mahasiswa perlu disapa`,

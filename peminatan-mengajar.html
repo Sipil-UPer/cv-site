@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<title>Peminatan mengajar — Ruang kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=64bac1d7">
+<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 20px 80px}
+  .kosong, .ket{color:var(--muted)}
+  .ket{font-size:13px}
+  .b{font:12.5px/1.4 var(--sans);padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:0 4px 4px 0}
+  .b:hover{border-color:var(--biru);color:var(--biru)}
+  .b.utama{background:var(--biru);color:#fff;border-color:var(--biru)}
+  .b.tolak{border-color:var(--merah);color:var(--merah)}
+  .b:disabled{opacity:.55;cursor:default}
+  .form{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--biru);padding:12px 16px;margin:0 0 14px}
+  .form.pdf{border-left-color:var(--hijau)}
+  .form h2{font-size:16px;margin:0 0 2px}
+  .lencana{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;margin-left:6px}
+  table.mk{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+  table.mk th, table.mk td{border-bottom:1px solid var(--line-soft);padding:4px 6px;text-align:left;vertical-align:top}
+  table.mk th{color:var(--muted);font-weight:500;font-size:12.5px}
+  .aksi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .aksi input{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 260px}
+  .msg{font-size:13.5px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  .wrap > h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:24px 0 8px}
+  .form h3{font-size:16px;margin:0 0 2px} .form summary{cursor:pointer}
+  .aksi input[type=number]{flex:0 0 80px;width:80px} .aksi input[type=date], .aksi select{flex:0 0 auto;font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+  .gulir{overflow-x:auto} .kode{font-family:var(--mono);font-size:12.5px} .buruk{color:var(--merah)}
+  tr.kel th{padding-top:12px} .pil label{display:inline-block;margin-right:10px;white-space:nowrap}
+  .pilih{border:1px solid var(--line);margin:8px 0;padding:8px 12px} .pilih label{display:block;font-size:14px}
+  a.b{text-decoration:none;display:inline-block}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="menu.js?v=817853c6">
+<link rel="modulepreload" href="yudisium.js?v=4781fbb1">
+<link rel="modulepreload" href="persiapan-semester.js?v=4be43867">
+<link rel="modulepreload" href="peminatan-mengajar.js?v=96b16627">
+<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="koordinator.js?v=2bbd386b">
+<link rel="modulepreload" href="fitur.js?v=5f84a83f">
+<link rel="modulepreload" href="bobot.js?v=5a460c17">
+<link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
+<link rel="modulepreload" href="pemicu-bangun.js?v=1b198d2e">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="beranda-kerja.js?v=05428ec8">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=54afe418">
+<link rel="modulepreload" href="kelas.js?v=213aa5a3">
+<link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
+<link rel="modulepreload" href="dosen-hitung.js?v=c9911183">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <div class="hero-inst" data-identitas></div>
+  <h1>Peminatan mengajar</h1>
+  <div class="sub" id="hSub">Memuat…</div>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=09f30331"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script src="pemuat.js?v=df1d17c0"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Peminatan dan penugasan mengajar (308, pemilik 2027-01-02): prodi mengumumkan mata kuliah, dosen menyatakan minat, prodi
+// menyusun kelas lalu mengirim penugasan, dosen menerima atau menolak. Hak dan kerahasiaan catatan dijaga server (mengajar_*).
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { gerbang } from './menu.js?v=817853c6';
+import { csvDari } from './yudisium.js?v=4781fbb1';
+import { pilihanSemester } from './persiapan-semester.js?v=4be43867';
+import { LABEL_TUGAS, kunciMk, rekapMk, rekapDosen, hitungTugas, samaPeriode, barisMinat, mkBaru } from './peminatan-mengajar.js?v=96b16627';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY);
+const tgl = t => t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '';
+const koma = x => x == null ? '' : String(+x).replace('.', ',');
+const tulis = (id, k, t) => { const m = $(id); if (m) { m.className = 'msg ' + k; m.textContent = t; } };
+const SEMS = pilihanSemester().daftar.map(s => ({ ta: s.ta, sm: s.sm, label: s.label }));
+let D = null, MK = [], FORM = null;   // FORM = null | 'baru' | id peminatan yang diubah
+
+const dulu = m => m.sebelumnya ? `Terakhir diampu: ${m.sebelumnya}` : m.tim ? `Tim MK: ${m.tim}` : 'Belum ada pengampu tercatat';
+const perKelompok = mk => { const g = new Map();
+  for (const m of mk) { const k = `${m.kurikulum} · ${m.sifat === 'pilihan' || !m.semester ? 'mata kuliah pilihan' : `semester ${m.semester}`}`; if (!g.has(k)) g.set(k, []); g.get(k).push(m); }
+  return [...g]; };
+
+// ---------- Dosen: pernyataan minat ----------
+function htmlIsian(p){
+  const s = p.saya, boleh = p.buka && D.diundang;
+  const ket = `<p class="ket">${p.buka ? `Diisi paling lambat <b>${esc(tgl(p.batas))}</b>.` : `Ditutup ${esc(tgl(p.batas))}.`} ${s ? `Terakhir Anda isi ${esc(tgl(s.diisi))}.` : 'Anda belum menyatakan minat.'}${p.buka && mkBaru(p).length ? ` <b>Ada mata kuliah baru sejak itu: ${esc(mkBaru(p).map(m => m.nama).join(', '))}.</b>` : ''}</p>
+    ${p.keterangan ? `<p>${esc(p.keterangan)}</p>` : ''}`;
+  const baris = m => { const k = kunciMk(m), v = s?.pilihan?.[k] || 'belum';
+    const pil = (n, l) => `<label><input type="radio" name="p${p.id}_${esc(k)}" data-minat="${p.id}" data-mk="${esc(k)}" value="${n}"${v === n ? ' checked' : ''}> ${l}</label>`;
+    return `<tr><td><span class="kode">${esc(m.kode)}</span> <b>${esc(m.nama)}</b><div class="ket">${esc(m.sks)} sks · ${esc(dulu(m))}</div></td><td>${m.peminat} peminat</td>
+      <td class="pil" role="radiogroup" aria-label="Minat mengajar ${esc(m.nama)}">${boleh ? pil('bersedia', 'bersedia') + pil('tidak', 'tidak') + pil('belum', 'belum') : esc(v === 'belum' ? 'belum menyatakan' : v)}</td></tr>`; };
+  return `<section class="form" data-p="${p.id}"><h3>${esc(p.semester)} ${esc(p.tahun_akademik)}</h3>${ket}
+    <div class="gulir"><table class="mk"><thead><tr><th>Mata kuliah</th><th>Peminat</th><th>Pernyataan saya</th></tr></thead><tbody>
+      ${perKelompok(p.mk).map(([g, xs]) => `<tr class="kel"><th colspan="3">${esc(g)}</th></tr>${xs.map(baris).join('')}`).join('')}</tbody></table></div>
+    ${boleh ? `<div class="aksi"><label>sks yang saya sanggupi <input type="number" id="sks${p.id}" min="0" max="40" step="0.5" value="${esc(s?.sks ?? '')}"></label>
+      <input type="text" id="cat${p.id}" maxlength="1000" value="${esc(s?.catatan || '')}" placeholder="Catatan untuk prodi (opsional)" aria-label="Catatan untuk prodi">
+      <button class="b utama" data-isi="${p.id}">Simpan pernyataan</button></div>
+      <p class="ket">sks dihitung untuk seluruh kelas Anda semester itu. Catatan dan nama Anda hanya dibaca Kaprodi, Sekretaris Prodi, dan admin; dosen lain hanya melihat jumlah peminat.</p>`
+      : p.buka ? '<p class="ket">Peminatan diisi dosen aktif yang tidak sedang tugas belajar.</p>' : ''}
+    <span class="msg" id="mp${p.id}" role="status"></span></section>`;
+}
+
+// ---------- Dosen: penugasan saya ----------
+const peran = x => `${x.peran === 'koordinator' ? 'koordinator kelas' : 'anggota'}${x.pertemuan ? `, ${x.pertemuan} pertemuan` : ''}`;
+function htmlTugasSaya(x){
+  const i = x.kelas_id, buka = x.status === 'menunggu' || (x.status === 'terima' && x.batas >= hariIni());
+  return `<section class="form" data-g="${i}"><h3><span class="kode">${esc(x.kode_mk)}</span> ${esc(x.nama_mk)}, kelas ${esc(x.kelas)}<span class="lencana">${esc(LABEL_TUGAS[x.status])}</span></h3>
+    <div class="ket">${esc(x.semester)} ${esc(x.tahun_akademik)} · ${esc(x.sks)} sks · ${esc(peran(x))}${x.status === 'menunggu' ? ` · jawab paling lambat <b>${esc(tgl(x.batas))}</b>` : ''}</div>
+    ${x.alasan ? `<p>Alasan: ${esc(x.alasan)}</p>` : ''}${x.status === 'berubah' ? '<p class="ket">Prodi mengubah peran atau pertemuan kelas ini dan akan mengirim ulang penugasannya.</p>' : ''}
+    ${buka || x.status === 'tolak' ? `<div class="aksi">${x.status !== 'terima' ? `<button class="b utama" data-terima="${i}">Terima</button>` : ''}
+      ${buka ? `<input type="text" id="al${i}" maxlength="1000" placeholder="Alasan, wajib bila menolak" aria-label="Alasan menolak"><button class="b tolak" data-tolak="${i}">Tolak</button>` : ''}</div>` : ''}
+    <span class="msg" id="mg${i}" role="status"></span></section>`;
+}
+const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+
+// ---------- Pengelola ----------
+function htmlForm(){
+  const p = D.peminatan.find(x => x.id === FORM), ada = new Set((p?.mk || []).map(kunciMk));
+  const bebas = SEMS.filter(s => !D.peminatan.some(x => samaPeriode(x, s.ta, s.sm)));
+  if (!p && !bebas.length) return '<p class="ket">Peminatan semester ini dan semester depan sudah dibuka; gunakan tombol Ubah.</p>';
+  const sem = p ? { ta: p.tahun_akademik, sm: p.semester } : bebas[bebas.length - 1];
+  const tampil = MK.filter(m => m.aktif !== false || ada.has(kunciMk(m)))
+    .sort((a, b) => b.kurikulum.localeCompare(a.kurikulum) || (a.semester || 99) - (b.semester || 99) || a.kode.localeCompare(b.kode));
+  return `<section class="form" id="formBuka"><h3>${p ? `Ubah peminatan ${esc(p.semester)} ${esc(p.tahun_akademik)}` : 'Umumkan mata kuliah yang dibuka'}</h3>
+    <div class="aksi">${p ? '' : `<label>Semester <select id="bSem">${bebas.map(s => `<option value="${esc(`${s.ta}|${s.sm}`)}"${s === sem ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>`}
+      <label>Batas waktu <input type="date" id="bBatas" value="${esc(p?.batas || '')}"></label>
+      <input type="text" id="bKet" maxlength="1000" value="${esc(p?.keterangan || '')}" placeholder="Keterangan untuk dosen (opsional)" aria-label="Keterangan untuk dosen"></div>
+    <p class="ket">Centang mata kuliah yang dibuka. Mata kuliah yang dikeluarkan tidak menghapus jawaban dosen yang sudah masuk. Untuk menutup lebih awal, ubah batas waktu menjadi tanggal yang sudah lewat.</p>
+    ${perKelompok(tampil).map(([g, xs], n) => `<fieldset class="pilih"><legend>${esc(g)}</legend><button class="b" data-semua="${n}">Centang semua</button>
+      ${xs.map(m => `<label><input type="checkbox" data-buka="${n}" value="${esc(kunciMk(m))}"${ada.has(kunciMk(m)) ? ' checked' : ''}> <span class="kode">${esc(m.kode)}</span> ${esc(m.nama)} (${esc(m.sks)} sks)${
+        ['universitas', 'fakultas'].includes(m.unit_penyelenggara) ? ` <span class="ket">${esc(m.unit_penyelenggara)}</span>` : ''}</label>`).join('')}</fieldset>`).join('')}
+    <div class="aksi"><button class="b utama" id="bSimpan">${p ? 'Simpan perubahan' : 'Umumkan ke dosen'}</button><button class="b" id="bBatal">Batal</button>
+      ${p && !p.isian.some(i => i.diisi) ? '<button class="b tolak" id="bHapus">Batalkan pengumuman</button>' : ''}</div><span class="msg" id="mBuka" role="status"></span></section>`;
+}
+const TANDA = { kosong: '<b class="buruk">tanpa peminat</b>', banyak: '<b>lebih dari dua</b>', '': '' };
+function htmlRekap(p){
+  const mk = rekapMk(p), ds = rekapDosen(p, D.penugasan), isi = ds.filter(d => d.diisi).length;
+  return `<details class="form"${p.buka ? ' open' : ''}><summary><b>Hasil peminatan ${esc(p.semester)} ${esc(p.tahun_akademik)}</b> <span class="ket">${isi} dari ${ds.length} dosen sudah mengisi · batas ${esc(tgl(p.batas))}${p.buka ? '' : ' (ditutup)'} · ${mk.filter(m => m.tanda === 'kosong').length} mata kuliah tanpa peminat</span></summary>
+    <div class="aksi"><button class="b" data-ubah="${p.id}">Ubah daftar atau batas</button><button class="b" data-csv="${p.id}">Unduh CSV</button></div>
+    <div class="gulir"><table class="mk"><thead><tr><th>Mata kuliah</th><th>sks</th><th>Bersedia (sks disanggupi)</th><th></th></tr></thead><tbody>
+      ${mk.map(m => `<tr><td><span class="kode">${esc(m.kode)}</span> ${esc(m.nama)}<div class="ket">${esc(m.kurikulum)} · ${esc(dulu(m))}</div></td><td>${esc(m.sks)}</td>
+        <td>${m.bersedia.map(b => `${esc(b.nama)} (${koma(b.sks) || '?'})`).join('; ')}</td><td>${TANDA[m.tanda]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="gulir"><table class="mk"><thead><tr><th>Dosen</th><th>Bersedia</th><th>sks disanggupi</th><th>sks ditugaskan</th><th>Catatan</th></tr></thead><tbody>
+      ${ds.map(d => `<tr><td>${esc(d.nama)}</td><td>${d.diisi ? `${d.bersedia} MK` : '<span class="ket">belum menyatakan</span>'}</td><td>${koma(d.sanggup)}</td>
+        <td>${d.ditugaskan ? koma(d.ditugaskan) : ''}${d.lebih ? ' <b class="buruk">melebihi</b>' : ''}</td><td>${esc(d.catatan || '')}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function htmlPenugasan(ta, sm){
+  const xs = D.penugasan.filter(x => samaPeriode(x, ta, sm)), h = hitungTugas(D.penugasan, ta, sm), kirim = h.belum_dikirim + h.berubah, id = `${ta}|${sm}`;
+  if (!xs.length) return `<section class="form"><h3>${esc(sm)} ${esc(ta)}</h3><p class="ket">Belum ada kelas berdosen. Susun dulu di <a href="kelas.html">Penyusunan kelas</a>.</p></section>`;
+  return `<section class="form" data-t="${esc(id)}"><h3>${esc(sm)} ${esc(ta)}</h3>
+    <p class="ket">${Object.entries(h).filter(([, n]) => n).map(([k, n]) => `${n} ${esc(LABEL_TUGAS[k])}`).join(' · ')}</p>
+    ${kirim || h.menunggu ? `<div class="aksi"><label>Batas jawaban <input type="date" id="kb${esc(id)}" min="${hariIni()}"></label><button class="b utama" data-kirim="${esc(id)}">${kirim ? `Kirim ${kirim} penugasan` : 'Perpanjang batas'}</button>
+      <span class="ket">Dosen yang tidak menjawab sampai batas dianggap menerima.</span></div>` : ''}
+    ${h.berubah ? '<p class="ket">Penugasan yang berubah (peran atau jumlah pertemuan) diminta jawabannya lagi; jawaban lamanya dihapus saat dikirim ulang.</p>' : ''}
+    <span class="msg" id="mt${esc(id)}" role="status"></span>
+    <div class="gulir"><table class="mk"><thead><tr><th>Kelas</th><th>Dosen</th><th>Peran</th><th>Jawaban</th></tr></thead><tbody>
+      ${xs.map(x => `<tr><td><span class="kode">${esc(x.kode_mk)}</span> ${esc(x.nama_mk)}, ${esc(x.kelas)}</td><td>${esc(x.dosen)}</td><td>${esc(peran(x))}</td>
+        <td>${x.status === 'tolak' ? `<b class="buruk">menolak</b>: ${esc(x.alasan)}` : esc(LABEL_TUGAS[x.status])}${x.status === 'berubah' && x.jawaban ? ` <span class="ket">(jawaban lama: ${esc(LABEL_TUGAS[x.jawaban])}${x.alasan ? `, ${esc(x.alasan)}` : ''})</span>` : ''}${x.status === 'menunggu' ? ` <span class="ket">sampai ${esc(tgl(x.batas))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    ${h.tolak ? '<p class="ket">Ganti dosen yang menolak di <a href="kelas.html">Penyusunan kelas</a>, lalu kirim penugasan penggantinya di sini. Dosen yang menolak masih bisa mengubah jawabannya menjadi menerima.</p>' : ''}</section>`;
+}
+
+// Isian yang belum disimpan dipertahankan saat halaman digambar ulang (kecuali bagian yang baru disimpan).
+const kunciIsian = x => x.type === 'radio' || x.type === 'checkbox' ? `${x.name || 'buka'}|${x.value}` : x.id;
+const berubahIsian = x => x.tagName === 'SELECT' ? !x.options[x.selectedIndex]?.defaultSelected : x.type === 'radio' || x.type === 'checkbox' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue;
+function gambar(lewati = null){
+  const simpan = [...$('isi').querySelectorAll('input, select')].filter(x => kunciIsian(x) && berubahIsian(x) && !(lewati && lewati.contains(x)))
+    .map(x => ({ k: kunciIsian(x), v: x.value, c: x.checked, r: x.type === 'radio', b: x.type === 'checkbox' }));
+  gambarIsi();
+  const ada = new Map([...$('isi').querySelectorAll('input, select')].map(x => [kunciIsian(x), x]));
+  for (const s of simpan) { const x = ada.get(s.k); if (!x) continue; if (s.b) x.checked = s.c; else if (s.r) { if (s.c) x.checked = true; } else if (x.tagName !== 'SELECT' || [...x.options].some(o => o.value === s.v)) x.value = s.v; }
+}
+function gambarIsi(){
+  const tugas = D.penugasan.filter(x => x.milik_saya && x.dikirim);
+  const buka = D.peminatan.filter(p => p.buka), tutup = D.peminatan.filter(p => !p.buka && p.saya);
+  $('isi').innerHTML = `<p class="ket">Prodi mengumumkan mata kuliah semester depan, dosen menyatakan minat, lalu prodi menyusun kelas dan mengirim penugasan untuk diterima atau ditolak.
+      Minat menjadi bahan pertimbangan; pembagian akhir ditetapkan prodi.</p>
+    ${D.kelola ? `<h2>Pengelolaan</h2>${FORM ? htmlForm() : '<p><button class="b utama" id="bBaru">Umumkan mata kuliah semester depan</button> <a class="b" href="kelas.html">Penyusunan kelas</a></p><span class="msg" id="mBuka" role="status"></span>'}
+      ${D.peminatan.map(htmlRekap).join('')}<h2>Penugasan dan jawaban dosen</h2>${[...SEMS].reverse().map(s => htmlPenugasan(s.ta, s.sm)).join('')}` : ''}
+    <h2>Penugasan saya (${tugas.length})</h2>${tugas.map(htmlTugasSaya).join('') || '<p class="kosong">Belum ada penugasan yang dikirim kepada Anda.</p>'}
+    <h2>Minat mengajar saya</h2>${[...buka, ...tutup].map(htmlIsian).join('') || '<p class="kosong">Belum ada mata kuliah yang diumumkan.</p>'}`;
+}
+async function muat(lewati = null){
+  const { data, error } = await sb.rpc('mengajar_daftar');
+  if (error) throw new Error(/mengajar_daftar/.test(error.message) ? 'Fungsi belum ada: jalankan supabase/308-patch-peminatan-mengajar.sql.' : error.message);
+  if (!data) throw new Error('Akun ini tidak terdaftar sebagai dosen.');
+  D = data;
+  if (D.kelola && !MK.length) { const r = await sb.from('ref_mata_kuliah').select('kurikulum,kode,nama,sks,semester,sifat,aktif,unit_penyelenggara'); if (r.error) throw new Error(r.error.message); MK = r.data || []; }
+  gambar(lewati);
+}
+async function jalankan(tombol, rpc, isi, idPesan, pesan){
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc(rpc, isi);
+  if (error) { tombol.disabled = false; return tulis(idPesan, 'buruk', error.message); }
+  const bagian = tombol.closest('section');
+  if (bagian?.id === 'formBuka') FORM = null;
+  await muat(bagian); tulis(idPesan, 'ok', typeof pesan === 'function' ? pesan(data) : pesan);
+}
+$('isi').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'bBaru' || d.ubah) { FORM = d.ubah ? +d.ubah : 'baru'; gambar($('formBuka')); $('formBuka')?.scrollIntoView({ block: 'start' }); $('bBatas')?.focus({ preventScroll: true }); return; }
+  if (b.id === 'bBatal') { FORM = null; gambar($('formBuka')); return; }
+  if (d.semua) { const c = [...document.querySelectorAll(`[data-buka="${d.semua}"]`)], semua = c.every(x => x.checked); c.forEach(x => { x.checked = !semua; }); return; }
+  if (b.id === 'bHapus') { if (confirm('Batalkan pengumuman ini? Belum ada dosen yang mengisi.')) await jalankan(b, 'mengajar_batalkan', { p_id: FORM }, 'mBuka', 'Pengumuman dibatalkan.'); return; }
+  if (b.id === 'bSimpan') {
+    const mk = [...document.querySelectorAll('[data-buka]:checked')].map(c => { const i = c.value.indexOf('|'); return { kurikulum: c.value.slice(0, i), kode: c.value.slice(i + 1) }; });
+    if (!$('bBatas').value) return tulis('mBuka', 'buruk', 'Isi batas waktu pengisian.');
+    if (!mk.length) return tulis('mBuka', 'buruk', 'Centang minimal satu mata kuliah.');
+    const baru = FORM === 'baru', [ta, sm] = baru ? $('bSem').value.split('|') : [null, null];
+    return jalankan(b, 'mengajar_buka', { p_id: baru ? null : FORM, p_ta: ta, p_semester: sm, p_batas: $('bBatas').value, p_keterangan: $('bKet').value.trim() || null, p_mk: mk,
+      p_diperbarui: baru ? null : D.peminatan.find(x => x.id === FORM).diperbarui }, 'mBuka',
+      baru ? 'Sudah diumumkan; dosen melihatnya di Ruang kerja masing-masing.' : 'Perubahan tersimpan.');
+  }
+  if (d.csv) {
+    const p = D.peminatan.find(x => x.id === +d.csv), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csvDari(barisMinat(p))], { type: 'text/csv;charset=utf-8' }));
+    a.download = `peminatan-mengajar-${p.semester}-${p.tahun_akademik.replace('/', '-')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+  }
+  if (d.kirim) {
+    const [ta, sm] = d.kirim.split('|'), batas = $('kb' + d.kirim).value;
+    if (!batas) return tulis('mt' + d.kirim, 'buruk', 'Isi batas jawaban.');
+    const g = D.penugasan.filter(x => samaPeriode(x, ta, sm)), awal = g.filter(x => x.status === 'menunggu').map(x => x.batas).sort()[0];
+    if (!g.some(x => ['belum_dikirim', 'berubah'].includes(x.status)) && awal && batas <= awal)
+      return tulis('mt' + d.kirim, 'buruk', `Batas hanya bisa diperpanjang; pilih tanggal sesudah ${tgl(awal)}.`);
+    return jalankan(b, 'mengajar_kirim', { p_ta: ta, p_semester: sm, p_batas: batas }, 'mt' + d.kirim, n => n ? `${n} penugasan dikirim.` : 'Batas jawaban diperbarui.');
+  }
+  if (d.isi) {
+    const i = d.isi, pil = Object.fromEntries([...document.querySelectorAll(`[data-minat="${i}"]:checked`)].map(r => [r.dataset.mk, r.value]));
+    const sks = $('sks' + i).value;
+    if (Object.values(pil).every(v => v === 'belum')) return tulis('mp' + i, 'buruk', 'Pilih bersedia atau tidak untuk minimal satu mata kuliah.');
+    if (sks === '' && Object.values(pil).includes('bersedia')) return tulis('mp' + i, 'buruk', 'Isi jumlah sks yang Anda sanggupi.');
+    return jalankan(b, 'mengajar_isi', { p_id: +i, p_sks: sks === '' ? null : +sks, p_catatan: $('cat' + i).value.trim() || null, p_pilihan: pil }, 'mp' + i, 'Pernyataan tersimpan; bisa diubah sampai batas waktu.');
+  }
+  const i = d.terima || d.tolak; if (!i) return;
+  const x = D.penugasan.find(g => g.milik_saya && g.kelas_id === +i), al = ($('al' + i)?.value || '').trim();
+  if (d.tolak && al.length < 5) { tulis('mg' + i, 'buruk', 'Tulis alasan menolak (minimal 5 huruf).'); $('al' + i).focus(); return; }
+  await jalankan(b, 'mengajar_jawab', { p_kelas: +i, p_dikirim: x.dikirim, p_jawaban: d.tolak ? 'tolak' : 'terima', p_alasan: d.tolak ? al : null }, 'mg' + i, 'Jawaban tersimpan.');
+});
+(async () => {
+  const saya = await gerbang(sb); if (!saya) return;
+  $('hSub').textContent = `Masuk sebagai ${saya.nama}`;
+  await muat();
+})().catch(e => { $('isi').innerHTML = `<p class="kosong">Gagal memuat: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
