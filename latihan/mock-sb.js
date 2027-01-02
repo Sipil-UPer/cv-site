@@ -1928,6 +1928,10 @@ const pdPenuh = s => !!s && (s.peran === 'admin' || ttdKaprodi() === s.id);
 // 304: Sekretaris Prodi ikut mengelola (surat_kelola, pengatur_kelas, ...); pdPenuh = surat_kelola_penuh, insentif.
 const sekprodiCoba = s => !!s && (DB.koordinator || []).some(k => k.dosen_id === s.id && k.jabatan === 'sekprodi' && !k.selesai);
 const pdKelola = s => pdPenuh(s) || sekprodiCoba(s);
+// 305 (kelas_terkunci): sebab kelas tidak boleh dihapus; null = boleh.
+const kelasTerkunci = k => (DB.kelas_pertemuan || []).some(p => p.kelas_id === k.id) ? 'jurnal perkuliahannya sudah terisi'
+  : (DB.jadwal_kuliah || []).some(j => j.kelas_id === k.id) && (DB.jadwal_kuliah_sah || []).some(s => s.tahun_akademik === k.tahun_akademik && s.semester === k.semester)
+    ? 'jadwalnya sudah disahkan; Kaprodi perlu membuka kembali pengesahan jadwal dulu' : null;
 const pdBaca = r => { const s = ttdSaya(); return !!r && !!s && (pdKelola(s) || r.diajukan_oleh === s.id || (!['draf', 'dibatalkan'].includes(r.status)
   && (DB.permintaan_dosen_nama || []).some(n => n.permintaan_id === r.id && n.dosen_id === s.id))); };
 // Topik riset dosen (301), tiruan.
@@ -2126,8 +2130,9 @@ function konfirmasiAppsScript(q){
     B.push(b); ISI['kf:' + b.id] = q.data; simpan(); return { ok: true, id: b.id };
   }
   if (q.kind === 'konfirmasi_hapus') {
-    if (!pdKelola(s)) return tolak('Hanya admin dan Kaprodi.');
+    if (!pdKelola(s)) return tolak('Hanya admin, Kaprodi, dan Sekretaris Prodi.');
     const id = +q.id, butir = new Set((DB.konfirmasi_butir || []).filter(b => b.konfirmasi_id === id).map(b => b.id));
+    if ((DB.konfirmasi_jawaban || []).some(j => butir.has(j.butir_id))) return tolak('Permintaan ini sudah dijawab dosen, jadi tidak bisa dihapus. Tutup saja permintaannya.');   // 305
     DB.konfirmasi = (DB.konfirmasi || []).filter(k => k.id !== id); DB.konfirmasi_butir = (DB.konfirmasi_butir || []).filter(b => !butir.has(b.id));
     DB.konfirmasi_tujuan = (DB.konfirmasi_tujuan || []).filter(t => !butir.has(t.butir_id)); DB.konfirmasi_jawaban = (DB.konfirmasi_jawaban || []).filter(j => !butir.has(j.butir_id));
     DB.konfirmasi_berkas = B.filter(b => b.konfirmasi_id !== id); simpan(); return { ok: true };
@@ -2307,6 +2312,8 @@ function q(t){
         Object.assign(r, { kode_mk: k.kode_mk, kelas: k.kelas, periode: `${k.tahun_akademik} ${k.semester}`, status: 'diajukan',
           diperiksa: null, diperiksa_oleh: null, diperbarui: new Date().toISOString() });
       });
+      const kunciKls = op === 'hapus' && t === 'kelas_kuliah' ? DB[t].filter(cocok).find(kelasTerkunci) : null;   // 305
+      if (kunciKls) return Promise.resolve({ data: null, error: { message: `Kelas ${kunciKls.kode_mk} ${kunciKls.kelas} tidak bisa dihapus: ${kelasTerkunci(kunciKls)}.` } }).then(ok, no);
       if (op === 'hapus') { data = DB[t].filter(cocok); DB[t] = DB[t].filter(r => !cocok(r));
         if (t === 'kegiatan') data.forEach(k => { if (k.rapat_id && rapatDrafKosong(k.rapat_id)) hapusRapat(k.rapat_id); });   // 252 trigger
       }
@@ -3160,7 +3167,7 @@ function klienAsli(){
         const e = String(email()).toLowerCase(), saya = (DB.dosen || []).find(x => String(x.email || '').toLowerCase() === e);
         const gagal = message => Promise.resolve({ data: null, error: { message } }), ok = data => { simpan(); return Promise.resolve({ data, error: null }); };
         const kaprodi = !!saya && (DB.koordinator || []).some(k => k.dosen_id === saya.id && k.jabatan === 'kaprodi' && !k.selesai);
-        if (!(saya?.peran === 'admin' || kaprodi || sekprodiCoba(saya))) return gagal('Kelas disusun admin atau Kaprodi aktif.');
+        if (!(saya?.peran === 'admin' || kaprodi || sekprodiCoba(saya))) return gagal('Kelas disusun admin, Kaprodi, atau Sekretaris Prodi.');
         const K = (DB.kelas_kuliah ||= []), KD = (DB.kelas_dosen ||= []);
         const simpanSatu = p => {
           const ds = p.dosen || [];
@@ -3188,8 +3195,11 @@ function klienAsli(){
               try { simpanSatu({ ...b, id: null, tahun_akademik: a.p_ta, semester: a.p_semester, dosen: ids.map((id, i) => ({ dosen_id: id, peran: i ? 'anggota' : 'koordinator' })) });
                 masuk++; kunci.add(`${b.kurikulum}|${b.kode_mk}|${String(b.kelas).trim()}`); } catch (x) { galat.push(`${ket}: ${x.message}`); }
             });
-            if (a.p_ganti) for (let i = K.length - 1; i >= 0; i--) { const k = K[i];
-              if (k.tahun_akademik === a.p_ta && k.semester === a.p_semester && !kunci.has(`${k.kurikulum}|${k.kode_mk}|${k.kelas}`)) { K.splice(i, 1); dihapus++; } }
+            if (a.p_ganti && galat.length) galat.push('Tidak ada kelas yang dihapus karena ada baris yang gagal; perbaiki berkasnya lalu impor ulang.');   // 305
+            else if (a.p_ganti) for (let i = K.length - 1; i >= 0; i--) { const k = K[i];
+              if (k.tahun_akademik === a.p_ta && k.semester === a.p_semester && !kunci.has(`${k.kurikulum}|${k.kode_mk}|${k.kelas}`)) {
+                const sebab = kelasTerkunci(k);   // 305
+                if (sebab) galat.push(`Kelas ${k.kode_mk} ${k.kelas} tidak dihapus: ${sebab}.`); else { K.splice(i, 1); dihapus++; } } }
             return ok({ masuk, dihapus, galat });
           }
           const C = (DB.cpl_kelas ||= []), grup = new Map(); let disalin = 0; const bentrok = [], tanpa = [];

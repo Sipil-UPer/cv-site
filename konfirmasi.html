@@ -313,7 +313,7 @@ function htmlKartu(k){
         ${ADMIN && terbuka && rek.belumDosen.length ? `<button type="button" class="b" data-email="${k.id}">Kirim email ke ${rek.belumDosen.length} dosen yang belum menjawab</button>` : ''}
         <button type="button" class="b" data-status="${k.id}">${terbuka ? 'Tutup' : 'Buka lagi'}</button>
         <label class="ket">Batas <input type="date" data-batas="${k.id}" value="${esc(k.batas || '')}"></label>
-        <button type="button" class="b bahaya" data-hapus="${k.id}">Hapus</button> <span class="msg" id="mK_${k.id}" role="status"></span></p>
+        ${bs.some(b => JAWAB.some(j => j.butir_id === b.id)) ? '<span class="ket">Sudah dijawab dosen: bisa ditutup, tidak dihapus.</span>' : `<button type="button" class="b bahaya" data-hapus="${k.id}">Hapus</button>`} <span class="msg" id="mK_${k.id}" role="status"></span></p>
       ${htmlPengawas(k, bs)}
       <div id="kB_${k.id}" hidden></div>
       <details${milik.length ? '' : ' open'}><summary>Semua baris dan tanggapan (${bs.length})</summary>${tabel(bs, 'kelola')}</details>`;
@@ -536,7 +536,7 @@ function pasang(){
     ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { status: k.status === 'terbuka' ? 'ditutup' : 'terbuka' } }), `mK_${k.id}`); }; });
   q('[data-batas]').forEach(i => { i.onchange = () => { const k = kOf(i); ulang(() => rpc('konfirmasi_ubah', { p_id: k.id, p: { batas: i.value || null } }), `mK_${k.id}`); }; });
   q('[data-hapus]').forEach(b => { b.onclick = async () => { const k = kOf(b);
-    if (!confirm(`Hapus permintaan "${k.judul}" beserta semua jawaban dan lampirannya? Tidak bisa dibatalkan.`)) return;
+    if (!confirm(`Hapus permintaan "${k.judul}" beserta lampirannya? Tidak bisa dibatalkan.`)) return;
     await ulang(async () => { await appsScript({ kind: 'konfirmasi_hapus', token: await sesi(), id: k.id }); }, `mK_${k.id}`); }; });
   q('[data-ubahperlu]').forEach(c => { c.onchange = () => { const k = kOf(c);
     if (!c.checked && !confirm('Jadikan baris ini informasi saja? Jawaban dosen untuk baris ini dihapus.')) { c.checked = true; return; }

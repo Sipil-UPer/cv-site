@@ -400,9 +400,10 @@ function pasangEditor(){
       + (gagal.length ? ` Gagal mengganti nama: ${gagal.join('; ')}` : ''));
   };
   if ($('eHapus')) $('eHapus').onclick = async () => {
-    if (!confirm(`Hapus kelas ${DRAF.kode_mk} ${DRAF.kelas}? Daftar dosennya ikut terhapus.`)) return;
-    const { error } = await sb.from('kelas_kuliah').delete().eq('id', DRAF.id);
-    if (error) return tulis('mKelas', 'galat', error.message);
+    if (!confirm(`Hapus kelas ${DRAF.kode_mk} ${DRAF.kelas}? Daftar dosen, jadwal, dan ujiannya ikut terhapus.`)) return;
+    // 305: kelas berjadwal sah atau berjurnal ditolak basis data; sebabnya ada di pesannya.
+    const { data, error } = await sb.from('kelas_kuliah').delete().eq('id', DRAF.id).select('id');
+    if (error || !data?.length) return tulis('mKelas', 'galat', error?.message || 'Kelas tidak terhapus.');
     DRAF = null; await segar(); tulis('mKelas', 'ok', 'Kelas dihapus.');
   };
 }
@@ -454,16 +455,17 @@ async function impor(){
   const f = $('iBerkas').files[0];
   if (!f) return tulis('mKelas', 'galat', 'Pilih berkas CSV.');
   const { baris, galat } = bacaCsvKelas(await f.text(), { mk: MK, kurikulumBawaan: KUR });
-  const ganti = $('iGanti').checked;
+  const ganti = $('iGanti').checked && !galat.length;   // 305: ada baris gagal = tidak menghapus apa pun
+  if ($('iGanti').checked && galat.length) galat.push('Tidak ada kelas yang dihapus karena ada baris yang gagal; perbaiki berkasnya lalu impor ulang.');
   if (!baris.length) { $('iGalat').innerHTML = galat.length ? `<ul class="galat">${galat.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''; return tulis('mKelas', 'galat', 'Tidak ada baris yang bisa diimpor.'); }
-  if (ganti && !confirm(`Kelas ${PERIODE.sm} ${PERIODE.ta} yang tidak ada di berkas akan dihapus. Lanjutkan?`)) return;
+  if (ganti && !confirm(`Kelas ${PERIODE.sm} ${PERIODE.ta} yang tidak ada di berkas akan dihapus, kecuali yang jadwalnya sudah disahkan atau jurnalnya sudah terisi. Lanjutkan?`)) return;
   $('iImpor').disabled = true;
   const { data, error } = await sb.rpc('kelas_impor', { p_ta: PERIODE.ta, p_semester: PERIODE.sm, p_baris: baris, p_ganti: ganti });
   if (error) { $('iImpor').disabled = false; return tulis('mKelas', 'galat', error.message); }
   await segar();
   const semua = [...galat, ...(data.galat || [])];
   $('iGalat').innerHTML = semua.length ? `<ul class="galat">${semua.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '';
-  tulis('mKelas', semua.length ? 'galat' : 'ok', `${data.masuk} kelas diimpor${data.dihapus ? `, ${data.dihapus} dihapus` : ''}.${semua.length ? ` ${semua.length} baris dilewati (lihat daftar).` : ''}`);
+  tulis('mKelas', semua.length ? 'galat' : 'ok', `${data.masuk} kelas diimpor${data.dihapus ? `, ${data.dihapus} dihapus` : ''}.${semua.length ? ` ${semua.length} catatan (lihat daftar).` : ''}`);
 }
 
 async function mulai(){
